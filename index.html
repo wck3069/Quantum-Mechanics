@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量子力学 · 氢原子 · 交互讲义</title>
+<meta name="description" content="氢原子的交互式量子力学讲义：电子云、径向波函数、能级与光谱。零外部依赖，可离线打开。">
+<link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html" aria-label="量子力学 · 氢原子 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
+      </svg>
+      <span>
+        <span class="t">量子力学 · 氢原子</span><br>
+        <span class="s">HYDROGEN ATOM</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a class="active" href="index.html">首页</a>
+      <a href="orbitals.html">电子云</a>
+      <a href="radial.html">径向波函数</a>
+      <a href="levels.html">能级与光谱</a>
+      <a href="theory.html">公式与术语</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">QUANTUM MECHANICS · THE FIRST EXACT SOLUTION</div>
+    <h1>氢原子<br><span class="accent">量子力学的第一道精确解</span></h1>
+    <p class="lead">电子云不是一条轨道，而是 |ψ|² 的概率分布。这个站点把氢原子的三个量子数、径向波函数、节点与能级画在同一套交互里：调参数、看形状、点曲线、读能级。</p>
+    <div class="chips">
+      <span>3 个量子数</span>
+      <span>6 条 R<sub>nl</sub> 曲线</span>
+      <span>4 个交互页面</span>
+      <span>零外部依赖</span>
+    </div>
+  </section>
+
+  <section class="grid" aria-label="页面入口">
+    <article class="card" style="--accent:#6fe3ff">
+      <div class="k">01 · ORBITALS</div>
+      <h3>电子云与轨道形状</h3>
+      <p>调 n、l、m 生成 |ψ|² 的透明等值面或点状图，可叠加多条轨道，观察节面、瓣数与径向节点。</p>
+      <div class="actions"><a class="btn" href="orbitals.html">进入 3D</a></div>
+    </article>
+    <article class="card" style="--accent:#b79bff">
+      <div class="k">02 · RADIAL</div>
+      <h3>径向波函数与节点</h3>
+      <p>按 (n,l) 分面画 R<sub>nl</sub>(r)：每个 n 一个子图，内部是 l=0…n−1 的曲线，节点用空心圆标出。</p>
+      <div class="actions"><a class="btn" href="radial.html">看 R<sub>nl</sub>(r)</a></div>
+    </article>
+    <article class="card" style="--accent:#ffd27a">
+      <div class="k">03 · LEVELS</div>
+      <h3>能级与光谱</h3>
+      <p>E<sub>n</sub> = −13.6/n² eV 的能级阶梯，以及 Lyman / Balmer / Paschen 系的跃迁波长与可见光谱线。</p>
+      <div class="actions"><a class="btn" href="levels.html">看能级</a></div>
+    </article>
+    <article class="card" style="--accent:#7ff0cf">
+      <div class="k">04 · THEORY</div>
+      <h3>公式与术语</h3>
+      <p>分离变量、径向方程、归一化、简并与节点计数：把页面上看到的图形回溯到解析式。</p>
+      <div class="actions"><a class="btn" href="theory.html">读推导</a></div>
+    </article>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">START HERE</span>三个数字决定一个轨道</h2>
+    <p>氢原子的束缚态由三个整数标记。它们不是“电子的坐标”，而是波函数的形状与能量标签。</p>
+    <div class="eq">
+      ψ<sub>nlm</sub>(r,θ,φ) = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ,φ)<br>
+      <span class="dim">n = 1,2,3,…　主量子数，决定能量与尺度</span><br>
+      <span class="dim">l = 0,1,…,n−1　角量子数，决定角动量与瓣形</span><br>
+      <span class="dim">m = −l,…,l　磁量子数，决定取向</span><br>
+      径向节点 = n − l − 1　·　角节点 = l　·　<span class="num">E<sub>n</sub> = −13.6 eV / n²</span>
+    </div>
+    <p>本站只处理 n ≤ 3 的解析解，因此覆盖 1s、2s、2p、3s、3p、3d——刚好是化学里最先遇到的六个壳层。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">CONVENTIONS</span>本站的三个约定</h2>
+    <div class="grid">
+      <article class="card" style="--accent:#6fe3ff">
+        <h3>长度单位 a₀ = 1</h3>
+        <p>所有径向图的横轴都是 r/a₀。玻尔半径 a₀ = 52.9 pm；1s 的峰值就在 r = a₀。</p>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <h3>颜色跟着 (n,l) 走</h3>
+        <p>n 决定主色相（1 青 / 2 金 / 3 紫），l 微调。同一个 (n,l) 在 3D 与径向图里颜色一致。</p>
+      </article>
+      <article class="card" style="--accent:#ffd27a">
+        <h3>数值可自检</h3>
+        <p>径向页自带 ?selftest=1：对 6 条曲线验证 ∫r²R²dr = 1，并核对节点数 = n−l−1。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">CONSTANTS</span>手边要记住的四个数</h2>
+    <dl class="kv">
+      <div><dt>玻尔半径 a₀</dt><dd>52.9 pm</dd></div>
+      <div><dt>基态能量 E₁</dt><dd>−13.6 eV</dd></div>
+      <div><dt>里德伯常数 R∞</dt><dd>1.097 × 10⁷ m⁻¹</dd></div>
+      <div><dt>hc</dt><dd>1240 eV·nm</dd></div>
+    </dl>
+    <p class="note">独立站点：本页与理论力学讲义互不依赖。所有图形在本地 <code>file://</code> 下可直接打开，无 CDN、无字体外链、无网络请求。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>量子力学 · 氢原子 — 交互讲义</div>
+    <div><a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+  </div>
+</footer>
+</body>
+</html>

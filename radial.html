@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>径向波函数与节点 · 量子力学 · 氢原子</title>
+<link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
+      </svg>
+      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="orbitals.html">电子云</a>
+      <a class="active" href="radial.html">径向波函数</a>
+      <a href="levels.html">能级与光谱</a>
+      <a href="theory.html">公式与术语</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-head hero" style="padding-bottom:6px">
+    <div class="eyebrow">RADIAL WAVEFUNCTION · R<sub>nl</sub>(r)</div>
+    <h1>径向波函数与<span class="accent">节点</span></h1>
+    <p class="lead">把 ψ 的径向部分单独画出来：每个 n 一个子图，内部是 l=0…n−1 的曲线。曲线穿过零点的位置就是径向节点，共有 n−l−1 个。颜色与电子云页面的 (n,l) 一致。</p>
+    <div class="chips">
+      <span>a₀ = 1</span>
+      <span>空心圆 = 径向节点</span>
+      <span>随机点击曲线选择 (n,l)</span>
+      <span>右侧为 E<sub>n</sub> 能级</span>
+    </div>
+  </section>
+
+  <section class="section" style="margin-top:22px">
+    <div class="field" style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;max-width:560px">
+      <div style="flex:1;min-width:140px">
+        <div class="row"><label for="sel-n">当前 n</label></div>
+        <select id="sel-n"><option value="1">n = 1</option><option value="2">n = 2</option><option value="3">n = 3</option></select>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <div class="row"><label for="sel-l">当前 l</label></div>
+        <select id="sel-l"></select>
+      </div>
+      <div>
+        <a class="btn ghost" id="toOrbitals" href="orbitals.html">在 3D 中查看 →</a>
+      </div>
+    </div>
+    <p class="hint" id="nowLine">当前 1s · E = −13.60 eV</p>
+  </section>
+
+  <section class="plot-grid" aria-label="径向波函数子图">
+    <div class="plot-card" data-n="1">
+      <h3>n = 1 <em>E = −13.60 eV</em></h3>
+      <div class="legend" data-legend="1"></div>
+      <div class="read" data-read="1">—</div>
+      <canvas data-radial="1" aria-label="n=1 径向波函数"></canvas>
+    </div>
+    <div class="plot-card" data-n="2">
+      <h3>n = 2 <em>E = −3.40 eV</em></h3>
+      <div class="legend" data-legend="2"></div>
+      <div class="read" data-read="2">—</div>
+      <canvas data-radial="2" aria-label="n=2 径向波函数"></canvas>
+    </div>
+    <div class="plot-card" data-n="3">
+      <h3>n = 3 <em>E = −1.51 eV</em></h3>
+      <div class="legend" data-legend="3"></div>
+      <div class="read" data-read="3">—</div>
+      <canvas data-radial="3" aria-label="n=3 径向波函数"></canvas>
+    </div>
+    <div class="plot-card energy-card">
+      <h3><span>能级 E<sub>n</sub></span> <em>eV</em></h3>
+      <div class="read">点击能级选择 n</div>
+      <canvas id="energyCanvas" aria-label="氢原子能级阶梯"></canvas>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">TABLE</span>六条曲线的数值核对</h2>
+    <p>同一套解析式既驱动上面的曲线，也驱动这张表。归一化积分用梯形法在 r ≤ 120 a₀ 上计算；节点半径由二分法求出。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>轨道</th><th>n</th><th>l</th><th>径向节点 n−l−1</th><th>节点半径 r/a₀</th><th>∫r²R²dr</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">READING</span>怎么读这张图</h2>
+    <div class="grid">
+      <article class="card" style="--accent:#6fe3ff">
+        <h3>横轴与纵轴</h3>
+        <p>横轴是 r/a₀；纵轴是 R<sub>nl</sub>(r)，不是概率密度。负值代表波函数相位翻转，概率密度要用 R²。</p>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <h3>节点与能量</h3>
+        <p>节点越多，径向动能越大，能量越高。n 相同而 l 不同的曲线节点数不同，但能量相同——这就是氢原子的 l 简并。</p>
+      </article>
+      <article class="card" style="--accent:#ffd27a">
+        <h3>为什么 3s 拖得最长</h3>
+        <p>n 越大，指数衰减越慢，电子云越向外扩。横轴范围按 |R| 衰减到峰值 1% 的外缘自动选取。</p>
+      </article>
+    </div>
+  </section>
+
+  <p class="note">本页带数值自检：在 URL 后加 <code>?selftest=1</code>，会验证 6 条曲线的归一化与节点数。</p>
+  <div id="selftestPanel" hidden></div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>量子力学 · 氢原子 — 径向波函数</div>
+    <div><a href="orbitals.html">电子云</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+  </div>
+</footer>
+
+<script src="assets/quantum.js"></script>
+<script>
+'use strict';
+(function () {
+  var QM = window.QM;
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var selN = $('sel-n');
+  var selL = $('sel-l');
+
+  function syncL() {
+    var n = parseInt(selN.value, 10);
+    var prev = parseInt(selL.value, 10);
+    selL.textContent = '';
+    for (var l = 0; l < n; l++) {
+      var op = document.createElement('option');
+      op.value = String(l);
+      op.textContent = 'l = ' + l + '（' + QM.L_LETTER[l] + '）';
+      selL.appendChild(op);
+    }
+    selL.value = String(isFinite(prev) ? clamp(prev, 0, n - 1) : 0);
+  }
+
+  function geom(n, w, h) {
+    var padL = 38, padR = 14, padT = 12, padB = 24;
+    var iw = Math.max(24, w - padL - padR);
+    var ih = Math.max(24, h - padT - padB);
+    var xmax = QM.radialXMax(n), ymax = 0, i, l, v;
+    for (l = 0; l < n; l++) {
+      for (i = 0; i <= 200; i++) {
+        v = Math.abs(QM.radial(n, l, xmax * i / 200));
+        if (v > ymax) ymax = v;
+      }
+    }
+    ymax = ymax > 0 ? ymax * 1.14 : 1;
+    return {
+      padL: padL, padR: padR, padT: padT, padB: padB,
+      iw: iw, ih: ih, xmax: xmax, ymax: ymax,
+      X: function (r) { return padL + r / xmax * iw; },
+      Y: function (v) { return padT + (ymax - v) / (2 * ymax) * ih; }
+    };
+  }
+
+  function drawCard(n) {
+    var card = document.querySelector('.plot-card[data-n="' + n + '"]');
+    if (!card) return;
+    var canvas = card.querySelector('canvas[data-radial]');
+    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
+    var geo = geom(n, w, h);
+    var cn = parseInt(selN.value, 10), cl = parseInt(selL.value, 10);
+    card.classList.toggle('sel', cn === n);
+
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(150,170,255,.16)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(geo.padL, geo.Y(0)); g.lineTo(geo.padL + geo.iw, geo.Y(0)); g.stroke();
+    g.strokeStyle = 'rgba(150,170,255,.10)';
+    g.beginPath(); g.moveTo(geo.padL, geo.padT); g.lineTo(geo.padL, geo.padT + geo.ih); g.stroke();
+
+    g.fillStyle = 'rgba(150,170,255,.62)'; g.font = '11px ui-monospace,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('R', 7, geo.padT + 5);
+    g.textAlign = 'right'; g.fillText('0', geo.padL - 8, geo.Y(0));
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText('0', geo.X(0), h - 8);
+    g.fillText(String(geo.xmax / 2), geo.X(geo.xmax / 2), h - 8);
+    g.fillText(geo.xmax + ' a\u2080', geo.X(geo.xmax), h - 8);
+
+    for (var l = 0; l < n; l++) {
+      var color = QM.orbColor(n, l, 0);
+      var on = (cn === n && cl === l);
+      g.strokeStyle = color;
+      g.lineWidth = on ? 2.8 : 1.5;
+      g.shadowColor = color;
+      g.shadowBlur = on ? 12 : 0;
+      g.beginPath();
+      var steps = 240;
+      for (var i = 0; i <= steps; i++) {
+        var r = geo.xmax * i / steps;
+        var x = geo.X(r), y = geo.Y(QM.radial(n, l, r));
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+      g.shadowBlur = 0;
+
+      var roots = QM.radialRoots(n, l, geo.xmax);
+      for (var k = 0; k < roots.length; k++) {
+        g.beginPath();
+        g.arc(geo.X(roots[k]), geo.Y(0), 3.2, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(5,6,15,1)'; g.fill();
+        g.strokeStyle = color; g.lineWidth = 1.4; g.stroke();
+      }
+    }
+  }
+
+  function drawEnergy() {
+    var canvas = $('energyCanvas');
+    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
+    var padL = 42, padR = 12, padT = 16, padB = 18;
+    var iw = Math.max(24, w - padL - padR), ih = Math.max(24, h - padT - padB);
+    var emin = -14.6, emax = 1.6;
+    function Y(E) { return padT + (emax - E) / (emax - emin) * ih; }
+    var cn = parseInt(selN.value, 10);
+
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(111,227,255,.055)';
+    g.fillRect(padL, padT, iw, Math.max(0, Y(0) - padT));
+    g.strokeStyle = 'rgba(150,170,255,.35)'; g.setLineDash([4, 4]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(padL + iw, Y(0)); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(150,170,255,.75)'; g.font = '11px ui-monospace,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillText('0 eV · 电离', padL + 2, Y(0) - 2);
+
+    for (var n = 1; n <= 3; n++) {
+      var E = QM.energy(n), y = Y(E), color = QM.orbColor(n, 0, 0);
+      var on = (n === cn);
+      g.strokeStyle = color; g.lineWidth = on ? 3 : 1.6;
+      g.shadowColor = color; g.shadowBlur = on ? 10 : 0;
+      g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + iw, y); g.stroke();
+      g.shadowBlur = 0;
+      g.fillStyle = color; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.font = (on ? '600 ' : '') + '11px ui-monospace,monospace';
+      g.fillText('n=' + n, 3, y);
+      g.textAlign = 'right';
+      g.fillText(QM.fmtE(E) + ' eV', padL + iw, y - 10);
+    }
+  }
+
+  function drawAll() {
+    var n = parseInt(selN.value, 10), l = parseInt(selL.value, 10);
+    for (var k = 1; k <= 3; k++) drawCard(k);
+    drawEnergy();
+    $('nowLine').textContent = '当前 ' + QM.orbName(n, l, 0) + ' · E = ' + QM.fmtE(QM.energy(n)) + ' eV · 径向节点 ' + (n - l - 1) + ' 个';
+    $('toOrbitals').setAttribute('href', 'orbitals.html?n=' + n + '&l=' + l);
+  }
+
+  function select(n, l) {
+    selN.value = String(n);
+    syncL();
+    selL.value = String(clamp(l, 0, n - 1));
+    drawAll();
+  }
+
+  /* legend */
+  for (var n = 1; n <= 3; n++) {
+    (function (nn) {
+      var box = document.querySelector('.legend[data-legend="' + nn + '"]');
+      for (var l = 0; l < nn; l++) {
+        var item = document.createElement('span');
+        var sw = document.createElement('i');
+        sw.style.background = QM.orbColor(nn, l, 0);
+        item.appendChild(sw);
+        item.appendChild(document.createTextNode('l=' + l + ' ' + QM.L_LETTER[l]));
+        box.appendChild(item);
+      }
+    })(n);
+  }
+
+  /* plots: hover + click */
+  for (var pi = 1; pi <= 3; pi++) {
+    (function (nn) {
+      var card = document.querySelector('.plot-card[data-n="' + nn + '"]');
+      var canvas = card.querySelector('canvas[data-radial]');
+      var read = card.querySelector('[data-read]');
+      function local(e) {
+        var r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+      }
+      canvas.addEventListener('pointermove', function (e) {
+        var p = local(e), geo = geom(nn, p.w, p.h);
+        var r = (p.x - geo.padL) / geo.iw * geo.xmax;
+        if (r < 0 || r > geo.xmax) { read.textContent = '\u2014'; return; }
+        var l = clamp(parseInt(selL.value, 10), 0, nn - 1);
+        read.textContent = 'r=' + r.toFixed(2) + ' a\u2080 · R=' + QM.radial(nn, l, r).toFixed(3);
+      });
+      canvas.addEventListener('pointerleave', function () { read.textContent = '\u2014'; });
+      canvas.addEventListener('click', function (e) {
+        var p = local(e), geo = geom(nn, p.w, p.h);
+        var r = clamp((p.x - geo.padL) / geo.iw * geo.xmax, 0, geo.xmax);
+        var best = 0, bestD = Infinity;
+        for (var l = 0; l < nn; l++) {
+          var d = Math.abs(geo.Y(QM.radial(nn, l, r)) - p.y);
+          if (d < bestD) { bestD = d; best = l; }
+        }
+        select(nn, best);
+      });
+    })(pi);
+  }
+
+  $('energyCanvas').addEventListener('click', function (e) {
+    var rect = this.getBoundingClientRect();
+    var padT = 16, padB = 18, ih = Math.max(24, rect.height - padT - padB);
+    var emin = -14.6, emax = 1.6;
+    var E = emax - (e.clientY - rect.top - padT) / ih * (emax - emin);
+    var best = 1, bestD = Infinity;
+    for (var n = 1; n <= 3; n++) {
+      var d = Math.abs(QM.energy(n) - E);
+      if (d < bestD) { bestD = d; best = n; }
+    }
+    select(best, 0);
+  });
+
+  selN.addEventListener('change', function () {
+    syncL();
+    drawAll();
+  });
+  selL.addEventListener('change', drawAll);
+  window.addEventListener('resize', drawAll);
+
+  /* table */
+  (function buildTable() {
+    var body = $('tableBody');
+    for (var n = 1; n <= 3; n++) {
+      for (var l = 0; l < n; l++) {
+        var N = 8000, rmax = 120, sum = 0, prev = 0;
+        for (var i = 1; i <= N; i++) {
+          var r = rmax * i / N, R = QM.radial(n, l, r), f = r * r * R * R;
+          sum += (i === 1 ? f : (prev + f) / 2) * (rmax / N);
+          prev = f;
+        }
+        var roots = QM.radialRoots(n, l, QM.radialXMax(n) > 30 ? 48 : 40);
+        var rootText = roots.length ? roots.map(function (x) { return x.toFixed(2); }).join(', ') : '—';
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td class="mono"><span class="swatch" style="background:' + QM.orbColor(n, l, 0) + '"></span>' + QM.orbName(n, l, 0) + '</td>' +
+          '<td class="mono">' + n + '</td>' +
+          '<td class="mono">' + l + '</td>' +
+          '<td class="mono">' + (n - l - 1) + '</td>' +
+          '<td class="mono">' + rootText + '</td>' +
+          '<td class="mono">' + sum.toFixed(5) + '</td>';
+        body.appendChild(tr);
+      }
+    }
+  })();
+
+  /* selftest */
+  (function selftest() {
+    if (!/[?&]selftest=1(?:&|$)/.test(location.search)) return;
+    var panel = $('selftestPanel');
+    var lines = [], fails = 0;
+    function chk(name, ok, detail) {
+      if (!ok) fails++;
+      lines.push((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail ? '  ' + detail : ''));
+    }
+    for (var n = 1; n <= 3; n++) {
+      for (var l = 0; l < n; l++) {
+        var N = 8000, rmax = 120, sum = 0, prev = 0;
+        for (var i = 1; i <= N; i++) {
+          var r = rmax * i / N, R = QM.radial(n, l, r), f = r * r * R * R;
+          sum += (i === 1 ? f : (prev + f) / 2) * (rmax / N);
+          prev = f;
+        }
+        chk('R_' + n + '_' + l + ' normalization', Math.abs(sum - 1) < 2e-3, 'integral=' + sum.toFixed(5));
+        var nodes = QM.radialRootCount(n, l, rmax, 20000);
+        chk('R_' + n + '_' + l + ' radial nodes', nodes === n - l - 1, 'nodes=' + nodes + ' expect=' + (n - l - 1));
+      }
+    }
+    chk('R_1_0(0)=2', Math.abs(QM.radial(1, 0, 0) - 2) < 1e-9, 'R(0)=' + QM.radial(1, 0, 0));
+    panel.textContent = lines.join('\n') + '\n-- ' + (fails === 0 ? 'ALL PASS' : fails + ' FAIL');
+    panel.hidden = false;
+  })();
+
+  /* init */
+  var qn = clamp(QM.queryInt('n', 1), 1, 3);
+  selN.value = String(qn);
+  syncL();
+  selL.value = String(clamp(QM.queryInt('l', 0), 0, qn - 1));
+  drawAll();
+})();
+</script>
+</body>
+</html>

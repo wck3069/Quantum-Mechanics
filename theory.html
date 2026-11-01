@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公式与术语 · 量子力学 · 氢原子</title>
+<link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
+      </svg>
+      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="orbitals.html">电子云</a>
+      <a href="radial.html">径向波函数</a>
+      <a href="levels.html">能级与光谱</a>
+      <a class="active" href="theory.html">公式与术语</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom:6px">
+    <div class="eyebrow">THEORY · SEPARATION OF VARIABLES</div>
+    <h1>公式与<span class="accent">术语</span></h1>
+    <p class="lead">页面上的每一条曲线都能回溯到同一个方程。这里只保留理解交互图所需的最小推导：为什么可以分离变量、R<sub>nl</sub> 长什么样、节点怎么数、能量为什么只依赖 n。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">01</span>为什么氢原子可以精确求解</h2>
+    <p>电子只受质子的库仑势 V(r) = −e²/(4πε₀r)。这是中心力场，势只依赖 r，因此哈密顿量在球坐标下可以分离变量：</p>
+    <div class="eq">
+      ψ<sub>nlm</sub>(r,θ,φ) = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ,φ)<br>
+      <span class="dim">径向：−(ħ²/2m) (d²u/dr²) + [V(r) + ħ²l(l+1)/(2mr²)] u = E u，u = rR</span><br>
+      <span class="dim">角向：球谐函数 Y<sub>lm</sub>，由 L² 与 L<sub>z</sub> 的本征值决定</span>
+    </div>
+    <p>径向方程里的 ħ²l(l+1)/(2mr²) 常被称为“离心势垒”。它把 l &gt; 0 的电子推离原点，所以 l 越大，靠近核的概率越小。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">02</span>径向函数 R<sub>nl</sub>（a₀ = 1）</h2>
+    <p>下面六条就是本站绘制的全部径向函数。它们已归一化：∫₀<sup>∞</sup> r²|R<sub>nl</sub>|² dr = 1（a₀ = 1 单位）。</p>
+    <div class="eq">
+      R<sub>10</sub> = 2 e<sup>−r</sup><br>
+      R<sub>20</sub> = (1 / 2√2) (2 − r) e<sup>−r/2</sup><br>
+      R<sub>21</sub> = (1 / 2√6) r e<sup>−r/2</sup><br>
+      R<sub>30</sub> = (2 / 81√3) (27 − 18r + 2r²) e<sup>−r/3</sup><br>
+      R<sub>31</sub> = (4 / 81√6) (6r − r²) e<sup>−r/3</sup><br>
+      R<sub>32</sub> = (4 / 81√30) r² e<sup>−r/3</sup>
+    </div>
+    <p>把 r 换成 r/a₀ 就回到有量纲的形式。1s 的峰值在 r = a₀；n 越大，指数衰减越慢，电子云越向外扩。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">03</span>角向部分与轨道形状</h2>
+    <p>球谐函数 Y<sub>lm</sub> 决定“瓣”的数目与取向。化学里常用的 p、d 轨道是把 m = ±1 的复函数线性组合成实函数之后的结果：</p>
+    <div class="eq">
+      s：Y<sub>00</sub> ∝ 1　<span class="dim">（球对称）</span><br>
+      p：p<sub>z</sub> ∝ cosθ　p<sub>x</sub> ∝ sinθ cosφ　p<sub>y</sub> ∝ sinθ sinφ<br>
+      d：d<sub>z²</sub> ∝ 3cos²θ − 1　d<sub>xz</sub>, d<sub>yz</sub>, d<sub>xy</sub>, d<sub>x²−y²</sub> ∝ sin²θ 的相应组合
+    </div>
+    <p>角节点的数量正好是 l：s 没有角节点，p 有一个节面，d 有两个。把角节点与径向节点加起来，总节点数 = n − 1。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">04</span>量子数、节点与简并</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>量</th><th>规则</th><th>物理含义</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">n</td><td class="mono">1, 2, 3, …</td><td>能量与整体尺度；E<sub>n</sub> = −13.6/n² eV</td></tr>
+          <tr><td class="mono">l</td><td class="mono">0 ≤ l ≤ n−1</td><td>角动量大小 √(l(l+1))ħ；轨道形状</td></tr>
+          <tr><td class="mono">m</td><td class="mono">−l ≤ m ≤ l</td><td>角动量 z 分量 mħ；空间取向</td></tr>
+          <tr><td class="mono">径向节点</td><td class="mono">n − l − 1</td><td>R<sub>nl</sub>(r) 在 (0,∞) 内的零点数</td></tr>
+          <tr><td class="mono">角节点</td><td class="mono">l</td><td>Y<sub>lm</sub> 的节面数</td></tr>
+          <tr><td class="mono">简并度</td><td class="mono">n²（含自旋 2n²）</td><td>同一 n 下所有 l、m 能量相同</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>氢原子的特殊性在于：能量只依赖 n，不依赖 l。所以 2s 与 2p 简并，3s、3p、3d 也简并。多电子原子里电子间排斥会打破这种简并，能级按 l 分层——这就是周期表结构的来源之一。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">05</span>归一化与期望值</h2>
+    <div class="eq">
+      ∫ |ψ<sub>nlm</sub>|² dV = ∫₀<sup>∞</sup> r²|R<sub>nl</sub>|² dr · ∫ |Y<sub>lm</sub>|² dΩ = 1<br>
+      ⟨r⟩ = (a₀/2) [3n² − l(l+1)]<br>
+      ⟨r²⟩ = (a₀²/2) [5n² + 1 − 3l(l+1)]
+    </div>
+    <p>径向分布函数是 P(r) = r²|R<sub>nl</sub>(r)|²，不是 |R|²。画电子云时用的是三维概率密度 |ψ|²；画径向曲线时用的是 R<sub>nl</sub> 本身，所以曲线会有负值，而 P(r) 永远非负。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">06</span>术语表</h2>
+    <dl class="kv">
+      <div><dt>波函数 ψ</dt><dd>描述量子态的复函数；|ψ|² 是概率密度</dd></div>
+      <div><dt>概率密度</dt><dd>|ψ|²，单位体积内找到电子的概率</dd></div>
+      <div><dt>径向节点</dt><dd>R<sub>nl</sub>(r) = 0 的球面，共 n−l−1 个</dd></div>
+      <div><dt>角节点</dt><dd>Y<sub>lm</sub> = 0 的节面，共 l 个</dd></div>
+      <div><dt>简并</dt><dd>不同量子态具有相同能量；氢原子中同一 n 的 n² 个态简并</dd></div>
+      <div><dt>玻尔半径 a₀</dt><dd>52.9 pm，氢原子基态的特征长度</dd></div>
+      <div><dt>里德伯常数 R∞</dt><dd>1.097 × 10⁷ m⁻¹，决定谱线波长</dd></div>
+      <div><dt>等值面</dt><dd>|ψ|² 取同一数值的三维曲面，用来可视化电子云</dd></div>
+      <div><dt>跃迁</dt><dd>电子在两个能级间跳变，吸收或发射能量等于能级差的光子</dd></div>
+      <div><dt>系限</dt><dd>谱系中 n₂ → ∞ 的极限波长，谱线向它收敛</dd></div>
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">NEXT</span>回到交互</h2>
+    <div class="grid">
+      <article class="card" style="--accent:#6fe3ff">
+        <h3>看形状</h3>
+        <p>在电子云页面调 n、l、m，验证“角节点 = l、径向节点 = n−l−1”。</p>
+        <div class="actions"><a class="btn" href="orbitals.html">打开电子云</a></div>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <h3>看曲线</h3>
+        <p>在径向页面点击曲线，读出节点半径，对照上面的解析式。</p>
+        <div class="actions"><a class="btn" href="radial.html">打开径向图</a></div>
+      </article>
+      <article class="card" style="--accent:#ffd27a">
+        <h3>看谱线</h3>
+        <p>在能级页面切换谱系，对照 Balmer 系的四条可见线。</p>
+        <div class="actions"><a class="btn" href="levels.html">打开能级图</a></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>量子力学 · 氢原子 — 公式与术语</div>
+    <div><a href="index.html">首页</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a></div>
+  </div>
+</footer>
+</body>
+</html>

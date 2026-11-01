@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能级与光谱 · 量子力学 · 氢原子</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  .levels-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:18px}
+  @media(max-width:900px){.levels-grid{grid-template-columns:1fr}}
+  .levels-grid .plot-card{min-height:520px}
+  .series-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .series-btns button{font-size:11.5px;padding:6px 11px}
+  .series-btns button[aria-pressed="false"]{opacity:.45}
+  .spectrum-card canvas{width:100%;height:120px;min-height:120px;flex:none}
+  .swatchline{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
+      </svg>
+      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="orbitals.html">电子云</a>
+      <a href="radial.html">径向波函数</a>
+      <a class="active" href="levels.html">能级与光谱</a>
+      <a href="theory.html">公式与术语</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-head hero" style="padding-bottom:6px">
+    <div class="eyebrow">ENERGY LEVELS · SPECTRAL SERIES</div>
+    <h1>能级与<span class="accent">光谱</span></h1>
+    <p class="lead">氢原子的束缚态能量只由 n 决定：E<sub>n</sub> = −13.6/n² eV。电子从一个能级跳到另一个能级，放出或吸收的光子能量正好等于能级差，于是有了 Lyman、Balmer、Paschen 这些谱系。</p>
+    <div class="chips">
+      <span>E<sub>n</sub> = −13.6/n² eV</span>
+      <span>Lyman · UV</span>
+      <span>Balmer · 可见光</span>
+      <span>Paschen · IR</span>
+    </div>
+  </section>
+
+  <section class="levels-grid" aria-label="能级图">
+    <div class="plot-card">
+      <h3><span>能级阶梯与跃迁</span> <em>n ≤ 6</em></h3>
+      <div class="read">竖线 = 跃迁；颜色对应谱系</div>
+      <canvas id="ladderCanvas" aria-label="氢原子能级与跃迁"></canvas>
+    </div>
+    <article class="card" style="--accent:#ffd27a">
+      <h3>光谱系怎么来的</h3>
+      <p>把电子从高能级 n₂ 拉回低能级 n₁，光子能量 hν = E<sub>n₂</sub> − E<sub>n₁</sub>。固定 n₁，让 n₂ 取 n₁+1、n₁+2…，就得到一组谱线。</p>
+      <div class="series-btns" id="seriesBtns" role="group" aria-label="谱系显隐">
+        <button type="button" data-series="1" aria-pressed="true"><span class="swatchline" style="background:#6fe3ff"></span>Lyman (n₁=1)</button>
+        <button type="button" data-series="2" aria-pressed="true"><span class="swatchline" style="background:#ffd27a"></span>Balmer (n₁=2)</button>
+        <button type="button" data-series="3" aria-pressed="true"><span class="swatchline" style="background:#7ff0cf"></span>Paschen (n₁=3)</button>
+      </div>
+      <div class="eq" style="font-size:12px">
+        1/λ = R<sub>∞</sub> (1/n₁² − 1/n₂²)<br>
+        <span class="dim">R∞ = 1.097 × 10⁷ m⁻¹</span><br>
+        <span class="dim">E = hc/λ，hc = 1240 eV·nm</span>
+      </div>
+      <p style="margin-top:0">n₁ = 1 的 Lyman 系落在紫外；n₁ = 2 的 Balmer 系前四条在可见光，是中学课本里的那组红线/蓝线；n₁ = 3 的 Paschen 系在红外。</p>
+    </article>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">VISIBLE</span>Balmer 系的可见光谱线</h2>
+    <p>下面把 380–750 nm 的可见区展开，标出 Balmer 系前四条线的位置。颜色只是按波长做的近似显示，不是真实光谱强度。</p>
+    <div class="plot-card spectrum-card" style="margin-top:14px;min-height:190px">
+      <h3><span>可见光谱</span> <em>380–750 nm</em></h3>
+      <canvas id="spectrumCanvas" aria-label="Balmer 系可见光谱线"></canvas>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">SERIES</span>三条谱系的跃迁表</h2>
+    <p>波长由里德伯公式直接计算，未做约化质量修正；与实验值的差异在 0.1 nm 量级。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>谱系</th><th>n₁</th><th>n₂</th><th>波长 λ (nm)</th><th>光子能量 (eV)</th><th>波段</th></tr></thead>
+        <tbody id="seriesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">NOTES</span>三个容易混淆的点</h2>
+    <div class="grid">
+      <article class="card" style="--accent:#6fe3ff">
+        <h3>能级只依赖 n</h3>
+        <p>2s 与 2p 在氢原子里严格简并（忽略精细结构）。所以 Balmer 系的谱线不按 l 分裂。</p>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <h3>谱线是差值</h3>
+        <p>能级间隔随 n 增大而变小，高 n₂ 的谱线会挤在一起，向系限（n₂→∞）收敛。</p>
+      </article>
+      <article class="card" style="--accent:#7ff0cf">
+        <h3>吸收与发射</h3>
+        <p>同一组波长既能被吸收（从低到高），也能被发射（从高到低）。太阳光谱里的氢吸收线就是这么来的。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>量子力学 · 氢原子 — 能级与光谱</div>
+    <div><a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="theory.html">公式与术语</a></div>
+  </div>
+</footer>
+
+<script src="assets/quantum.js"></script>
+<script>
+'use strict';
+(function () {
+  var QM = window.QM;
+  var RY = 1.09677583e7;             // m^-1
+  var HC = 1240;                     // eV·nm
+  var SERIES = [
+    { id: 1, name: 'Lyman', color: '#6fe3ff', n1: 1 },
+    { id: 2, name: 'Balmer', color: '#ffd27a', n1: 2 },
+    { id: 3, name: 'Paschen', color: '#7ff0cf', n1: 3 }
+  ];
+  var NMAX = 6;
+  var show = {1: true, 2: true, 3: true};
+  var $ = function (id) { return document.getElementById(id); };
+
+  function lambdaNm(n1, n2) {
+    return 1e9 / (RY * (1 / (n1 * n1) - 1 / (n2 * n2)));
+  }
+
+  /* 波长 → 近似 RGB（380–750nm），用于光谱条 */
+  function wavelengthRGB(nm) {
+    var r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else if (nm <= 780) { r = 1; }
+    var f = 1;
+    if (nm > 700) f = 0.3 + 0.7 * (780 - nm) / 80;
+    else if (nm < 420) f = 0.3 + 0.7 * (nm - 380) / 40;
+    function q(v) { return Math.round(255 * Math.pow(Math.max(0, v) * f, 0.8)); }
+    return 'rgb(' + q(r) + ',' + q(g) + ',' + q(b) + ')';
+  }
+
+  function drawLadder() {
+    var canvas = $('ladderCanvas');
+    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
+    var padL = 52, padR = 78, padT = 22, padB = 26;
+    var iw = Math.max(30, w - padL - padR), ih = Math.max(30, h - padT - padB);
+    var emin = -14.2, emax = 0.8;
+    function Y(E) { return padT + (emax - E) / (emax - emin) * ih; }
+
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(111,227,255,.045)';
+    g.fillRect(padL, padT, iw, Y(0) - padT);
+    g.strokeStyle = 'rgba(150,170,255,.38)'; g.setLineDash([5, 5]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(padL + iw, Y(0)); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(160,180,235,.85)'; g.font = '11px ui-monospace,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillText('0 eV · 电离极限', padL + 4, Y(0) - 3);
+
+    /* 能级 */
+    for (var n = 1; n <= NMAX; n++) {
+      var y = Y(QM.energy(n));
+      g.strokeStyle = 'rgba(200,214,255,.30)'; g.lineWidth = 1;
+      if (n === 1) { g.strokeStyle = 'rgba(255,210,122,.55)'; g.lineWidth = 1.6; }
+      g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + iw, y); g.stroke();
+      g.fillStyle = n === 1 ? '#ffd27a' : 'rgba(190,205,245,.75)';
+      g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.font = '11px ui-monospace,monospace';
+      g.fillText('n=' + n, padL - 8, y);
+      if (n <= 4) {
+        g.textAlign = 'left'; g.fillStyle = 'rgba(140,155,200,.75)';
+        g.fillText(QM.fmtE(QM.energy(n)) + ' eV', padL + iw + 6, y);
+      }
+    }
+
+    /* 跃迁：每条谱系一个横向偏移，避免重叠 */
+    SERIES.forEach(function (s, si) {
+      if (!show[s.id]) return;
+      var x0 = padL + iw * (0.14 + si * 0.30);
+      for (var n2 = s.n1 + 1; n2 <= NMAX; n2++) {
+        var yTop = Y(QM.energy(n2)), yBot = Y(QM.energy(s.n1));
+        var x = x0 + (n2 - s.n1 - 1) * 13;
+        g.strokeStyle = s.color;
+        g.globalAlpha = 0.9;
+        g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(x, yTop); g.lineTo(x, yBot); g.stroke();
+        g.globalAlpha = 0.9;
+        g.beginPath();
+        g.moveTo(x, yBot); g.lineTo(x - 3.5, yBot - 6); g.lineTo(x + 3.5, yBot - 6);
+        g.closePath(); g.fillStyle = s.color; g.fill();
+        g.globalAlpha = 1;
+      }
+      g.fillStyle = s.color; g.font = '11px ui-monospace,monospace';
+      g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillText(s.name, x0 + 20, padT - 16);
+    });
+
+    g.fillStyle = 'rgba(140,155,200,.6)'; g.font = '11px ui-monospace,monospace';
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillText('E (eV)', w - 8, h - 6);
+    g.textAlign = 'left';
+    g.fillText('向下跃迁 = 发射光子', padL, h - 6);
+  }
+
+  function drawSpectrum() {
+    var canvas = $('spectrumCanvas');
+    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
+    var padL = 34, padR = 18, padT = 16, padB = 24;
+    var iw = Math.max(40, w - padL - padR), ih = Math.max(30, h - padT - padB);
+    var lo = 380, hi = 750;
+    function X(nm) { return padL + (nm - lo) / (hi - lo) * iw; }
+
+    g.clearRect(0, 0, w, h);
+    for (var px = 0; px < iw; px++) {
+      var nm = lo + (px / iw) * (hi - lo);
+      g.fillStyle = wavelengthRGB(nm);
+      g.globalAlpha = 0.55;
+      g.fillRect(padL + px, padT, 1, ih);
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(0,0,0,.35)';
+    g.strokeRect(padL, padT, iw, ih);
+
+    var labels = [];
+    for (var n2 = 3; n2 <= 6; n2++) {
+      var nm2 = lambdaNm(2, n2);
+      if (nm2 < lo || nm2 > hi) continue;
+      var x = X(nm2);
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(x, padT - 4); g.lineTo(x, padT + ih + 4); g.stroke();
+      labels.push({ x: x, text: nm2.toFixed(1) + ' nm', n2: n2 });
+    }
+    g.fillStyle = 'rgba(210,220,250,.85)'; g.font = '11px ui-monospace,monospace';
+    g.textAlign = 'center';
+    labels.forEach(function (L) {
+      g.fillText('H' + L.n2 + '→2', L.x, padT - 5);
+      g.fillText(L.text, L.x, padT + ih + 16);
+    });
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(150,165,210,.8)';
+    g.fillText('380 nm', padL, h - 3);
+    g.textAlign = 'right';
+    g.fillText('750 nm', padL + iw, h - 3);
+  }
+
+  function buildTable() {
+    var body = $('seriesBody');
+    body.textContent = '';
+    SERIES.forEach(function (s) {
+      for (var n2 = s.n1 + 1; n2 <= NMAX; n2++) {
+        var lam = lambdaNm(s.n1, n2);
+        var band = lam < 380 ? '紫外' : (lam <= 750 ? '可见' : '红外');
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><span class="swatch" style="background:' + s.color + '"></span>' + s.name + '</td>' +
+          '<td class="mono">' + s.n1 + '</td>' +
+          '<td class="mono">' + n2 + '</td>' +
+          '<td class="mono">' + lam.toFixed(2) + '</td>' +
+          '<td class="mono">' + (HC / lam).toFixed(3) + '</td>' +
+          '<td>' + band + '</td>';
+        body.appendChild(tr);
+      }
+    });
+  }
+
+  document.querySelectorAll('#seriesBtns button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = parseInt(btn.getAttribute('data-series'), 10);
+      show[id] = !show[id];
+      btn.setAttribute('aria-pressed', show[id] ? 'true' : 'false');
+      drawLadder();
+    });
+  });
+  window.addEventListener('resize', function () {
+    drawLadder();
+    drawSpectrum();
+  });
+
+  buildTable();
+  drawLadder();
+  drawSpectrum();
+})();
+</script>
+</body>
+</html>
