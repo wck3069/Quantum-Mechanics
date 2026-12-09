@@ -3,162 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>量子力学 · 氢原子 · 交互讲义</title>
-<meta name="description" content="氢原子的交互式量子力学讲义：电子云、径向波函数、能级与光谱。零外部依赖，可离线打开。">
-<meta property="og:title" content="量子力学 · 氢原子 · 交互讲义">
-<meta property="og:description" content="氢原子的交互式量子力学讲义：电子云、径向波函数、能级与光谱。零外部依赖，可离线打开。">
-<link rel="stylesheet" href="assets/base.css">
+<title>量子力学 · 从粒子到原子核 — 交互讲义</title>
+<meta name="description" content="山东大学 2026 秋季学期量子力学交互讲义：从光子、电子到质子、中子与夸克，8 章、24 讲、435 页课件，配电子云、隧穿、谐振子与自旋实验。">
+<meta property="og:title" content="量子力学 · 从波函数到自旋">
+<meta property="og:description" content="8 章、24 讲、435 页课件的量子力学交互讲义：粒子图导航、完整课件、可操作物理实验。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/qm.css?v=20261211">
 </head>
-<body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="index.html" aria-label="量子力学 · 氢原子 首页">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
-      </svg>
-      <span>
-        <span class="t">量子力学 · 氢原子</span><br>
-        <span class="s">HYDROGEN ATOM</span>
-      </span>
-    </a>
-    <nav class="site-nav" aria-label="主导航">
-      <a class="active" href="index.html">首页</a>
-      <a href="chapter1.html">第1章·诞生</a>
-      <a href="chapter2.html">第2章·波函数</a>
-      <a href="orbitals.html">电子云</a>
-      <a href="radial.html">径向波函数</a>
-      <a href="levels.html">能级与光谱</a>
-      <a href="theory.html">公式与术语</a>
-    </nav>
+<body class="home-page">
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="index.html" aria-label="量子力学粒子图首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <defs><radialGradient id="qg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff7e0"/><stop offset="60%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#ffb45e"/></radialGradient></defs>
+      <circle cx="17" cy="17" r="5.4" fill="url(#qg)"/>
+      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(255,159,196,.35)" stroke-width="1" transform="rotate(120 17 17)"/>
+    </svg>
+    <span>
+      <span class="brand-title">量子力学 · 交互讲义</span><br>
+      <span class="brand-sub">QUANTUM MECHANICS · 2026</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <div class="top-search" role="search">
+      <input id="catSearch" type="search" autocomplete="off" placeholder="搜索章节 / 标签…" aria-label="搜索章节">
+    </div>
+    <a href="lectures/index.html">讲义库</a>
+    <a href="orbitals.html">电子云</a>
+    <a href="levels.html">能级光谱</a>
+    <a href="theory.html">公式表</a>
+    <a class="hot" href="chapters/08-spin/index.html">自旋</a>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">QUANTUM MECHANICS · INTERACTIVE COURSEWARE</div>
-    <h1>量子力学<br><span class="accent">课堂交互讲义与氢原子精确解</span></h1>
-    <p class="lead">从黑体辐射、光电效应、物质波到波函数统计解释与薛定谔方程，再进入氢原子三维电子云与能级光谱：边读完整课件推导，边亲手调节物理参数做实验。</p>
-    <div class="meta-line">
-      <b>2026秋季学期 · 授课：王健</b>
-      <span class="meta-sep">·</span>
-      <span>第1–2章完整课件（P1–P132）</span>
-      <span class="meta-sep">·</span>
-      <span>10 个交互物理实验</span>
-      <span class="meta-sep">·</span>
-      <span>零外部依赖</span>
+<div class="home-shell">
+  <div class="starmap" aria-hidden="true"><canvas id="orbitCanvas"></canvas></div>
+
+  <section class="home-hero">
+    <div class="eyebrow">PARTICLES · ATOMS · QUARKS · SDU 2026</div>
+    <h1>量子力学<span class="title-sub">从粒子到原子核</span></h1>
+    <p class="sub">王健老师 2026 秋季学期课堂讲义。从光子与电子出发，穿过原子轨道、原子核与夸克，八章主线、二十四讲课件，配电子云、隧穿、谐振子与自旋测量等可操作实验。</p>
+    <div class="stat-chips">
+      <span>8 章</span><span>24 讲</span><span>435 页课件</span><span>16 个交互实验</span><span>e⁻ · γ · p · n · q · g</span>
+    </div>
+    <div class="hint">点击轨道上的量子态进入章节 · 粒子谱可检索</div>
+  </section>
+
+  <aside class="catalog" id="catalog" aria-label="章节目录" style="--cacc:#7fe0ff">
+    <div class="cat-header">
+      <h2>粒子谱 PARTICLE INDEX</h2>
+      <span class="cat-count" id="catalogCount">8 / 8</span>
+    </div>
+    <div class="cat-list" id="catalogList"></div>
+    <div class="cat-empty" id="catalogEmpty">没有匹配的章节</div>
+    <div class="detail" id="detailView"></div>
+    <div class="cat-foot"><span>2026 秋 · 授课 王健</span><a href="lectures/index.html">全部课件 →</a></div>
+  </aside>
+</div>
+
+<main class="home-below">
+  <section class="section qm-reveal">
+    <h2><span class="num">EIGHT CHAPTERS · ONE THREAD</span>八章主线</h2>
+    <p>从黑体辐射的紫外灾难出发，经过波函数、一维定态、算符与表象、中心力场、近似方法，最后落在电子自旋与角动量耦合。每章都配有课件原文入口与可亲手调节的物理实验。</p>
+    <div class="grid">
+      <article class="card" style="--accent:#ffd27a">
+        <div class="k">CHAPTER 01 · P1–P77</div>
+        <h3>量子力学的诞生</h3>
+        <p>经典物理的错觉、黑体辐射与普朗克能量子、光电效应、康普顿散射、玻尔模型与德布罗意物质波。</p>
+        <div class="actions"><a class="btn" href="chapters/01-birth/index.html">进入第 1 章</a><a class="btn ghost" href="chapters/01-birth/index.html#lab-blackbody">黑体辐射实验</a></div>
+      </article>
+      <article class="card" style="--accent:#7fe0ff">
+        <div class="k">CHAPTER 02 · P78–P132</div>
+        <h3>波函数与薛定谔方程</h3>
+        <p>单电子双缝、玻恩统计解释、海森堡路径探测、态叠加与 Hilbert 空间、薛定谔方程的建立。</p>
+        <div class="actions"><a class="btn" href="chapters/02-wavefunction/index.html">进入第 2 章</a><a class="btn ghost" href="chapters/02-wavefunction/index.html#lab-doubleslit">双缝实验</a></div>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <div class="k">CHAPTER 03 · 一维定态</div>
+        <h3>势阱、势垒与谐振子</h3>
+        <p>无限深方势阱、有限深势阱、势垒贯穿、δ 势与线性谐振子：束缚态能级与隧道效应的完整图像。</p>
+        <div class="actions"><a class="btn" href="chapters/03-1d/index.html">进入第 3 章</a><a class="btn ghost" href="modules/tunneling/index.html">势垒隧穿</a></div>
+      </article>
+      <article class="card" style="--accent:#ff9fc4">
+        <div class="k">CHAPTER 04 · 力学量</div>
+        <h3>算符、对易与不确定度</h3>
+        <p>厄米算符、本征值与本征态、对易关系、共同本征函数、不确定度关系与守恒量。</p>
+        <div class="actions"><a class="btn" href="chapters/04-operators/index.html">进入第 4 章</a><a class="btn ghost" href="chapters/04-operators/index.html#concepts">核心公式</a></div>
+      </article>
+      <article class="card" style="--accent:#7ff0cf">
+        <div class="k">CHAPTER 05 · 中心力场</div>
+        <h3>三维定态与氢原子</h3>
+        <p>角动量算符、球谐函数、径向方程、氢原子波函数、径向概率、电流分布与磁矩、电磁场中的粒子。</p>
+        <div class="actions"><a class="btn" href="chapters/05-central/index.html">进入第 5 章</a><a class="btn ghost" href="orbitals.html">3D 电子云</a></div>
+      </article>
+      <article class="card" style="--accent:#9fd8ff">
+        <div class="k">CHAPTER 06 · 表象理论</div>
+        <h3>狄拉克符号与表象变换</h3>
+        <p>力学量完全集、基矢展开、矩阵表示、表象变换与绘景：同一量子态的多种等价写法。</p>
+        <div class="actions"><a class="btn" href="chapters/06-representation/index.html">进入第 6 章</a><a class="btn ghost" href="theory.html#dirac">符号速查</a></div>
+      </article>
+      <article class="card" style="--accent:#ffb56b">
+        <div class="k">CHAPTER 07 · 近似方法</div>
+        <h3>定态微扰与简并分裂</h3>
+        <p>非简并微扰、简并微扰、一级与二级修正、能级排斥与对称性破缺，附可调耦合的两能级实验。</p>
+        <div class="actions"><a class="btn" href="chapters/07-perturbation/index.html">进入第 7 章</a><a class="btn ghost" href="modules/perturbation/index.html">能级排斥实验</a></div>
+      </article>
+      <article class="card" style="--accent:#e6c98c">
+        <div class="k">CHAPTER 08 · 自旋</div>
+        <h3>电子自旋与角动量耦合</h3>
+        <p>斯特恩–盖拉赫实验、泡利矩阵、自旋磁矩、两个角动量的耦合与 Clebsch–Gordan 系数。</p>
+        <div class="actions"><a class="btn" href="chapters/08-spin/index.html">进入第 8 章</a><a class="btn ghost" href="modules/spin/index.html">自旋测量实验</a></div>
+      </article>
     </div>
   </section>
 
-  <section class="section" style="margin-top:26px" aria-label="课堂交互讲义">
-    <h2><span class="num">COURSE LECTURES · P1–P132</span>课堂交互讲义（第1–2章）</h2>
-    <p>完整收录课件原文、公式推导与课堂思考题，并将核心物理图像转化为可实时交互的仿真实验。</p>
+  <section class="section qm-reveal">
+    <h2><span class="num">INTERACTIVE LABS · PICK ONE</span>代表性交互实验</h2>
+    <p>每个实验都是单文件、零外部依赖：调参、读曲线、对答案，全部在浏览器里完成。</p>
+    <div class="grid">
+      <article class="card" style="--accent:#7fe0ff">
+        <div class="k">LAB · WAVE PACKET</div>
+        <h3>高斯波包扩散</h3>
+        <p>改变初始宽度与平均动量，观察自由波包如何展宽，以及 Δx·Δp 下界如何保持。</p>
+        <div class="actions"><a class="btn" href="modules/wavepacket/index.html">打开实验</a></div>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <div class="k">LAB · TUNNELING</div>
+        <h3>方势垒贯穿</h3>
+        <p>扫过 E/V₀ 与势垒宽度，读取透射系数 T，观察指数抑制与共振透射。</p>
+        <div class="actions"><a class="btn" href="modules/tunneling/index.html">打开实验</a></div>
+      </article>
+      <article class="card" style="--accent:#ffd27a">
+        <div class="k">LAB · HARMONIC</div>
+        <h3>谐振子与相干态</h3>
+        <p>并排查看 ψₙ 与 |ψₙ|²，再让相干态在抛物势中来回振荡。</p>
+        <div class="actions"><a class="btn" href="modules/harmonic/index.html">打开实验</a></div>
+      </article>
+      <article class="card" style="--accent:#7ff0cf">
+        <div class="k">LAB · SPIN</div>
+        <h3>斯特恩–盖拉赫序列</h3>
+        <p>制备 |+z⟩，沿任意方向测量，观察概率随角度分裂与再次测量的坍缩。</p>
+        <div class="actions"><a class="btn" href="modules/spin/index.html">打开实验</a></div>
+      </article>
+      <article class="card" style="--accent:#ff9fc4">
+        <div class="k">LAB · 3D ORBITALS</div>
+        <h3>氢原子电子云</h3>
+        <p>切换 n、l、m，查看 |ψ|² 的等值面与节面，叠加多条轨道比较形状。</p>
+        <div class="actions"><a class="btn" href="orbitals.html">打开 3D</a></div>
+      </article>
+      <article class="card" style="--accent:#ffb56b">
+        <div class="k">LAB · PERTURBATION</div>
+        <h3>两能级能级排斥</h3>
+        <p>调节失谐与耦合，观察本征值如何避开交叉，以及本征态如何混合。</p>
+        <div class="actions"><a class="btn" href="modules/perturbation/index.html">打开实验</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section qm-reveal">
+    <h2><span class="num">LECTURE ARCHIVE · 24 DECKS</span>完整课件库</h2>
+    <p>2026-08-31 至 11-30 的全部课堂讲义，按章节归档，支持站内 PDF 阅读器直接翻阅。</p>
     <div class="chapter-nav-cards">
       <article class="clean-card">
         <div>
-          <div class="kicker">CHAPTER 01 · P1–P77</div>
-          <h3>第1章 量子力学的诞生</h3>
-          <p>经典物理学的成就与错觉、狭义相对论与以太危机、黑体辐射与紫外灾难、普朗克假设、光电效应与密立根实验、康普顿散射、玻尔氢原子理论及其局限、德布罗意物质波与群速度。</p>
+          <div class="kicker">PDF · 24 份课堂讲义 + 3 份阶段测试</div>
+          <h3>原始课件，公式不失真</h3>
+          <p>课件保留老师原版排版与全部推导细节；网页章节负责把主线、公式和交互实验串起来。</p>
         </div>
-        <div class="actions">
-          <a class="btn" href="chapter1.html">进入第1章讲义与实验</a>
-        </div>
+        <div class="actions"><a class="btn" href="lectures/index.html">进入讲义库</a></div>
       </article>
       <article class="clean-card">
         <div>
-          <div class="kicker">CHAPTER 02 · P78–P132</div>
-          <h3>第2章 波函数与波动方程</h3>
-          <p>电子单粒子双缝干涉与玻恩统计解释、海森堡路径探测思想实验、波函数公设与归一化、Hilbert 空间与态叠加原理、从哈密顿-雅克比方程类比推导薛定谔方程及其物理意义。</p>
+          <div class="kicker">SELF-CHECK · 14 条数值断言</div>
+          <h3>氢原子专题自检</h3>
+          <p>径向波函数归一化、节点数、能级与光谱波长均由脚本断言，可在页面里一键运行。</p>
         </div>
-        <div class="actions">
-          <a class="btn" href="chapter2.html">进入第2章讲义与实验</a>
+        <div class="actions"><a class="btn ghost" href="radial.html?selftest=1">运行自检</a></div>
+      </article>
+      <article class="clean-card">
+        <div>
+          <div class="kicker">REFERENCE · 公式与术语</div>
+          <h3>考前速查</h3>
+          <p>量子数规则、常用对易关系、氢原子径向函数、光谱系与术语表集中在一页。</p>
         </div>
+        <div class="actions"><a class="btn ghost" href="theory.html">打开速查表</a></div>
       </article>
     </div>
-  </section>
-
-  <section class="section" aria-label="氢原子专题入口">
-    <h2><span class="num">HYDROGEN ATOM · EXACT SOLUTION</span>氢原子专题实验（n ≤ 3）</h2>
-    <div class="grid">
-      <article class="card" style="--accent:#6fe3ff">
-        <div class="k">01 · ORBITALS</div>
-        <h3>电子云与轨道形状</h3>
-        <p>调 n、l、m 生成 |ψ|² 的透明等值面或点状图，可叠加多条轨道，观察节面、瓣数与径向节点。</p>
-        <div class="actions"><a class="btn" href="orbitals.html">进入 3D</a></div>
-      </article>
-      <article class="card" style="--accent:#b79bff">
-        <div class="k">02 · RADIAL</div>
-        <h3>径向波函数与节点</h3>
-        <p>按 (n,l) 分面画 R<sub>nl</sub>(r)：每个 n 一个子图，内部是 l=0…n−1 的曲线，节点用空心圆标出。</p>
-        <div class="actions"><a class="btn" href="radial.html">看 R<sub>nl</sub>(r)</a></div>
-      </article>
-      <article class="card" style="--accent:#ffd27a">
-        <div class="k">03 · LEVELS</div>
-        <h3>能级与光谱</h3>
-        <p>E<sub>n</sub> = −13.6/n² eV 的能级阶梯，以及 Lyman / Balmer / Paschen 系的跃迁波长与可见光谱线。</p>
-        <div class="actions"><a class="btn" href="levels.html">看能级</a></div>
-      </article>
-      <article class="card" style="--accent:#7ff0cf">
-        <div class="k">04 · THEORY</div>
-        <h3>公式与术语</h3>
-        <p>分离变量、径向方程、归一化、简并与节点计数：把页面上看到的图形回溯到解析式。</p>
-        <div class="actions"><a class="btn" href="theory.html">读推导</a></div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2><span class="num">START HERE</span>三个数字决定一个轨道</h2>
-    <p>氢原子的束缚态由三个整数标记。它们不是“电子的坐标”，而是波函数的形状与能量标签。</p>
-    <div class="eq">
-      ψ<sub>nlm</sub>(r,θ,φ) = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ,φ)<br>
-      <span class="dim">n = 1,2,3,…　主量子数，决定能量与尺度</span><br>
-      <span class="dim">l = 0,1,…,n−1　角量子数，决定角动量与瓣形</span><br>
-      <span class="dim">m = −l,…,l　磁量子数，决定取向</span><br>
-      径向节点 = n − l − 1　·　角节点 = l　·　<span class="num">E<sub>n</sub> = −13.6 eV / n²</span>
-    </div>
-    <p>氢原子专题处理 n ≤ 3 的解析解，覆盖 1s、2s、2p、3s、3p、3d 六个壳层。</p>
-  </section>
-
-  <section class="section">
-    <h2><span class="num">CONVENTIONS</span>本站的三个约定</h2>
-    <div class="grid">
-      <article class="card" style="--accent:#6fe3ff">
-        <h3>长度单位 a₀ = 1</h3>
-        <p>所有径向图的横轴都是 r/a₀。玻尔半径 a₀ = 52.9 pm；1s 的峰值就在 r = a₀。</p>
-      </article>
-      <article class="card" style="--accent:#b79bff">
-        <h3>颜色跟着 (n,l) 走</h3>
-        <p>n 决定主色相（1 青 / 2 金 / 3 紫），l 微调。同一个 (n,l) 在 3D 与径向图里颜色一致。</p>
-      </article>
-      <article class="card" style="--accent:#ffd27a">
-        <h3>数值可自检</h3>
-        <p>径向页自带 ?selftest=1：对 6 条曲线验证 ∫r²R²dr = 1，并核对节点数 = n−l−1。</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2><span class="num">CONSTANTS</span>手边要记住的常用常数</h2>
-    <dl class="kv">
-      <div><dt>普朗克常数 h</dt><dd>6.626 × 10⁻³⁴ J·s</dd></div>
-      <div><dt>约化普朗克常数 ħ</dt><dd>1.0545 × 10⁻³⁴ J·s</dd></div>
-      <div><dt>玻尔半径 a₀</dt><dd>0.53 × 10⁻⁸ cm (52.9 pm)</dd></div>
-      <div><dt>基态能量 E₁</dt><dd>−13.6 eV</dd></div>
-      <div><dt>里德伯常数 R_H</dt><dd>109677.581 cm⁻¹</dd></div>
-      <div><dt>光子换算 hc</dt><dd>1240 eV·nm</dd></div>
-    </dl>
-    <p class="note">独立站点：所有交互图形与讲义在本地 <code>file://</code> 下可直接打开，无 CDN、无字体外链、无网络请求。</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="inner">
-    <div>量子力学（1） · 课堂交互讲义与氢原子专题</div>
-    <div><a href="chapter1.html">第1章·诞生</a> · <a href="chapter2.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+    <span>量子力学 · 交互讲义 · 2026 秋季学期 · 授课 王健</span>
+    <span>静态站点 · 零外部依赖 · <a href="https://github.com/wck3069/Quantum-Mechanics">GitHub</a></span>
   </div>
 </footer>
+
+<script>
+window.QM_CHAPTERS = [
+  {num:"01", glyph:"γ", short:"诞生", title:"量子力学的诞生", href:"chapters/01-birth/index.html", color:"#ffd27a", lectures:4, pages:"P1–P77",
+   summary:"从经典物理的三大危机到普朗克能量子、光电效应、康普顿散射、玻尔模型与德布罗意物质波，旧量子论如何一步步逼出新的力学。",
+   tags:["黑体辐射","光电效应","康普顿散射","玻尔模型","物质波"],
+   modules:[{title:"黑体辐射",href:"chapters/01-birth/index.html#lab-blackbody"},{title:"光电效应",href:"chapters/01-birth/index.html#lab-photoelectric"},{title:"康普顿散射",href:"chapters/01-birth/index.html#lab-compton"}]},
+  {num:"02", glyph:"ψ", short:"波函数", title:"波函数与薛定谔方程", href:"chapters/02-wavefunction/index.html", color:"#7fe0ff", lectures:3, pages:"P78–P132",
+   summary:"单电子双缝与玻恩统计解释、海森堡路径探测、波函数公设与归一化、Hilbert 空间、态叠加原理，以及薛定谔方程如何被建立起来。",
+   tags:["双缝干涉","玻恩解释","态叠加","薛定谔方程","归一化"],
+   modules:[{title:"双缝与路径探测",href:"chapters/02-wavefunction/index.html#lab-doubleslit"},{title:"态叠加",href:"chapters/02-wavefunction/index.html#lab-superposition"},{title:"波包扩散",href:"modules/wavepacket/index.html"}]},
+  {num:"03", glyph:"E₁", short:"一维定态", title:"一维定态问题", href:"chapters/03-1d/index.html", color:"#b79bff", lectures:3, pages:"P133–P190",
+   summary:"无限深与有限深方势阱、势垒贯穿、δ 势与线性谐振子。束缚态能级、边界条件与隧道效应构成量子力学的第一组可解模型。",
+   tags:["无限深势阱","势垒贯穿","δ 势","谐振子","隧道效应"],
+   modules:[{title:"无限深势阱",href:"modules/well/index.html"},{title:"势垒隧穿",href:"modules/tunneling/index.html"},{title:"谐振子",href:"modules/harmonic/index.html"}]},
+  {num:"04", glyph:"[Â,B̂]", short:"力学量", title:"力学量与算符", href:"chapters/04-operators/index.html", color:"#ff9fc4", lectures:2, pages:"P191–P219",
+   summary:"厄米算符与本征值、算符的函数、对易关系、共同本征函数、不确定度关系与守恒量：量子力学如何把可观测物理量写成算符。",
+   tags:["厄米算符","对易关系","不确定度","共同本征态","守恒量"],
+   modules:[{title:"不确定度",href:"chapters/04-operators/index.html#uncertainty"},{title:"公式速查",href:"theory.html"}]},
+  {num:"05", glyph:"Yₗᵐ", short:"中心力场", title:"三维定态问题与中心力场", href:"chapters/05-central/index.html", color:"#7ff0cf", lectures:5, pages:"P220–P303",
+   summary:"角动量算符与球谐函数、径向波函数方程、氢原子精确解、径向位置概率、电流分布与磁矩，以及电磁场中带电粒子的薛定谔方程。",
+   tags:["角动量","球谐函数","氢原子","径向概率","磁矩"],
+   modules:[{title:"3D 电子云",href:"orbitals.html"},{title:"径向波函数",href:"radial.html"},{title:"能级与光谱",href:"levels.html"}]},
+  {num:"06", glyph:"|k⟩", short:"表象", title:"表象理论", href:"chapters/06-representation/index.html", color:"#9fd8ff", lectures:1, pages:"P191–P202",
+   summary:"力学量完全集、狄拉克符号、基矢展开、矩阵表示与表象变换：同一个态在坐标表象、动量表象与能量表象中的等价描述。",
+   tags:["狄拉克符号","力学量完全集","矩阵表示","表象变换"],
+   modules:[{title:"符号速查",href:"theory.html#dirac"},{title:"公式表",href:"theory.html"}]},
+  {num:"07", glyph:"ΔE", short:"近似", title:"定态问题的常用近似方法", href:"chapters/07-perturbation/index.html", color:"#ffb56b", lectures:2, pages:"P364–P435",
+   summary:"非简并微扰论、简并微扰论、一级与二级能量修正、波函数修正，以及对称性破缺如何解除简并。",
+   tags:["微扰论","简并","能级分裂","能级排斥"],
+   modules:[{title:"能级排斥",href:"modules/perturbation/index.html"},{title:"公式表",href:"theory.html"}]},
+  {num:"08", glyph:"↑↓", short:"自旋", title:"电子自旋与角动量耦合", href:"chapters/08-spin/index.html", color:"#e6c98c", lectures:4, pages:"P304–P363",
+   summary:"斯特恩–盖拉赫实验、自旋算符与泡利矩阵、内禀磁矩、自旋–轨道角动量耦合，以及 Clebsch–Gordan 系数。",
+   tags:["自旋","泡利矩阵","自旋磁矩","角动量耦合","CG 系数"],
+   modules:[{title:"自旋测量",href:"modules/spin/index.html"},{title:"能级光谱",href:"levels.html"}]}
+];
+</script>
+<script src="assets/qm-bg.js" defer></script>
+<script src="assets/qm.js" defer></script>
 </body>
 </html>

@@ -7,28 +7,31 @@
 <meta name="description" content="量子力学第2章交互讲义（P78–P132）：波函数的玻恩统计解释、单电子双缝与路径探测、Hilbert空间与态叠加原理、薛定谔方程推导。">
 <meta property="og:title" content="第2章 波函数与波动方程 · 量子力学交互讲义">
 <meta property="og:description" content="量子力学第2章交互讲义（P78–P132）：单电子双缝干涉、路径探测、态叠加原理与薛定谔方程实时交互实验与完整讲义。">
-<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
 </head>
 <body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="site-header">
   <div class="inner">
-    <a class="brand" href="index.html" aria-label="返回首页">
+    <a class="brand" href="../../index.html" aria-label="返回首页">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
       </svg>
-      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+      <span><span class="t">量子力学 · 交互讲义</span><br><span class="s">QUANTUM MECHANICS</span></span>
     </a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="index.html">首页</a>
-      <a href="chapter1.html">第1章·诞生</a>
-      <a class="active" href="chapter2.html">第2章·波函数</a>
-      <a href="orbitals.html">电子云</a>
-      <a href="radial.html">径向波函数</a>
-      <a href="levels.html">能级与光谱</a>
-      <a href="theory.html">公式与术语</a>
+      <a href="../../index.html">粒子图</a>
+      <a href="../01-birth/index.html">第1章</a>
+      <a class="active" href="../../index.html">第2章</a>
+      <a href="../03-1d/index.html">第3章</a>
+      <a href="../04-operators/index.html">第4章</a>
+      <a href="../05-central/index.html">第5章</a>
+      <a href="../06-representation/index.html">第6章</a>
+      <a href="../07-perturbation/index.html">第7章</a>
+      <a href="../08-spin/index.html">第8章</a>
     </nav>
   </div>
 </header>
@@ -46,6 +49,18 @@
       <span>§2.1–§2.3 三个交互实验 + 完整原文讲义</span>
     </div>
   </section>
+
+  <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#ffd27a;padding:0 0 8px">
+      <a href="../../index.html">✦ 粒子图</a>
+      <a href="../01-birth/index.html">01 诞生</a>
+      <a class="active" href="index.html">02 波函数</a>
+      <a href="../03-1d/index.html">03 一维定态</a>
+      <a href="../04-operators/index.html">04 力学量</a>
+      <a href="../05-central/index.html">05 中心力场</a>
+      <a href="../06-representation/index.html">06 表象</a>
+      <a href="../07-perturbation/index.html">07 近似</a>
+      <a href="../08-spin/index.html">08 自旋</a>
+    </nav>
 
   <!-- 交互实验 1：单电子双缝干涉与路径探测 -->
   <section class="section" id="lab-doubleslit">
@@ -198,7 +213,13 @@
   </section>
 
   <!-- 完整课件原文讲义 P78–P132 -->
-  <section class="section" id="lecture-notes-c2">
+    <section class="section" id="decks">
+    <h2><span class="num">LECTURE SLIDES · PDF</span>本章课件原文</h2>
+    <p>点击日期在站内阅读器中打开 PDF；公式与推导保持老师原版排版。</p>
+    <div class="deck-list"><a class="deck-row" href="../../lectures/pdfs/2026-09-14.pdf" data-pdfv-title="2026-09-14 · 波函数性质、态叠加与玻恩统计解释"><span class="deck-date">2026-09-14</span><span class="deck-title">波函数性质、态叠加与玻恩统计解释</span><span class="deck-pages">12 页</span></a><a class="deck-row" href="../../lectures/pdfs/2026-09-16.pdf" data-pdfv-title="2026-09-16 · 波动方程的意义与薛定谔方程的建立"><span class="deck-date">2026-09-16</span><span class="deck-title">波动方程的意义与薛定谔方程的建立</span><span class="deck-pages">16 页</span></a><a class="deck-row" href="../../lectures/pdfs/2026-09-21.pdf" data-pdfv-title="2026-09-21 · 多粒子体系的薛定谔方程"><span class="deck-date">2026-09-21</span><span class="deck-title">多粒子体系的薛定谔方程</span><span class="deck-pages">16 页</span></a></div>
+  </section>
+
+<section class="section" id="lecture-notes-c2">
     <h2><span class="num">COMPLETE LECTURE TRANSCRIPT · SLIDES P78–P132</span>第2章 完整课件讲义与推导</h2>
     <p>完整收录王健老师课件第 78–132 页全部原文、公式推导与概念辨析。支持分节筛选与关键词搜索。</p>
 
@@ -347,7 +368,7 @@
           <h3>氢原子电子云 |ψ<sub>nlm</sub>|²</h3>
           <p>将本章建立的薛定谔方程应用于库仑势 V(r) = −e²/(4πε₀r)，在三维空间观察玻恩概率密度与节面结构。</p>
         </div>
-        <div class="actions"><a class="btn" href="orbitals.html">进入 3D 电子云</a></div>
+        <div class="actions"><a class="btn" href="../../orbitals.html">进入 3D 电子云</a></div>
       </article>
       <article class="clean-card">
         <div>
@@ -356,8 +377,8 @@
           <p>查看球坐标分离变量后的径向方程、离心势垒、归一化积分验证与节点计数规则。</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="radial.html">径向波函数</a>
-          <a class="btn ghost" href="theory.html">分离变量公式</a>
+          <a class="btn ghost" href="../../radial.html">径向波函数</a>
+          <a class="btn ghost" href="../../theory.html">分离变量公式</a>
         </div>
       </article>
     </div>
@@ -367,11 +388,11 @@
 <footer class="site-footer">
   <div class="inner">
     <div>量子力学（1） · 第2章 波函数与波动方程（P78–P132）</div>
-    <div><a href="index.html">首页</a> · <a href="chapter1.html">第1章·诞生</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+    <div><a href="../../index.html">首页</a> · <a href="../01-birth/index.html">第1章·诞生</a> · <a href="../../orbitals.html">电子云</a> · <a href="../../radial.html">径向波函数</a> · <a href="../../levels.html">能级与光谱</a> · <a href="../../theory.html">公式与术语</a></div>
   </div>
 </footer>
 
-<script src="assets/quantum.js"></script>
+<script src="../../assets/quantum.js"></script>
 <script>
 'use strict';
 (function () {
@@ -996,5 +1017,8 @@
   requestAnimationFrame(tick);
 })();
 </script>
+<script defer src="../../assets/pdf-viewer.js"></script>
+<script src="../../assets/qm-bg.js" defer></script>
+<script src="../../assets/qm.js" defer></script>
 </body>
 </html>

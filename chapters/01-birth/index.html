@@ -7,28 +7,31 @@
 <meta name="description" content="量子力学第1章交互讲义（P1–P77）：经典物理学的困难、黑体辐射、光电效应、康普顿散射、玻尔原子模型与德布罗意物质波。">
 <meta property="og:title" content="第1章 量子力学的诞生 · 量子力学交互讲义">
 <meta property="og:description" content="量子力学第1章交互讲义（P1–P77）：黑体辐射、光电效应、康普顿散射、玻尔原子模型与德布罗意物质波实时交互实验与完整讲义。">
-<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
 </head>
 <body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="site-header">
   <div class="inner">
-    <a class="brand" href="index.html" aria-label="返回首页">
+    <a class="brand" href="../../index.html" aria-label="返回首页">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
       </svg>
-      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+      <span><span class="t">量子力学 · 交互讲义</span><br><span class="s">QUANTUM MECHANICS</span></span>
     </a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="index.html">首页</a>
-      <a class="active" href="chapter1.html">第1章·诞生</a>
-      <a href="chapter2.html">第2章·波函数</a>
-      <a href="orbitals.html">电子云</a>
-      <a href="radial.html">径向波函数</a>
-      <a href="levels.html">能级与光谱</a>
-      <a href="theory.html">公式与术语</a>
+      <a href="../../index.html">粒子图</a>
+      <a class="active" href="../../index.html">第1章</a>
+      <a href="../02-wavefunction/index.html">第2章</a>
+      <a href="../03-1d/index.html">第3章</a>
+      <a href="../04-operators/index.html">第4章</a>
+      <a href="../05-central/index.html">第5章</a>
+      <a href="../06-representation/index.html">第6章</a>
+      <a href="../07-perturbation/index.html">第7章</a>
+      <a href="../08-spin/index.html">第8章</a>
     </nav>
   </div>
 </header>
@@ -46,6 +49,18 @@
       <span>§1.1–§1.4 四个交互实验 + 完整原文讲义</span>
     </div>
   </section>
+
+  <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#ffd27a;padding:0 0 8px">
+      <a href="../../index.html">✦ 粒子图</a>
+      <a class="active" href="index.html">01 诞生</a>
+      <a href="../02-wavefunction/index.html">02 波函数</a>
+      <a href="../03-1d/index.html">03 一维定态</a>
+      <a href="../04-operators/index.html">04 力学量</a>
+      <a href="../05-central/index.html">05 中心力场</a>
+      <a href="../06-representation/index.html">06 表象</a>
+      <a href="../07-perturbation/index.html">07 近似</a>
+      <a href="../08-spin/index.html">08 自旋</a>
+    </nav>
 
   <!-- 交互实验 1：黑体辐射 -->
   <section class="section" id="lab-blackbody">
@@ -244,7 +259,13 @@
   </section>
 
   <!-- 完整课件原文讲义 P1–P77 -->
-  <section class="section" id="lecture-notes">
+    <section class="section" id="decks">
+    <h2><span class="num">LECTURE SLIDES · PDF</span>本章课件原文</h2>
+    <p>点击日期在站内阅读器中打开 PDF；公式与推导保持老师原版排版。</p>
+    <div class="deck-list"><a class="deck-row" href="../../lectures/pdfs/2026-08-31.pdf" data-pdfv-title="2026-08-31 · 第 1 章开篇：量子力学的地位与经典物理的困难"><span class="deck-date">2026-08-31</span><span class="deck-title">第 1 章开篇：量子力学的地位与经典物理的困难</span><span class="deck-pages">29 页</span></a><a class="deck-row" href="../../lectures/pdfs/2026-09-02.pdf" data-pdfv-title="2026-09-02 · 普朗克能量子、光电效应与康普顿散射"><span class="deck-date">2026-09-02</span><span class="deck-title">普朗克能量子、光电效应与康普顿散射</span><span class="deck-pages">12 页</span></a><a class="deck-row" href="../../lectures/pdfs/2026-09-07.pdf" data-pdfv-title="2026-09-07 · 原子结构的玻尔理论"><span class="deck-date">2026-09-07</span><span class="deck-title">原子结构的玻尔理论</span><span class="deck-pages">5 页</span></a><a class="deck-row" href="../../lectures/pdfs/2026-09-09.pdf" data-pdfv-title="2026-09-09 · 玻尔–索末菲模型、对应原理及其局限"><span class="deck-date">2026-09-09</span><span class="deck-title">玻尔–索末菲模型、对应原理及其局限</span><span class="deck-pages">23 页</span></a></div>
+  </section>
+
+<section class="section" id="lecture-notes">
     <h2><span class="num">COMPLETE LECTURE TRANSCRIPT · SLIDES P1–P77</span>第1章 完整课件讲义与思考题</h2>
     <p>按章节完整收录王健老师课件第 1–77 页原文、核心公式与课堂思考题。支持按小节筛选或输入关键词实时检索。</p>
 
@@ -461,7 +482,7 @@
           <h3>第2章 波函数与波动方程</h3>
           <p>进入单电子双缝干涉、路径探测与海森堡测不准原理、玻恩统计解释、Hilbert 空间态叠加原理与薛定谔方程推导。</p>
         </div>
-        <div class="actions"><a class="btn" href="chapter2.html">前往第2章交互讲义</a></div>
+        <div class="actions"><a class="btn" href="../02-wavefunction/index.html">前往第2章交互讲义</a></div>
       </article>
       <article class="clean-card">
         <div>
@@ -469,7 +490,7 @@
           <h3>氢原子能级与光谱专题</h3>
           <p>结合 §1.3 玻尔能级跃迁公式，交互查看 Lyman、Balmer、Paschen 谱系波长与可见光谱线。</p>
         </div>
-        <div class="actions"><a class="btn ghost" href="levels.html">打开能级与光谱</a></div>
+        <div class="actions"><a class="btn ghost" href="../../levels.html">打开能级与光谱</a></div>
       </article>
     </div>
   </section>
@@ -478,11 +499,11 @@
 <footer class="site-footer">
   <div class="inner">
     <div>量子力学（1） · 第1章 量子力学的诞生（P1–P77）</div>
-    <div><a href="index.html">首页</a> · <a href="chapter2.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+    <div><a href="../../index.html">首页</a> · <a href="../02-wavefunction/index.html">第2章·波函数</a> · <a href="../../orbitals.html">电子云</a> · <a href="../../radial.html">径向波函数</a> · <a href="../../levels.html">能级与光谱</a> · <a href="../../theory.html">公式与术语</a></div>
   </div>
 </footer>
 
-<script src="assets/quantum.js"></script>
+<script src="../../assets/quantum.js"></script>
 <script>
 'use strict';
 (function () {
@@ -1146,5 +1167,8 @@
   requestAnimationFrame(tick);
 })();
 </script>
+<script defer src="../../assets/pdf-viewer.js"></script>
+<script src="../../assets/qm-bg.js" defer></script>
+<script src="../../assets/qm.js" defer></script>
 </body>
 </html>

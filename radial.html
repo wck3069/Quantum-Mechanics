@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>径向波函数与节点 · 量子力学 · 氢原子</title>
 <link rel="stylesheet" href="assets/base.css">
+<style>#qmBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}.site-header,.wrap,.site-footer{position:relative;z-index:1}</style>
 </head>
 <body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html" aria-label="返回首页">
@@ -16,16 +18,17 @@
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
         <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
       </svg>
-      <span><span class="t">量子力学 · 氢原子</span><br><span class="s">HYDROGEN ATOM</span></span>
+      <span><span class="t">量子力学 · 交互讲义</span><br><span class="s">QUANTUM MECHANICS</span></span>
     </a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="index.html">首页</a>
-      <a href="chapter1.html">第1章·诞生</a>
-      <a href="chapter2.html">第2章·波函数</a>
-      <a href="orbitals.html">电子云</a>
-      <a class="active" href="radial.html">径向波函数</a>
-      <a href="levels.html">能级与光谱</a>
-      <a href="theory.html">公式与术语</a>
+      <a href="index.html">粒子图</a>
+      <a href="chapters/01-birth/index.html" >第1章</a>
+      <a href="chapters/02-wavefunction/index.html" >第2章</a>
+      <a href="chapters/05-central/index.html" >第5章</a>
+      <a href="orbitals.html" >电子云</a>
+      <a href="radial.html" class="active">径向</a>
+      <a href="levels.html" >能级</a>
+      <a href="theory.html" >公式</a>
     </nav>
   </div>
 </header>
@@ -122,7 +125,7 @@
 <footer class="site-footer">
   <div class="inner">
     <div>量子力学 · 氢原子 — 径向波函数</div>
-    <div><a href="chapter1.html">第1章·诞生</a> · <a href="chapter2.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+    <div><a href="chapters/01-birth/index.html">第1章·诞生</a> · <a href="chapters/02-wavefunction/index.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
   </div>
 </footer>
 
@@ -396,5 +399,6 @@
   drawAll();
 })();
 </script>
+<script src="assets/qm-bg.js" defer></script>
 </body>
 </html>

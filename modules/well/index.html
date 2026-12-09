@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>无限深方势阱 · 交互实验 · 量子力学</title>
+<meta name="description" content="调节量子数 n 与叠加系数，观察无限深方势阱的能级、波函数节点与两态叠加的时间演化。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
+<style>
+  .stage canvas{background:rgba(3,6,14,.55)}
+  .bars{display:flex;gap:6px;margin-top:10px}
+  .bars .b{flex:1;height:8px;border-radius:4px;background:rgba(146,182,255,.12);overflow:hidden}
+  .bars .b i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+</style>
+</head>
+<body class="sim-page">
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="5.4" fill="#ffd27a"/><ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)"/><ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" transform="rotate(60 17 17)"/></svg>
+    <span><span class="brand-title">无限深方势阱</span><br><span class="brand-sub">INFINITE SQUARE WELL</span></span>
+  </a>
+  <div class="top-actions">
+    <a href="../../chapters/03-1d/index.html">第 3 章</a>
+    <a href="../tunneling/index.html">势垒隧穿</a>
+    <a href="../harmonic/index.html">谐振子</a>
+    <a href="../../index.html">粒子图</a>
+  </div>
+</header>
+
+<div class="sim-shell">
+  <div class="stage">
+    <canvas id="wellCanvas" aria-label="无限深方势阱能级与波函数"></canvas>
+    <div class="overlay">
+      <h1>无限深方势阱</h1>
+      <p>ψₙ(x)=√(2/L)·sin(nπx/L)，Eₙ=n²π²ℏ²/2mL²。节点数 n−1，能级间隔随 n 线性增大。</p>
+    </div>
+    <div class="hud"><span>能级 <b id="hudE">E₁</b></span><span>节点 <b id="hudNodes">0</b></span><span>叠加 <b id="hudMix">n=1</b></span></div>
+  </div>
+
+  <aside class="panel">
+    <h2>参数</h2>
+    <div class="eq">ψₙ = √(2/L) sin(nπx/L)<br>Eₙ = n²E₁</div>
+    <div class="field">
+      <div class="row"><label for="n1">主量子数 n</label><span class="val" id="n1v">1</span></div>
+      <input id="n1" type="range" min="1" max="6" step="1" value="1">
+    </div>
+    <div class="field">
+      <div class="row"><label for="n2">叠加态 m</label><span class="val" id="n2v">2</span></div>
+      <input id="n2" type="range" min="1" max="6" step="1" value="2">
+    </div>
+    <div class="field">
+      <div class="row"><label for="mix">混合角 θ</label><span class="val" id="mixv">0°</span></div>
+      <input id="mix" type="range" min="0" max="90" step="1" value="0">
+    </div>
+    <div class="btns">
+      <button type="button" id="play" class="primary">暂停演化</button>
+      <button type="button" id="prob">显示 |ψ|²</button>
+    </div>
+    <div class="readout">
+      <div><span class="lbl">Eₙ / E₁</span><span class="num" id="rn">1.00</span></div>
+      <div><span class="lbl">能级间隔 ΔE/E₁</span><span class="num" id="rd">3.00</span></div>
+      <div><span class="lbl">节点数 n−1</span><span class="num" id="rnode">0</span></div>
+      <div><span class="lbl">叠加权重 sin²θ</span><span class="num" id="rw">0%</span></div>
+    </div>
+    <p class="hint">把 θ 从 0° 拉到 90°，态从纯 ψₙ 连续变成纯 ψₘ；在中间角度观察拍频。|ψ|² 显示总概率密度，Re ψ 显示振荡相位。</p>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById("wellCanvas");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0, DPR = 1;
+  var n = 1, m = 2, theta = 0, showProb = false, playing = true;
+  var phase = 0, last = 0;
+
+  function resize() {
+    var b = canvas.parentElement.getBoundingClientRect();
+    W = b.width; H = b.height;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var padL = Math.max(46, W * 0.08), padR = 26, padT = 98, padB = 44;
+    var gw = W - padL - padR, gh = H - padT - padB;
+    if (gw < 100 || gh < 100) return;
+
+    ctx.strokeStyle = "rgba(146,182,255,.10)";
+    ctx.lineWidth = 1;
+    for (var i = 0; i <= 5; i++) {
+      var y = padT + gh * i / 5;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gw, y); ctx.stroke();
+    }
+
+    var Emax = 36;
+    var yOf = function (E) { return padT + gh * (1 - E / Emax); };
+
+    var y0 = yOf(0);
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + gw, y0);
+    ctx.strokeStyle = "rgba(232,238,255,.45)"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, y0); ctx.stroke();
+
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "rgba(109,124,164,.9)";
+    ctx.fillText("E / E₁", padL - 42, padT + 10);
+    ctx.fillText("0", padL - 16, y0 + 4);
+    ctx.fillText("36", padL - 26, padT + 4);
+
+    var amp = gh / 18;
+    for (var k = 1; k <= 6; k++) {
+      var y = yOf(k * k);
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gw, y);
+      ctx.strokeStyle = k === n ? "rgba(255,210,122,.5)" : "rgba(146,182,255,.13)";
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = k === n ? "#ffd27a" : "rgba(109,124,164,.8)";
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.fillText("n=" + k, padL + gw + 4, y + 3);
+    }
+
+    ctx.beginPath();
+    for (var j = 0; j <= 240; j++) {
+      var x = j / 240, px = padL + x * gw;
+      var v = Math.sin(n * Math.PI * x);
+      var py = yOf(n * n) - amp * v;
+      if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 2; ctx.stroke();
+
+    var cosT = Math.cos(theta), sinT = Math.sin(theta);
+    if (Math.abs(sinT) > 1e-6) {
+      ctx.beginPath();
+      for (var q = 0; q <= 240; q++) {
+        var xx = q / 240, pxx = padL + xx * gw;
+        var psi = cosT * Math.sin(n * Math.PI * xx) + sinT * Math.sin(m * Math.PI * xx) * Math.cos(phase * (m * m - n * n));
+        var pyy = yOf(n * n) - amp * psi * 1.5;
+        if (q === 0) ctx.moveTo(pxx, pyy); else ctx.lineTo(pxx, pyy);
+      }
+      ctx.strokeStyle = "rgba(183,155,255,.65)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    if (showProb) {
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      for (var s = 0; s <= 240; s++) {
+        var u = s / 240, pxu = padL + u * gw;
+        var pu = cosT * Math.sin(n * Math.PI * u) + sinT * Math.sin(m * Math.PI * u) * Math.cos(phase * (m * m - n * n));
+        ctx.lineTo(pxu, y0 - (gh * 0.22) * pu * pu);
+      }
+      ctx.lineTo(padL + gw, y0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(127,224,255,.18)";
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "rgba(232,238,255,.55)";
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.fillText("x = 0", padL, y0 + 22);
+    ctx.textAlign = "right"; ctx.fillText("x = L", padL + gw, y0 + 22); ctx.textAlign = "left";
+    ctx.fillStyle = "#ffd27a"; ctx.fillText("ψₙ", padL, padT - 8);
+    if (Math.abs(sinT) > 1e-6) { ctx.fillStyle = "#b79bff"; ctx.fillText("Re ψ(t)", padL + 42, padT - 8); }
+  }
+
+  function tick(ts) {
+    if (!last) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000);
+    last = ts;
+    if (playing) { phase += dt * 2.4; }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    document.getElementById("n1v").textContent = n;
+    document.getElementById("n2v").textContent = m;
+    document.getElementById("mixv").textContent = Math.round(theta * 180 / Math.PI) + "°";
+    document.getElementById("rn").textContent = (n * n).toFixed(2);
+    document.getElementById("rd").textContent = (m * m - n * n).toFixed(2);
+    document.getElementById("rnode").textContent = n - 1;
+    document.getElementById("rw").textContent = Math.round(Math.sin(theta) * Math.sin(theta) * 100) + "%";
+    document.getElementById("hudE").textContent = "E" + n + " = " + (n * n) + " E₁";
+    document.getElementById("hudNodes").textContent = n - 1;
+    document.getElementById("hudMix").textContent = "n=" + n + " + " + m;
+    draw();
+  }
+
+  document.getElementById("n1").addEventListener("input", function (e) { n = +e.target.value; sync(); });
+  document.getElementById("n2").addEventListener("input", function (e) { m = +e.target.value; sync(); });
+  document.getElementById("mix").addEventListener("input", function (e) { theta = +e.target.value * Math.PI / 180; sync(); });
+  document.getElementById("play").addEventListener("click", function () {
+    playing = !playing; this.textContent = playing ? "暂停演化" : "继续演化";
+  });
+  document.getElementById("prob").addEventListener("click", function () {
+    showProb = !showProb; this.classList.toggle("primary", showProb); draw();
+  });
+
+  resize(); sync(); requestAnimationFrame(tick);
+})();
+</script>
+<script src="../../assets/qm-bg.js" defer></script>
+</body>
+</html>
