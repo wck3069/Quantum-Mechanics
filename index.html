@@ -26,6 +26,8 @@
     </a>
     <nav class="site-nav" aria-label="主导航">
       <a class="active" href="index.html">首页</a>
+      <a href="chapter1.html">第1章·诞生</a>
+      <a href="chapter2.html">第2章·波函数</a>
       <a href="orbitals.html">电子云</a>
       <a href="radial.html">径向波函数</a>
       <a href="levels.html">能级与光谱</a>
@@ -36,42 +38,75 @@
 
 <main class="wrap">
   <section class="hero">
-    <div class="eyebrow">QUANTUM MECHANICS · THE FIRST EXACT SOLUTION</div>
-    <h1>氢原子<br><span class="accent">量子力学的第一道精确解</span></h1>
-    <p class="lead">电子云不是一条轨道，而是 |ψ|² 的概率分布。这个站点把氢原子的三个量子数、径向波函数、节点与能级画在同一套交互里：调参数、看形状、点曲线、读能级。</p>
-    <div class="chips">
-      <span>3 个量子数</span>
-      <span>6 条 R<sub>nl</sub> 曲线</span>
-      <span>4 个交互页面</span>
+    <div class="eyebrow">QUANTUM MECHANICS · INTERACTIVE COURSEWARE</div>
+    <h1>量子力学<br><span class="accent">课堂交互讲义与氢原子精确解</span></h1>
+    <p class="lead">从黑体辐射、光电效应、物质波到波函数统计解释与薛定谔方程，再进入氢原子三维电子云与能级光谱：边读完整课件推导，边亲手调节物理参数做实验。</p>
+    <div class="meta-line">
+      <b>2026秋季学期 · 授课：王健</b>
+      <span class="meta-sep">·</span>
+      <span>第1–2章完整课件（P1–P132）</span>
+      <span class="meta-sep">·</span>
+      <span>10 个交互物理实验</span>
+      <span class="meta-sep">·</span>
       <span>零外部依赖</span>
     </div>
   </section>
 
-  <section class="grid" aria-label="页面入口">
-    <article class="card" style="--accent:#6fe3ff">
-      <div class="k">01 · ORBITALS</div>
-      <h3>电子云与轨道形状</h3>
-      <p>调 n、l、m 生成 |ψ|² 的透明等值面或点状图，可叠加多条轨道，观察节面、瓣数与径向节点。</p>
-      <div class="actions"><a class="btn" href="orbitals.html">进入 3D</a></div>
-    </article>
-    <article class="card" style="--accent:#b79bff">
-      <div class="k">02 · RADIAL</div>
-      <h3>径向波函数与节点</h3>
-      <p>按 (n,l) 分面画 R<sub>nl</sub>(r)：每个 n 一个子图，内部是 l=0…n−1 的曲线，节点用空心圆标出。</p>
-      <div class="actions"><a class="btn" href="radial.html">看 R<sub>nl</sub>(r)</a></div>
-    </article>
-    <article class="card" style="--accent:#ffd27a">
-      <div class="k">03 · LEVELS</div>
-      <h3>能级与光谱</h3>
-      <p>E<sub>n</sub> = −13.6/n² eV 的能级阶梯，以及 Lyman / Balmer / Paschen 系的跃迁波长与可见光谱线。</p>
-      <div class="actions"><a class="btn" href="levels.html">看能级</a></div>
-    </article>
-    <article class="card" style="--accent:#7ff0cf">
-      <div class="k">04 · THEORY</div>
-      <h3>公式与术语</h3>
-      <p>分离变量、径向方程、归一化、简并与节点计数：把页面上看到的图形回溯到解析式。</p>
-      <div class="actions"><a class="btn" href="theory.html">读推导</a></div>
-    </article>
+  <section class="section" style="margin-top:26px" aria-label="课堂交互讲义">
+    <h2><span class="num">COURSE LECTURES · P1–P132</span>课堂交互讲义（第1–2章）</h2>
+    <p>完整收录课件原文、公式推导与课堂思考题，并将核心物理图像转化为可实时交互的仿真实验。</p>
+    <div class="chapter-nav-cards">
+      <article class="clean-card">
+        <div>
+          <div class="kicker">CHAPTER 01 · P1–P77</div>
+          <h3>第1章 量子力学的诞生</h3>
+          <p>经典物理学的成就与错觉、狭义相对论与以太危机、黑体辐射与紫外灾难、普朗克假设、光电效应与密立根实验、康普顿散射、玻尔氢原子理论及其局限、德布罗意物质波与群速度。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="chapter1.html">进入第1章讲义与实验</a>
+        </div>
+      </article>
+      <article class="clean-card">
+        <div>
+          <div class="kicker">CHAPTER 02 · P78–P132</div>
+          <h3>第2章 波函数与波动方程</h3>
+          <p>电子单粒子双缝干涉与玻恩统计解释、海森堡路径探测思想实验、波函数公设与归一化、Hilbert 空间与态叠加原理、从哈密顿-雅克比方程类比推导薛定谔方程及其物理意义。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="chapter2.html">进入第2章讲义与实验</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-label="氢原子专题入口">
+    <h2><span class="num">HYDROGEN ATOM · EXACT SOLUTION</span>氢原子专题实验（n ≤ 3）</h2>
+    <div class="grid">
+      <article class="card" style="--accent:#6fe3ff">
+        <div class="k">01 · ORBITALS</div>
+        <h3>电子云与轨道形状</h3>
+        <p>调 n、l、m 生成 |ψ|² 的透明等值面或点状图，可叠加多条轨道，观察节面、瓣数与径向节点。</p>
+        <div class="actions"><a class="btn" href="orbitals.html">进入 3D</a></div>
+      </article>
+      <article class="card" style="--accent:#b79bff">
+        <div class="k">02 · RADIAL</div>
+        <h3>径向波函数与节点</h3>
+        <p>按 (n,l) 分面画 R<sub>nl</sub>(r)：每个 n 一个子图，内部是 l=0…n−1 的曲线，节点用空心圆标出。</p>
+        <div class="actions"><a class="btn" href="radial.html">看 R<sub>nl</sub>(r)</a></div>
+      </article>
+      <article class="card" style="--accent:#ffd27a">
+        <div class="k">03 · LEVELS</div>
+        <h3>能级与光谱</h3>
+        <p>E<sub>n</sub> = −13.6/n² eV 的能级阶梯，以及 Lyman / Balmer / Paschen 系的跃迁波长与可见光谱线。</p>
+        <div class="actions"><a class="btn" href="levels.html">看能级</a></div>
+      </article>
+      <article class="card" style="--accent:#7ff0cf">
+        <div class="k">04 · THEORY</div>
+        <h3>公式与术语</h3>
+        <p>分离变量、径向方程、归一化、简并与节点计数：把页面上看到的图形回溯到解析式。</p>
+        <div class="actions"><a class="btn" href="theory.html">读推导</a></div>
+      </article>
+    </div>
   </section>
 
   <section class="section">
@@ -84,7 +119,7 @@
       <span class="dim">m = −l,…,l　磁量子数，决定取向</span><br>
       径向节点 = n − l − 1　·　角节点 = l　·　<span class="num">E<sub>n</sub> = −13.6 eV / n²</span>
     </div>
-    <p>本站只处理 n ≤ 3 的解析解，因此覆盖 1s、2s、2p、3s、3p、3d——刚好是化学里最先遇到的六个壳层。</p>
+    <p>氢原子专题处理 n ≤ 3 的解析解，覆盖 1s、2s、2p、3s、3p、3d 六个壳层。</p>
   </section>
 
   <section class="section">
@@ -106,21 +141,23 @@
   </section>
 
   <section class="section">
-    <h2><span class="num">CONSTANTS</span>手边要记住的四个数</h2>
+    <h2><span class="num">CONSTANTS</span>手边要记住的常用常数</h2>
     <dl class="kv">
-      <div><dt>玻尔半径 a₀</dt><dd>52.9 pm</dd></div>
+      <div><dt>普朗克常数 h</dt><dd>6.626 × 10⁻³⁴ J·s</dd></div>
+      <div><dt>约化普朗克常数 ħ</dt><dd>1.0545 × 10⁻³⁴ J·s</dd></div>
+      <div><dt>玻尔半径 a₀</dt><dd>0.53 × 10⁻⁸ cm (52.9 pm)</dd></div>
       <div><dt>基态能量 E₁</dt><dd>−13.6 eV</dd></div>
-      <div><dt>里德伯常数 R∞</dt><dd>1.097 × 10⁷ m⁻¹</dd></div>
-      <div><dt>hc</dt><dd>1240 eV·nm</dd></div>
+      <div><dt>里德伯常数 R_H</dt><dd>109677.581 cm⁻¹</dd></div>
+      <div><dt>光子换算 hc</dt><dd>1240 eV·nm</dd></div>
     </dl>
-    <p class="note">独立站点：本页与理论力学讲义互不依赖。所有图形在本地 <code>file://</code> 下可直接打开，无 CDN、无字体外链、无网络请求。</p>
+    <p class="note">独立站点：所有交互图形与讲义在本地 <code>file://</code> 下可直接打开，无 CDN、无字体外链、无网络请求。</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="inner">
-    <div>量子力学 · 氢原子 — 交互讲义</div>
-    <div><a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
+    <div>量子力学（1） · 课堂交互讲义与氢原子专题</div>
+    <div><a href="chapter1.html">第1章·诞生</a> · <a href="chapter2.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a> · <a href="theory.html">公式与术语</a></div>
   </div>
 </footer>
 </body>

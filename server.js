@@ -7,6 +7,8 @@ const HOST = '0.0.0.0';
 
 const HTML_PAGES = new Set([
   'index.html',
+  'chapter1.html',
+  'chapter2.html',
   'orbitals.html',
   'radial.html',
   'levels.html',
