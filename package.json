@@ -1,0 +1,15 @@
+{
+  "name": "quantum-mechanics-hydrogen-atom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "氢原子的交互式量子力学讲义：电子云、径向波函数、能级与光谱。",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js && node --check assets/quantum.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
