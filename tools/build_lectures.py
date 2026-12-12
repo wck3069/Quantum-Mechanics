@@ -38,12 +38,12 @@ CH_TITLE = {
 rows = []
 for date, ch, title, pages, tag in DECKS:
     rows.append(
-        f'<a class="lecture-row" href="pdfs/{date}.pdf" data-ch="{ch}" data-text="{title} {tag}" data-pdfv-title="{date} · {title}">'
+        f'<a class="lecture-row" href="book.html#lec-{date}" data-ch="{ch}" data-text="{title} {tag}">'
         f'<span class="d">{date}</span>'
         f'<span class="c">{title}</span>'
         f'<span class="tagline">{tag}</span>'
         f'<span class="p">{pages} 页</span>'
-        f'<span class="open">打开 PDF →</span></a>'
+        f'<span class="open">在全书中阅读 →</span></a>'
     )
 
 filters = '<button type="button" class="active" data-ch="all">全部 24 讲</button>'
@@ -56,37 +56,44 @@ html = f'''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>课件库 · 量子力学交互讲义</title>
-<meta name="description" content="2026 秋季量子力学全部课堂课件：24 讲、435 页 PDF，附 3 份阶段测试答案与薛定谔方程习题讲义。">
-<link rel="stylesheet" href="../assets/qm.css?v=20261211">
+<meta name="description" content="2026 秋季量子力学全部课堂课件网页版：24 讲、435 页完整讲义，附 3 份阶段测试答案与薛定谔方程习题讲义。">
+<link rel="stylesheet" href="../assets/qm.css?v=20261212">
 </head>
 <body>
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
   <a class="monogram" href="../index.html" aria-label="返回首页">
     <svg viewBox="0 0 34 34" aria-hidden="true">
-      <defs><radialGradient id="qg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff7e0"/><stop offset="60%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#ffb45e"/></radialGradient></defs>
-      <circle cx="17" cy="17" r="5.4" fill="url(#qg)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)" stroke-width="1"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" stroke-width="1" transform="rotate(60 17 17)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(255,159,196,.35)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
     </svg>
-    <span><span class="brand-title">量子力学 · 交互讲义</span><br><span class="brand-sub">QUANTUM MECHANICS · 2026</span></span>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
   </a>
   <div class="top-actions">
+    <a class="hot" href="../manuscript/index.html">书稿门户</a>
+    <a href="book.html">全书连读</a>
     <a href="../index.html">粒子图</a>
     <a href="../chapters/01-birth/index.html">第 1 章</a>
-    <a href="../chapters/05-central/index.html">中心力场</a>
-    <a href="../chapters/08-spin/index.html">自旋</a>
-    <a href="../theory.html">公式</a>
+    <a href="../theory.html">公式表</a>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <div class="eyebrow">LECTURE ARCHIVE · 24 DECKS · 435 PAGES</div>
-    <h1>课件库 <span class="accent">2026 秋季</span></h1>
-    <p class="lead">从 8 月 31 日的第一讲到 11 月 30 日的简并微扰，全部课堂 PDF 按章节归档。点击任意一行，在站内阅读器中打开；公式与推导保持老师原版排版。</p>
-    <div class="chips"><span>24 讲</span><span>435 页</span><span>3 份阶段测试答案</span><span>1 份薛定谔方程习题讲义</span><span>支持站内阅读</span></div>
+    <div class="eyebrow">LECTURE ARCHIVE · UNIFIED WEB BOOK · 24 LECTURES · 435 PAGES</div>
+    <h1>课件库 <span class="accent">2026 秋季 · 网页全书</span></h1>
+    <p class="lead">从 8 月 31 日的第一讲到 11 月 30 日的简并微扰，全部 8 章 24 讲已连为一部完整的网页讲义全书。点击下方按钮从头连读，或点击任意讲次直接定位至全书对应章节。</p>
+    <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">
+      <a class="btn" href="../manuscript/index.html">进入量子力学统一书稿门户（8 章精装）→</a>
+      <a class="btn ghost" href="book.html">单页全书连读版</a>
+      <a class="btn ghost" href="book.html#ch-ex">直达薛定谔方程习题专题</a>
+    </div>
+    <div class="meta-line"><b>8 章 24 讲连读全书</b><span class="meta-sep">·</span><span>435 页完整内容</span><span class="meta-sep">·</span><span>支持全书检索与整本打印</span><span class="meta-sep">·</span><span>附 3 份阶段测试图版</span></div>
   </section>
 
   <section class="section" style="margin-top:26px">
@@ -98,41 +105,41 @@ html = f'''<!DOCTYPE html>
     <div class="lecture-table" id="deckList">
       {''.join(rows)}
     </div>
-    <p class="pdf-note" id="deckCount">共 24 讲 · 点击任意一行在站内打开 PDF</p>
+    <p class="pdf-note" id="deckCount">共 24 讲 · 点击任意一行直接定位至完整讲义全书对应讲次</p>
   </section>
 
   <section class="section">
     <h2><span class="num">PRACTICE &amp; TESTS</span>习题与阶段测试</h2>
     <div class="grid">
       <article class="card" style="--accent:#7ff0cf">
-        <div class="k">EXERCISES · SCHRÖDINGER EQUATION</div>
+        <div class="k">EXERCISES · SCHRÖDINGER EQUATION · WEB</div>
         <h3>薛定谔方程专题习题讲义</h3>
-        <p>按题型整理的习题课讲义：定态问题、势阱与势垒、波函数连续性、归一化与期望值。</p>
-        <div class="actions"><a class="btn" href="pdfs/习题讲义-薛定谔方程专题.pdf">打开讲义</a></div>
+        <p>按题型整理的习题课讲义网页版：归一化、正交完备性、一维与球坐标几率流密度及补充大题完整解答。</p>
+        <div class="actions"><a class="btn" href="book.html#ch-ex">在全书中阅读</a><a class="btn ghost" href="web/exercises-schrodinger.html">单页版</a></div>
       </article>
       <article class="card" style="--accent:#ffd27a">
-        <div class="k">TEST 01 · ANSWER KEY</div>
+        <div class="k">TEST 01 · ANSWER KEY · WEB</div>
         <h3>阶段测试一 · 答案</h3>
-        <p>覆盖量子力学诞生与波函数基础；含选择、填空与计算题的完整解答。</p>
-        <div class="actions"><a class="btn" href="pdfs/阶段测试-1-答案.pdf">打开答案</a></div>
+        <p>覆盖量子力学诞生与波函数基础；20 页原版解答网页图版，支持逐页翻阅与护眼模式。</p>
+        <div class="actions"><a class="btn" href="web/test-1.html">查看网页版</a></div>
       </article>
       <article class="card" style="--accent:#b79bff">
-        <div class="k">TEST 02 · ANSWER KEY</div>
+        <div class="k">TEST 02 · ANSWER KEY · WEB</div>
         <h3>阶段测试二 · 答案</h3>
-        <p>一维定态与算符部分；重点检查边界条件、对易关系与不确定度。</p>
-        <div class="actions"><a class="btn" href="pdfs/阶段测试-2-答案.pdf">打开答案</a></div>
+        <p>一维定态与算符部分；16 页原版解答网页图版，重点检查边界条件、对易关系与不确定度。</p>
+        <div class="actions"><a class="btn" href="web/test-2.html">查看网页版</a></div>
       </article>
       <article class="card" style="--accent:#ff9fc4">
-        <div class="k">TEST 03 · ANSWER KEY</div>
+        <div class="k">TEST 03 · ANSWER KEY · WEB</div>
         <h3>阶段测试三 · 答案</h3>
-        <p>中心力场、自旋与微扰部分；含氢原子波函数、角动量耦合与 Stark 分裂。</p>
-        <div class="actions"><a class="btn" href="pdfs/阶段测试-3-答案.pdf">打开答案</a></div>
+        <p>中心力场、自旋与微扰部分；14 页原版解答网页图版，含氢原子波函数、角动量耦合与 Stark 分裂。</p>
+        <div class="actions"><a class="btn" href="web/test-3.html">查看网页版</a></div>
       </article>
     </div>
   </section>
 </main>
 
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../index.html">粒子图</a> · <a href="../chapters/05-central/index.html">中心力场</a></span></div></footer>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../manuscript/index.html">书稿门户</a> · <a href="../index.html">粒子图</a> · <a href="../chapters/05-central/index.html">中心力场</a></span></div></footer>
 
 <script>
 (function () {{
@@ -152,7 +159,7 @@ html = f'''<!DOCTYPE html>
       row.style.display = show ? '' : 'none';
       if (show) n++;
     }});
-    count.textContent = '显示 ' + n + ' / 24 讲 · 点击任意一行在站内打开 PDF';
+    count.textContent = '显示 ' + n + ' / 24 讲 · 点击任意一行定位至完整讲义全书';
   }}
 
   Array.prototype.forEach.call(btns, function (b) {{
@@ -169,8 +176,7 @@ html = f'''<!DOCTYPE html>
   }});
 }})();
 </script>
-<script src="../assets/qm-bg.js" defer></script>
-<script src="../assets/pdf-viewer.js" defer></script>
+<script src="../assets/qm-bg.js?v=20261212" defer></script>
 </body>
 </html>
 '''

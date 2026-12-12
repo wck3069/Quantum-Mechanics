@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第八章 电子自旋与角动量耦合 · 量子力学统一书稿</title>
+<meta name="description" content="由斯特恩–盖拉赫实验与碱金属双线引出电子内禀自旋，建立二分量旋量与泡利矩阵代数、g = 2 内禀磁矩、Clebsch–Gordan 角动量耦合、自旋–轨道相互作用与反常塞曼效应。">
+<meta property="og:title" content="第八章 电子自旋与角动量耦合 · 量子力学统一书稿">
+<meta property="og:description" content="由斯特恩–盖拉赫实验与碱金属双线引出电子内禀自旋，建立二分量旋量与泡利矩阵代数、g = 2 内禀磁矩、Clebsch–Gordan 角动量耦合、自旋–轨道相互作用与反常塞曼效应。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#e6c98c">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../../lectures/web/exercises-schrodinger.html">专题习题 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#e6c98c">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 08 章 · 第八章</b>
+          <span>·</span>
+          <span>共 10 节</span>
+          <span>·</span>
+          <span>对应课件 P304–P389</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>电子自旋与角动量耦合</h1>
+        <p class="ms-lead">由斯特恩–盖拉赫实验与碱金属双线引出电子内禀自旋，建立二分量旋量与泡利矩阵代数、g = 2 内禀磁矩、Clebsch–Gordan 角动量耦合、自旋–轨道相互作用与反常塞曼效应。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">↑↓</span>
+        <span class="sub">SPINOR</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 8 章交互门户</a><a href="../../../modules/spin/index.html">自旋测量与 Bloch 球</a><a href="../../../levels.html">氢原子能级光谱</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 08</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-8-1"><span class="no">8.1</span><span>电子自旋的实验依据：斯特恩–盖拉赫实验与碱金属双线</span></a></li>
+          <li><a href="#sec-8-2"><span class="no">8.2</span><span>二分量旋量波函数与泡利（Pauli）矩阵</span></a></li>
+          <li><a href="#sec-8-3"><span class="no">8.3</span><span>非耦合基、耦合基与 Clebsch–Gordan 展开</span></a></li>
+          <li><a href="#sec-8-4"><span class="no">8.4</span><span>最高权算法：升降算符递推与正交化</span></a></li>
+          <li><a href="#sec-8-5"><span class="no">8.5</span><span>完整算例：1/2 ⊗ 1/2 = 1 ⊕ 0 与 1 ⊗ 1/2 = 3/2 ⊕ 1/2</span></a></li>
+          <li><a href="#sec-8-6"><span class="no">8.6</span><span>电子内禀磁矩与 g = 2 的泡利方程推导</span></a></li>
+          <li><a href="#sec-8-7"><span class="no">8.7</span><span>总角动量 J = L + S 与中心力场耦合本征方程</span></a></li>
+          <li><a href="#sec-8-8"><span class="no">8.8</span><span>(L², J², J_z) 共同本征态：二分量球旋量</span></a></li>
+          <li><a href="#sec-8-9"><span class="no">8.9</span><span>自旋–轨道耦合与钠原子黄双线（D₁, D₂）</span></a></li>
+          <li><a href="#sec-8-10"><span class="no">8.10</span><span>弱磁场下的反常塞曼效应与朗德 g_J 因子</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>全书最后一章引入没有经典对应的纯量子内禀自由度——电子自旋。波函数从标量升级为二分量旋量，角动量加法由 Clebsch–Gordan 系数统领，最终解释钠黄双线与反常塞曼分裂，完成非相对论量子力学的宏伟拼图。</p>
+    <div class="guide-flow">$$\begin{aligned}&\text{斯特恩–盖拉赫实验}\ \longrightarrow\ \text{二分量旋量与泡利矩阵}\ \longrightarrow\ \text{角动量耦合与 CG 系数}\\&\quad\longrightarrow\ g=2\text{ 内禀磁矩与旋–轨耦合}\ \longrightarrow\ \text{钠黄双线与反常塞曼效应}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>基态银原子与氢原子的轨道角动量 l = 0，为何在非均匀磁场中仍分裂为两束？</li><li>泡利矩阵同时满足对易与反对易关系，这给自旋 1/2 算符的任意函数带来什么化简？</li><li>电子自旋朗德因子 g_s = 2 而轨道 g_l = 1，这一差别如何直接催生反常塞曼效应？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-8-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.1</span>电子自旋的实验依据：斯特恩–盖拉赫实验与碱金属双线</h2>
+    <span class="ms-pg-ref">对应课件 P304–P312</span>
+  </div>
+  <p>轨道角动量空间量子化预言：给定 $l$，磁量子数 $m$ 取 $2l+1$ 个值——<strong>永远是奇数</strong>！特别是基态氢原子（$n=1,l=0,m=0$），轨道角动量与轨道磁矩严格为零。</p>
+<p>然而 1922 年<strong>斯特恩–盖拉赫（Stern–Gerlach）实验</strong>将银原子（价电子 $5s$）或基态氢原子束射入沿 $z$ 方向不均匀磁场 $\nabla B_z$（受力 $F_z = \mu_z\frac{\partial B_z}{\partial z}$），底片上竟清晰分裂为<strong>两条分立谱线（偶数！）</strong>，且分裂间距对应 $|\mu_z|=\mu_B$。同时，碱金属原子光谱的精细双线结构（如钠黄双线 $589.0\,\mathrm{nm}$ 与 $589.6\,\mathrm{nm}$）也指向一个只有两种取向的新自由度。</p>
+<div class="doc-result">
+  <span class="lbl">乌伦贝克–古兹密特（Uhlenbeck–Goudsmit, 1925）电子自旋假设</span>
+  电子具有内禀角动量——<strong>自旋 $\hat{\mathbf{S}}$</strong>（量子数 $s=\frac{1}{2}$）以及相应的内禀磁矩 $\boldsymbol{\mu}_s$，其在任意方向投影只能取两个值：
+  $$S_z = \pm\frac{\hbar}{2},\qquad S^2 = s(s+1)\hbar^2 = \frac{3}{4}\hbar^2,\qquad \boldsymbol{\mu}_s = -\frac{e}{m_e c}\mathbf{S} \quad (g_s = 2 g_L)$$
+</div>
+<p>注意：自旋是纯量子相对论效应，绝不能把电子想象成“绕自身轴高速旋转的刚性小球”（若如此估算，电子表面线速度将远超光速 $c$）。</p>
+</section>
+
+<section class="ms-sec" id="sec-8-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.2</span>二分量旋量波函数与泡利（Pauli）矩阵</h2>
+    <span class="ms-pg-ref">对应课件 P313–P328</span>
+  </div>
+  <p>因自旋投影变量 $s_z$ 只取离散两值 $\pm\frac{\hbar}{2}$，电子的完整状态需用<strong>二分量旋量波函数</strong>描述：</p>
+<div class="doc-eq">$$\Psi(\mathbf{r},s_z,t) = \begin{pmatrix}\psi_1(\mathbf{r},t)\\ \psi_2(\mathbf{r},t)\end{pmatrix} = \psi_1(\mathbf{r},t)\alpha + \psi_2(\mathbf{r},t)\beta,\qquad \alpha=\begin{pmatrix}1\\0\end{pmatrix},\quad \beta=\begin{pmatrix}0\\1\end{pmatrix}$$</div>
+<p>其中 $|\psi_1(\mathbf{r},t)|^2$ 与 $|\psi_2(\mathbf{r},t)|^2$ 分别是在 $\mathbf{r}$ 处找到自旋向上、自旋向下电子的几率密度，总归一化为 $\int(|\psi_1|^2+|\psi_2|^2)\,\mathrm{d}\tau=1$。</p>
+<p>在 $S_z$ 表象 $\{\alpha,\beta\}$ 中，写自旋算符 $\hat{\mathbf{S}} = \frac{\hbar}{2}\boldsymbol{\sigma}$，由角动量对易关系 $[\hat{S}_i,\hat{S}_j]=i\hbar\varepsilon_{ijk}\hat{S}_k$ 与 $\hat{S}_i^2=\frac{\hbar^2}{4}\hat{I}$，唯一（相差相位约定）定出著名的<strong>泡利矩阵</strong>：</p>
+<div class="doc-eq">$$\sigma_x = \begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad \sigma_y = \begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad \sigma_z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$$</div>
+<p>泡利矩阵满足极其简洁的乘法与对易/反对易代数：</p>
+<div class="doc-eq">$$\sigma_i\sigma_j = \delta_{ij}I + i\varepsilon_{ijk}\sigma_k,\qquad [\sigma_i,\sigma_j]=2i\varepsilon_{ijk}\sigma_k,\qquad \{\sigma_i,\sigma_j\}=2\delta_{ij}I,\qquad \operatorname{Tr}\sigma_i=0,\quad \det\sigma_i=-1$$</div>
+<p>沿任意单位方向 $\mathbf{n}=(\sin\theta\cos\varphi,\sin\theta\sin\varphi,\cos\theta)$ 测量自旋，本征态为 $|+\mathbf{n}\rangle = \begin{pmatrix}\cos\frac{\theta}{2}\\ e^{i\varphi}\sin\frac{\theta}{2}\end{pmatrix}$，对初态 $|+z\rangle$ 测得 $+$ 的几率为 $\cos^2(\theta/2)$。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定义 8.1 · 泡利（Pauli）矩阵与自旋 1/2 代数</span><span class="sub">DEFINITION</span></div>
+  <p>电子自旋算符表示为 $\hat{\mathbf{S}} = \dfrac{\hbar}{2}\boldsymbol{\sigma}$，三个泡利矩阵满足统一乘积恒等式 $\sigma_i\sigma_j = \delta_{ij}I + i\varepsilon_{ijk}\sigma_k$，等价于同时满足对易关系 $[\sigma_i,\sigma_j]=2i\varepsilon_{ijk}\sigma_k$ 与反对易关系 $\{\sigma_i,\sigma_j\}=2\delta_{ij}I$。</p>
+</div>
+<div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 自旋不是“带电小球的经典自转”</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>如果把电子看作半径为经典电子半径的带电小球，要产生 $\hbar/2$ 的自旋角动量，其表面赤道线速度将超过光速百倍，直接违背狭义相对论。电子自旋是与时空洛伦兹对称性（狄拉克方程）紧密相连的<strong>内禀量子自由度</strong>，二分量旋量在空间旋转 $2\pi$ 后反号，需旋转 $4\pi$ 才复原。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-8-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.3</span>非耦合基、耦合基与 Clebsch–Gordan 展开</h2>
+    <span class="ms-pg-ref">对应课件 P329–P333</span>
+  </div>
+  <p>给定两个互相对易的角动量 $\mathbf{J}_1,\mathbf{J}_2$（$[\mathbf{J}_1,\mathbf{J}_2]=0$），定义总角动量 $\mathbf{J} = \mathbf{J}_1 + \mathbf{J}_2$。$\mathbf{J}$ 仍满足标准角动量对易代数 $[J_i,J_j]=i\hbar\varepsilon_{ijk}J_k$。在 $(2j_1+1)(2j_2+1)$ 维直积子空间内存在两套力学量完全集与正交归一基：</p>
+<ul>
+  <li><strong>非耦合表象（基矢 $|j_1 m_1; j_2 m_2\rangle$）：</strong>对应完全集 $(J_1^2, J_2^2, J_{1z}, J_{2z})$。</li>
+  <li><strong>耦合表象（基矢 $|(j_1 j_2), J, M\rangle$）：</strong>对应完全集 $(J_1^2, J_2^2, J^2, J_z)$。</li>
+</ul>
+<p>两套基之间的幺正变换系数即<strong>Clebsch–Gordan（CG）系数</strong> $C^{JM}_{j_1 m_1, j_2 m_2} = \langle j_1 m_1; j_2 m_2 | (j_1 j_2), J, M\rangle$：</p>
+<div class="doc-eq">$$|(j_1 j_2), J, M\rangle = \sum_{m_1+m_2=M} C^{JM}_{j_1 m_1, j_2 m_2}\,|j_1 m_1; j_2 m_2\rangle$$</div>
+<p><strong>选择定则与三角形规则：</strong>由 $J_z = J_{1z}+J_{2z}$ 立即要求 $M = m_1 + m_2$（否则 CG 系数严格为零）。允许的总角动量量子数满足三角形规则，且总维数严格守恒：</p>
+<div class="doc-eq">$$J = |j_1 - j_2|,\; |j_1 - j_2|+1,\; \dots,\; j_1 + j_2,\qquad \sum_{J=|j_1-j_2|}^{j_1+j_2} (2J+1) = (2j_1+1)(2j_2+1)$$</div>
+</section>
+
+<section class="ms-sec" id="sec-8-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.4</span>最高权算法：升降算符递推与正交化</h2>
+    <span class="ms-pg-ref">对应课件 P334–P337</span>
+  </div>
+  <p>在 Condon–Shortley 相位约定下，全部 CG 系数可取实数，通过<strong>最高权算法</strong>逐层构造：</p>
+<ol>
+  <li>最高磁量子数 $M_{\max}=j_1+j_2$ 的子空间仅一维，直接给出最高态 $|J=j_1+j_2, M=j_1+j_2\rangle = |j_1,j_1; j_2,j_2\rangle$。</li>
+  <li>反复作用总下降算符 $J_- = J_{1-} + J_{2-}$（利用 $J_-|J,M\rangle = \hbar\sqrt{(J+M)(J-M+1)}|J,M-1\rangle$），生成 $J=j_1+j_2$ 多重态中的全部 $2J+1$ 个态。</li>
+  <li>对次高 $M = j_1+j_2-1$，在二维子空间中寻找与已生成态 $|j_1+j_2, j_1+j_2-1\rangle$ 正交的归一化态（按约定取最高 $m_1$ 项系数为正），即得新的最高态 $|J=j_1+j_2-1, M=j_1+j_2-1\rangle$，再重复作用 $J_-$。依次类推直至 $J=|j_1-j_2|$。</li>
+</ol>
+</section>
+
+<section class="ms-sec" id="sec-8-5">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.5</span>完整算例：1/2 ⊗ 1/2 = 1 ⊕ 0 与 1 ⊗ 1/2 = 3/2 ⊕ 1/2</h2>
+    <span class="ms-pg-ref">对应课件 P338–P344</span>
+  </div>
+  <p><strong>算例一：两个自旋 $\frac{1}{2}$ 的耦合（$\frac{1}{2}\otimes\frac{1}{2} = 1\oplus 0$，记 $|\uparrow\rangle=|\frac{1}{2},+\frac{1}{2}\rangle$，$|\downarrow\rangle=|\frac{1}{2},-\frac{1}{2}\rangle$）：</strong></p>
+<div class="doc-eq">$$\text{三重态 }(J=1,\text{交换对称})：\begin{cases}|1,1\rangle = |\uparrow\uparrow\rangle\\ |1,0\rangle = \dfrac{1}{\sqrt{2}}\left(|\uparrow\downarrow\rangle + |\downarrow\uparrow\rangle\right)\\ |1,-1\rangle = |\downarrow\downarrow\rangle\end{cases} \qquad \text{单重态 }(J=0,\text{交换反对称})：|0,0\rangle = \dfrac{1}{\sqrt{2}}\left(|\uparrow\downarrow\rangle - |\downarrow\uparrow\rangle\right)$$</div>
+<p><strong>算例二：轨道 $l=1$ 与自旋 $s=\frac{1}{2}$ 的耦合（$1\otimes\frac{1}{2} = \frac{3}{2}\oplus\frac{1}{2}$，共 $6$ 态）：</strong></p>
+<div class="doc-eq">$$\begin{aligned}
+\left|\tfrac{3}{2},\tfrac{3}{2}\right\rangle &= |1;\uparrow\rangle, &
+\left|\tfrac{3}{2},\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|0;\uparrow\rangle + \sqrt{\tfrac{1}{3}}|1;\downarrow\rangle,\\
+\left|\tfrac{3}{2},-\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|0;\downarrow\rangle + \sqrt{\tfrac{1}{3}}|-1;\uparrow\rangle, &
+\left|\tfrac{3}{2},-\tfrac{3}{2}\right\rangle &= |-1;\downarrow\rangle,\\
+\left|\tfrac{1}{2},\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|1;\downarrow\rangle - \sqrt{\tfrac{1}{3}}|0;\uparrow\rangle, &
+\left|\tfrac{1}{2},-\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{1}{3}}|0;\downarrow\rangle - \sqrt{\tfrac{2}{3}}|-1;\uparrow\rangle.
+\end{aligned}$$</div>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 8.1 · 用降算符一步构造两电子自旋单重态</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>题目：</strong>已知两电子自旋最高权态 $|S=1, M=1\rangle = |\uparrow\uparrow\rangle$，求 $|1,0\rangle$ 与正交单重态 $|0,0\rangle$。</p>
+  <div class="ex-sol">
+    <p><strong>解：</strong>将总降算符 $\hat{S}_- = \hat{S}_{1-} + \hat{S}_{2-}$ 作用在 $|1,1\rangle$ 上：右边得 $\hbar(|\downarrow\uparrow\rangle + |\uparrow\downarrow\rangle)$，左边得 $\sqrt{2}\hbar|1,0\rangle$，故对称三重态为</p>
+    <div class="doc-eq">$$|1,0\rangle = \frac{1}{\sqrt{2}}\left(|\uparrow\downarrow\rangle + |\downarrow\uparrow\rangle\right)$$</div>
+    <p>在 $M=0$ 二维子空间中取与 $|1,0\rangle$ 正交的归一化态，即得反对称单重态 $|0,0\rangle = \dfrac{1}{\sqrt{2}}(|\uparrow\downarrow\rangle - |\downarrow\uparrow\rangle)$。</p>
+  </div>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-8-6">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.6</span>电子内禀磁矩与 g = 2 的泡利方程推导</h2>
+    <span class="ms-pg-ref">对应课件 P345–P354</span>
+  </div>
+  <p>对任意两个与 $\boldsymbol{\sigma}$ 对易的矢量算符 $\mathbf{a},\mathbf{b}$，利用 $\sigma_i\sigma_j = \delta_{ij}I + i\varepsilon_{ijk}\sigma_k$ 可证<strong>泡利矢量恒等式</strong>：</p>
+<div class="doc-eq">$$(\boldsymbol{\sigma}\cdot\mathbf{a})(\boldsymbol{\sigma}\cdot\mathbf{b}) = \mathbf{a}\cdot\mathbf{b} + i\,\boldsymbol{\sigma}\cdot(\mathbf{a}\times\mathbf{b})$$</div>
+<p>无磁场时自由电子动能 $\frac{\mathbf{p}^2}{2m}$ 可等价改写为 $\frac{(\boldsymbol{\sigma}\cdot\mathbf{p})^2}{2m}$。当引入外磁场（最小耦合 $\mathbf{p}\to\mathbf{p}+\frac{e}{c}\mathbf{A}$）时，由于 $\mathbf{p}$ 与 $\mathbf{A}$ 不对易，交叉项不再为零：</p>
+<div class="doc-eq">$$\left(\mathbf{p}+\frac{e}{c}\mathbf{A}\right)\times\left(\mathbf{p}+\frac{e}{c}\mathbf{A}\right) = \frac{e}{c}\left(\mathbf{p}\times\mathbf{A} + \mathbf{A}\times\mathbf{p}\right) = -\frac{i\hbar e}{c}(\nabla\times\mathbf{A}) = -\frac{i\hbar e}{c}\mathbf{B}$$</div>
+<p>代入泡利恒等式，立即得到含自旋磁相互作用的<strong>泡利（Pauli）哈密顿量</strong>：</p>
+<div class="doc-eq">$$\hat{H} = \frac{1}{2m}\left[\boldsymbol{\sigma}\cdot\left(\mathbf{p}+\frac{e}{c}\mathbf{A}\right)\right]^2 - e\varphi = \frac{1}{2m}\left(\mathbf{p}+\frac{e}{c}\mathbf{A}\right)^2 - e\varphi + \frac{e\hbar}{2mc}\boldsymbol{\sigma}\cdot\mathbf{B}$$</div>
+<div class="doc-result">
+  <span class="lbl">gₛ = 2 的自然涌现（P352–P354）</span>
+  将最后一项写为 $-\boldsymbol{\mu}_s\cdot\mathbf{B}$，立刻读出 $\boldsymbol{\mu}_s = -\frac{e\hbar}{2mc}\boldsymbol{\sigma} = -\frac{e}{mc}\mathbf{S}$。与轨道磁矩 $\boldsymbol{\mu}_L = -\frac{e}{2mc}\mathbf{L}$ 相比，自旋回旋磁比恰好是轨道的<strong>两倍</strong>（$g_s = 2$），这是相对论狄拉克方程在非相对论极限下的深刻印记。
+</div>
+</section>
+
+<section class="ms-sec" id="sec-8-7">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.7</span>总角动量 J = L + S 与中心力场耦合本征方程</h2>
+    <span class="ms-pg-ref">对应课件 P355–P364</span>
+  </div>
+  <p>存在自旋–轨道耦合 $\hat{H}_{SO}=f(r)\mathbf{L}\cdot\mathbf{S}$ 时，单独的 $\mathbf{L}$ 与 $\mathbf{S}$ 不再与 $\hat{H}$ 对易，不再守恒；但体系整体仍具有空间各向同性，因此<strong>总角动量 $\mathbf{J}=\mathbf{L}+\mathbf{S}$</strong> 守恒（$[\hat{H},\mathbf{J}]=0$），且 $(L^2, S^2, J^2, J_z)$ 构成相互对易的完全集。</p>
+<p>由 $\mathbf{J}^2 = \mathbf{L}^2 + \mathbf{S}^2 + 2\mathbf{L}\cdot\mathbf{S}$，写出耦合项算符矩阵（在 $S_z$ 表象）：</p>
+<div class="doc-eq">$$2\mathbf{L}\cdot\mathbf{S} = \hbar\begin{pmatrix} L_z & L_- \\ L_+ & -L_z \end{pmatrix},\qquad \mathbf{L}\cdot\mathbf{S} = \frac{\hbar^2}{2}\left[j(j+1) - l(l+1) - \frac{3}{4}\right]$$</div>
+<p>设二分量共同本征态 $\chi = \begin{pmatrix} a Y_l^{m_1} \\ b Y_l^{m_2} \end{pmatrix}$，由 $J_z = L_z + \frac{\hbar}{2}\sigma_z$ 本征值 $m_j\hbar$ 立即要求 $m_1 = m_j - \frac{1}{2}$，$m_2 = m_j + \frac{1}{2}$。代入 $J^2\chi = j(j+1)\hbar^2\chi$ 得关于系数 $(a,b)$ 的二元齐次线性方程组，由系数行列式为零解出两个本征根：$j = l + \frac{1}{2}$ 与 $j = l - \frac{1}{2}$（$l\ge 1$）。</p>
+</section>
+
+<section class="ms-sec" id="sec-8-8">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.8</span>(L², J², J_z) 共同本征态：二分量球旋量</h2>
+    <span class="ms-pg-ref">对应课件 P365–P372</span>
+  </div>
+  <p>将 $j=l\pm\frac{1}{2}$ 分别代回 $(a,b)$ 齐次方程并施加归一化条件 $|a|^2+|b|^2=1$，记 $m = m_j - \frac{1}{2}$（或直接以 $m_j$ 表示），得到两族正交归一的<strong>二分量球旋量</strong>：</p>
+<div class="doc-eq">$$\text{(a) }j = l + \frac{1}{2}:\quad \mathcal{Y}_{l,\,j=l+\frac{1}{2}}^{m_j} = \begin{pmatrix} \sqrt{\dfrac{l + m_j + \frac{1}{2}}{2l+1}}\,Y_l^{m_j-\frac{1}{2}} \\[10pt] \sqrt{\dfrac{l - m_j + \frac{1}{2}}{2l+1}}\,Y_l^{m_j+\frac{1}{2}} \end{pmatrix}$$</div>
+<div class="doc-eq">$$\text{(b) }j = l - \frac{1}{2}\;(l\ge 1):\quad \mathcal{Y}_{l,\,j=l-\frac{1}{2}}^{m_j} = \begin{pmatrix} -\sqrt{\dfrac{l - m_j + \frac{1}{2}}{2l+1}}\,Y_l^{m_j-\frac{1}{2}} \\[10pt] \sqrt{\dfrac{l + m_j + \frac{1}{2}}{2l+1}}\,Y_l^{m_j+\frac{1}{2}} \end{pmatrix}$$</div>
+<p>注意：这些耦合态是 $(L^2, S^2, J^2, J_z)$ 的共同本征态，但<strong>不再是 $L_z$ 与 $S_z$ 的本征态</strong>。检验总态数：$(2(l+\frac{1}{2})+1) + (2(l-\frac{1}{2})+1) = (2l+2)+2l = 2(2l+1)$，与非耦合基完全一致！</p>
+</section>
+
+<section class="ms-sec" id="sec-8-9">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.9</span>自旋–轨道耦合与钠原子黄双线（D₁, D₂）</h2>
+    <span class="ms-pg-ref">对应课件 P373–P380</span>
+  </div>
+  <p>在电子瞬时静止参考系中，带正电原子核绕电子运动产生等效磁场 $\mathbf{B}_{\text{eff}} = -\frac{\mathbf{v}}{c}\times\mathbf{E}$，与电子自旋磁矩相互作用（计入相对论托马斯进动因子 $\frac{1}{2}$）给出<strong>自旋–轨道耦合项</strong>：</p>
+<div class="doc-eq">$$\hat{H}_{SO} = \frac{1}{2m_e^2 c^2}\frac{1}{r}\frac{\mathrm{d}V(r)}{\mathrm{d}r}\,\mathbf{L}\cdot\mathbf{S} \equiv \xi(r)\,\mathbf{L}\cdot\mathbf{S}$$</div>
+<p>它在上述耦合表象下天然对角！能级一级修正直接由 $\mathbf{L}\cdot\mathbf{S}$ 的本征值给出：</p>
+<div class="doc-eq">$$\Delta E_{SO} = \frac{\hbar^2}{2}\langle\xi(r)\rangle_{nl}\times\begin{cases} l, & j = l + \tfrac{1}{2} \\ -(l+1), & j = l - \tfrac{1}{2} \end{cases}$$</div>
+<p><strong>钠黄双线的解释：</strong>钠原子 $3s$ 基态（$l=0, j=\frac{1}{2}$，记作 $3^2S_{1/2}$）不分裂；第一激发态 $3p$（$l=1$）因旋–轨耦合分裂为 $3^2P_{3/2}$（能量略高）与 $3^2P_{1/2}$（能量略低）两条精细能级。它们跃迁回 $3^2S_{1/2}$ 即产生著名的钠黄双线 $D_2$（$589.0\,\mathrm{nm}$）与 $D_1$（$589.6\,\mathrm{nm}$），劈裂间距 $\Delta\lambda\approx 0.6\,\mathrm{nm}$。</p>
+</section>
+
+<section class="ms-sec" id="sec-8-10">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">8.10</span>弱磁场下的反常塞曼效应与朗德 g_J 因子</h2>
+    <span class="ms-pg-ref">对应课件 P381–P389</span>
+  </div>
+  <p>当外磁场较弱（磁场分裂 $\mu_B B \ll \Delta E_{SO}$）时，把磁场相互作用 $\hat{H}_B = -\left(\boldsymbol{\mu}_L + \boldsymbol{\mu}_s\right)\cdot\mathbf{B} = \frac{\mu_B B}{\hbar}(L_z + 2S_z) = \frac{\mu_B B}{\hbar}(J_z + S_z)$ 视作对旋–轨耦合态 $|n,l,j,m_j\rangle$ 的微扰。</p>
+<p>在耦合子空间内由投影定理计算期望值 $\langle J_z + S_z\rangle = g_J\, m_j\hbar$，得到<strong>反常塞曼能级分裂</strong>与<strong>朗德（Landé）$g_J$ 因子</strong>：</p>
+<div class="doc-eq">$$\Delta E_B = g_J\,m_j\,\mu_B B,\qquad g_J = 1 + \frac{j(j+1) + s(s+1) - l(l+1)}{2j(j+1)}$$</div>
+<p>因不同精细能级 $(l,j)$ 对应的 $g_J$ 值各不相同（如 $^2S_{1/2}$ 的 $g_J=2$，$^{2}P_{1/2}$ 的 $g_J=\frac{2}{3}$，$^{2}P_{3/2}$ 的 $g_J=\frac{4}{3}$），跃迁谱线不再是正常塞曼的 $3$ 条，而是分裂为 $4$ 条（$D_1$ 线）与 $6$ 条（$D_2$ 线），与实验观测完全一致！</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定理 8.1 · 弱磁场反常塞曼劈裂与朗德 g_J 因子</span><span class="sub">THEOREM</span></div>
+  <p>当外磁场导致的塞曼劈裂远小于自旋–轨道精细结构间距时，磁矩微扰在耦合基 $|nljm_j\rangle$ 中的一级能量修正为：</p>
+  <div class="doc-eq">$$\Delta E_Z = g_J\,\mu_B B\,m_j,\qquad g_J = 1 + \frac{j(j+1) + s(s+1) - l(l+1)}{2j(j+1)}$$</div>
+  <p>因电子自旋 $g_s=2\neq g_l=1$，不同 $(l,j)$ 支能级的 $g_J$ 各不相同，跃迁谱线分裂成多于三条的对称线组。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>验证泡利矩阵满足 σ_i σ_j = δ_{ij} I + i ε_{ijk} σ_k，并据此证明对任意单位矢量 n 有 (σ·n)² = I。</li><li>制备处于 |+z⟩ 态的电子，若沿与 z 轴夹角为 θ 的方向测量自旋，求测得 +ℏ/2 与 -ℏ/2 的概率及平均值。</li><li>写出两个自旋 1/2 粒子耦合得到的三重态（S = 1）与单重态（S = 0），并说明交换两个粒子时各自的对称性。</li><li>利用总角动量算符 J = L + S 计算 2p 电子在 j = 3/2 与 j = 1/2 态下的朗德因子 g_J。</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../07-perturbation/manuscripts/book.html"><span class="k">← 上一章 · 第七章</span><span>定态问题的常用近似方法</span></a>
+        <a class="mid" href="../../../manuscript/index.html"><span class="k">MANUSCRIPT HUB</span><span>返回书稿门户</span></a>
+        <a class="next" href="../../../lectures/web/exercises-schrodinger.html"><span class="k">附录 · 专题习题 →</span><span>薛定谔方程专题习题讲义</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第八章 电子自旋与角动量耦合 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 8 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

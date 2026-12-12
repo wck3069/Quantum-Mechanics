@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-11-16 · 两个角动量的耦合与 Clebsch–Gordan 系数 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="系统建立两个互相对易角动量 $\mathbf{J}_1,\mathbf{J}_2$ 的耦合理论：对比非耦合基与耦合基、证明三角形规则与正交关系、给出最高权升降算法，并完整算出 $\frac{1}{2}\otimes\fr">
+<meta property="og:title" content="2026-11-16 · 两个角动量的耦合与 Clebsch–Gordan 系数 · 网页版课件">
+<meta property="og:description" content="系统建立两个互相对易角动量 $\mathbf{J}_1,\mathbf{J}_2$ 的耦合理论：对比非耦合基与耦合基、证明三角形规则与正交关系、给出最高权升降算法，并完整算出 $\frac{1}{2}\otimes\fr">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/08-spin/manuscripts/book.html">第 8 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#e6c98c">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 8 章 · 电子自旋与角动量耦合</b><span>·</span><span>2026-11-16</span>
+      <span>·</span>
+      <span>P329–P344（16 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>两个角动量的耦合与 Clebsch–Gordan 系数</h1>
+    <p class="doc-lead">系统建立两个互相对易角动量 $\mathbf{J}_1,\mathbf{J}_2$ 的耦合理论：对比非耦合基与耦合基、证明三角形规则与正交关系、给出最高权升降算法，并完整算出 $\frac{1}{2}\otimes\frac{1}{2}$ 与 $1\otimes\frac{1}{2}$ 的全部 CG 系数。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-11-16">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/08-spin/index.html">返回第 8 章</a><a class="btn ghost" href="../../modules/spin/index.html">自旋与角动量耦合实验</a><a class="doc-dl" href="../pdfs/2026-11-16.pdf" download>下载原版 PDF（16 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>3 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P329–P344</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P329–P333</span><span>非耦合基、耦合基与 Clebsch–Gordan 展开</span></a></li><li><a href="#s2"><span class="pg">P334–P337</span><span>最高权算法：升降算符递推与正交化</span></a></li><li><a href="#s3"><span class="pg">P338–P344</span><span>完整算例：1/2 ⊗ 1/2 = 1 ⊕ 0 与 1 ⊗ 1/2 = 3/2 ⊕ 1/2</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>非耦合基、耦合基与 Clebsch–Gordan 展开</h2>
+    <span class="doc-pg">P329–P333</span>
+  </div>
+  <p>给定两个互相对易的角动量 $\mathbf{J}_1,\mathbf{J}_2$（$[\mathbf{J}_1,\mathbf{J}_2]=0$），定义总角动量 $\mathbf{J} = \mathbf{J}_1 + \mathbf{J}_2$。$\mathbf{J}$ 仍满足标准角动量对易代数 $[J_i,J_j]=i\hbar\varepsilon_{ijk}J_k$。在 $(2j_1+1)(2j_2+1)$ 维直积子空间内存在两套力学量完全集与正交归一基：</p>
+<ul>
+  <li><strong>非耦合表象（基矢 $|j_1 m_1; j_2 m_2\rangle$）：</strong>对应完全集 $(J_1^2, J_2^2, J_{1z}, J_{2z})$。</li>
+  <li><strong>耦合表象（基矢 $|(j_1 j_2), J, M\rangle$）：</strong>对应完全集 $(J_1^2, J_2^2, J^2, J_z)$。</li>
+</ul>
+<p>两套基之间的幺正变换系数即<strong>Clebsch–Gordan（CG）系数</strong> $C^{JM}_{j_1 m_1, j_2 m_2} = \langle j_1 m_1; j_2 m_2 | (j_1 j_2), J, M\rangle$：</p>
+<div class="doc-eq">$$|(j_1 j_2), J, M\rangle = \sum_{m_1+m_2=M} C^{JM}_{j_1 m_1, j_2 m_2}\,|j_1 m_1; j_2 m_2\rangle$$</div>
+<p><strong>选择定则与三角形规则：</strong>由 $J_z = J_{1z}+J_{2z}$ 立即要求 $M = m_1 + m_2$（否则 CG 系数严格为零）。允许的总角动量量子数满足三角形规则，且总维数严格守恒：</p>
+<div class="doc-eq">$$J = |j_1 - j_2|,\; |j_1 - j_2|+1,\; \dots,\; j_1 + j_2,\qquad \sum_{J=|j_1-j_2|}^{j_1+j_2} (2J+1) = (2j_1+1)(2j_2+1)$$</div>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>最高权算法：升降算符递推与正交化</h2>
+    <span class="doc-pg">P334–P337</span>
+  </div>
+  <p>在 Condon–Shortley 相位约定下，全部 CG 系数可取实数，通过<strong>最高权算法</strong>逐层构造：</p>
+<ol>
+  <li>最高磁量子数 $M_{\max}=j_1+j_2$ 的子空间仅一维，直接给出最高态 $|J=j_1+j_2, M=j_1+j_2\rangle = |j_1,j_1; j_2,j_2\rangle$。</li>
+  <li>反复作用总下降算符 $J_- = J_{1-} + J_{2-}$（利用 $J_-|J,M\rangle = \hbar\sqrt{(J+M)(J-M+1)}|J,M-1\rangle$），生成 $J=j_1+j_2$ 多重态中的全部 $2J+1$ 个态。</li>
+  <li>对次高 $M = j_1+j_2-1$，在二维子空间中寻找与已生成态 $|j_1+j_2, j_1+j_2-1\rangle$ 正交的归一化态（按约定取最高 $m_1$ 项系数为正），即得新的最高态 $|J=j_1+j_2-1, M=j_1+j_2-1\rangle$，再重复作用 $J_-$。依次类推直至 $J=|j_1-j_2|$。</li>
+</ol>
+</section>
+<section class="doc-sec" id="s3">
+  <div class="doc-sec-head">
+    <h2>完整算例：1/2 ⊗ 1/2 = 1 ⊕ 0 与 1 ⊗ 1/2 = 3/2 ⊕ 1/2</h2>
+    <span class="doc-pg">P338–P344</span>
+  </div>
+  <p><strong>算例一：两个自旋 $\frac{1}{2}$ 的耦合（$\frac{1}{2}\otimes\frac{1}{2} = 1\oplus 0$，记 $|\uparrow\rangle=|\frac{1}{2},+\frac{1}{2}\rangle$，$|\downarrow\rangle=|\frac{1}{2},-\frac{1}{2}\rangle$）：</strong></p>
+<div class="doc-eq">$$\text{三重态 }(J=1,\text{交换对称})：\begin{cases}|1,1\rangle = |\uparrow\uparrow\rangle\\ |1,0\rangle = \dfrac{1}{\sqrt{2}}\left(|\uparrow\downarrow\rangle + |\downarrow\uparrow\rangle\right)\\ |1,-1\rangle = |\downarrow\downarrow\rangle\end{cases} \qquad \text{单重态 }(J=0,\text{交换反对称})：|0,0\rangle = \dfrac{1}{\sqrt{2}}\left(|\uparrow\downarrow\rangle - |\downarrow\uparrow\rangle\right)$$</div>
+<p><strong>算例二：轨道 $l=1$ 与自旋 $s=\frac{1}{2}$ 的耦合（$1\otimes\frac{1}{2} = \frac{3}{2}\oplus\frac{1}{2}$，共 $6$ 态）：</strong></p>
+<div class="doc-eq">$$\begin{aligned}
+\left|\tfrac{3}{2},\tfrac{3}{2}\right\rangle &= |1;\uparrow\rangle, &
+\left|\tfrac{3}{2},\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|0;\uparrow\rangle + \sqrt{\tfrac{1}{3}}|1;\downarrow\rangle,\\
+\left|\tfrac{3}{2},-\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|0;\downarrow\rangle + \sqrt{\tfrac{1}{3}}|-1;\uparrow\rangle, &
+\left|\tfrac{3}{2},-\tfrac{3}{2}\right\rangle &= |-1;\downarrow\rangle,\\
+\left|\tfrac{1}{2},\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{2}{3}}|1;\downarrow\rangle - \sqrt{\tfrac{1}{3}}|0;\uparrow\rangle, &
+\left|\tfrac{1}{2},-\tfrac{1}{2}\right\rangle &= \sqrt{\tfrac{1}{3}}|0;\downarrow\rangle - \sqrt{\tfrac{2}{3}}|-1;\uparrow\rangle.
+\end{aligned}$$</div>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-11-11.html"><span class="k">← 上一讲 · 2026-11-11</span><span>电子自旋、二分量旋量波函数与泡利矩阵</span></a>
+        <a class="mid" href="../book.html#lec-2026-11-16"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-11-18.html"><span class="k">下一讲 · 2026-11-18 →</span><span>Pauli 矩阵、电子内禀磁矩与总角动量</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-11-16">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/08-spin/index.html">第 8 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

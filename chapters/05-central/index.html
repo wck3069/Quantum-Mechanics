@@ -7,44 +7,51 @@
 <meta name="description" content="中心力场把三维问题拆成“角向”与“径向”两半：角向由球谐函数负责，径向由一维方程给出能级。氢原子的 1s…3d 波函数、径向节点与光谱，都从这一步分离变量里长出">
 <meta property="og:title" content="三维定态与中心力场 · 量子力学交互讲义">
 <meta property="og:description" content="中心力场把三维问题拆成“角向”与“径向”两半：角向由球谐函数负责，径向由一维方程给出能级。氢原子的 1s…3d 波函数、径向节点与光谱，都从这一步分离变量里长出">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
 </head>
 <body>
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
-  <a class="monogram" href="../../index.html" aria-label="返回粒子图">
+  <a class="monogram" href="../../index.html" aria-label="返回星图">
     <svg viewBox="0 0 34 34" aria-hidden="true">
-      <defs><radialGradient id="qg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff7e0"/><stop offset="60%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#ffb45e"/></radialGradient></defs>
-      <circle cx="17" cy="17" r="5.4" fill="url(#qg)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)" stroke-width="1"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" stroke-width="1" transform="rotate(60 17 17)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(255,159,196,.35)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
     </svg>
-    <span><span class="brand-title">量子力学 · 交互讲义</span><br><span class="brand-sub">QUANTUM MECHANICS · 2026</span></span>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
   </a>
   <div class="top-actions">
-    <a href="../../lectures/index.html">讲义库</a>
+    <a href="../../index.html">✦ 星图</a>
+    <a class="hot" href="manuscripts/book.html">本章书稿</a>
+    <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../lectures/book.html">全书连读</a>
     <a href="../../orbitals.html">电子云</a>
-    <a href="../../radial.html">径向</a>
-    <a href="../../levels.html">能级</a>
-    <a href="../../theory.html">公式</a>
+    <a href="../../theory.html">公式表</a>
   </div>
 </header>
 
 <section class="chapter-hero" style="--cacc:#7ff0cf">
   <div>
     <div class="kicker">CHAPTER 05 · CENTRAL FORCES AND THE HYDROGEN ATOM</div>
-    <div class="gnum">05</div>
+    <div class="gnum">05 <span class="gtotal">/ 08</span></div>
     <h1>三维定态与中心力场</h1>
     <p class="lead">中心力场把三维问题拆成“角向”与“径向”两半：角向由球谐函数负责，径向由一维方程给出能级。氢原子的 1s…3d 波函数、径向节点与光谱，都从这一步分离变量里长出来。</p>
     <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P220–P303</span></div>
+    <div class="chapter-hero-actions" style="--accent:#7ff0cf">
+      <a class="btn" href="manuscripts/book.html">阅读本章书稿 →</a>
+      <a class="btn ghost" href="../../orbitals.html">3D 电子云实验 →</a>
+    </div>
   </div>
   <aside class="chapter-side">
     <div class="row"><b>5</b>讲课堂讲义</div><div class="row"><b>84</b>页课件</div><div class="row"><b>3</b>个氢原子实验</div>
   </aside>
 </section>
 <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#7ff0cf">
-  <a href="../../index.html">✦ 粒子图</a>
+  <a href="../../index.html">✦ 星图</a>
   <a href="../01-birth/index.html" >01 诞生</a>
   <a href="../02-wavefunction/index.html" >02 波函数</a>
   <a href="../03-1d/index.html" >03 一维定态</a>
@@ -55,17 +62,17 @@
   <a href="../08-spin/index.html" >08 自旋</a>
 </nav>
 <main class="chapter-body">
-<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>真实世界的电磁力与万有引力都是中心力场。本章先构造角动量算符 L̂=r×p̂，证明 [L̂²,L̂z]=0、[L̂i,L̂j]=iℏεijkL̂k，得到球谐函数 Ylm 作为角向本征函数；再把拉普拉斯算符分离，得到只含 l 的离心项与径向方程。氢原子在库仑势中给出 Eₙ=-13.6 eV/n²、径向函数 Rnl 与节点结构。随后讨论径向位置概率、电流密度与轨道磁矩，最后把带电粒子放入电磁场，得到最小耦合与抗磁项。</p><div class="concept-grid"><article class="concept"><div class="k2">5.1 · ANGULAR</div><h3>角动量与球谐函数</h3><p>中心力场中 L̂² 与 L̂z 对易，可选 (H,L²,Lz) 为守恒量完全集。角向本征函数是球谐函数 Ylm，本征值 l(l+1)ℏ² 与 mℏ，l=0,1,2…，m=-l…l。</p><div class="eq">$$\hat L^2Y_l^m=l(l+1)\hbar^2Y_l^m,\qquad \hat L_zY_l^m=m\hbar Y_l^m$$</div></article><article class="concept"><div class="k2">5.2 · RADIAL</div><h3>径向方程与离心势垒</h3><p>令 ψ=R(r)Ylm，分离变量后径向函数满足一维方程；u=rR 把方程化为标准形式。离心项 l(l+1)ℏ²/2mr² 把带角动量的粒子推离中心，形成有效势。</p><div class="eq">$$-\frac{\hbar^2}{2m}\frac{1}{r^2}\frac{d}{dr}\left(r^2\frac{dR}{dr}\right)+\left[V(r)+\frac{l(l+1)\hbar^2}{2mr^2}\right]R=ER$$</div></article><article class="concept"><div class="k2">5.3 · HYDROGEN</div><h3>氢原子：能级只依赖 n</h3><p>库仑势 V=-e²/r 下，径向方程的解要求 n≥l+1，能量 Eₙ=-me⁴/2ℏ²n²=-13.6 eV/n²。能级对 l 简并，简并度 n²（计入自旋后 2n²）。</p><div class="eq">$$E_n=-\frac{me^4}{2\hbar^2n^2}=-13.6\,\text{eV}\cdot\frac{1}{n^2},\qquad n=1,2,\dots$$</div></article><article class="concept"><div class="k2">5.4 · PROBABILITY</div><h3>径向概率与节点</h3><p>电子出现在 r→r+dr 球壳内的概率是 |Rnl|²r²dr。径向节点数为 n-l-1；l=0 的 s 态在原点概率密度最大，l>0 的态在原点为零。</p><div class="eq">$$P_{nl}(r)\,dr=|R_{nl}(r)|^2r^2\,dr,\qquad N_{\text{radial}}=n-l-1$$</div></article><article class="concept"><div class="k2">5.5 · CURRENT</div><h3>电流、磁矩与电磁场中的粒子</h3><p>由概率流密度 j=(iℏ/2m)(ψ∇ψ*-ψ*∇ψ) 可读出轨道电流与磁矩 μ_L=-(e/2mc)L。把 p̂ 换成 p̂-(q/c)A 得到最小耦合，展开后出现抗磁项与自旋磁矩的伏笔。</p><div class="eq">$$\mathbf j=\frac{i\hbar}{2m}(\psi\nabla\psi^*-\psi^*\nabla\psi),\qquad \hat H=\frac{1}{2m}\left(\hat{\mathbf p}-\frac{q}{c}\mathbf A\right)^2+q\varphi$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#7ff0cf"><div class="k">等值面 · 节面</div><h3>3D 电子云</h3><p>切换 n、l、m，查看 |ψ|² 的等值面、节面与瓣数；叠加多条轨道比较形状。</p><div class="actions"><a class="btn" href="../../orbitals.html">打开</a></div></article><article class="card" style="--accent:#ffd27a"><div class="k">Rnl · 节点</div><h3>径向波函数</h3><p>按 (n,l) 分面画 Rnl(r)，标出径向节点与能级；一键运行 14 条数值断言。</p><div class="actions"><a class="btn" href="../../radial.html">打开</a></div></article><article class="card" style="--accent:#ff9fc4"><div class="k">跃迁 · 光谱</div><h3>能级与光谱</h3><p>Eₙ=-13.6/n² eV 的能级阶梯与 Lyman/Balmer/Paschen 谱线，读出跃迁波长。</p><div class="actions"><a class="btn" href="../../levels.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">LECTURE SLIDES</span>课件原文</h2><p>点击日期在站内阅读器打开 PDF；公式与推导保持老师原版排版。</p><div class="deck-list"><a class="deck-row" href="../../lectures/pdfs/2026-10-21.pdf" data-pdfv-title="2026-10-21 · 第 5 章：三维定态问题与角动量算符"><span class="deck-date">2026-10-21</span><span class="deck-title">第 5 章：三维定态问题与角动量算符</span><span class="deck-pages">15 页 · P220–P234</span></a><a class="deck-row" href="../../lectures/pdfs/2026-10-26.pdf" data-pdfv-title="2026-10-26 · 径向波函数方程与氢原子解"><span class="deck-date">2026-10-26</span><span class="deck-title">径向波函数方程与氢原子解</span><span class="deck-pages">33 页 · P235–P267</span></a><a class="deck-row" href="../../lectures/pdfs/2026-10-28.pdf" data-pdfv-title="2026-10-28 · 径向位置概率与氢原子波函数"><span class="deck-date">2026-10-28</span><span class="deck-title">径向位置概率与氢原子波函数</span><span class="deck-pages">14 页 · P268–P281</span></a><a class="deck-row" href="../../lectures/pdfs/2026-11-02.pdf" data-pdfv-title="2026-11-02 · 电流分布、轨道磁矩"><span class="deck-date">2026-11-02</span><span class="deck-title">电流分布、轨道磁矩</span><span class="deck-pages">11 页 · P282–P292</span></a><a class="deck-row" href="../../lectures/pdfs/2026-11-04.pdf" data-pdfv-title="2026-11-04 · 电磁场中粒子的薛定谔方程"><span class="deck-date">2026-11-04</span><span class="deck-title">电磁场中粒子的薛定谔方程</span><span class="deck-pages">11 页 · P293–P303</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>为什么中心力场中 L² 与 Lz 可以同时确定，而 Lx 与 Ly 不能？</li><li>氢原子能级为什么对 l 简并？什么相互作用会解除这一简并？</li><li>径向概率密度为什么要乘 r²？1s 态最可能出现在 r=0 还是 r=a₀？</li><li>从概率流密度出发，说明轨道磁矩为什么正比于角动量，并写出回旋磁比。</li></ol></section>  <div class="chapter-foot">
+<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>真实世界的电磁力与万有引力都是中心力场。本章先构造角动量算符 L̂=r×p̂，证明 [L̂²,L̂z]=0、[L̂i,L̂j]=iℏεijkL̂k，得到球谐函数 Ylm 作为角向本征函数；再把拉普拉斯算符分离，得到只含 l 的离心项与径向方程。氢原子在库仑势中给出 Eₙ=-13.6 eV/n²、径向函数 Rnl 与节点结构。随后讨论径向位置概率、电流密度与轨道磁矩，最后把带电粒子放入电磁场，得到最小耦合与抗磁项。</p><div class="concept-grid"><article class="concept"><div class="k2">5.1 · ANGULAR</div><h3>角动量与球谐函数</h3><p>中心力场中 L̂² 与 L̂z 对易，可选 (H,L²,Lz) 为守恒量完全集。角向本征函数是球谐函数 Ylm，本征值 l(l+1)ℏ² 与 mℏ，l=0,1,2…，m=-l…l。</p><div class="eq">$$\hat L^2Y_l^m=l(l+1)\hbar^2Y_l^m,\qquad \hat L_zY_l^m=m\hbar Y_l^m$$</div></article><article class="concept"><div class="k2">5.2 · RADIAL</div><h3>径向方程与离心势垒</h3><p>令 ψ=R(r)Ylm，分离变量后径向函数满足一维方程；u=rR 把方程化为标准形式。离心项 l(l+1)ℏ²/2mr² 把带角动量的粒子推离中心，形成有效势。</p><div class="eq">$$-\frac{\hbar^2}{2m}\frac{1}{r^2}\frac{d}{dr}\left(r^2\frac{dR}{dr}\right)+\left[V(r)+\frac{l(l+1)\hbar^2}{2mr^2}\right]R=ER$$</div></article><article class="concept"><div class="k2">5.3 · HYDROGEN</div><h3>氢原子：能级只依赖 n</h3><p>库仑势 V=-e²/r 下，径向方程的解要求 n≥l+1，能量 Eₙ=-me⁴/2ℏ²n²=-13.6 eV/n²。能级对 l 简并，简并度 n²（计入自旋后 2n²）。</p><div class="eq">$$E_n=-\frac{me^4}{2\hbar^2n^2}=-13.6\,\text{eV}\cdot\frac{1}{n^2},\qquad n=1,2,\dots$$</div></article><article class="concept"><div class="k2">5.4 · PROBABILITY</div><h3>径向概率与节点</h3><p>电子出现在 r→r+dr 球壳内的概率是 |Rnl|²r²dr。径向节点数为 n-l-1；l=0 的 s 态在原点概率密度最大，l>0 的态在原点为零。</p><div class="eq">$$P_{nl}(r)\,dr=|R_{nl}(r)|^2r^2\,dr,\qquad N_{\text{radial}}=n-l-1$$</div></article><article class="concept"><div class="k2">5.5 · CURRENT</div><h3>电流、磁矩与电磁场中的粒子</h3><p>由概率流密度 j=(iℏ/2m)(ψ∇ψ*-ψ*∇ψ) 可读出轨道电流与磁矩 μ_L=-(e/2mc)L。把 p̂ 换成 p̂-(q/c)A 得到最小耦合，展开后出现抗磁项与自旋磁矩的伏笔。</p><div class="eq">$$\mathbf j=\frac{i\hbar}{2m}(\psi\nabla\psi^*-\psi^*\nabla\psi),\qquad \hat H=\frac{1}{2m}\left(\hat{\mathbf p}-\frac{q}{c}\mathbf A\right)^2+q\varphi$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#7ff0cf"><div class="k">等值面 · 节面</div><h3>3D 电子云</h3><p>切换 n、l、m，查看 |ψ|² 的等值面、节面与瓣数；叠加多条轨道比较形状。</p><div class="actions"><a class="btn" href="../../orbitals.html">打开</a></div></article><article class="card" style="--accent:#ffd27a"><div class="k">Rnl · 节点</div><h3>径向波函数</h3><p>按 (n,l) 分面画 Rnl(r)，标出径向节点与能级；一键运行 14 条数值断言。</p><div class="actions"><a class="btn" href="../../radial.html">打开</a></div></article><article class="card" style="--accent:#ff9fc4"><div class="k">跃迁 · 光谱</div><h3>能级与光谱</h3><p>Eₙ=-13.6/n² eV 的能级阶梯与 Lyman/Balmer/Paschen 谱线，读出跃迁波长。</p><div class="actions"><a class="btn" href="../../levels.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2><p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 5 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-5">单页全书连读版</a>。</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 5 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-5">单页全书定位</a></div><div class="deck-list"><a class="deck-row" href="../../lectures/book.html#lec-2026-10-21"><span class="deck-date">2026-10-21</span><span class="deck-title">第 5 章：三维定态问题与角动量算符</span><span class="deck-pages">15 页 · P220–P234 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-10-26"><span class="deck-date">2026-10-26</span><span class="deck-title">径向波函数方程与氢原子解</span><span class="deck-pages">33 页 · P235–P267 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-10-28"><span class="deck-date">2026-10-28</span><span class="deck-title">径向位置概率与氢原子波函数</span><span class="deck-pages">14 页 · P268–P281 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-11-02"><span class="deck-date">2026-11-02</span><span class="deck-title">电流分布、轨道磁矩</span><span class="deck-pages">11 页 · P282–P292 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-11-04"><span class="deck-date">2026-11-04</span><span class="deck-title">电磁场中粒子的薛定谔方程</span><span class="deck-pages">11 页 · P293–P303 · 连读全书</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>为什么中心力场中 L² 与 Lz 可以同时确定，而 Lx 与 Ly 不能？</li><li>氢原子能级为什么对 l 简并？什么相互作用会解除这一简并？</li><li>径向概率密度为什么要乘 r²？1s 态最可能出现在 r=0 还是 r=a₀？</li><li>从概率流密度出发，说明轨道磁矩为什么正比于角动量，并写出回旋磁比。</li></ol></section>  <div class="chapter-foot">
     <a href="../04-operators/index.html">← 04 力学量</a>
-    <a href="../../index.html">✦ 返回粒子图</a>
+    <a href="../../index.html">✦ 返回星图</a>
     <a href="../06-representation/index.html">06 表象 →</a>
   </div>
 </main>
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">粒子图</a></span></div></footer>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="../../assets/mathjax/tex-svg.js"></script>
-<script src="../../assets/qm-bg.js" defer></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
 <script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm.js" defer></script>
+<script src="../../assets/qm.js?v=20261212" defer></script>
 </body>
 </html>

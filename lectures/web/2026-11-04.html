@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-11-04 · 电磁场中粒子的薛定谔方程与正常塞曼效应 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="通过最小耦合将电磁矢势 $\mathbf{A}$ 与标势 $\varphi$ 引入薛定谔方程，检验规范不变性与概率流守恒，并在均匀弱磁场下展开得到顺磁项、抗磁项与正常塞曼分裂。">
+<meta property="og:title" content="2026-11-04 · 电磁场中粒子的薛定谔方程与正常塞曼效应 · 网页版课件">
+<meta property="og:description" content="通过最小耦合将电磁矢势 $\mathbf{A}$ 与标势 $\varphi$ 引入薛定谔方程，检验规范不变性与概率流守恒，并在均匀弱磁场下展开得到顺磁项、抗磁项与正常塞曼分裂。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/05-central/manuscripts/book.html">第 5 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#7ff0cf">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 5 章 · 三维定态与中心力场</b><span>·</span><span>2026-11-04</span>
+      <span>·</span>
+      <span>P293–P303（11 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>电磁场中粒子的薛定谔方程与正常塞曼效应</h1>
+    <p class="doc-lead">通过最小耦合将电磁矢势 $\mathbf{A}$ 与标势 $\varphi$ 引入薛定谔方程，检验规范不变性与概率流守恒，并在均匀弱磁场下展开得到顺磁项、抗磁项与正常塞曼分裂。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-11-04">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/05-central/index.html">返回第 5 章</a><a class="btn ghost" href="../../levels.html">氢原子能级与光谱</a><a class="btn ghost" href="../../chapters/08-spin/index.html">第 8 章 · 自旋与反常塞曼</a><a class="doc-dl" href="../pdfs/2026-11-04.pdf" download>下载原版 PDF（11 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>2 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P293–P303</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P293–P297</span><span>最小耦合、库仑规范与力学速度算符</span></a></li><li><a href="#s2"><span class="pg">P298–P303</span><span>均匀磁场、抗磁项估算与正常塞曼效应</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>最小耦合、库仑规范与力学速度算符</h2>
+    <span class="doc-pg">P293–P297</span>
+  </div>
+  <p>分析力学中，电荷为 $q$ 的粒子在电磁势 $(\mathbf{A},\varphi)$ 下的正则动量与机械动量满足 $\mathbf{p}_{\text{mech}} = \mathbf{p} - \frac{q}{c}\mathbf{A}$。量子化时作<strong>最小耦合替换</strong> $\hat{\mathbf{p}}\to\hat{\mathbf{p}}-\frac{q}{c}\mathbf{A}$，得到电磁场中的含时薛定谔方程（对电子 $q=-e$）：</p>
+<div class="doc-eq">$$i\hbar\frac{\partial\psi}{\partial t} = \left[\frac{1}{2m}\left(-i\hbar\nabla - \frac{q}{c}\mathbf{A}\right)^2 + q\varphi\right]\psi$$</div>
+<p>一般地，$\hat{\mathbf{p}}$ 与 $\mathbf{A}(\mathbf{r})$ 并不对易；若采用<strong>库仑规范（横波条件）</strong> $\nabla\cdot\mathbf{A}=0$，则 $\hat{\mathbf{p}}\cdot\mathbf{A} = \mathbf{A}\cdot\hat{\mathbf{p}}$，方程展开为</p>
+<div class="doc-eq">$$\hat{H} = -\frac{\hbar^2}{2m}\nabla^2 + \frac{iq\hbar}{mc}\mathbf{A}\cdot\nabla + \frac{q^2}{2mc^2}\mathbf{A}^2 + q\varphi$$</div>
+<p>此时力学速度算符为 $\hat{\mathbf{v}} = \frac{1}{m}\left(\hat{\mathbf{p}}-\frac{q}{c}\mathbf{A}\right)$，保证定域几率连续性方程 $\partial_t\rho+\nabla\cdot\mathbf{J}=0$ 仍成立，其中规范不变的概率流密度须补上矢势项 $\mathbf{J}=\frac{\hbar}{2mi}(\psi^*\nabla\psi-\psi\nabla\psi^*) - \frac{q}{mc}\mathbf{A}|\psi|^2$。</p>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>均匀磁场、抗磁项估算与正常塞曼效应</h2>
+    <span class="doc-pg">P298–P303</span>
+  </div>
+  <p>在原子尺度（$\sim 10^{-8}\,\mathrm{cm}$）上，实验室磁场可视为均匀磁场 $\mathbf{B}=B\mathbf{e}_z$，取对称规范矢势 $\mathbf{A}=\frac{1}{2}\mathbf{B}\times\mathbf{r}$，易验证 $\nabla\times\mathbf{A}=\mathbf{B}$ 且 $\nabla\cdot\mathbf{A}=0$。代入价电子（$q=-e$）在屏蔽库仑场 $V(r)$ 中的哈密顿量：</p>
+<div class="doc-eq">$$\hat{H} = \hat{H}_0 + \frac{eB}{2mc}\hat{L}_z + \frac{e^2 B^2}{8mc^2}(x^2+y^2)$$</div>
+<ul>
+  <li><strong>抗磁项与顺磁项量级对比：</strong>在原子尺寸 $x^2+y^2\sim a_0^2$ 与常规实验室磁场 $B<10^5\,\mathrm{Gs}$ 下，$B^2$ 抗磁项远小于 $B$ 线性顺磁项（比值约 $10^{-6}B/\mathrm{T}$），可先略去。</li>
+  <li><strong>正常塞曼分裂与拉莫尔频率：</strong>因 $[\hat{H}_0,\hat{L}_z]=0$，原定态 $\psi_{nlm}$ 仍是近似本征态，能量附加分裂为
+    <div class="doc-eq">$$\Delta E = \frac{e\hbar B}{2mc}\,m = m\,\mu_B B = m\,\hbar\omega_L,\qquad \omega_L = \frac{eB}{2mc}\;\text{（拉莫尔进动频率）}$$</div>
+    结合电偶极跃迁选择定则 $\Delta m = 0,\pm 1$，原来一条光谱线在磁场中分裂为三条等间距谱线（正常塞曼三重线）。然而实验上对大多数原子（如钠黄线）却观测到更复杂的偶数条分裂——这宣告着必须引入<strong>电子自旋</strong>！
+  </li>
+</ul>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-11-02.html"><span class="k">← 上一讲 · 2026-11-02</span><span>氢原子电流分布、轨道磁矩与玻尔磁子</span></a>
+        <a class="mid" href="../book.html#lec-2026-11-04"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-11-11.html"><span class="k">下一讲 · 2026-11-11 →</span><span>电子自旋、二分量旋量波函数与泡利矩阵</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-11-04">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/05-central/index.html">第 5 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

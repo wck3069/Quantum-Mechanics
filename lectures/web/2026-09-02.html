@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-09-02 · 普朗克能量子、光电效应与康普顿散射 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="爱因斯坦把能量子从“交换过程”推进到“辐射场本身”，提出光量子假说，成功解释光电效应与密立根遏止电势实验；康普顿散射进一步证明光子不仅携带能量，还携带确定动量。">
+<meta property="og:title" content="2026-09-02 · 普朗克能量子、光电效应与康普顿散射 · 网页版课件">
+<meta property="og:description" content="爱因斯坦把能量子从“交换过程”推进到“辐射场本身”，提出光量子假说，成功解释光电效应与密立根遏止电势实验；康普顿散射进一步证明光子不仅携带能量，还携带确定动量。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/01-birth/manuscripts/book.html">第 1 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#ffd27a">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 1 章 · 量子力学的诞生</b><span>·</span><span>2026-09-02</span>
+      <span>·</span>
+      <span>P30–P53（12 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>普朗克能量子、光电效应与康普顿散射</h1>
+    <p class="doc-lead">爱因斯坦把能量子从“交换过程”推进到“辐射场本身”，提出光量子假说，成功解释光电效应与密立根遏止电势实验；康普顿散射进一步证明光子不仅携带能量，还携带确定动量。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-09-02">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/01-birth/index.html">返回第 1 章</a><a class="btn ghost" href="../../chapters/01-birth/index.html#lab-photoelectric">光电效应与密立根实验</a><a class="btn ghost" href="../../chapters/01-birth/index.html#lab-compton">康普顿散射实验</a><a class="doc-dl" href="../pdfs/2026-09-02.pdf" download>下载原版 PDF（12 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>3 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P30–P53</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P30–P36</span><span>光电效应三大实验特征与经典波动论的失败</span></a></li><li><a href="#s2"><span class="pg">P37–P44</span><span>爱因斯坦光量子假说、密立根验证与光子气</span></a></li><li><a href="#s3"><span class="pg">P48–P53</span><span>康普顿散射：光量子动量守恒的铁证</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>光电效应三大实验特征与经典波动论的失败</h2>
+    <span class="doc-pg">P30–P36</span>
+  </div>
+  <p>光的波动说成功解释了干涉、衍射等传播现象，却在光的发射与吸收上遭遇彻底失败。光电效应实验呈现出三条尖锐特征：</p>
+<ol>
+  <li><strong>存在截止频率（红限 $\nu_0$）：</strong>只有入射光频率 $\nu>\nu_0$ 时才逸出光电子；若 $\nu<\nu_0$，无论光强多大、照射多久都无光电子产生。</li>
+  <li><strong>最大初动能仅取决于频率：</strong>光电子最大动能只随光频线性增大，与光强无关；光强只决定单位时间逸出的光电子数目（饱和光电流）。</li>
+  <li><strong>瞬时发射：</strong>只要 $\nu>\nu_0$，即使入射光极其微弱，光电子也在约 $3\times 10^{-9}\,\mathrm{s}$ 内立即射出，无需积累时间。</li>
+</ol>
+<p><strong>经典估算的致命矛盾（P35–P36）：</strong>按经典电磁波理论，能量在波面上连续均匀分布，金属表面一个原子截面积约 $10^{-19}\,\mathrm{m}^2$。当光强为 $10^{-6}\,\mathrm{W/m}^2$ 的弱光照射钠金属（脱出功约 $2.28\,\mathrm{eV}$）时，单个原子需要积累约 $10^7\,\mathrm{s}$（约 $115$ 天）才能获得足够能量逸出电子，与瞬时发射完全矛盾。</p>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>爱因斯坦光量子假说、密立根验证与光子气</h2>
+    <span class="doc-pg">P37–P44</span>
+  </div>
+  <p>1905 年爱因斯坦提出：电磁辐射本身由一束以光速 $c$ 运动的局域能量包——<strong>光量子（光子）</strong>组成，其能量与动量由普朗克–爱因斯坦关系给出：</p>
+<div class="doc-eq">$$E = h\nu = \hbar\omega,\qquad p = \frac{E}{c} = \frac{h}{\lambda},\qquad \mathbf{p} = \hbar\mathbf{k} \qquad\left(\hbar = \frac{h}{2\pi} = 1.0545\times 10^{-34}\,\mathrm{J\cdot s}\right)$$</div>
+<p>一个电子一次性吸收一个光子的全部能量 $h\nu$，克服金属脱出功 $W_0$ 后，剩余能量转化为光电子最大初动能：</p>
+<div class="doc-eq">$$E_{\mathrm{kin}} = \frac{1}{2}mv_m^2 = h\nu - W_0$$</div>
+<p><strong>密立根实验验证（Phys. Rev. 7, 355, 1916，P41–P43）：</strong>在收集极与阴极间施加反向减速电势差 $-V$，光电流恰好截止时的遏止电压 $V_s$ 满足 $eV_s = h\nu - W_0$。密立根原本意在证伪光量子说，结果却以极高精度测出 $V_s$–$\nu$ 直线的斜率 $h/e$，所得 $h$ 值与黑体辐射完全一致。</p>
+<p><strong>光子气导出普朗克公式（P44）：</strong>把空腔辐射场视为零静质量、两偏振自由度（$g=2$）的玻色光子气，由玻色–爱因斯坦分布与相空间态密度直接积分，即可不依赖谐振子假定地导出普朗克黑体辐射公式。</p>
+<div class="doc-think">
+  <strong>课堂深度思考（P45–P47）：</strong><br>
+  1. 经典物理中能否仅用宏观基本常数组合出与材料、光强无关的普适比值 $E/\nu$？<br>
+  2. 电子在吸收光子前，如何“判断”入射光子能量是否大于逸出功 $W_0$？这提示不能把相互作用简单看成经典台球式的先测再吃。<br>
+  3. 光子是电磁场的粒子化激发，它究竟是怎样的客观实体？
+</div>
+</section>
+<section class="doc-sec" id="s3">
+  <div class="doc-sec-head">
+    <h2>康普顿散射：光量子动量守恒的铁证</h2>
+    <span class="doc-pg">P48–P53</span>
+  </div>
+  <p>高频 X 射线入射到石墨等轻元素靶材上时，外层电子束缚能远小于光子能量，可视为近似静止的自由电子。经典电动力学预言电子在入射波驱动下作同频受迫振荡，散射波波长应保持 $\lambda'=\lambda$ 不变。</p>
+<p>实验却在原波长之外观测到一条波长变长（红移）的散射谱线，且波长增量仅依赖于散射角 $\theta$。把散射视作光子与静止自由电子的相对论弹性碰撞，联立能量守恒与动量守恒：</p>
+<div class="doc-eq">$$\begin{cases} h\nu + m_e c^2 = h\nu' + \sqrt{p_e^2 c^2 + m_e^2 c^4} \\ \mathbf{p}_\gamma = \mathbf{p}'_\gamma + \mathbf{p}_e \end{cases} \quad\Longrightarrow\quad \lambda' - \lambda = \lambda_C (1 - \cos\theta)$$</div>
+<p>其中电子康普顿波长 $\lambda_C = \dfrac{h}{m_e c} \approx 2.426\,\mathrm{pm}$。$\lambda_C$ 正比于 $h$，说明波长偏移是纯量子效应：当 $h\to 0$ 时 $\Delta\lambda\to 0$，退回经典汤姆逊散射。</p>
+<div class="doc-result">
+  <span class="lbl">小结与实用换算（P52–P53）</span>
+  单光子能量 $E_{\text{photon}} = \dfrac{hc}{\lambda} \approx \dfrac{1240}{\lambda\,(\mathrm{nm})}\,\mathrm{eV}$。一盏 $100\,\mathrm{W}$ 灯泡每秒辐射 $100\,\mathrm{J}$ 黄光（$\lambda\approx 600\,\mathrm{nm}$），约包含 $3\times 10^{20}$ 个光子，因此宏观上呈现连续平滑的电磁波。思考：<em>一个光子能否自发分裂成两个？</em>
+</div>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-08-31.html"><span class="k">← 上一讲 · 2026-08-31</span><span>第 1 章开篇：量子力学的地位与经典物理的困难</span></a>
+        <a class="mid" href="../book.html#lec-2026-09-02"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-09-07.html"><span class="k">下一讲 · 2026-09-07 →</span><span>原子结构的玻尔理论</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-09-02">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/01-birth/index.html">第 1 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第三章 一维定态问题 · 量子力学统一书稿</title>
+<meta name="description" content="通过无限深与有限深方势阱、方势垒散射与隧道贯穿、δ 势与线性谐振子四个严格可解模型，将束缚态能级量子化、宇称、共振透射、量子隧穿与零点能一次讲透。">
+<meta property="og:title" content="第三章 一维定态问题 · 量子力学统一书稿">
+<meta property="og:description" content="通过无限深与有限深方势阱、方势垒散射与隧道贯穿、δ 势与线性谐振子四个严格可解模型，将束缚态能级量子化、宇称、共振透射、量子隧穿与零点能一次讲透。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#b79bff">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../04-operators/manuscripts/book.html">下一章 · 力学量 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#b79bff">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 03 章 · 第三章</b>
+          <span>·</span>
+          <span>共 8 节</span>
+          <span>·</span>
+          <span>对应课件 P153–P193</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>一维定态问题</h1>
+        <p class="ms-lead">通过无限深与有限深方势阱、方势垒散射与隧道贯穿、δ 势与线性谐振子四个严格可解模型，将束缚态能级量子化、宇称、共振透射、量子隧穿与零点能一次讲透。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">E₁</span>
+        <span class="sub">BOUND STATE</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 3 章交互门户</a><a href="../../../modules/well/index.html">无限深方势阱实验</a><a href="../../../modules/tunneling/index.html">方势垒贯穿实验</a><a href="../../../modules/harmonic/index.html">谐振子与相干态</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 03</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-3-1"><span class="no">3.1</span><span>一维束缚定态不简并定理</span></a></li>
+          <li><a href="#sec-3-2"><span class="no">3.2</span><span>一维方势阱：无限深与有限深对称势阱</span></a></li>
+          <li><a href="#sec-3-3"><span class="no">3.3</span><span>方势垒三段通解与边界连续条件</span></a></li>
+          <li><a href="#sec-3-4"><span class="no">3.4</span><span>几率流密度、透射系数 D 与共振透射</span></a></li>
+          <li><a href="#sec-3-5"><span class="no">3.5</span><span>隧道效应（E &lt; U₀）与物理辨析</span></a></li>
+          <li><a href="#sec-3-6"><span class="no">3.6</span><span>一维 δ 势：导数跃变条件、散射态与束缚态</span></a></li>
+          <li><a href="#sec-3-7"><span class="no">3.7</span><span>一维线性谐振子的引出与无量纲化</span></a></li>
+          <li><a href="#sec-3-8"><span class="no">3.8</span><span>级数截断条件、谐振子能级与 Hermite 本征函数</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>本章把定态薛定谔方程投入四个典型一维势场。请始终把注意力放在“边界匹配如何强迫能级分立（束缚态）”与“几率流如何给出反射/透射系数（散射态）”这两条统一主线上。</p>
+    <div class="guide-flow">$$\begin{aligned}&\text{一维束缚态不简并}\ \longrightarrow\ \text{无限深 / 有限深方势阱}\\&\quad\longrightarrow\ \text{方势垒贯穿与隧道效应}\ \longrightarrow\ \delta\text{ 势}\ \longrightarrow\ \text{线性谐振子与零点能}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>为什么一维束缚态能级必然分立且不简并，而连续谱散射态可以二重简并？</li><li>粒子能量 E 低于势垒高度 U₀ 时仍能隧穿到另一侧，这是否违反能量守恒？</li><li>线性谐振子基态为何具有不可消除的零点能 ½ℏω？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-3-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.1</span>一维束缚定态不简并定理</h2>
+    <span class="ms-pg-ref">对应课件 P153–P156</span>
+  </div>
+  <p>一维定态薛定谔方程 $\psi'' + \frac{2m}{\hbar^2}[E-V(x)]\psi = 0$ 属于斯图姆–刘维尔型二阶线性常微分方程，有两个线性无关解。但对于一维<strong>束缚态</strong>（$x\to\pm\infty$ 时 $\psi\to 0$），能级必定<strong>不简并</strong>。</p>
+<p><strong>证明：</strong>设 $\psi_1,\psi_2$ 属于同一能级 $E$，则 $\psi_1''/\psi_1 = \psi_2''/\psi_2$，于是朗斯基行列式满足</p>
+<div class="doc-eq">$$\frac{\mathrm{d}}{\mathrm{d}x}\left(\psi_1\psi_2' - \psi_2\psi_1'\right) = \psi_1\psi_2'' - \psi_2\psi_1'' = 0 \implies \psi_1\psi_2' - \psi_2\psi_1' = C$$</div>
+<p>因束缚态在 $x\to\infty$ 处 $\psi_1,\psi_2\to 0$，故常数 $C=0$，即 $\psi_1'/\psi_1 = \psi_2'/\psi_2$，积分得 $\psi_2 = \text{const}\cdot\psi_1$，二者线性相关，故一维束缚态绝无简并。由此推论：若势能偶对称 $V(-x)=V(x)$，则一维束缚态必具有确定的<strong>宇称</strong>（偶函数或奇函数）。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定理 3.1 · 一维束缚定态非简并定理</span><span class="sub">THEOREM</span></div>
+  <p>对于任意一维势场 $V(x)$，凡满足无穷远处趋零条件（$\psi(\pm\infty)\to 0$）的束缚定态能级均<strong>不可能简并</strong>；且对实势场，其定态波函数总可在相差一常相位因子的意义下选为实函数。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-3-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.2</span>一维方势阱：无限深与有限深对称势阱</h2>
+    <span class="ms-pg-ref">对应课件 P157–P164</span>
+  </div>
+  <p><strong>1. 无限深方势阱（$0 < x < a$ 内 $V=0$，阱外 $V=\infty$）：</strong>边界条件 $\psi(0)=\psi(a)=0$ 直接导致能级量子化：</p>
+<div class="doc-eq">$$\psi_n(x) = \sqrt{\frac{2}{a}}\sin\frac{n\pi x}{a},\qquad E_n = \frac{n^2\pi^2\hbar^2}{2ma^2}\qquad (n=1,2,3,\dots)$$</div>
+<p>基态能量 $E_1 = \frac{\pi^2\hbar^2}{2ma^2} \neq 0$（<strong>零点能</strong>），这反映了微观粒子的波动性与不确定度关系——粒子被禁闭在宽度 $a$ 内时，动量涨落 $\Delta p \gtrsim \hbar/a$，动能不可能为零。</p>
+<p><strong>2. 有限深对称方势阱（$|x| < a$ 内 $V=-V_0$，$|x| > a$ 内 $V=0$，$-V_0 < E < 0$）：</strong>令 $k=\sqrt{2m(E+V_0)}/\hbar$，$\kappa=\sqrt{-2mE}/\hbar$。阱内为振荡解 $\cos(kx)$（偶宇称）或 $\sin(kx)$（奇宇称），阱外为指数衰减解 $e^{-\kappa|x|}$（量子渗透进入经典禁区！）。在 $x=\pm a$ 处匹配 $\psi$ 与 $\psi'$ 连续，得到超越方程：</p>
+<div class="doc-eq">$$\text{偶宇称：}k\tan(ka) = \kappa;\qquad \text{奇宇称：}-k\cot(ka) = \kappa,\qquad (ka)^2+(\kappa a)^2 = \frac{2mV_0 a^2}{\hbar^2}$$</div>
+<p>图解法表明：一维有限深对称方势阱<strong>至少存在一个偶宇称束缚态</strong>（无论势阱多浅）；当 $V_0 a^2 < \dfrac{\pi^2\hbar^2}{8m}$ 时有且仅有一个束缚态。</p>
+</section>
+
+<section class="ms-sec" id="sec-3-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.3</span>方势垒三段通解与边界连续条件</h2>
+    <span class="ms-pg-ref">对应课件 P165–P169</span>
+  </div>
+  <p>考虑宽度为 $a$、高度为 $U_0$ 的一维方势垒（$0 < x < a$ 时 $V=U_0$，其余区域 $V=0$）。与束缚态不同，散射态粒子可以从无穷远入射、经势垒散射后回到无穷远，能量 $E > 0$ 取连续谱。</p>
+<p>先考虑 $E > U_0$，令 $k_1=\sqrt{2mE}/\hbar$，$k_2=\sqrt{2m(E-U_0)}/\hbar$。粒子自左侧入射，$x > a$ 区无左行波（$C'=0$），三段通解为：</p>
+<div class="doc-eq">$$\psi(x)=\begin{cases} A e^{ik_1 x} + A' e^{-ik_1 x}, & x < 0 \\ B e^{ik_2 x} + B' e^{-ik_2 x}, & 0 < x < a \\ C e^{ik_1 x}, & x > a \end{cases}$$</div>
+<p>势垒高度有限，无奇点，故在 $x=0$ 与 $x=a$ 两处 $\psi$ 与 $\psi'$ 均连续，列出四个代数方程：</p>
+<div class="doc-eq">$$\begin{cases} A+A' = B+B', & k_1(A-A') = k_2(B-B') \\ B e^{ik_2 a} + B' e^{-ik_2 a} = C e^{ik_1 a}, & k_2(B e^{ik_2 a} - B' e^{-ik_2 a}) = k_1 C e^{ik_1 a} \end{cases}$$</div>
+<p>先分别用 $(A,A')$ 和 $C$ 解出 $(B,B')$，令二者相等即可消去垒内振幅，解得透射振幅比 $C/A$ 与反射振幅比 $A'/A$。</p>
+</section>
+
+<section class="ms-sec" id="sec-3-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.4</span>几率流密度、透射系数 D 与共振透射</h2>
+    <span class="ms-pg-ref">对应课件 P170–P171</span>
+  </div>
+  <p>由一维几率流公式 $J=\frac{\hbar}{m}\operatorname{Im}(\psi^*\psi')$，入射流 $J_i = \frac{\hbar k_1}{m}|A|^2$，反射流 $J_r = -\frac{\hbar k_1}{m}|A'|^2$，透射流 $J_t = \frac{\hbar k_1}{m}|C|^2$。定义透射系数 $D = J_t/J_i = |C/A|^2$、反射系数 $R = |J_r|/J_i = |A'/A|^2$，算得：</p>
+<div class="doc-eq">$$D = \frac{4k_1^2 k_2^2}{4k_1^2 k_2^2 + (k_1^2 - k_2^2)^2 \sin^2(k_2 a)},\qquad R = \frac{(k_1^2 - k_2^2)^2 \sin^2(k_2 a)}{4k_1^2 k_2^2 + (k_1^2 - k_2^2)^2 \sin^2(k_2 a)}$$</div>
+<p>显然 $D+R=1$，体现概率守恒。注意两个纯量子现象：（1）即使 $E>U_0$（经典粒子必 $100\%$ 越过），只要势垒有限，量子波仍发生反射；（2）当 $k_2 a = n\pi$（势垒宽度恰好容纳整数个半波长）时，$\sin(k_2 a)=0 \Rightarrow D=1, R=0$，出现<strong>共振透射</strong>（Ramsauer–Townsend 效应的本质）。</p>
+</section>
+
+<section class="ms-sec" id="sec-3-5">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.5</span>隧道效应（E &lt; U₀）与物理辨析</h2>
+    <span class="ms-pg-ref">对应课件 P172–P174</span>
+  </div>
+  <p>当 $0 < E < U_0$ 时，只需将上式中的 $k_2$ 解析延拓为 $i\kappa$（$\kappa=\sqrt{2m(U_0-E)}/\hbar$），利用 $\sin(i\kappa a)=i\sinh(\kappa a)$，立即得到量子隧穿的精确透射系数：</p>
+<div class="doc-eq">$$D = \frac{4k_1^2\kappa^2}{4k_1^2\kappa^2 + (k_1^2+\kappa^2)^2\sinh^2(\kappa a)} = \left[1 + \frac{U_0^2\sinh^2(\kappa a)}{4E(U_0-E)}\right]^{-1}$$</div>
+<p>在宽垒或高垒极限 $\kappa a\gg 1$ 下，$\sinh(\kappa a)\approx \frac{1}{2}e^{\kappa a}$，透射系数按指数规律急剧衰减：</p>
+<div class="doc-eq">$$D \simeq \frac{16E(U_0-E)}{U_0^2}\,e^{-2\kappa a}$$</div>
+<div class="doc-think">
+  <strong>关键辨析（P174）：隧道效应是否违背能量守恒？</strong><br>
+  并不违背！透射到右侧的粒子能量仍为 $E$。若试图在垒内（$0 < x < a$）测量粒子位置以“抓住”负动能粒子，定位精度需满足 $\Delta x < a$，由不确定度关系引入的动量与动能扰动 $\Delta E \sim \frac{\hbar^2}{2m a^2}$ 恰好补足 $U_0-E$。典型应用包括原子核 $\alpha$ 衰变、金属场致冷发射、扫描隧道显微镜（STM）与半导体隧道二极管。
+</div>
+  <div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 隧道效应是否违反能量守恒？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>不违反。当粒子处于 $E < U_0$ 的垒内区域时，波函数呈指数衰减而非振荡，此时不能同时赋予粒子精确的位置与精确的动能。若试图用探针把粒子“定位”在宽度小于 $1/\kappa$ 的垒内，由不确定度关系 $\Delta p \gtrsim \hbar\kappa = \sqrt{2m(U_0-E)}$，探测过程本身注入的动能涨落 $\Delta p^2/(2m) \gtrsim U_0 - E$ 恰好足以把粒子抬过势垒顶。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-3-6">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.6</span>一维 δ 势：导数跃变条件、散射态与束缚态</h2>
+    <span class="ms-pg-ref">对应课件 P175–P180</span>
+  </div>
+  <p>将方势垒取极限 $U_0\to\infty$、$a\to 0$ 并保持势垒面积 $\gamma = U_0 a$ 有限，得到奇异点势 $V(x)=\gamma\delta(x)$。将定态薛定谔方程在原点邻域 $[-\varepsilon,+\varepsilon]$ 内积分并令 $\varepsilon\to 0^+$：</p>
+<div class="doc-eq">$$-\frac{\hbar^2}{2m}\left[\psi'(0^+)-\psi'(0^-)\right] + \gamma\psi(0) = 0 \implies \psi'(0^+)-\psi'(0^-) = \frac{2m\gamma}{\hbar^2}\psi(0)$$</div>
+<p>可见 $\delta$ 势处<strong>波函数 $\psi(x)$ 仍然连续</strong>，但其<strong>一阶导数发生有限跃变</strong>。</p>
+<ul>
+  <li><strong>散射态（$E>0$，无论 $\gamma>0$ 或 $\gamma<0$）：</strong>匹配 $x=0$ 处连续与跃变条件，求得透射系数随入射能量单调上升：
+    <div class="doc-eq">$$D = \frac{1}{1 + \dfrac{m\gamma^2}{2\hbar^2 E}},\qquad R = 1 - D$$</div>
+  </li>
+  <li><strong>吸引 $\delta$ 势阱（$\gamma = -|\gamma| < 0$）的束缚态（$E<0$）：</strong>设 $\psi(x) = A e^{-\kappa|x|}$（$\kappa=\sqrt{-2mE}/\hbar$），由跃变条件 $-\kappa A - \kappa A = -\frac{2m|\gamma|}{\hbar^2}A$ 直接定出<strong>唯一的束缚态</strong>：
+    <div class="doc-eq">$$\kappa = \frac{m|\gamma|}{\hbar^2},\qquad E_0 = -\frac{m\gamma^2}{2\hbar^2},\qquad \psi_0(x) = \sqrt{\kappa}\,e^{-\kappa|x|}$$</div>
+  </li>
+</ul>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 3.1 · 吸引 δ 势阱的唯一束缚态</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>题目：</strong>求一维吸引势 $V(x) = -\alpha\delta(x)\;(\alpha>0)$ 的全部束缚态能级与归一化波函数。</p>
+  <div class="ex-sol">
+    <p><strong>解：</strong>束缚态能量 $E<0$，令 $\kappa = \sqrt{-2mE}/\hbar > 0$。在 $x\neq 0$ 处 $\psi''=\kappa^2\psi$，结合无穷远衰减与原点连续，得 $\psi(x) = A e^{-\kappa|x|}$。</p>
+    <p>代入导数跃变条件 $\psi'(0^+)-\psi'(0^-) = -\dfrac{2m\alpha}{\hbar^2}\psi(0)$，即 $-2\kappa A = -\dfrac{2m\alpha}{\hbar^2}A$，解得唯一的 $\kappa = \dfrac{m\alpha}{\hbar^2}$。故该势阱存在且仅存在一个束缚态：</p>
+    <div class="doc-eq">$$E_0 = -\frac{m\alpha^2}{2\hbar^2},\qquad \psi_0(x) = \sqrt{\kappa}\,e^{-\kappa|x|}$$</div>
+  </div>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-3-7">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.7</span>一维线性谐振子的引出与无量纲化</h2>
+    <span class="ms-pg-ref">对应课件 P181–P188</span>
+  </div>
+  <p>任何一维势能 $V(x)$ 在稳定平衡点 $x_0$（满足 $V'(x_0)=0, V''(x_0)>0$）附近作泰勒展开，保留至最低非平庸阶即为<strong>谐振子势</strong>：</p>
+<div class="doc-eq">$$V(x) \approx V(x_0) + \frac{1}{2}V''(x_0)(x-x_0)^2 = \frac{1}{2}m\omega^2 x^2 \qquad\left(\omega = \sqrt{\frac{k}{m}}\right)$$</div>
+<p>因此线性谐振子是分子振动、晶格声子与量子场论模分解的基石模型。其定态薛定谔方程为</p>
+<div class="doc-eq">$$-\frac{\hbar^2}{2m}\frac{\mathrm{d}^2\psi}{\mathrm{d}x^2} + \frac{1}{2}m\omega^2 x^2\psi = E\psi$$</div>
+<p>引入特征长度倒数 $\alpha = \sqrt{\dfrac{m\omega}{\hbar}}$，无量纲坐标 $\xi = \alpha x$ 与无量纲能量 $\lambda = \dfrac{2E}{\hbar\omega}$，方程化为简洁形式：</p>
+<div class="doc-eq">$$\frac{\mathrm{d}^2\psi}{\mathrm{d}\xi^2} + (\lambda - \xi^2)\psi = 0$$</div>
+<p>分析 $|\xi|\to\infty$ 的渐近行为：$\psi''\approx \xi^2\psi$，物理上允许的衰减因子为 $e^{-\xi^2/2}$。令 $\psi(\xi) = e^{-\xi^2/2}H(\xi)$，代入即得 <strong>Hermite 微分方程</strong>：</p>
+<div class="doc-eq">$$H''(\xi) - 2\xi H'(\xi) + (\lambda - 1)H(\xi) = 0$$</div>
+</section>
+
+<section class="ms-sec" id="sec-3-8">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">3.8</span>级数截断条件、谐振子能级与 Hermite 本征函数</h2>
+    <span class="ms-pg-ref">对应课件 P189–P193</span>
+  </div>
+  <p>将 $H(\xi)=\sum_{\nu=0}^\infty a_\nu \xi^\nu$ 代入 Hermite 方程，得到系数的两项递推关系：</p>
+<div class="doc-eq">$$a_{\nu+2} = \frac{2\nu + 1 - \lambda}{(\nu+1)(\nu+2)}a_\nu$$</div>
+<p>若级数不截断，当 $\nu\to\infty$ 时 $a_{\nu+2}/a_\nu \sim 2/\nu$，与 $e^{\xi^2}$ 的展开同阶，致使 $\psi(\xi)=e^{-\xi^2/2}H(\xi)\sim e^{+\xi^2/2}$ 在无穷远处发散，无法归一化。为获得物理可接受的束缚态，级数必须在某非负整数 $\nu=n$ 处截断，即 $2n+1-\lambda=0$：</p>
+<div class="doc-eq">$$E_n = \left(n + \frac{1}{2}\right)\hbar\omega \qquad (n=0,1,2,\dots)$$</div>
+<p>能级等间距 $\Delta E=\hbar\omega$，基态存在<strong>零点能 $E_0=\frac{1}{2}\hbar\omega$</strong>。归一化本征波函数为：</p>
+<div class="doc-eq">$$\psi_n(x) = \left(\frac{\alpha}{\sqrt{\pi}\,2^n n!}\right)^{1/2} e^{-\alpha^2 x^2/2} H_n(\alpha x),\qquad H_n(\xi) = (-1)^n e^{\xi^2}\frac{\mathrm{d}^n}{\mathrm{d}\xi^n}e^{-\xi^2}$$</div>
+<p>前几个 Hermite 多项式为 $H_0=1$，$H_1=2\xi$，$H_2=4\xi^2-2$，$H_3=8\xi^3-12\xi$。第 $n$ 态有 $n$ 个节点，宇称为 $(-1)^n$，且在经典转折点 $|x|>\sqrt{(2n+1)\hbar/(m\omega)}$ 之外仍有指数衰减的渗透概率。</p>
+  <div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 为什么零点能无法通过降温消除？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>若强行把谐振子按经典方式“静止”在势阱底部 $x=0$，则位置涨落 $\Delta x \to 0$，根据海森堡不确定度关系，动量涨落 $\Delta p \ge \hbar/(2\Delta x)$ 将趋于无穷，导致平均动能爆炸。基态能级 $E_0 = \frac{1}{2}\hbar\omega$ 正是势能局域化压缩与动能展宽相竞争后达到的最低能量平衡点。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>为什么即使粒子能量 E &gt; U₀，遇到有限高方势垒时依然存在反射？在什么条件下出现透射系数 D = 1 的共振透射？</li><li>从薛定谔方程在原点邻域积分出发，导出 δ 势的波函数导数跃变条件；若势阱吸引（γ &lt; 0），存在几个束缚态？</li><li>一维对称有限深方势阱无论多浅至少存在一个偶宇称束缚态，试用图解法说明其原因。</li><li>证明一维线性谐振子第 n 激发态具有确定的宇称 (-1)ⁿ，并据此直接判断 ⟨x⟩ 与 ⟨p⟩ 的值。</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../02-wavefunction/manuscripts/book.html"><span class="k">← 上一章 · 第二章</span><span>波函数与波动方程</span></a>
+        <a class="mid" href="../../../manuscript/index.html"><span class="k">MANUSCRIPT HUB</span><span>返回书稿门户</span></a>
+        <a class="next" href="../../04-operators/manuscripts/book.html"><span class="k">下一章 · 第四章 →</span><span>力学量与算符</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第三章 一维定态问题 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 3 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

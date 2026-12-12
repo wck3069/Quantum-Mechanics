@@ -7,44 +7,51 @@
 <meta name="description" content="量子世界里，单次测量是随机的；唯一能确定计算的是平均值。把平均值写成 ψ 的双线性形式，就“读出”了动量、动能与角动量算符，也读出了量子力学与经典力学的分界线：">
 <meta property="og:title" content="力学量与算符 · 量子力学交互讲义">
 <meta property="og:description" content="量子世界里，单次测量是随机的；唯一能确定计算的是平均值。把平均值写成 ψ 的双线性形式，就“读出”了动量、动能与角动量算符，也读出了量子力学与经典力学的分界线：">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
 </head>
 <body>
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
-  <a class="monogram" href="../../index.html" aria-label="返回粒子图">
+  <a class="monogram" href="../../index.html" aria-label="返回星图">
     <svg viewBox="0 0 34 34" aria-hidden="true">
-      <defs><radialGradient id="qg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff7e0"/><stop offset="60%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#ffb45e"/></radialGradient></defs>
-      <circle cx="17" cy="17" r="5.4" fill="url(#qg)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)" stroke-width="1"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" stroke-width="1" transform="rotate(60 17 17)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(255,159,196,.35)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
     </svg>
-    <span><span class="brand-title">量子力学 · 交互讲义</span><br><span class="brand-sub">QUANTUM MECHANICS · 2026</span></span>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
   </a>
   <div class="top-actions">
-    <a href="../../lectures/index.html">讲义库</a>
+    <a href="../../index.html">✦ 星图</a>
+    <a class="hot" href="manuscripts/book.html">本章书稿</a>
+    <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../lectures/book.html">全书连读</a>
     <a href="../../orbitals.html">电子云</a>
-    <a href="../../radial.html">径向</a>
-    <a href="../../levels.html">能级</a>
-    <a href="../../theory.html">公式</a>
+    <a href="../../theory.html">公式表</a>
   </div>
 </header>
 
 <section class="chapter-hero" style="--cacc:#ff9fc4">
   <div>
     <div class="kicker">CHAPTER 04 · OBSERVABLES AND OPERATORS</div>
-    <div class="gnum">04</div>
+    <div class="gnum">04 <span class="gtotal">/ 08</span></div>
     <h1>力学量与算符</h1>
     <p class="lead">量子世界里，单次测量是随机的；唯一能确定计算的是平均值。把平均值写成 ψ 的双线性形式，就“读出”了动量、动能与角动量算符，也读出了量子力学与经典力学的分界线：不对易。</p>
     <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P194–P219</span></div>
+    <div class="chapter-hero-actions" style="--accent:#ff9fc4">
+      <a class="btn" href="manuscripts/book.html">阅读本章书稿 →</a>
+      <a class="btn ghost" href="../../modules/wavepacket/index.html">波包与不确定度实验 →</a>
+    </div>
   </div>
   <aside class="chapter-side">
     <div class="row"><b>2</b>讲课堂讲义</div><div class="row"><b>29</b>页课件</div><div class="row"><b>2</b>个专题入口</div>
   </aside>
 </section>
 <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#ff9fc4">
-  <a href="../../index.html">✦ 粒子图</a>
+  <a href="../../index.html">✦ 星图</a>
   <a href="../01-birth/index.html" >01 诞生</a>
   <a href="../02-wavefunction/index.html" >02 波函数</a>
   <a href="../03-1d/index.html" >03 一维定态</a>
@@ -55,17 +62,17 @@
   <a href="../08-spin/index.html" >08 自旋</a>
 </nav>
 <main class="chapter-body">
-<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>经典物理直接为力学量写运动方程；量子力学则必须先把力学量换成线性厄米算符。本章从坐标表象的平均值出发，用傅里叶变换把动量平均值写成 ψ* (-iℏ∂ₓ) ψ 的积分，读出动量算符，再建立算符的加法、乘法、逆与厄米共轭。核心是对易关系 [x̂,p̂ₓ]=iℏ 与角动量代数；对易与否决定两个力学量能否同时确定、能否拥有共同本征态。由 [F̂,Ĥ]=0 定义守恒量并解释能级简并，位力定理与海尔曼–费曼定理展示算符代数处理平均值的威力。</p><div class="concept-grid"><article class="concept"><div class="k2">4.1 · MOMENTUM</div><h3>动量算符从平均值里读出来</h3><p>把 p̄ 先用动量概率幅 C(p) 表示，再做分部积分与 δ 函数运算，可化成 ψ* 与 -iℏ∂ₓψ 的积分。于是坐标表象中 p̂ₓ=-iℏ∂ₓ，三维为 p̂=-iℏ∇。</p><div class="eq">$$\bar p=\int \psi^*(-i\hbar\partial_x)\psi\,dx,\qquad \hat{\mathbf p}=-i\hbar\nabla$$</div></article><article class="concept"><div class="k2">4.2 · COMMUTATOR</div><h3>基本对易子：量子力学的分界线</h3><p>算符乘法一般不可交换。对易子 [Â,B̂]=ÂB̂-B̂Â 满足双线性与 Leibniz 恒等式；[x̂,p̂ₓ]=iℏ 与表象无关，ℏ→0 时回到经典。角动量三分量满足 SO(3)/SU(2) 代数。</p><div class="eq">$$[\hat x,\hat p_x]=i\hbar,\qquad [\hat L_i,\hat L_j]=i\hbar\varepsilon_{ijk}\hat L_k,\qquad [\hat L^2,\hat L_i]=0$$</div></article><article class="concept"><div class="k2">4.3 · HERMITIAN</div><h3>厄米算符：本征值必实，本征态正交</h3><p>可观测量对应线性厄米算符 Â†=Â。厄米算符的平均值必为实数，本征值必为实数；不同本征值的本征函数彼此正交，全体本征函数构成完备系，可按 |Cₙ|² 给出测量概率。</p><div class="eq">$$\hat A^\dagger=\hat A,\qquad \hat A\psi_n=A_n\psi_n,\quad A_n\in\mathbb R,\qquad \langle\psi_m|\psi_n\rangle=\delta_{mn}$$</div></article><article class="concept"><div class="k2">4.4 · UNCERTAINTY</div><h3>不确定度关系：不是测量精度问题</h3><p>由 ∫|cÂψ+iB̂ψ|²dτ≥0 对任意实 c 成立，得到涨落乘积的下界。它来自波粒二象性与概率解释，不能靠提高仪器精度消除；高斯波包取等号。</p><div class="eq">$$\Delta A\,\Delta B\ge\frac12\left|\langle[\hat A,\hat B]\rangle\right|\qquad\Rightarrow\qquad \Delta x\,\Delta p_x\ge\frac{\hbar}{2}$$</div></article><article class="concept"><div class="k2">4.5 · CONSERVATION</div><h3>守恒量、简并与两个平均值定理</h3><p>若 F̂ 不含时且 [F̂,Ĥ]=0，则 F̄ 不随时间改变。两个互不对易的守恒量会导致能级简并；反之，非简并能级必是守恒量的本征态。位力定理与海尔曼–费曼定理把这一代数结构变成可算的等式。</p><div class="eq">$$i\hbar\frac{d}{dt}\langle \hat F\rangle=\langle[\hat F,\hat H]\rangle,\qquad 2\langle T\rangle=\langle \mathbf r\cdot\nabla V\rangle,\qquad \frac{dE_n}{d\lambda}=\left\langle\frac{\partial \hat H}{\partial\lambda}\right\rangle$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#ff9fc4"><div class="k">傅里叶 · 涨落</div><h3>高斯波包与不确定度</h3><p>调初始宽度与平均动量，观察 Δx 与 Δp 的反比关系，验证 ΔxΔp≥ℏ/2。</p><div class="actions"><a class="btn" href="../../modules/wavepacket/index.html">打开</a></div></article><article class="card" style="--accent:#7fe0ff"><div class="k">速查 · 复习</div><h3>公式与术语速查</h3><p>对易关系、厄米算符性质、守恒量判据与狄拉克符号集中在一页。</p><div class="actions"><a class="btn" href="../../theory.html">打开</a></div></article><article class="card" style="--accent:#9fd8ff"><div class="k">矩阵 · 表象</div><h3>第 6 章 · 表象理论</h3><p>把算符写成矩阵，看同一组对易关系在不同表象中的等价形式。</p><div class="actions"><a class="btn" href="../../chapters/06-representation/index.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">LECTURE SLIDES</span>课件原文</h2><p>点击日期在站内阅读器打开 PDF；公式与推导保持老师原版排版。</p><div class="deck-list"><a class="deck-row" href="../../lectures/pdfs/2026-10-12.pdf" data-pdfv-title="2026-10-12 · 算符的函数、对易关系、厄米算符与不确定度"><span class="deck-date">2026-10-12</span><span class="deck-title">算符的函数、对易关系、厄米算符与不确定度</span><span class="deck-pages">16 页 · P194–P209</span></a><a class="deck-row" href="../../lectures/pdfs/2026-10-14.pdf" data-pdfv-title="2026-10-14 · 共同本征函数、守恒量、位力与 F-H 定理、狄拉克符号"><span class="deck-date">2026-10-14</span><span class="deck-title">共同本征函数、守恒量、位力与 F-H 定理、狄拉克符号</span><span class="deck-pages">13 页 · P210–P219</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>为什么可观测量必须用线性厄米算符表示？如果只用“线性”而不要求厄米，会出什么问题？</li><li>两个力学量对易，是否意味着它们一定可以同时有确定值？请给出构造共同本征态的论证。</li><li>利用 [F̂,Ĥ]=0 证明：若某能级非简并，则该能级本征态必是守恒量 F̂ 的本征态。</li><li>用海尔曼–费曼定理求一维谐振子的 ⟨T⟩ 与 ⟨V⟩，并与位力定理对照。</li></ol></section>  <div class="chapter-foot">
+<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>经典物理直接为力学量写运动方程；量子力学则必须先把力学量换成线性厄米算符。本章从坐标表象的平均值出发，用傅里叶变换把动量平均值写成 ψ* (-iℏ∂ₓ) ψ 的积分，读出动量算符，再建立算符的加法、乘法、逆与厄米共轭。核心是对易关系 [x̂,p̂ₓ]=iℏ 与角动量代数；对易与否决定两个力学量能否同时确定、能否拥有共同本征态。由 [F̂,Ĥ]=0 定义守恒量并解释能级简并，位力定理与海尔曼–费曼定理展示算符代数处理平均值的威力。</p><div class="concept-grid"><article class="concept"><div class="k2">4.1 · MOMENTUM</div><h3>动量算符从平均值里读出来</h3><p>把 p̄ 先用动量概率幅 C(p) 表示，再做分部积分与 δ 函数运算，可化成 ψ* 与 -iℏ∂ₓψ 的积分。于是坐标表象中 p̂ₓ=-iℏ∂ₓ，三维为 p̂=-iℏ∇。</p><div class="eq">$$\bar p=\int \psi^*(-i\hbar\partial_x)\psi\,dx,\qquad \hat{\mathbf p}=-i\hbar\nabla$$</div></article><article class="concept"><div class="k2">4.2 · COMMUTATOR</div><h3>基本对易子：量子力学的分界线</h3><p>算符乘法一般不可交换。对易子 [Â,B̂]=ÂB̂-B̂Â 满足双线性与 Leibniz 恒等式；[x̂,p̂ₓ]=iℏ 与表象无关，ℏ→0 时回到经典。角动量三分量满足 SO(3)/SU(2) 代数。</p><div class="eq">$$[\hat x,\hat p_x]=i\hbar,\qquad [\hat L_i,\hat L_j]=i\hbar\varepsilon_{ijk}\hat L_k,\qquad [\hat L^2,\hat L_i]=0$$</div></article><article class="concept"><div class="k2">4.3 · HERMITIAN</div><h3>厄米算符：本征值必实，本征态正交</h3><p>可观测量对应线性厄米算符 Â†=Â。厄米算符的平均值必为实数，本征值必为实数；不同本征值的本征函数彼此正交，全体本征函数构成完备系，可按 |Cₙ|² 给出测量概率。</p><div class="eq">$$\hat A^\dagger=\hat A,\qquad \hat A\psi_n=A_n\psi_n,\quad A_n\in\mathbb R,\qquad \langle\psi_m|\psi_n\rangle=\delta_{mn}$$</div></article><article class="concept"><div class="k2">4.4 · UNCERTAINTY</div><h3>不确定度关系：不是测量精度问题</h3><p>由 ∫|cÂψ+iB̂ψ|²dτ≥0 对任意实 c 成立，得到涨落乘积的下界。它来自波粒二象性与概率解释，不能靠提高仪器精度消除；高斯波包取等号。</p><div class="eq">$$\Delta A\,\Delta B\ge\frac12\left|\langle[\hat A,\hat B]\rangle\right|\qquad\Rightarrow\qquad \Delta x\,\Delta p_x\ge\frac{\hbar}{2}$$</div></article><article class="concept"><div class="k2">4.5 · CONSERVATION</div><h3>守恒量、简并与两个平均值定理</h3><p>若 F̂ 不含时且 [F̂,Ĥ]=0，则 F̄ 不随时间改变。两个互不对易的守恒量会导致能级简并；反之，非简并能级必是守恒量的本征态。位力定理与海尔曼–费曼定理把这一代数结构变成可算的等式。</p><div class="eq">$$i\hbar\frac{d}{dt}\langle \hat F\rangle=\langle[\hat F,\hat H]\rangle,\qquad 2\langle T\rangle=\langle \mathbf r\cdot\nabla V\rangle,\qquad \frac{dE_n}{d\lambda}=\left\langle\frac{\partial \hat H}{\partial\lambda}\right\rangle$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#ff9fc4"><div class="k">傅里叶 · 涨落</div><h3>高斯波包与不确定度</h3><p>调初始宽度与平均动量，观察 Δx 与 Δp 的反比关系，验证 ΔxΔp≥ℏ/2。</p><div class="actions"><a class="btn" href="../../modules/wavepacket/index.html">打开</a></div></article><article class="card" style="--accent:#7fe0ff"><div class="k">速查 · 复习</div><h3>公式与术语速查</h3><p>对易关系、厄米算符性质、守恒量判据与狄拉克符号集中在一页。</p><div class="actions"><a class="btn" href="../../theory.html">打开</a></div></article><article class="card" style="--accent:#9fd8ff"><div class="k">矩阵 · 表象</div><h3>第 6 章 · 表象理论</h3><p>把算符写成矩阵，看同一组对易关系在不同表象中的等价形式。</p><div class="actions"><a class="btn" href="../../chapters/06-representation/index.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2><p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 4 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-4">单页全书连读版</a>。</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 4 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-4">单页全书定位</a></div><div class="deck-list"><a class="deck-row" href="../../lectures/book.html#lec-2026-10-12"><span class="deck-date">2026-10-12</span><span class="deck-title">算符的函数、对易关系、厄米算符与不确定度</span><span class="deck-pages">16 页 · P194–P209 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-10-14"><span class="deck-date">2026-10-14</span><span class="deck-title">共同本征函数、守恒量、位力与 F-H 定理、狄拉克符号</span><span class="deck-pages">13 页 · P210–P219 · 连读全书</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>为什么可观测量必须用线性厄米算符表示？如果只用“线性”而不要求厄米，会出什么问题？</li><li>两个力学量对易，是否意味着它们一定可以同时有确定值？请给出构造共同本征态的论证。</li><li>利用 [F̂,Ĥ]=0 证明：若某能级非简并，则该能级本征态必是守恒量 F̂ 的本征态。</li><li>用海尔曼–费曼定理求一维谐振子的 ⟨T⟩ 与 ⟨V⟩，并与位力定理对照。</li></ol></section>  <div class="chapter-foot">
     <a href="../03-1d/index.html">← 03 一维定态</a>
-    <a href="../../index.html">✦ 返回粒子图</a>
+    <a href="../../index.html">✦ 返回星图</a>
     <a href="../05-central/index.html">05 中心力场 →</a>
   </div>
 </main>
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">粒子图</a></span></div></footer>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="../../assets/mathjax/tex-svg.js"></script>
-<script src="../../assets/qm-bg.js" defer></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
 <script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm.js" defer></script>
+<script src="../../assets/qm.js?v=20261212" defer></script>
 </body>
 </html>

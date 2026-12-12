@@ -4,31 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>公式与术语速查 · 量子力学</title>
-<link rel="stylesheet" href="assets/base.css">
-<style>#qmBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}.site-header,.wrap,.site-footer{position:relative;z-index:1}</style>
+<link rel="stylesheet" href="assets/base.css?v=20261213">
+<style>#qmBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1}.site-header,.wrap,.site-footer{position:relative;z-index:1}</style>
 </head>
 <body>
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="site-header">
   <div class="inner">
-    <a class="brand" href="index.html" aria-label="返回首页">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="2.6" fill="#ffd27a"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(111,227,255,.75)" stroke-width="1.1"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(183,155,255,.6)" stroke-width="1.1" transform="rotate(60 16 16)"/>
-        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="rgba(255,159,196,.45)" stroke-width="1.1" transform="rotate(120 16 16)"/>
+    <a class="brand" href="index.html" aria-label="返回星图首页">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+        <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+        <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+        <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+        <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+        <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+        <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
       </svg>
-      <span><span class="t">量子力学 · 交互讲义</span><br><span class="s">QUANTUM MECHANICS</span></span>
+      <span><span class="t">量子力学 · 交互讲义</span></span>
     </a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="index.html">粒子图</a>
-      <a href="chapters/01-birth/index.html" >第1章</a>
-      <a href="chapters/02-wavefunction/index.html" >第2章</a>
-      <a href="chapters/05-central/index.html" >第5章</a>
-      <a href="orbitals.html" >电子云</a>
-      <a href="radial.html" >径向</a>
-      <a href="levels.html" >能级</a>
-      <a href="theory.html" class="active">公式</a>
+      <a href="index.html">✦ 星图</a>
+      <a href="orbitals.html">电子云</a>
+      <a href="radial.html">径向</a>
+      <a href="levels.html">能级</a>
+      <a href="theory.html" class="active">公式表</a>
+      <a href="chapters/04-operators/index.html">第4章</a>
+      <a href="manuscript/index.html">书稿门户</a>
     </nav>
   </div>
 </header>
@@ -37,108 +39,112 @@
   <section class="hero" style="padding-bottom:6px">
     <div class="eyebrow">THEORY · SEPARATION OF VARIABLES</div>
     <h1>公式与<span class="accent">术语</span></h1>
-    <p class="lead">页面上的每一条曲线都能回溯到同一个方程。这里只保留理解交互图所需的最小推导：为什么可以分离变量、R<sub>nl</sub> 长什么样、节点怎么数、能量为什么只依赖 n。</p>
+    <p class="lead">页面上的每一条曲线都能回溯到同一个方程。这里只保留理解交互图所需的最小推导：为什么可以分离变量、$R_{nl}(r)$ 长什么样、节点怎么数、能量为什么只依赖 $n$。</p>
   </section>
 
-    <section class="section" id="operators">
+  <section class="section" id="operators">
     <h2><span class="num">00</span>算符、对易关系与不确定度</h2>
     <p>量子力学的计算语言是线性厄米算符。坐标表象中位置是乘法、动量是微分；两者不对易，这条关系把量子与经典分开。</p>
-    <div class="eq">
-      p̂<sub>x</sub> = −iħ ∂/∂x，T̂ = −(ħ²/2m)∇²，L̂ = r × p̂ = −iħ r × ∇<br>
-      [x̂, p̂<sub>x</sub>] = iħ，[L̂<sub>i</sub>, L̂<sub>j</sub>] = iħ ε<sub>ijk</sub> L̂<sub>k</sub>，[L̂², L̂<sub>i</sub>] = 0<br>
-      <span class="dim">厄米：Â† = Â ⇒ 本征值实、不同本征值的本征函数正交</span><br>
-      ΔA·ΔB ≥ ½ |⟨[Â, B̂]⟩| ⇒ Δx·Δp<sub>x</sub> ≥ ħ/2<br>
-      <span class="dim">守恒量：∂F̂/∂t = 0 且 [F̂, Ĥ] = 0 ⇒ d⟨F⟩/dt = 0</span>
+    <div class="eq eq-math">
+      $$\hat{p}_x = -i\hbar\frac{\partial}{\partial x},\qquad \hat{T} = -\frac{\hbar^2}{2m}\nabla^2,\qquad \hat{\mathbf{L}} = \mathbf{r}\times\hat{\mathbf{p}} = -i\hbar\,\mathbf{r}\times\nabla$$
+      $$[\hat{x},\hat{p}_x] = i\hbar,\qquad [\hat{L}_i,\hat{L}_j] = i\hbar\,\varepsilon_{ijk}\hat{L}_k,\qquad [\hat{L}^2,\hat{L}_i] = 0$$
+      <div class="eq-note">厄米性：$\hat{A}^\dagger = \hat{A} \implies$ 本征值为实数，属于不同本征值的本征函数相互正交</div>
+      $$\Delta A\cdot\Delta B \ge \frac{1}{2}\left|\langle[\hat{A},\hat{B}]\rangle\right| \implies \Delta x\cdot\Delta p_x \ge \frac{\hbar}{2}$$
+      <div class="eq-note">守恒量判据：$\dfrac{\partial\hat{F}}{\partial t} = 0$ 且 $[\hat{F},\hat{H}] = 0 \implies \dfrac{\mathrm{d}\langle\hat{F}\rangle}{\mathrm{d}t} = 0$</div>
     </div>
   </section>
 
   <section class="section" id="dirac">
     <h2><span class="num">00b</span>狄拉克符号与表象</h2>
-    <p>态矢 |ψ⟩ 与左矢 ⟨φ| 与具体表象无关。插入完备性关系，就能在坐标、动量与能量表象之间切换。</p>
-    <div class="eq">
-      |ψ⟩ = Σ<sub>k</sub> a<sub>k</sub>|k⟩，a<sub>k</sub> = ⟨k|ψ⟩，Σ<sub>k</sub>|k⟩⟨k| = I<br>
-      ⟨φ|ψ⟩ = Σ<sub>k</sub> φ<sub>k</sub>* ψ<sub>k</sub>，F<sub>kj</sub> = ⟨k|F̂|j⟩<br>
-      ⟨x|p⟩ = (2πħ)<sup>−1/2</sup> e<sup>ipx/ħ</sup>，⟨p|ψ⟩ = (2πħ)<sup>−1/2</sup> ∫ e<sup>−ipx/ħ</sup>ψ(x) dx
+    <p>右矢 $|\psi\rangle$ 与左矢 $\langle\varphi|$ 与具体表象无关。插入完备性关系，就能在坐标、动量与能量表象之间自由切换。</p>
+    <div class="eq eq-math">
+      $$|\psi\rangle = \sum_k a_k |k\rangle,\qquad a_k = \langle k|\psi\rangle,\qquad \sum_k |k\rangle\langle k| = \hat{I}$$
+      $$\langle\varphi|\psi\rangle = \sum_k \varphi_k^* \psi_k,\qquad F_{kj} = \langle k|\hat{F}|j\rangle$$
+      $$\langle x|p\rangle = \frac{1}{\sqrt{2\pi\hbar}}\,e^{ipx/\hbar},\qquad \langle p|\psi\rangle = \frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^{\infty} e^{-ipx/\hbar}\psi(x)\,\mathrm{d}x$$
     </div>
-  </section>
-
-<section class="section">
-    <h2><span class="num">01</span>为什么氢原子可以精确求解</h2>
-    <p>电子只受质子的库仑势 V(r) = −e²/(4πε₀r)。这是中心力场，势只依赖 r，因此哈密顿量在球坐标下可以分离变量：</p>
-    <div class="eq">
-      ψ<sub>nlm</sub>(r,θ,φ) = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ,φ)<br>
-      <span class="dim">径向：−(ħ²/2m) (d²u/dr²) + [V(r) + ħ²l(l+1)/(2mr²)] u = E u，u = rR</span><br>
-      <span class="dim">角向：球谐函数 Y<sub>lm</sub>，由 L² 与 L<sub>z</sub> 的本征值决定</span>
-    </div>
-    <p>径向方程里的 ħ²l(l+1)/(2mr²) 常被称为“离心势垒”。它把 l &gt; 0 的电子推离原点，所以 l 越大，靠近核的概率越小。</p>
   </section>
 
   <section class="section">
-    <h2><span class="num">02</span>径向函数 R<sub>nl</sub>（a₀ = 1）</h2>
-    <p>下面六条就是本站绘制的全部径向函数。它们已归一化：∫₀<sup>∞</sup> r²|R<sub>nl</sub>|² dr = 1（a₀ = 1 单位）。</p>
-    <div class="eq">
-      R<sub>10</sub> = 2 e<sup>−r</sup><br>
-      R<sub>20</sub> = (1 / 2√2) (2 − r) e<sup>−r/2</sup><br>
-      R<sub>21</sub> = (1 / 2√6) r e<sup>−r/2</sup><br>
-      R<sub>30</sub> = (2 / 81√3) (27 − 18r + 2r²) e<sup>−r/3</sup><br>
-      R<sub>31</sub> = (4 / 81√6) (6r − r²) e<sup>−r/3</sup><br>
-      R<sub>32</sub> = (4 / 81√30) r² e<sup>−r/3</sup>
+    <h2><span class="num">01</span>为什么氢原子可以精确求解</h2>
+    <p>电子只受质子的库仑势 $V(r) = -\dfrac{e^2}{4\pi\varepsilon_0 r}$。这是中心力场，势能只依赖径向距离 $r$，因此哈密顿量在球坐标下可以分离变量：</p>
+    <div class="eq eq-math">
+      $$\psi_{nlm}(r,\theta,\varphi) = R_{nl}(r)\,Y_{lm}(\theta,\varphi)$$
+      $$-\frac{\hbar^2}{2m}\frac{\mathrm{d}^2 u}{\mathrm{d}r^2} + \left[V(r) + \frac{\hbar^2 l(l+1)}{2mr^2}\right]u(r) = E\,u(r),\qquad u(r) = rR_{nl}(r)$$
+      <div class="eq-note">角向部分：球谐函数 $Y_{lm}(\theta,\varphi)$，由角动量本征方程 $\hat{L}^2 Y_{lm} = l(l+1)\hbar^2 Y_{lm}$ 与 $\hat{L}_z Y_{lm} = m\hbar Y_{lm}$ 决定</div>
     </div>
-    <p>把 r 换成 r/a₀ 就回到有量纲的形式。1s 的峰值在 r = a₀；n 越大，指数衰减越慢，电子云越向外扩。</p>
+    <p>径向方程里的 $\dfrac{\hbar^2 l(l+1)}{2mr^2}$ 常被称为“离心势垒”。它把 $l > 0$ 的电子推离原点，所以 $l$ 越大，电子靠近原子核的概率越小。</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">02</span>径向函数 $R_{nl}$（$a_0 = 1$）</h2>
+    <p>下面六条就是本站绘制的全部径向函数。它们均满足归一化条件：$\int_0^\infty r^2|R_{nl}(r)|^2\,\mathrm{d}r = 1$（采用玻尔半径 $a_0 = 1$ 的原子单位）。</p>
+    <div class="eq eq-math">
+      $$\begin{aligned}
+      R_{10}(r) &= 2\,e^{-r}, &
+      R_{20}(r) &= \frac{1}{2\sqrt{2}}(2 - r)\,e^{-r/2}, &
+      R_{21}(r) &= \frac{1}{2\sqrt{6}}\,r\,e^{-r/2}, \\[6pt]
+      R_{30}(r) &= \frac{2}{81\sqrt{3}}(27 - 18r + 2r^2)\,e^{-r/3}, &
+      R_{31}(r) &= \frac{4}{81\sqrt{6}}(6r - r^2)\,e^{-r/3}, &
+      R_{32}(r) &= \frac{4}{81\sqrt{30}}\,r^2\,e^{-r/3}
+      \end{aligned}$$
+    </div>
+    <p>把无量纲变量 $r$ 换回 $r/a_0$ 并乘以 $a_0^{-3/2}$ 就回到有量纲形式。$1s$ 径向分布的峰值在 $r = a_0$；$n$ 越大，指数衰减越慢，电子云越向外扩张。</p>
   </section>
 
   <section class="section">
     <h2><span class="num">03</span>角向部分与轨道形状</h2>
-    <p>球谐函数 Y<sub>lm</sub> 决定“瓣”的数目与取向。化学里常用的 p、d 轨道是把 m = ±1 的复函数线性组合成实函数之后的结果：</p>
-    <div class="eq">
-      s：Y<sub>00</sub> ∝ 1　<span class="dim">（球对称）</span><br>
-      p：p<sub>z</sub> ∝ cosθ　p<sub>x</sub> ∝ sinθ cosφ　p<sub>y</sub> ∝ sinθ sinφ<br>
-      d：d<sub>z²</sub> ∝ 3cos²θ − 1　d<sub>xz</sub>, d<sub>yz</sub>, d<sub>xy</sub>, d<sub>x²−y²</sub> ∝ sin²θ 的相应组合
+    <p>球谐函数 $Y_{lm}(\theta,\varphi)$ 决定“瓣”的数目与空间取向。化学里常用的 $p$、$d$ 实轨道是把 $\pm m$ 的复球谐函数线性组合成实函数之后的结果：</p>
+    <div class="eq eq-math">
+      $$\begin{aligned}
+      s\text{ 轨道：}\quad & Y_{00} = \frac{1}{\sqrt{4\pi}} \propto 1 \quad\text{（球对称）} \\[4pt]
+      p\text{ 轨道：}\quad & p_z \propto \cos\theta,\qquad p_x \propto \sin\theta\cos\varphi,\qquad p_y \propto \sin\theta\sin\varphi \\[4pt]
+      d\text{ 轨道：}\quad & d_{z^2} \propto 3\cos^2\theta - 1,\qquad d_{xz} \propto \sin\theta\cos\theta\cos\varphi,\qquad d_{yz} \propto \sin\theta\cos\theta\sin\varphi, \\
+      & d_{xy} \propto \sin^2\theta\sin 2\varphi,\qquad d_{x^2-y^2} \propto \sin^2\theta\cos 2\varphi
+      \end{aligned}$$
     </div>
-    <p>角节点的数量正好是 l：s 没有角节点，p 有一个节面，d 有两个。把角节点与径向节点加起来，总节点数 = n − 1。</p>
+    <p>角节点的数量正好等于 $l$：$s$ 轨道没有角节点，$p$ 轨道有 $1$ 个节面，$d$ 轨道有 $2$ 个。把角节点与径向节点加起来，总节点数 $= n - 1$。</p>
   </section>
 
   <section class="section">
     <h2><span class="num">04</span>量子数、节点与简并</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>量</th><th>规则</th><th>物理含义</th></tr></thead>
+        <thead><tr><th>量</th><th>取值规则</th><th>物理含义</th></tr></thead>
         <tbody>
-          <tr><td class="mono">n</td><td class="mono">1, 2, 3, …</td><td>能量与整体尺度；E<sub>n</sub> = −13.6/n² eV</td></tr>
-          <tr><td class="mono">l</td><td class="mono">0 ≤ l ≤ n−1</td><td>角动量大小 √(l(l+1))ħ；轨道形状</td></tr>
-          <tr><td class="mono">m</td><td class="mono">−l ≤ m ≤ l</td><td>角动量 z 分量 mħ；空间取向</td></tr>
-          <tr><td class="mono">径向节点</td><td class="mono">n − l − 1</td><td>R<sub>nl</sub>(r) 在 (0,∞) 内的零点数</td></tr>
-          <tr><td class="mono">角节点</td><td class="mono">l</td><td>Y<sub>lm</sub> 的节面数</td></tr>
-          <tr><td class="mono">简并度</td><td class="mono">n²（含自旋 2n²）</td><td>同一 n 下所有 l、m 能量相同</td></tr>
+          <tr><td>主量子数 $n$</td><td>$1,\,2,\,3,\,\dots$</td><td>决定能量与整体尺度；$E_n = -\dfrac{13.6}{n^2}\,\mathrm{eV}$</td></tr>
+          <tr><td>角量子数 $l$</td><td>$0 \le l \le n - 1$</td><td>角动量大小 $\sqrt{l(l+1)}\,\hbar$；决定轨道形状</td></tr>
+          <tr><td>磁量子数 $m$</td><td>$-l \le m \le l$</td><td>角动量 $z$ 分量 $m\hbar$；决定空间取向</td></tr>
+          <tr><td>径向节点数</td><td>$n - l - 1$</td><td>$R_{nl}(r)$ 在 $(0,\infty)$ 内的零点个数</td></tr>
+          <tr><td>角节点数</td><td>$l$</td><td>$Y_{lm}(\theta,\varphi)$ 的节面（或节锥）个数</td></tr>
+          <tr><td>简并度</td><td>$n^2$（含自旋 $2n^2$）</td><td>同一 $n$ 下所有 $l, m$ 态具有相同能量</td></tr>
         </tbody>
       </table>
     </div>
-    <p>氢原子的特殊性在于：能量只依赖 n，不依赖 l。所以 2s 与 2p 简并，3s、3p、3d 也简并。多电子原子里电子间排斥会打破这种简并，能级按 l 分层——这就是周期表结构的来源之一。</p>
+    <p>氢原子的特殊性在于：能量只依赖 $n$，不依赖 $l$（库仑势的动力学对称性）。所以 $2s$ 与 $2p$ 简并，$3s$、$3p$、$3d$ 也简并。多电子原子里电子间屏蔽与排斥会打破这种简并，使能级按 $l$ 分层——这就是元素周期表结构的来源之一。</p>
   </section>
 
   <section class="section">
     <h2><span class="num">05</span>归一化与期望值</h2>
-    <div class="eq">
-      ∫ |ψ<sub>nlm</sub>|² dV = ∫₀<sup>∞</sup> r²|R<sub>nl</sub>|² dr · ∫ |Y<sub>lm</sub>|² dΩ = 1<br>
-      ⟨r⟩ = (a₀/2) [3n² − l(l+1)]<br>
-      ⟨r²⟩ = (a₀²/2) [5n² + 1 − 3l(l+1)]
+    <div class="eq eq-math">
+      $$\int |\psi_{nlm}|^2\,\mathrm{d}V = \int_0^\infty r^2|R_{nl}(r)|^2\,\mathrm{d}r \cdot \int |Y_{lm}(\theta,\varphi)|^2\,\mathrm{d}\Omega = 1$$
+      $$\langle r\rangle = \frac{a_0}{2}\bigl[3n^2 - l(l+1)\bigr],\qquad \langle r^2\rangle = \frac{a_0^2}{2}\bigl[5n^2 + 1 - 3l(l+1)\bigr]$$
     </div>
-    <p>径向分布函数是 P(r) = r²|R<sub>nl</sub>(r)|²，不是 |R|²。画电子云时用的是三维概率密度 |ψ|²；画径向曲线时用的是 R<sub>nl</sub> 本身，所以曲线会有负值，而 P(r) 永远非负。</p>
+    <p>径向概率分布函数是 $P(r) = r^2|R_{nl}(r)|^2$，而不是 $|R_{nl}(r)|^2$。画三维电子云时采样的是空间概率密度 $|\psi|^2$；画径向波函数曲线时绘制的是 $R_{nl}(r)$ 本身，因此波函数曲线会有正负号交替，而 $P(r)$ 永远非负。</p>
   </section>
 
   <section class="section">
     <h2><span class="num">06</span>术语表</h2>
     <dl class="kv">
-      <div><dt>波函数 ψ</dt><dd>描述量子态的复函数；|ψ|² 是概率密度</dd></div>
-      <div><dt>概率密度</dt><dd>|ψ|²，单位体积内找到电子的概率</dd></div>
-      <div><dt>径向节点</dt><dd>R<sub>nl</sub>(r) = 0 的球面，共 n−l−1 个</dd></div>
-      <div><dt>角节点</dt><dd>Y<sub>lm</sub> = 0 的节面，共 l 个</dd></div>
-      <div><dt>简并</dt><dd>不同量子态具有相同能量；氢原子中同一 n 的 n² 个态简并</dd></div>
-      <div><dt>玻尔半径 a₀</dt><dd>52.9 pm，氢原子基态的特征长度</dd></div>
-      <div><dt>里德伯常数 R∞</dt><dd>1.097 × 10⁷ m⁻¹，决定谱线波长</dd></div>
-      <div><dt>等值面</dt><dd>|ψ|² 取同一数值的三维曲面，用来可视化电子云</dd></div>
-      <div><dt>跃迁</dt><dd>电子在两个能级间跳变，吸收或发射能量等于能级差的光子</dd></div>
-      <div><dt>系限</dt><dd>谱系中 n₂ → ∞ 的极限波长，谱线向它收敛</dd></div>
+      <div><dt>波函数 $\psi$</dt><dd>描述量子态的复值概率幅；$|\psi|^2$ 给出空间概率密度</dd></div>
+      <div><dt>概率密度 $|\psi|^2$</dt><dd>单位体积内找到电子的概率，$\int |\psi|^2\,\mathrm{d}V = 1$</dd></div>
+      <div><dt>径向节点</dt><dd>满足 $R_{nl}(r) = 0$（$0 &lt; r &lt; \infty$）的球面，共 $n - l - 1$ 个</dd></div>
+      <div><dt>角节点</dt><dd>满足 $Y_{lm}(\theta,\varphi) = 0$ 的节面或节锥，共 $l$ 个</dd></div>
+      <div><dt>简并（Degeneracy）</dt><dd>不同量子态具有相同本征能量；氢原子中同一 $n$ 的 $n^2$ 个空间态简并</dd></div>
+      <div><dt>玻尔半径 $a_0$</dt><dd>$\dfrac{4\pi\varepsilon_0\hbar^2}{m_e e^2} \approx 52.9\,\mathrm{pm}$，氢原子基态的特征尺度</dd></div>
+      <div><dt>里德伯常数 $R_\infty$</dt><dd>$1.097\times 10^7\,\mathrm{m}^{-1}$，由 $\dfrac{1}{\lambda} = R_\infty\left(\dfrac{1}{n_1^2}-\dfrac{1}{n_2^2}\right)$ 决定谱线波长</dd></div>
+      <div><dt>等值面</dt><dd>三维空间中 $|\psi(r,\theta,\varphi)|^2 = \text{const}$ 的曲面，用来可视化轨道轮廓</dd></div>
+      <div><dt>能级跃迁</dt><dd>电子在两定态间跃迁，吸收或辐射能量为 $\hbar\omega = |E_{n_2} - E_{n_1}|$ 的光子</dd></div>
+      <div><dt>谱系系限</dt><dd>同一谱系中 $n_2 \to \infty$ 的最短极限波长，高阶谱线向该波长密集收敛</dd></div>
     </dl>
   </section>
 
@@ -147,17 +153,17 @@
     <div class="grid">
       <article class="card" style="--accent:#6fe3ff">
         <h3>看形状</h3>
-        <p>在电子云页面调 n、l、m，验证“角节点 = l、径向节点 = n−l−1”。</p>
+        <p>在电子云页面调 $n, l, m$，直观验证“角节点 $= l$、径向节点 $= n - l - 1$”。</p>
         <div class="actions"><a class="btn" href="orbitals.html">打开电子云</a></div>
       </article>
       <article class="card" style="--accent:#b79bff">
         <h3>看曲线</h3>
-        <p>在径向页面点击曲线，读出节点半径，对照上面的解析式。</p>
+        <p>在径向页面点击曲线，读出节点半径与峰值位置，对照上方的 $R_{nl}(r)$ 解析式。</p>
         <div class="actions"><a class="btn" href="radial.html">打开径向图</a></div>
       </article>
       <article class="card" style="--accent:#ffd27a">
         <h3>看谱线</h3>
-        <p>在能级页面切换谱系，对照 Balmer 系的四条可见线。</p>
+        <p>在能级页面切换谱系，对照 Balmer 系的四条可见光谱线与系限波长。</p>
         <div class="actions"><a class="btn" href="levels.html">打开能级图</a></div>
       </article>
     </div>
@@ -166,10 +172,12 @@
 
 <footer class="site-footer">
   <div class="inner">
-    <div>量子力学 · 氢原子 — 公式与术语</div>
-    <div><a href="index.html">首页</a> · <a href="chapters/01-birth/index.html">第1章·诞生</a> · <a href="chapters/02-wavefunction/index.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a></div>
+    <div>量子力学 · 核心公式与术语速查</div>
+    <div><a href="index.html">星图</a> · <a href="manuscript/index.html">书稿门户</a> · <a href="chapters/01-birth/index.html">第1章·诞生</a> · <a href="chapters/02-wavefunction/index.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a></div>
   </div>
 </footer>
-<script src="assets/qm-bg.js" defer></script>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="assets/mathjax/tex-svg.js"></script>
+<script src="assets/qm-bg.js?v=20261212" defer></script>
 </body>
 </html>

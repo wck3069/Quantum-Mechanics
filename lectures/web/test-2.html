@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段测试二 · 答案 · 网页阅览版 · 量子力学交互讲义</title>
+<meta name="description" content="覆盖第 3–4 章（一维定态势阱与势垒、力学量算符、对易关系、厄米性与不确定度关系），收录原版解答图版共 16 页。">
+<meta property="og:title" content="阶段测试二 · 解答图版（网页阅览版）">
+<meta property="og:description" content="覆盖第 3–4 章（一维定态势阱与势垒、力学量算符、对易关系、厄米性与不确定度关系），收录原版解答图版共 16 页。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/04-operators/manuscripts/book.html">第 4 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#b79bff">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>阶段测试答案</b>
+      <span>·</span>
+      <span>共 16 页原版解答图版</span>
+      <span>·</span>
+      <span>网页阅览版</span>
+    </div>
+    <h1>阶段测试二 · 解答图版（网页阅览版）</h1>
+    <p class="doc-lead">覆盖第 3–4 章（一维定态势阱与势垒、力学量算符、对易关系、厄米性与不确定度关系），收录原版解答图版共 16 页。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#ch-tests">← 返回完整讲义全书</a>
+      <a class="btn ghost" href="../../chapters/04-operators/index.html">对应章节：第 4 章</a>
+      <a class="doc-dl" href="../pdfs/阶段测试-2-答案.pdf" download>下载原版 PDF（16 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-box" style="margin-bottom:20px">
+    <div class="doc-box-title"><span>本卷涵盖要点</span><span>方向键 ← / → 可翻页</span></div>
+    <ul style="margin:0 0 0 18px;padding:0;color:var(--qm-text-2);font-size:13.5px;line-height:1.8">
+      <li>一维方势阱、方势垒与 δ 势边界条件匹配</li><li>算符对易关系、厄米性验证与本征值求解</li><li>共同本征函数、守恒量与不确定度关系证明</li><li>态叠加展开与力学量测量概率计算</li>
+    </ul>
+  </div>
+
+  <div class="scan-toolbar" role="toolbar" aria-label="图版阅览控制">
+    <span class="scan-info" id="scanInfo">共 16 页</span>
+    <button type="button" class="nav-btn" id="scanPrev">← 上一页</button>
+    <button type="button" class="nav-btn" id="scanNext">下一页 →</button>
+    <div class="seg-inline" role="group" aria-label="阅览模式">
+      <button type="button" class="active" data-scan-view="all">连续阅览</button>
+      <button type="button" data-scan-view="single">逐页翻阅</button>
+    </div>
+    <div class="seg-inline" role="group" aria-label="纸张色调">
+      <button type="button" class="active" data-scan-tone="orig">原色</button>
+      <button type="button" data-scan-tone="soft">柔光</button>
+      <button type="button" data-scan-tone="dark">夜间反色</button>
+    </div>
+    <button type="button" class="nav-btn" id="scanZoom">放大阅览</button>
+  </div>
+
+  <div class="scan-jump" role="navigation" aria-label="页码跳转">
+    <button type="button" data-scan-page="1" class="active">1</button><button type="button" data-scan-page="2">2</button><button type="button" data-scan-page="3">3</button><button type="button" data-scan-page="4">4</button><button type="button" data-scan-page="5">5</button><button type="button" data-scan-page="6">6</button><button type="button" data-scan-page="7">7</button><button type="button" data-scan-page="8">8</button><button type="button" data-scan-page="9">9</button><button type="button" data-scan-page="10">10</button><button type="button" data-scan-page="11">11</button><button type="button" data-scan-page="12">12</button><button type="button" data-scan-page="13">13</button><button type="button" data-scan-page="14">14</button><button type="button" data-scan-page="15">15</button><button type="button" data-scan-page="16">16</button>
+  </div>
+
+  <div class="scan-stage" id="scanStage">
+    <figure class="scan-sheet" id="page-1"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 1 / 16 页</span></figcaption><img src="scans/test-2/p01.jpg" loading="eager" alt="阶段测试二 · 答案 第 1 页"></figure>
+<figure class="scan-sheet" id="page-2"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 2 / 16 页</span></figcaption><img src="scans/test-2/p02.jpg" loading="eager" alt="阶段测试二 · 答案 第 2 页"></figure>
+<figure class="scan-sheet" id="page-3"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 3 / 16 页</span></figcaption><img src="scans/test-2/p03.jpg" loading="lazy" alt="阶段测试二 · 答案 第 3 页"></figure>
+<figure class="scan-sheet" id="page-4"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 4 / 16 页</span></figcaption><img src="scans/test-2/p04.jpg" loading="lazy" alt="阶段测试二 · 答案 第 4 页"></figure>
+<figure class="scan-sheet" id="page-5"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 5 / 16 页</span></figcaption><img src="scans/test-2/p05.jpg" loading="lazy" alt="阶段测试二 · 答案 第 5 页"></figure>
+<figure class="scan-sheet" id="page-6"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 6 / 16 页</span></figcaption><img src="scans/test-2/p06.jpg" loading="lazy" alt="阶段测试二 · 答案 第 6 页"></figure>
+<figure class="scan-sheet" id="page-7"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 7 / 16 页</span></figcaption><img src="scans/test-2/p07.jpg" loading="lazy" alt="阶段测试二 · 答案 第 7 页"></figure>
+<figure class="scan-sheet" id="page-8"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 8 / 16 页</span></figcaption><img src="scans/test-2/p08.jpg" loading="lazy" alt="阶段测试二 · 答案 第 8 页"></figure>
+<figure class="scan-sheet" id="page-9"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 9 / 16 页</span></figcaption><img src="scans/test-2/p09.jpg" loading="lazy" alt="阶段测试二 · 答案 第 9 页"></figure>
+<figure class="scan-sheet" id="page-10"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 10 / 16 页</span></figcaption><img src="scans/test-2/p10.jpg" loading="lazy" alt="阶段测试二 · 答案 第 10 页"></figure>
+<figure class="scan-sheet" id="page-11"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 11 / 16 页</span></figcaption><img src="scans/test-2/p11.jpg" loading="lazy" alt="阶段测试二 · 答案 第 11 页"></figure>
+<figure class="scan-sheet" id="page-12"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 12 / 16 页</span></figcaption><img src="scans/test-2/p12.jpg" loading="lazy" alt="阶段测试二 · 答案 第 12 页"></figure>
+<figure class="scan-sheet" id="page-13"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 13 / 16 页</span></figcaption><img src="scans/test-2/p13.jpg" loading="lazy" alt="阶段测试二 · 答案 第 13 页"></figure>
+<figure class="scan-sheet" id="page-14"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 14 / 16 页</span></figcaption><img src="scans/test-2/p14.jpg" loading="lazy" alt="阶段测试二 · 答案 第 14 页"></figure>
+<figure class="scan-sheet" id="page-15"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 15 / 16 页</span></figcaption><img src="scans/test-2/p15.jpg" loading="lazy" alt="阶段测试二 · 答案 第 15 页"></figure>
+<figure class="scan-sheet" id="page-16"><figcaption class="scan-sheet-head"><span>阶段测试二 · 答案</span><span>第 16 / 16 页</span></figcaption><img src="scans/test-2/p16.jpg" loading="lazy" alt="阶段测试二 · 答案 第 16 页"></figure>
+  </div>
+
+  <nav class="doc-pager" aria-label="阶段测试切换">
+    <a href="test-1.html"><span class="k">← 上一份测试</span><span>阶段测试一 · 答案</span></a>
+    <a class="mid" href="../book.html#ch-tests"><span class="k">UNIFIED BOOK</span><span>返回完整讲义全书</span></a>
+    <a class="next" href="test-3.html"><span class="k">下一份测试 →</span><span>阶段测试三 · 答案</span></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/04-operators/index.html">第 4 章</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第六章 表象理论 · 量子力学统一书稿</title>
+<meta name="description" content="以力学量完全集的本征态为正交完备基，把抽象态矢与算符具体化为列向量与矩阵；通过幺正变换连接坐标、动量与能量表象，并对比薛定谔绘景与海森堡绘景。">
+<meta property="og:title" content="第六章 表象理论 · 量子力学统一书稿">
+<meta property="og:description" content="以力学量完全集的本征态为正交完备基，把抽象态矢与算符具体化为列向量与矩阵；通过幺正变换连接坐标、动量与能量表象，并对比薛定谔绘景与海森堡绘景。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#9fd8ff">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../07-perturbation/manuscripts/book.html">下一章 · 近似 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#9fd8ff">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 06 章 · 第六章</b>
+          <span>·</span>
+          <span>共 4 节</span>
+          <span>·</span>
+          <span>对应课件 P191–P202</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>表象理论</h1>
+        <p class="ms-lead">以力学量完全集的本征态为正交完备基，把抽象态矢与算符具体化为列向量与矩阵；通过幺正变换连接坐标、动量与能量表象，并对比薛定谔绘景与海森堡绘景。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">|k⟩</span>
+        <span class="sub">DIRAC KET</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 6 章交互门户</a><a href="../../../theory.html#dirac">狄拉克符号速查</a><a href="../../04-operators/manuscripts/book.html">回顾第 4 章算符</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 06</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-6-1"><span class="no">6.1</span><span>力学量完全集、基矢展开与完备性关系</span></a></li>
+          <li><a href="#sec-6-2"><span class="no">6.2</span><span>算符的矩阵表示与幺正表象变换</span></a></li>
+          <li><a href="#sec-6-3"><span class="no">6.3</span><span>坐标表象与动量表象的互换</span></a></li>
+          <li><a href="#sec-6-4"><span class="no">6.4</span><span>薛定谔绘景与海森堡绘景</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>同一物理状态在不同表象中呈现出截然不同的数学面貌——坐标波函数、动量分布或离散列向量。本章用狄拉克符号建立与表象无关的几何语言，证明切换表象如同旋转坐标系，一切可观测物理量保持严格不变。</p>
+    <div class="guide-flow">$$\begin{aligned}&\text{力学量完全集与基矢}\ \longrightarrow\ \text{算符的矩阵表示}\\&\quad\longrightarrow\ \text{幺正表象变换 }U^\dagger U=I\ \longrightarrow\ \text{坐标 / 动量表象与两种绘景}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>为什么表象变换矩阵 U 必须是幺正矩阵？它保证了哪些物理量不变？</li><li>同一组正则对易关系 [x̂, p̂] = iℏ 在坐标表象与动量表象中分别是如何实现的？</li><li>薛定谔绘景与海森堡绘景对时间演化的分配不同，为何两者预言的一切测量平均值完全相同？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-6-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">6.1</span>力学量完全集、基矢展开与完备性关系</h2>
+    <span class="ms-pg-ref">对应课件 P191–P194</span>
+  </div>
+  <p>设力学量完全集 $\hat{F}$ 的共同本征态记为 $|k\rangle$，以它们为基矢的表象称为 <strong>$F$ 表象</strong>。基矢满足正交归一关系：</p>
+<div class="doc-eq">$$\text{分立谱：}\langle k|j\rangle = \delta_{kj};\qquad \text{连续谱：}\langle f'|f''\rangle = \delta(f'-f'')$$</div>
+<p>任意态矢 $|\psi\rangle$ 可在该基矢下唯一展开为 $|\psi\rangle = \sum_k a_k |k\rangle$，其中展开系数 $a_k = \langle k|\psi\rangle$。定义投影算符 $\hat{P}_k = |k\rangle\langle k|$，即可写出与表象无关的<strong>完备性关系（单位分解）</strong>：</p>
+<div class="doc-eq">$$\sum_k |k\rangle\langle k| = \hat{I},\qquad \text{连续谱：}\int |x\rangle\langle x|\,\mathrm{d}x = \hat{I}$$</div>
+<p>坐标波函数正是态矢在坐标本征基 $|x\rangle$ 上的投影：$\psi(x,t) \equiv \langle x|\psi(t)\rangle$，而 $|\psi(t)\rangle = \int \psi(x',t)|x'\rangle\,\mathrm{d}x'$。一般地，$\langle a|\psi\rangle$ 称为 $A$ 空间的波函数。两态内积在任意表象下表示为 $\langle\phi|\psi\rangle = \sum_k \phi_k^*\psi_k$。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定义 6.1 · 力学量完全集（CSCO）与完备性恒等式</span><span class="sub">DEFINITION</span></div>
+  <p>一组两两对易的独立厄米算符 $\{\hat{F}_1,\hat{F}_2,\dots\}$，若其共同本征值组合足以唯一标记 Hilbert 空间中的每一个基态（无剩余简并），则称之为一个<strong>力学量完全集</strong>。其归一化共同本征态 $\{|k\rangle\}$ 构成正交完备基，满足封闭性（完备性）关系 $\sum_k |k\rangle\langle k| = \hat{I}$。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-6-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">6.2</span>算符的矩阵表示与幺正表象变换</h2>
+    <span class="ms-pg-ref">对应课件 P195–P197</span>
+  </div>
+  <p>算符 $\hat{A}$ 把态矢 $|\psi\rangle$ 变为 $|\phi\rangle = \hat{A}|\psi\rangle$。在 $F$ 表象中左乘 $\langle k|$ 并插入单位算符 $\sum_j |j\rangle\langle j| = \hat{I}$：</p>
+<div class="doc-eq">$$\phi_k = \langle k|\hat{A}|\psi\rangle = \sum_j \langle k|\hat{A}|j\rangle\langle j|\psi\rangle = \sum_j A_{kj}\psi_j,\qquad A_{kj} \equiv \langle k|\hat{A}|j\rangle$$</div>
+<p>于是算符作用化为矩阵乘列向量，厄米算符对应厄米矩阵（$A_{kj}=A_{jk}^*$），本征方程 $\hat{A}|\psi\rangle=\lambda|\psi\rangle$ 化为矩阵本征值问题 $\det|A-\lambda I|=0$。</p>
+<p><strong>表象变换（P196–P197）：</strong>从 $F$ 表象 $\{|k\rangle\}$ 变换到 $F'$ 表象 $\{|\alpha\rangle\}$，定义变换矩阵元 $S_{k\alpha} = \langle k|\alpha\rangle$（或反向记为 $U_{\alpha k}=\langle\alpha|k\rangle$），由完备性易证 $S^\dagger S = SS^\dagger = I$，即<strong>表象变换矩阵必为幺正矩阵</strong>。态矢与算符矩阵按如下规律变换：</p>
+<div class="doc-eq">$$|\psi'\rangle = S^\dagger|\psi\rangle,\qquad A' = S^\dagger A S$$</div>
+<p>幺正变换保持内积、归一化、对易关系、本征值与力学量平均值严格不变——换表象犹如换坐标系，物理不变，计算往往大幅简化。</p>
+  <div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 表象变换就是 Hilbert 空间的“旋转坐标系”</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>三维欧氏空间中，同一个矢量 $\mathbf{v}$ 在两套正交直角坐标系下有不同的三分量，但矢量长度与点积在正交旋转下不变。在量子力学中，Hilbert 空间中的抽象态矢 $|\psi\rangle$ 是客观物理状态，选择不同力学量完全集如同选定不同正交基；幺正变换 $U^\dagger U = I$ 保证一切跃迁几率 $|\langle\phi|\psi\rangle|^2$、对易关系和本征谱严格不变。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-6-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">6.3</span>坐标表象与动量表象的互换</h2>
+    <span class="ms-pg-ref">对应课件 P198–P199</span>
+  </div>
+  <p>坐标与动量的本征值均遍历 $(-\infty,+\infty)$，满足 $\langle x'|x''\rangle=\delta(x'-x'')$ 与 $\langle p'|p''\rangle=\delta(p'-p'')$。动量本征态在坐标表象中为平面波：</p>
+<div class="doc-eq">$$\langle x|p\rangle = \frac{1}{\sqrt{2\pi\hbar}}\,e^{ipx/\hbar}$$</div>
+<p>由此得出动量波函数与坐标波函数互为<strong>傅里叶变换</strong>：</p>
+<div class="doc-eq">$$\varphi(p) = \langle p|\psi\rangle = \frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^\infty e^{-ipx/\hbar}\psi(x)\,\mathrm{d}x$$</div>
+<p>检查算符矩阵元：在坐标表象中 $\hat{x}$ 是乘法算符、$\hat{p}=-i\hbar\frac{\partial}{\partial x}$ 是微分算符；转换到动量表象后，经分部积分可证 $\langle p'|\hat{x}|p''\rangle = i\hbar\frac{\partial}{\partial p'}\delta(p'-p'')$，即<strong>动量表象中 $\hat{p}$ 为乘法算符，而 $\hat{x}=i\hbar\frac{\partial}{\partial p}$ 为微分算符</strong>。</p>
+</section>
+
+<section class="ms-sec" id="sec-6-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">6.4</span>薛定谔绘景与海森堡绘景</h2>
+    <span class="ms-pg-ref">对应课件 P200–P202</span>
+  </div>
+  <p>量子系统的时间演化可以等价地放在态矢上，也可以放在算符上：</p>
+<ul>
+  <li><strong>薛定谔绘景（S）：</strong>算符 $\hat{A}_S$ 与基矢不含时，态矢按 $|\psi_S(t)\rangle = e^{-i\hat{H}t/\hbar}|\psi_S(0)\rangle$ 演化。</li>
+  <li><strong>海森堡绘景（H）：</strong>态矢冻结在初态 $|\psi_H\rangle = |\psi_S(0)\rangle$，力学量算符按幺正变换随时间演化：</li>
+</ul>
+<div class="doc-eq">$$\hat{A}_H(t) = e^{i\hat{H}t/\hbar}\,\hat{A}_S\,e^{-i\hat{H}t/\hbar}$$</div>
+<p>对时间求导即得<strong>海森堡运动方程</strong>（对于不显含时的 $\hat{A}_S$）：</p>
+<div class="doc-eq">$$\frac{\mathrm{d}\hat{A}_H(t)}{\mathrm{d}t} = \frac{i}{\hbar}\left[\hat{H}, \hat{A}_H(t)\right] = \frac{1}{i\hbar}\left[\hat{A}_H(t), \hat{H}\right]$$</div>
+<p>若 $[\hat{A}_S,\hat{H}]=0$，则 $\hat{A}_H(t)=\hat{A}_S$ 为守恒量。两种绘景给出的力学量平均值完全相同：$\langle\psi_S(t)|\hat{A}_S|\psi_S(t)\rangle = \langle\psi_H|\hat{A}_H(t)|\psi_H\rangle$。</p>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 6.1 · 海森堡绘景中自由粒子的位置演化</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>题目：</strong>已知一维自由粒子哈密顿量 $\hat{H} = \hat{p}^2/(2m)$，在海森堡绘景中求 $\hat{p}_H(t)$ 与 $\hat{x}_H(t)$。</p>
+  <div class="ex-sol">
+    <p><strong>解：</strong>由海森堡运动方程 $\dfrac{\mathrm{d}\hat{O}_H}{\mathrm{d}t} = \dfrac{1}{i\hbar}[\hat{O}_H, \hat{H}]$：</p>
+    <div class="doc-eq">$$\frac{\mathrm{d}\hat{p}_H}{\mathrm{d}t} = \frac{1}{i\hbar}[\hat{p}_H, \hat{H}] = 0 \implies \hat{p}_H(t) = \hat{p}_H(0)$$</div>
+    <div class="doc-eq">$$\frac{\mathrm{d}\hat{x}_H}{\mathrm{d}t} = \frac{1}{i\hbar}\left[\hat{x}_H, \frac{\hat{p}_H^2}{2m}\right] = \frac{\hat{p}_H(0)}{m} \implies \hat{x}_H(t) = \hat{x}_H(0) + \frac{\hat{p}_H(0)}{m}t$$</div>
+  </div>
+  <p class="ex-note"><strong>点评：</strong>算符演化形式与经典匀速直线运动 $x(t)=x_0+(p_0/m)t$ 惊人一致，却完整保留了 $[\hat{x}_H(t),\hat{p}_H(t)]=i\hbar$ 的量子不对易性。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>利用完备性关系 ∑_k |k⟩⟨k| = I，证明两算符乘积的矩阵元满足标准矩阵乘法规则。</li><li>证明幺正变换下算符的迹（Trace）、行列式与全部本征值均保持不变。</li><li>写出坐标表象到动量表象的变换矩阵元 ⟨x|p⟩，并说明为何该变换本质上是傅里叶变换。</li><li>在海森堡绘景中，利用运动方程推导自由粒子与一维谐振子的位置算符 x̂_H(t) 随时间的演化。</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../05-central/manuscripts/book.html"><span class="k">← 上一章 · 第五章</span><span>三维定态与中心力场</span></a>
+        <a class="mid" href="../../../manuscript/index.html"><span class="k">MANUSCRIPT HUB</span><span>返回书稿门户</span></a>
+        <a class="next" href="../../07-perturbation/manuscripts/book.html"><span class="k">下一章 · 第七章 →</span><span>定态问题的常用近似方法</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第六章 表象理论 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 6 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

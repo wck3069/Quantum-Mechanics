@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-10-14 · 共同本征函数、守恒量、位力与 F–H 定理、狄拉克符号 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="证明对易算符具有完备共同本征函数系，建立力学量平均值随时间的演化方程、守恒量判据与能级简并的关系，推导位力定理与海尔曼–费曼定理，并引入狄拉克符号。">
+<meta property="og:title" content="2026-10-14 · 共同本征函数、守恒量、位力与 F–H 定理、狄拉克符号 · 网页版课件">
+<meta property="og:description" content="证明对易算符具有完备共同本征函数系，建立力学量平均值随时间的演化方程、守恒量判据与能级简并的关系，推导位力定理与海尔曼–费曼定理，并引入狄拉克符号。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/04-operators/manuscripts/book.html">第 4 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#ff9fc4">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 4 章 · 力学量与算符</b><span>·</span><span>2026-10-14</span>
+      <span>·</span>
+      <span>P210–P219（13 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>共同本征函数、守恒量、位力与 F–H 定理、狄拉克符号</h1>
+    <p class="doc-lead">证明对易算符具有完备共同本征函数系，建立力学量平均值随时间的演化方程、守恒量判据与能级简并的关系，推导位力定理与海尔曼–费曼定理，并引入狄拉克符号。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-10-14">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/04-operators/index.html">返回第 4 章</a><a class="btn ghost" href="../../chapters/06-representation/index.html">进入第 6 章 · 表象与 Dirac 符号</a><a class="btn ghost" href="../../theory.html#dirac">公式速查表</a><a class="doc-dl" href="../pdfs/2026-10-14.pdf" download>下载原版 PDF（13 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>4 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P210–P219</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P210–P212</span><span>共同本征函数定理与不确定性原理辨析</span></a></li><li><a href="#s2"><span class="pg">P213–P215</span><span>力学量平均值的时间演化、守恒量与能级简并</span></a></li><li><a href="#s3"><span class="pg">P216–P217</span><span>位力定理与海尔曼–费曼定理</span></a></li><li><a href="#s4"><span class="pg">P218–P219</span><span>狄拉克（Dirac）符号初步</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>共同本征函数定理与不确定性原理辨析</h2>
+    <span class="doc-pg">P210–P212</span>
+  </div>
+  <p><strong>共同本征函数定理：</strong>两个厄米算符 $\hat{A},\hat{B}$ 具有完备共同本征函数系的充要条件是它们对易 $[\hat{A},\hat{B}]=0$。</p>
+<p>简证思路（非简并情形）：若 $\hat{A}\psi_n=a_n\psi_n$ 且 $[\hat{A},\hat{B}]=0$，则 $\hat{A}(\hat{B}\psi_n)=\hat{B}\hat{A}\psi_n=a_n(\hat{B}\psi_n)$，说明 $\hat{B}\psi_n$ 仍是 $\hat{A}$ 对应本征值 $a_n$ 的本征函数；因 $a_n$ 非简并，必有 $\hat{B}\psi_n = b_n\psi_n$。若 $a_n$ 简并，则可在该简并子空间内对角化 $\hat{B}$ 以选出共同本征态。</p>
+<p><strong>物理辨析：</strong>不确定度关系并非“仪器不够精密”所致，而是波粒二象性与量子态内禀属性的直接结果——微观粒子在测量前并不具备同时确定的经典位置与动量。</p>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>力学量平均值的时间演化、守恒量与能级简并</h2>
+    <span class="doc-pg">P213–P215</span>
+  </div>
+  <p>利用含时薛定谔方程 $i\hbar\partial_t\psi=\hat{H}\psi$ 及 $\hat{H}$ 的厄米性，对 $\langle\hat{F}\rangle=\int\psi^*\hat{F}\psi\,\mathrm{d}\tau$ 求时间全导数，得到 <strong>Ehrenfest / 平均值演化方程</strong>：</p>
+<div class="doc-eq">$$\frac{\mathrm{d}}{\mathrm{d}t}\langle\hat{F}\rangle = \left\langle\frac{\partial\hat{F}}{\partial t}\right\rangle + \frac{1}{i\hbar}\langle[\hat{F},\hat{H}]\rangle$$</div>
+<p><strong>守恒量判据：</strong>若算符 $\hat{F}$ 不显含时间（$\partial\hat{F}/\partial t=0$）且与哈密顿量对易（$[\hat{F},\hat{H}]=0$），则 $\langle\hat{F}\rangle$ 以及 $\hat{F}$ 取各本征值的概率分布均不随时间改变，称 $\hat{F}$ 为<strong>守恒量</strong>。</p>
+<p><strong>守恒量与能级简并的深层联系：</strong></p>
+<ul>
+  <li>若体系存在两个<strong>互不对易</strong>的守恒量 $\hat{F},\hat{G}$（$[\hat{F},\hat{H}]=[\hat{G},\hat{H}]=0$ 但 $[\hat{F},\hat{G}]\neq 0$），则体系的能级<strong>一般必然简并</strong>（因为共同本征态 $\psi$ 经 $\hat{G}$ 作用后仍是同能级本征态，但不再是原态的倍数）。</li>
+  <li>反之，若某能级 $E_n$ 非简并，则其定态波函数必同时是所有守恒量的本征态。</li>
+</ul>
+</section>
+<section class="doc-sec" id="s3">
+  <div class="doc-sec-head">
+    <h2>位力定理与海尔曼–费曼定理</h2>
+    <span class="doc-pg">P216–P217</span>
+  </div>
+  <p><strong>1. 位力定理（Virial Theorem）：</strong>在定态下，任意不含时算符的平均值时间导数为零。取 $\hat{F}=\mathbf{r}\cdot\hat{\mathbf{p}}$，计算 $[\mathbf{r}\cdot\hat{\mathbf{p}}, \hat{H}] = i\hbar(2\hat{T} - \mathbf{r}\cdot\nabla V)$，立得</p>
+<div class="doc-eq">$$2\langle\hat{T}\rangle = \langle\mathbf{r}\cdot\nabla V\rangle$$</div>
+<p>当势能为 $n$ 次齐次函数 $V(\mathbf{r})\propto r^n$ 时，$2\langle T\rangle = n\langle V\rangle$：对谐振子（$n=2$）有 $\langle T\rangle=\langle V\rangle=\frac{1}{2}E$；对库仑势氢原子（$n=-1$）有 $\langle T\rangle = -\frac{1}{2}\langle V\rangle = -E$。</p>
+<p><strong>2. 海尔曼–费曼（Hellmann–Feynman）定理：</strong>若哈密顿量 $\hat{H}(\lambda)$ 依赖于某实参数 $\lambda$，归一化本征态满足 $\hat{H}(\lambda)|\psi_n(\lambda)\rangle = E_n(\lambda)|\psi_n(\lambda)\rangle$，则对 $\lambda$ 求导并利用 $\partial_\lambda\langle\psi_n|\psi_n\rangle=0$，得</p>
+<div class="doc-eq">$$\frac{\partial E_n}{\partial \lambda} = \left\langle\psi_n\left|\frac{\partial \hat{H}}{\partial \lambda}\right|\psi_n\right\rangle$$</div>
+<p>该定理无需显式积分波函数，只需对能级公式求偏导即可快捷算出 $\langle T\rangle,\langle V\rangle,\langle r^{-1}\rangle,\langle r^{-2}\rangle$ 等期望值。</p>
+</section>
+<section class="doc-sec" id="s4">
+  <div class="doc-sec-head">
+    <h2>狄拉克（Dirac）符号初步</h2>
+    <span class="doc-pg">P218–P219</span>
+  </div>
+  <p>类比三维几何矢量的“抽象矢量 $\mathbf{v}$”与其在某坐标系下的“分量 $(v_x,v_y,v_z)$”，狄拉克把量子态记作不依赖具体表象的抽象<strong>右矢（ket）</strong> $|\psi\rangle$，其对偶空间矢量记作<strong>左矢（bra）</strong> $\langle\phi|$，二者组成内积（bracket）：</p>
+<div class="doc-eq">$$\langle\phi|\psi\rangle = \int \phi^*(\mathbf{r})\psi(\mathbf{r})\,\mathrm{d}\tau = \sum_i \phi_i^*\psi_i,\qquad \langle\phi|\psi\rangle = \langle\psi|\phi\rangle^*$$</div>
+<p>正交条件写为 $\langle\phi|\psi\rangle=0$，归一化条件写为 $\langle\psi|\psi\rangle=1$。这一抽象记法将在下一讲“表象理论”中大显身手。</p>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-10-12.html"><span class="k">← 上一讲 · 2026-10-12</span><span>算符函数、对易关系、厄米算符与不确定度</span></a>
+        <a class="mid" href="../book.html#lec-2026-10-14"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-10-19.html"><span class="k">下一讲 · 2026-10-19 →</span><span>表象理论：力学量完全集、矩阵表示与表象变换</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-10-14">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/04-operators/index.html">第 4 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

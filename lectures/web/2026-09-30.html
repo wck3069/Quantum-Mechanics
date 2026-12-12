@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-09-30 · Hermite 函数求解谐振子；第 4 章算符表示开篇 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="用幂级数法求解 Hermite 方程，由截断条件得到等间距谐振子能级与零点能；随后开启第 4 章，从坐标与动量平均值出发读出动量算符，建立算符的基本运算。">
+<meta property="og:title" content="2026-09-30 · Hermite 函数求解谐振子；第 4 章算符表示开篇 · 网页版课件">
+<meta property="og:description" content="用幂级数法求解 Hermite 方程，由截断条件得到等间距谐振子能级与零点能；随后开启第 4 章，从坐标与动量平均值出发读出动量算符，建立算符的基本运算。">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/03-1d/manuscripts/book.html">第 3 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#b79bff">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 3 章 · 一维定态问题</b><span>·</span><span>2026-09-30</span>
+      <span>·</span>
+      <span>P189–P204（16 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>Hermite 函数求解谐振子；第 4 章算符表示开篇</h1>
+    <p class="doc-lead">用幂级数法求解 Hermite 方程，由截断条件得到等间距谐振子能级与零点能；随后开启第 4 章，从坐标与动量平均值出发读出动量算符，建立算符的基本运算。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-09-30">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/03-1d/index.html">返回第 3 章</a><a class="btn ghost" href="../../modules/harmonic/index.html">谐振子与相干态实验</a><a class="btn ghost" href="../../chapters/04-operators/index.html">进入第 4 章 · 力学量</a><a class="doc-dl" href="../pdfs/2026-09-30.pdf" download>下载原版 PDF（16 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>3 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P189–P204</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P189–P193</span><span>级数截断条件、谐振子能级与 Hermite 本征函数</span></a></li><li><a href="#s2"><span class="pg">P194–P199</span><span>第 4 章开篇：从平均值读出动量算符</span></a></li><li><a href="#s3"><span class="pg">P200–P204</span><span>线性算符及其基本运算规则</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>级数截断条件、谐振子能级与 Hermite 本征函数</h2>
+    <span class="doc-pg">P189–P193</span>
+  </div>
+  <p>将 $H(\xi)=\sum_{\nu=0}^\infty a_\nu \xi^\nu$ 代入 Hermite 方程，得到系数的两项递推关系：</p>
+<div class="doc-eq">$$a_{\nu+2} = \frac{2\nu + 1 - \lambda}{(\nu+1)(\nu+2)}a_\nu$$</div>
+<p>若级数不截断，当 $\nu\to\infty$ 时 $a_{\nu+2}/a_\nu \sim 2/\nu$，与 $e^{\xi^2}$ 的展开同阶，致使 $\psi(\xi)=e^{-\xi^2/2}H(\xi)\sim e^{+\xi^2/2}$ 在无穷远处发散，无法归一化。为获得物理可接受的束缚态，级数必须在某非负整数 $\nu=n$ 处截断，即 $2n+1-\lambda=0$：</p>
+<div class="doc-eq">$$E_n = \left(n + \frac{1}{2}\right)\hbar\omega \qquad (n=0,1,2,\dots)$$</div>
+<p>能级等间距 $\Delta E=\hbar\omega$，基态存在<strong>零点能 $E_0=\frac{1}{2}\hbar\omega$</strong>。归一化本征波函数为：</p>
+<div class="doc-eq">$$\psi_n(x) = \left(\frac{\alpha}{\sqrt{\pi}\,2^n n!}\right)^{1/2} e^{-\alpha^2 x^2/2} H_n(\alpha x),\qquad H_n(\xi) = (-1)^n e^{\xi^2}\frac{\mathrm{d}^n}{\mathrm{d}\xi^n}e^{-\xi^2}$$</div>
+<p>前几个 Hermite 多项式为 $H_0=1$，$H_1=2\xi$，$H_2=4\xi^2-2$，$H_3=8\xi^3-12\xi$。第 $n$ 态有 $n$ 个节点，宇称为 $(-1)^n$，且在经典转折点 $|x|>\sqrt{(2n+1)\hbar/(m\omega)}$ 之外仍有指数衰减的渗透概率。</p>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>第 4 章开篇：从平均值读出动量算符</h2>
+    <span class="doc-pg">P194–P199</span>
+  </div>
+  <p>在量子力学中，单次测量结果是随机的，但力学量的<strong>统计平均值（期望值）</strong>由波函数唯一确定。对任意坐标函数 $f(x)$，其平均值为</p>
+<div class="doc-eq">$$\langle f(x)\rangle = \int_{-\infty}^\infty \psi^*(x) f(x) \psi(x)\,\mathrm{d}x$$</div>
+<p>如何计算动量平均值 $\langle p_x\rangle$？将波函数作傅里叶展开 $\psi(x)=\frac{1}{\sqrt{2\pi\hbar}}\int C(p)e^{ipx/\hbar}\,\mathrm{d}p$，其中 $|C(p)|^2$ 为动量概率密度，于是</p>
+<div class="doc-eq">$$\langle p_x\rangle = \int_{-\infty}^\infty p |C(p)|^2\,\mathrm{d}p = \int_{-\infty}^\infty \psi^*(x)\left(-i\hbar\frac{\partial}{\partial x}\right)\psi(x)\,\mathrm{d}x$$</div>
+<p>推广至三维，便自然“读出”坐标表象中的<strong>动量算符</strong>与<strong>动能算符</strong>、<strong>角动量算符</strong>：</p>
+<div class="doc-eq">$$\hat{\mathbf{p}} = -i\hbar\nabla,\qquad \hat{T} = \frac{\hat{\mathbf{p}}^2}{2m} = -\frac{\hbar^2}{2m}\nabla^2,\qquad \hat{\mathbf{L}} = \mathbf{r}\times\hat{\mathbf{p}} = -i\hbar\,\mathbf{r}\times\nabla$$</div>
+</section>
+<section class="doc-sec" id="s3">
+  <div class="doc-sec-head">
+    <h2>线性算符及其基本运算规则</h2>
+    <span class="doc-pg">P200–P204</span>
+  </div>
+  <p>算符是对波函数进行某种数学变换的规则，将其映射为另一个波函数。量子力学中表示可观测量的算符必须是<strong>线性算符</strong>（与态叠加原理一致）：</p>
+<div class="doc-eq">$$\hat{A}(c_1\psi_1 + c_2\psi_2) = c_1\hat{A}\psi_1 + c_2\hat{A}\psi_2$$</div>
+<p>（注：开方、取复共轭等不是线性算符；位置、动量、动能、角动量、宇称、空间平移均是线性算符。）</p>
+<ul>
+  <li><strong>加减法：</strong>$(\hat{A}\pm\hat{B})\psi = \hat{A}\psi \pm \hat{B}\psi$，满足交换律与结合律。</li>
+  <li><strong>乘法（相继作用）：</strong>$(\hat{A}\hat{B})\psi = \hat{A}(\hat{B}\psi)$，满足结合律与分配律，但<strong>一般不满足交换律</strong>，即 $\hat{A}\hat{B}\neq\hat{B}\hat{A}$——这正是量子力学区别于经典力学的代数分水岭。</li>
+  <li><strong>单位算符与逆算符：</strong>$\hat{I}\psi=\psi$；若 $\hat{A}^{-1}\hat{A}=\hat{A}\hat{A}^{-1}=\hat{I}$，称 $\hat{A}^{-1}$ 为逆算符，且 $(\hat{A}\hat{B})^{-1}=\hat{B}^{-1}\hat{A}^{-1}$。</li>
+</ul>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-09-28.html"><span class="k">← 上一讲 · 2026-09-28</span><span>δ 势与一维线性谐振子的引出</span></a>
+        <a class="mid" href="../book.html#lec-2026-09-30"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-10-12.html"><span class="k">下一讲 · 2026-10-12 →</span><span>算符函数、对易关系、厄米算符与不确定度</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-09-30">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/03-1d/index.html">第 3 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

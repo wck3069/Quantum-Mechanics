@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-10-21 · 第 5 章：三维定态问题、中心力场与角动量算符 · 网页版课件 · 量子力学交互讲义</title>
+<meta name="description" content="开启第 5 章三维定态问题：将动能算符与拉普拉斯算符变换至球坐标，自然分离出轨道角动量算符 $\hat{L}^2$ 与 $\hat{L}_z$，求解角向方程导出量子数 $l,m$ 与球谐函数 $Y_l^m(\theta,">
+<meta property="og:title" content="2026-10-21 · 第 5 章：三维定态问题、中心力场与角动量算符 · 网页版课件">
+<meta property="og:description" content="开启第 5 章三维定态问题：将动能算符与拉普拉斯算符变换至球坐标，自然分离出轨道角动量算符 $\hat{L}^2$ 与 $\hat{L}_z$，求解角向方程导出量子数 $l,m$ 与球谐函数 $Y_l^m(\theta,">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261213">
+</head>
+<body>
+<canvas id="qmBg" aria-hidden="true"></canvas>
+<header class="topbar">
+  <a class="monogram" href="../../index.html" aria-label="返回首页">
+    <svg viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+    </svg>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="hot" href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../chapters/05-central/manuscripts/book.html">第 5 章书稿</a>
+    <a href="../book.html">全书连读</a>
+    <a href="../index.html">按讲目录</a>
+    <a href="../../theory.html">公式表</a>
+  </div>
+</header>
+
+<main class="doc-shell" style="--cacc:#7ff0cf">
+  <section class="doc-head">
+    <div class="doc-meta">
+      <b>第 5 章 · 三维定态与中心力场</b><span>·</span><span>2026-10-21</span>
+      <span>·</span>
+      <span>P220–P234（15 页）</span>
+      <span>·</span>
+      <span>单讲网页版</span>
+    </div>
+    <h1>第 5 章：三维定态问题、中心力场与角动量算符</h1>
+    <p class="doc-lead">开启第 5 章三维定态问题：将动能算符与拉普拉斯算符变换至球坐标，自然分离出轨道角动量算符 $\hat{L}^2$ 与 $\hat{L}_z$，求解角向方程导出量子数 $l,m$ 与球谐函数 $Y_l^m(\theta,\varphi)$。</p>
+    <div class="doc-actions">
+      <a class="btn" href="../book.html#lec-2026-10-21">在完整讲义全书中连读</a><a class="btn ghost" href="../../chapters/05-central/index.html">返回第 5 章</a><a class="btn ghost" href="../../orbitals.html">3D 氢原子电子云</a><a class="btn ghost" href="../../chapters/05-central/index.html">进入第 5 章 · 中心力场</a><a class="doc-dl" href="../pdfs/2026-10-21.pdf" download>下载原版 PDF（15 页）</a>
+    </div>
+  </section>
+
+  <div class="doc-grid">
+    <aside class="doc-aside" aria-label="本讲目录与工具">
+      <div class="doc-box">
+        <div class="doc-box-title"><span>课内检索</span><span>2 节</span></div>
+        <input class="doc-search" id="docSearch" type="search" placeholder="筛选本讲关键词…" aria-label="筛选本讲内容">
+        <div class="doc-search-stat" id="docSearchStat"></div>
+        <div class="doc-box-title" style="margin-top:12px"><span>字号调节</span></div>
+        <div class="doc-size-bar" role="group" aria-label="正文字号">
+          <button type="button" class="active" data-doc-size="md" aria-pressed="true">标准</button>
+          <button type="button" data-doc-size="lg" aria-pressed="false">大号</button>
+        </div>
+      </div>
+
+      <div class="doc-box">
+        <div class="doc-box-title"><span>本讲目录</span><span>P220–P234</span></div>
+        <ul class="doc-toc">
+          <li><a href="#s1" class="active"><span class="pg">P220–P225</span><span>中心力场与球坐标系中的拉普拉斯算符</span></a></li><li><a href="#s2"><span class="pg">P226–P234</span><span>角向方程分离与球谐函数 Yₗᵐ(θ,φ)</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="doc-article" id="docArticle">
+      <section class="doc-sec" id="s1">
+  <div class="doc-sec-head">
+    <h2>中心力场与球坐标系中的拉普拉斯算符</h2>
+    <span class="doc-pg">P220–P225</span>
+  </div>
+  <p>当三维势能仅依赖于粒子到力心的距离 $V(\mathbf{r}) = V(r)$（中心力场，如库仑势、万有引力势）时，直角坐标下无法分离为三个一维方程，而球对称性提示采用球坐标 $(r,\theta,\varphi)$。</p>
+<p>在球坐标系中，拉普拉斯算符与轨道角动量平方算符 $\hat{\mathbf{L}}^2$ 之间存在优美的恒等式：</p>
+<div class="doc-eq">$$\nabla^2 = \frac{1}{r^2}\frac{\partial}{\partial r}\left(r^2\frac{\partial}{\partial r}\right) - \frac{\hat{\mathbf{L}}^2}{\hbar^2 r^2}$$</div>
+<div class="doc-eq">$$\hat{\mathbf{L}}^2 = -\hbar^2\left[\frac{1}{\sin\theta}\frac{\partial}{\partial\theta}\left(\sin\theta\frac{\partial}{\partial\theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2}{\partial\varphi^2}\right],\qquad \hat{L}_z = -i\hbar\frac{\partial}{\partial\varphi}$$</div>
+<p>因中心力场哈密顿量 $\hat{H} = -\frac{\hbar^2}{2mr^2}\frac{\partial}{\partial r}\left(r^2\frac{\partial}{\partial r}\right) + \frac{\hat{\mathbf{L}}^2}{2mr^2} + V(r)$ 满足 $[\hat{H},\hat{\mathbf{L}}^2]=[\hat{H},\hat{L}_z]=[\hat{\mathbf{L}}^2,\hat{L}_z]=0$，故 $(\hat{H},\hat{\mathbf{L}}^2,\hat{L}_z)$ 构成一组<strong>力学量完全集</strong>，可寻找它们的共同本征函数。</p>
+</section>
+<section class="doc-sec" id="s2">
+  <div class="doc-sec-head">
+    <h2>角向方程分离与球谐函数 Yₗᵐ(θ,φ)</h2>
+    <span class="doc-pg">P226–P234</span>
+  </div>
+  <p>令共同本征态分离变量为 $\psi(r,\theta,\varphi) = R(r)Y(\theta,\varphi)$，再将角向部分分离为 $Y(\theta,\varphi) = \Theta(\theta)\Phi(\varphi)$。</p>
+<ol>
+  <li><strong>方位角方程（$\hat{L}_z$ 本征方程）：</strong>$-i\hbar\frac{\mathrm{d}\Phi}{\mathrm{d}\varphi} = m\hbar\Phi \implies \Phi_m(\varphi) = \frac{1}{\sqrt{2\pi}}e^{im\varphi}$。波函数单值性条件 $\Phi(\varphi+2\pi)=\Phi(\varphi)$ 强制要求磁量子数取整数：$m = 0,\pm 1,\pm 2,\dots$。</li>
+  <li><strong>极角方程（连带 Legendre 方程）：</strong>令 $x=\cos\theta\in[-1,1]$，$\hat{\mathbf{L}}^2$ 本征值记为 $\lambda\hbar^2$，则 $\Theta$ 满足
+    <div class="doc-eq">$$\frac{\mathrm{d}}{\mathrm{d}x}\left[(1-x^2)\frac{\mathrm{d}\Theta}{\mathrm{d}x}\right] + \left(\lambda - \frac{m^2}{1-x^2}\right)\Theta = 0$$</div>
+    要求解在极点 $x=\pm 1$（$\theta=0,\pi$）处有限，级数必须截断，从而给出<strong>角动量量子化</strong>：$\lambda = l(l+1)$，其中 $l = 0,1,2,\dots$，且 $|m|\le l$（对给定 $l$，$m$ 共取 $2l+1$ 个值）。
+  </li>
+</ol>
+<div class="doc-result">
+  <span class="lbl">球谐函数本征关系与正交归一性（P232–P234）</span>
+  $$\hat{\mathbf{L}}^2 Y_l^m(\theta,\varphi) = l(l+1)\hbar^2 Y_l^m(\theta,\varphi),\qquad \hat{L}_z Y_l^m(\theta,\varphi) = m\hbar Y_l^m(\theta,\varphi)$$
+  $$Y_l^m(\theta,\varphi) = (-1)^m \sqrt{\frac{2l+1}{4\pi}\frac{(l-m)!}{(l+m)!}}\,P_l^m(\cos\theta)\,e^{im\varphi},\qquad \int_0^\pi\!\!\int_0^{2\pi} Y_{l'}^{m'*} Y_l^m\,\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\varphi = \delta_{ll'}\delta_{mm'}$$
+</div>
+<p><strong>核心物理结论：</strong>只要势场是球对称中心力场，角向波函数就<strong>普遍是球谐函数 $Y_l^m$</strong>，与具体径向势 $V(r)$ 的形式无关！不同中心力场（球方势阱、三维谐振子、氢原子库仑势）的差别全部落在径向方程中。</p>
+</section>
+
+      <nav class="doc-pager" aria-label="讲次导航">
+        <a href="2026-10-19.html"><span class="k">← 上一讲 · 2026-10-19</span><span>表象理论：力学量完全集、矩阵表示与表象变换</span></a>
+        <a class="mid" href="../book.html#lec-2026-10-21"><span class="k">UNIFIED BOOK</span><span>切换到完整讲义全书</span></a>
+        <a class="next" href="2026-10-26.html"><span class="k">下一讲 · 2026-10-26 →</span><span>径向波函数方程、三维球方势阱与氢原子精确解</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span>
+    <span><a href="../book.html#lec-2026-10-21">完整讲义全书</a> · <a href="../index.html">按讲目录</a> · <a href="../../chapters/05-central/index.html">第 5 章</a> · <a href="../../index.html">粒子图</a></span>
+  </div>
+</footer>
+
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<script src="../../assets/lecture-reader.js" defer></script>
+</body>
+</html>

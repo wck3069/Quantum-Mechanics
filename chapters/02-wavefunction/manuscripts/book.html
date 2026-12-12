@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二章 波函数与波动方程 · 量子力学统一书稿</title>
+<meta name="description" content="从单电子双缝衍射确立波函数的玻恩统计诠释与态叠加原理，经由五大物理先决条件与哈密顿–雅可比类比建立含时与定态薛定谔方程，并导出几率流守恒与多粒子推广。">
+<meta property="og:title" content="第二章 波函数与波动方程 · 量子力学统一书稿">
+<meta property="og:description" content="从单电子双缝衍射确立波函数的玻恩统计诠释与态叠加原理，经由五大物理先决条件与哈密顿–雅可比类比建立含时与定态薛定谔方程，并导出几率流守恒与多粒子推广。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#7fe0ff">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../03-1d/manuscripts/book.html">下一章 · 一维定态 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#7fe0ff">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 02 章 · 第二章</b>
+          <span>·</span>
+          <span>共 10 节</span>
+          <span>·</span>
+          <span>对应课件 P78–P152</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>波函数与波动方程</h1>
+        <p class="ms-lead">从单电子双缝衍射确立波函数的玻恩统计诠释与态叠加原理，经由五大物理先决条件与哈密顿–雅可比类比建立含时与定态薛定谔方程，并导出几率流守恒与多粒子推广。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">ψ</span>
+        <span class="sub">WAVEFUNCTION</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 2 章交互门户</a><a href="../index.html#lab-doubleslit">单电子双缝实验</a><a href="../index.html#lab-superposition">归一化与态叠加</a><a href="../../../modules/wavepacket/index.html">高斯波包扩散</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 02</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-2-1"><span class="no">2.1</span><span>单电子衍射、双缝干涉与玻恩统计解释（1926）</span></a></li>
+          <li><a href="#sec-2-2"><span class="no">2.2</span><span>量子态与力学量的统计描述</span></a></li>
+          <li><a href="#sec-2-3"><span class="no">2.3</span><span>波函数归一化与标准条件</span></a></li>
+          <li><a href="#sec-2-4"><span class="no">2.4</span><span>态叠加原理、Hilbert 空间与量子因果性</span></a></li>
+          <li><a href="#sec-2-5"><span class="no">2.5</span><span>量子波动方程的五大先决条件与虚数 i 的角色</span></a></li>
+          <li><a href="#sec-2-6"><span class="no">2.6</span><span>从哈密顿–雅可比方程到含时薛定谔方程</span></a></li>
+          <li><a href="#sec-2-7"><span class="no">2.7</span><span>波动方程的意义与算符关系的辨析</span></a></li>
+          <li><a href="#sec-2-8"><span class="no">2.8</span><span>几率守恒定律与几率流密度</span></a></li>
+          <li><a href="#sec-2-9"><span class="no">2.9</span><span>定态分离变量、简并、正交性与初值演化</span></a></li>
+          <li><a href="#sec-2-10"><span class="no">2.10</span><span>多粒子体系的薛定谔方程</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>如果说第一章发现了微观粒子的波动性，本章则回答“是什么在波动”以及“它遵循什么方程”。掌握复波函数的统计意义、态叠加的线性结构与几率流定域守恒，是进入全部量子力学计算的钥匙。</p>
+    <div class="guide-flow">$$\begin{aligned}&\text{单电子双缝与玻恩诠释}\ \longrightarrow\ \text{标准条件与态叠加原理}\\&\quad\longrightarrow\ \text{含时薛定谔方程}\ \longrightarrow\ \text{几率流守恒与定态分离变量}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>为什么量子波函数本质上是复函数，且方程中必须显含虚数单位 i？</li><li>在双缝实验中，探测电子通过哪一条缝为何会立即抹去屏幕上的干涉条纹？</li><li>定态波函数与一般含时叠加态在几率密度随时间演化上有何根本区别？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-2-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.1</span>单电子衍射、双缝干涉与玻恩统计解释（1926）</h2>
+    <span class="ms-pg-ref">对应课件 P78–P99</span>
+  </div>
+  <p>经典轨道概念失效后，微观粒子的状态必须用复函数——<strong>波函数 $\Psi(\mathbf{r},t)$</strong> 描述。单电子圆孔衍射与双缝干涉实验把波与粒子的统一展露无遗：</p>
+<ul>
+  <li><strong>单电子逐个通过：</strong>即使将束流减弱到装置内每次仅有一个电子，每个电子仍在底片上击出一个局域小点（粒子性）；但长时间累积后，落点密度分布精准重现衍射环纹与干涉条纹（波动性）。</li>
+  <li><strong>玻恩统计解释（1926）：</strong>$|\Psi(\mathbf{r},t)|^2$ 给出了 $t$ 时刻在 $\mathbf{r}$ 附近单位体积内找到粒子的<strong>几率密度</strong>。$\Psi$ 不是经典媒质振动，而是呈现相干叠加的<strong>几率幅波</strong>。</li>
+</ul>
+<div class="doc-eq">$$P_1 = |\varphi_1|^2,\qquad P_2 = |\varphi_2|^2,\qquad P_{12} = |\varphi_1 + \varphi_2|^2 = P_1 + P_2 + 2\sqrt{P_1 P_2}\cos\delta$$</div>
+<p><strong>路径探测与海森堡测不准原理（P97–P99）：</strong>若在双缝后放光源监测电子经过哪条缝，光子与电子的相互作用带来不可控扰动，破坏两路径间的相位关系，底板分布立刻退化为经典相加 $P = P_1 + P_2$。海森堡指出：<em>一个过程若有两条以上可能路径，一旦观测确定了其中一条，就必然摧毁各路径之间的干涉。</em></p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定义 2.1 · 玻恩统计诠释（1926）</span><span class="sub">POSTULATE</span></div>
+  <p>描述微观粒子状态的复波函数 $\Psi(\mathbf{r},t)$ 本身不是直接可测的实体波，其模平方 $\rho(\mathbf{r},t) = |\Psi(\mathbf{r},t)|^2$ 给出 $t$ 时刻在空间点 $\mathbf{r}$ 附近单位体积内发现该粒子的<strong>几率密度</strong>；在全空间找到粒子的总几率为 $1$，即归一化条件 $\int |\Psi(\mathbf{r},t)|^2\,\mathrm{d}\tau = 1$。</p>
+</div>
+<div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 单电子逐个射入为何依然出现干涉条纹？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>干涉不是“多个电子相互碰撞”的结果，而是<strong>单个电子的几率幅自身与自身相干叠加</strong>（$\Psi = \Psi_1 + \Psi_2$）。屏上每一次闪光都是定域的粒子点（粒子性），但成千上万次独立事件累积出的空间分布服从 $|\Psi_1+\Psi_2|^2$（波动性）。一旦在缝后加装路径探测器，“通过哪条缝”变为可区分事实，交叉干涉项 $2\operatorname{Re}(\Psi_1^*\Psi_2)$ 立即消失。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-2-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.2</span>量子态与力学量的统计描述</h2>
+    <span class="ms-pg-ref">对应课件 P100–P105</span>
+  </div>
+  <p>处于给定量子态 $\Psi$ 中的微观粒子，其位置、动量、能量、角动量等力学量一般并不具有单一确定值，而是以特定概率分布取一系列可能值，这些概率分布完全由波函数 $\Psi$ 决定。波函数是量子态的数学表示，故又称<strong>态函数</strong>；$\Psi(\mathbf{r},t)$ 随时间的演化即表达了量子系统的运动规律。</p>
+</section>
+
+<section class="ms-sec" id="sec-2-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.3</span>波函数归一化与标准条件</h2>
+    <span class="ms-pg-ref">对应课件 P106–P109</span>
+  </div>
+  <p>在非相对论情形下没有粒子的产生与湮灭，粒子在全空间出现的总几率必为 $1$：</p>
+<div class="doc-eq">$$\int |\Psi(\mathbf{r},t)|^2\,\mathrm{d}\tau = 1$$</div>
+<p>由此可知：（1）$\Psi$ 与 $C\Psi$（$C\neq 0$）描述完全相同的物理状态；（2）归一化因子不唯一，可相差一个任意常数相因子 $e^{i\alpha}$（总体相位不改变 $|\Psi|^2$，但叠加态中各项的<strong>相对相位</strong>直接影响干涉）；（3）自由粒子平面波等非束缚态无法按上式归一，需改用 $\delta$ 函数归一或箱归一。</p>
+<p><strong>波函数标准条件（P109）：</strong>在定义域内除可数个奇点外，波函数处处<strong>单值、连续、平方可积</strong>，且在有限势场中一阶导数连续。</p>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 2.1 · 一维指数型波函数的归一化与最概然位置</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>题目：</strong>设粒子一维波函数为 $\psi(x) = A x e^{-\lambda x}\;(x\ge 0)$、$\psi(x)=0\;(x<0)$（$\lambda>0$）。求归一化常数 $A$ 及最概然位置 $x_{\mathrm{mp}}$。</p>
+  <div class="ex-sol">
+    <p><strong>解：</strong>由归一化条件 $1 = |A|^2 \int_0^\infty x^2 e^{-2\lambda x}\,\mathrm{d}x$，利用 $\int_0^\infty x^n e^{-\alpha x}\,\mathrm{d}x = n!/\alpha^{n+1}$ 得积分值为 $2!/(2\lambda)^3 = 1/(4\lambda^3)$，取实正数得 $A = 2\lambda^{3/2}$。</p>
+    <p>令几率密度 $\rho(x)=4\lambda^3 x^2 e^{-2\lambda x}$ 的导数为零：$\rho'(x)=8\lambda^3 x(1-\lambda x)e^{-2\lambda x}=0$，结合边界 $\rho(0)=\rho(\infty)=0$，知最概然位置为 $x_{\mathrm{mp}} = 1/\lambda$。</p>
+  </div>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-2-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.4</span>态叠加原理、Hilbert 空间与量子因果性</h2>
+    <span class="ms-pg-ref">对应课件 P110–P115</span>
+  </div>
+  <p>若 $\Psi_1,\Psi_2$ 是同一系统的可能量子态，则任意线性组合 $\Psi = c_1\Psi_1 + c_2\Psi_2$ 也是该系统的可能状态。注意：<strong>量子叠加针对同一个物理系统，是在抽象态空间（Hilbert 空间）而非物理空间进行的</strong>。例如自旋向上态 $\Phi_\uparrow$ 与向下态 $\Phi_\downarrow$ 的叠加 $\frac{1}{\sqrt{2}}(\Phi_\uparrow+\Phi_\downarrow)$ 并不代表自旋为零，而是测量时各以 $1/2$ 概率测得向上或向下。</p>
+<div class="doc-eq">$$(\psi,\Phi) = \int \psi^*(\mathbf{r},t)\Phi(\mathbf{r},t)\,\mathrm{d}\tau,\qquad (\psi,\Phi)=(\Phi,\psi)^*,\qquad (\Phi,\Phi)\ge 0$$</div>
+<p><strong>对波动方程的限制与量子因果性（P114–P115）：</strong>态叠加原理直接要求波动方程必为<strong>线性齐次微分方程</strong> $\hat{L}_t\Psi=0$。给定初态 $\Psi(\mathbf{r},t_0)$ 后，未来任意时刻的<strong>波函数（量子态）</strong>由方程完全决定；但单次测量得到的物理量取值遵循统计概率规律。</p>
+</section>
+
+<section class="ms-sec" id="sec-2-5">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.5</span>量子波动方程的五大先决条件与虚数 i 的角色</h2>
+    <span class="ms-pg-ref">对应课件 P116–P124</span>
+  </div>
+  <ol>
+  <li><strong>线性齐次方程：</strong>保证态叠加原理在任意时刻成立。</li>
+  <li><strong>系数不含状态参量（如 $E,p$）且包含 $\hbar$：</strong>否则方程仅对特定能量的态成立，破坏叠加原理。</li>
+  <li><strong>对空间坐标不高于二阶：</strong>保证在标准初边值条件下解唯一（斯图姆–刘维尔理论）。</li>
+  <li><strong>对时间是一阶导数且必须含虚数 $i$：</strong>仅由初态 $\Psi(t_0)$ 唯一决定演化，要求时间导数为一阶；但实系数一阶时间方程 $\partial_t u = D\partial_x^2 u$ 是不可逆的热扩散方程，波包会耗散消失。只有引入虚数 $i$，才能得到几率守恒的振荡波动解——这正是波函数必须取复数的深刻原因。</li>
+  <li><strong>满足对应原理：</strong>在 $\hbar\to 0$ 极限下过渡到经典力学（哈密顿–雅可比方程），正如波动光学在 $\lambda\to 0$ 过渡到几何光学。</li>
+</ol>
+</section>
+
+<section class="ms-sec" id="sec-2-6">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.6</span>从哈密顿–雅可比方程到含时薛定谔方程</h2>
+    <span class="ms-pg-ref">对应课件 P125–P132</span>
+  </div>
+  <p>仿照薛定谔 1926 年的启发式类比：一维保守场 $V(x)$ 中的哈密顿–雅可比方程为</p>
+<div class="doc-eq">$$\frac{1}{2m}\left(\frac{\partial S}{\partial x}\right)^2 + V(x) + \frac{\partial S}{\partial t} = 0,\qquad S(x,t) = W(x) - Et$$</div>
+<p>等相面 $S=\text{const}$ 传播的相速度为 $u = \dfrac{E}{\sqrt{2m(E-V)}}$。设物质波 $\Psi(x,t) = A(x)e^{iS/\hbar} = A(x)e^{i(W-Et)/\hbar}$，代入波动方程 $\partial_x^2\Psi - \frac{1}{u^2}\partial_t^2\Psi = 0$ 得定态方程 $\partial_x^2\Psi + \frac{2m}{\hbar^2}(E-V)\Psi = 0$。再利用 $i\hbar\frac{\partial\Psi}{\partial t} = E\Psi$ 消去状态参量 $E$，即得<strong>含时薛定谔方程</strong>：</p>
+<div class="doc-eq">$$i\hbar\frac{\partial\Psi(\mathbf{r},t)}{\partial t} = \left[-\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf{r},t)\right]\Psi(\mathbf{r},t)$$</div>
+<p>需要强调：薛定谔方程作为量子力学的基本公设，不能从经典力学严格“证明”，上述类比只是揭示其结构必然性的物理洞察。</p>
+</section>
+
+<section class="ms-sec" id="sec-2-7">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.7</span>波动方程的意义与算符关系的辨析</h2>
+    <span class="ms-pg-ref">对应课件 P133–P136</span>
+  </div>
+  <p>对势场中确定能量 $E$ 的定态，$p(x)=\sqrt{2m[E-V(x)]}$ 随坐标变化，不再是常数，因此粒子一般并不处于动量确定态；写 $\Psi=A(x)e^{i(\int p\,\mathrm{d}x-Et)/\hbar}$ 时，由于振幅 $A(x)$ 也依赖 $x$，一般并不成立经典乘积意义下的 $p\Psi = -i\hbar\partial_x\Psi$。</p>
+<p>同时，薛定谔方程把普朗克、爱因斯坦、玻尔与德布罗意的孤立假设纳入统一微分方程框架，只要给定势能 $V(\mathbf{r},t)$ 即可求解演化；它同时也保证了归一化条件随时间保持不变。</p>
+</section>
+
+<section class="ms-sec" id="sec-2-8">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.8</span>几率守恒定律与几率流密度</h2>
+    <span class="ms-pg-ref">对应课件 P137–P141</span>
+  </div>
+  <p>将含时薛定谔方程左乘 $\Psi^*$，再减去其复共轭方程左乘 $\Psi$（假设实势场 $V^*=V$），整理即得<strong>几率连续性方程</strong>：</p>
+<div class="doc-eq">$$\frac{\partial \rho}{\partial t} + \nabla\cdot\mathbf{J} = 0,\qquad \rho = |\Psi|^2,\qquad \mathbf{J} = \frac{\hbar}{2mi}\left(\Psi^*\nabla\Psi - \Psi\nabla\Psi^*\right) = \frac{\hbar}{m}\operatorname{Im}(\Psi^*\nabla\Psi)$$</div>
+<p>在全空间对连续性方程积分并应用高斯散度定理：对束缚态，无穷远处 $\Psi\to 0$ 故边界通量 $\oint\mathbf{J}\cdot\mathrm{d}\mathbf{S}=0$，从而</p>
+<div class="doc-eq">$$\frac{\mathrm{d}}{\mathrm{d}t}\int |\Psi(\mathbf{r},t)|^2\,\mathrm{d}\tau = 0$$</div>
+<p>这正面回答了上讲遗留的关键问题：只要初始时刻波函数归一化，薛定谔方程自动保证它在以后任意时刻都保持归一化，且粒子不会在某处凭空消失、在远处凭空出现（定域几率守恒）。</p>
+<p>对自由粒子平面波 $\Psi = Ae^{i(\mathbf{k}\cdot\mathbf{r}-\omega t)}$，算得 $\mathbf{J} = |A|^2 \frac{\hbar\mathbf{k}}{m} = \rho\mathbf{v}$，与经典粒子流“密度×速度”完全一致。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定理 2.1 · 几率定域守恒与连续性方程</span><span class="sub">THEOREM</span></div>
+  <p>只要势能 $V(\mathbf{r},t)$ 为实函数，含时薛定谔方程自动蕴含定域几率守恒方程：</p>
+  <div class="doc-eq">$$\frac{\partial\rho}{\partial t} + \nabla\cdot\mathbf{J} = 0,\qquad \mathbf{J} = \frac{\hbar}{2mi}\left(\Psi^*\nabla\Psi - \Psi\nabla\Psi^*\right)$$</div>
+  <p>由此推知：波函数在任何有限区域内不会凭空产生或湮灭几率，若初态已归一化，则在含时演化全过程中始终保持归一化。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-2-9">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.9</span>定态分离变量、简并、正交性与初值演化</h2>
+    <span class="ms-pg-ref">对应课件 P142–P148</span>
+  </div>
+  <p>当势能 $V(\mathbf{r})$ 不显含时间时，作分离变量 $\Psi(\mathbf{r},t) = \psi(\mathbf{r})f(t)$，代入含时方程得时间因子 $f(t)=e^{-iEt/\hbar}$ 以及<strong>定态薛定谔方程</strong>：</p>
+<div class="doc-eq">$$\left[-\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf{r})\right]\psi(\mathbf{r}) = E\psi(\mathbf{r})$$</div>
+<ul>
+  <li><strong>定态特征：</strong>在定态 $\Psi(\mathbf{r},t)=\psi(\mathbf{r})e^{-iEt/\hbar}$ 中，几率密度 $|\Psi|^2=|\psi(\mathbf{r})|^2$ 与几率流 $\mathbf{J}$ 均不随时间变化，能量取确定值 $E$。</li>
+  <li><strong>本征值与简并：</strong>结合边界条件与平方可积要求，束缚态只允许分立的本征能量 $E_n$。若同一能级 $E_n$ 对应 $f$ 个线性无关的本征函数，则称该能级是 $f$ 重简并的。</li>
+  <li><strong>正交性：</strong>对应不同本征值 $E_m\neq E_n$ 的定态波函数彼此正交：$\int \psi_m^*\psi_n\,\mathrm{d}\tau = 0$。</li>
+  <li><strong>初值问题的通解：</strong>任意初态按定态完备系展开为 $\Psi(\mathbf{r},0)=\sum_n c_n\psi_n(\mathbf{r})$，其中 $c_n=\int\psi_n^*(\mathbf{r})\Psi(\mathbf{r},0)\,\mathrm{d}\tau$，则任意时刻 $t$ 的波函数为</li>
+</ul>
+<div class="doc-eq">$$\Psi(\mathbf{r},t) = \sum_n c_n \psi_n(\mathbf{r}) e^{-iE_n t/\hbar}$$</div>
+<p><strong>注意：</strong>不同能级定态的线性叠加一般<strong>不再是定态</strong>，交叉项会产生以频率 $(E_m-E_n)/\hbar$ 振荡的几率密度拍频。</p>
+</section>
+
+<section class="ms-sec" id="sec-2-10">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">2.10</span>多粒子体系的薛定谔方程</h2>
+    <span class="ms-pg-ref">对应课件 P149–P152</span>
+  </div>
+  <p>设体系包含 $N$ 个粒子，质量分别为 $m_1,m_2,\dots,m_N$，波函数是 $3N$ 维位形空间与时间的复函数 $\Psi(\mathbf{r}_1,\mathbf{r}_2,\dots,\mathbf{r}_N,t)$，满足多粒子含时薛定谔方程：</p>
+<div class="doc-eq">$$i\hbar\frac{\partial \Psi}{\partial t} = \left[-\sum_{i=1}^N \frac{\hbar^2}{2m_i}\nabla_i^2 + V(\mathbf{r}_1,\dots,\mathbf{r}_N,t)\right]\Psi$$</div>
+<p>其中 $|\Psi(\mathbf{r}_1,\dots,\mathbf{r}_N,t)|^2\,\mathrm{d}\tau_1\cdots\mathrm{d}\tau_N$ 表示 $t$ 时刻粒子 $1$ 在 $\mathbf{r}_1$ 附近、…、粒子 $N$ 在 $\mathbf{r}_N$ 附近的联合几率。例如氧原子含 $8$ 个电子，其波函数依赖于 $8$ 个电子的 $24$ 个空间坐标，粒子间库仑排斥项 $\sum_{i < j}\frac{e^2}{|\mathbf{r}_i-\mathbf{r}_j|}$ 使得多体方程一般无法直接分离变量。</p>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>说明波函数三大标准条件（单值、有限、连续）各自的物理依据，以及在什么理想势场中一阶导数允许跃变。</li><li>证明若两个定态波函数属于不同能量本征值，它们的线性叠加一般不再是定态，但总几率仍对时间守恒。</li><li>写出三维几率流密度表达式，并说明为何纯实波函数对应的几率流恒为零。</li><li>对于 N 粒子体系，波函数定义在多少维的位形空间中？为什么不能把它简单理解成三维空间中的 N 团实体波？</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../01-birth/manuscripts/book.html"><span class="k">← 上一章 · 第一章</span><span>量子力学的诞生</span></a>
+        <a class="mid" href="../../../manuscript/index.html"><span class="k">MANUSCRIPT HUB</span><span>返回书稿门户</span></a>
+        <a class="next" href="../../03-1d/manuscripts/book.html"><span class="k">下一章 · 第三章 →</span><span>一维定态问题</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第二章 波函数与波动方程 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 2 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

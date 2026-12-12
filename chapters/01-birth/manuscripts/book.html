@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一章 量子力学的诞生 · 量子力学统一书稿</title>
+<meta name="description" content="从经典物理学的三大实验危机出发，沿普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔原子模型到德布罗意物质波，还原旧量子论如何一步步逼出全新的微观力学。">
+<meta property="og:title" content="第一章 量子力学的诞生 · 量子力学统一书稿">
+<meta property="og:description" content="从经典物理学的三大实验危机出发，沿普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔原子模型到德布罗意物质波，还原旧量子论如何一步步逼出全新的微观力学。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#ffd27a">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../02-wavefunction/manuscripts/book.html">下一章 · 波函数 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#ffd27a">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 01 章 · 第一章</b>
+          <span>·</span>
+          <span>共 11 节</span>
+          <span>·</span>
+          <span>对应课件 P1–P77</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>量子力学的诞生</h1>
+        <p class="ms-lead">从经典物理学的三大实验危机出发，沿普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔原子模型到德布罗意物质波，还原旧量子论如何一步步逼出全新的微观力学。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">γ</span>
+        <span class="sub">PHOTON</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 1 章交互门户</a><a href="../index.html#lab-blackbody">黑体辐射实验</a><a href="../index.html#lab-photoelectric">光电效应实验</a><a href="../index.html#lab-compton">康普顿散射实验</a><a href="../index.html#lab-debroglie">德布罗意驻波</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 01</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-1-1"><span class="no">1.1</span><span>量子力学的地位与旧量子论的过渡性质</span></a></li>
+          <li><a href="#sec-1-2"><span class="no">1.2</span><span>经典物理学的总图像：微粒说与波动说</span></a></li>
+          <li><a href="#sec-1-3"><span class="no">1.3</span><span>经典物理学的错觉、以太危机与三大困难</span></a></li>
+          <li><a href="#sec-1-4"><span class="no">1.4</span><span>黑体辐射：维恩、瑞利–金斯与普朗克能量子假设</span></a></li>
+          <li><a href="#sec-1-5"><span class="no">1.5</span><span>光电效应三大实验特征与经典波动论的失败</span></a></li>
+          <li><a href="#sec-1-6"><span class="no">1.6</span><span>爱因斯坦光量子假说、密立根验证与光子气</span></a></li>
+          <li><a href="#sec-1-7"><span class="no">1.7</span><span>康普顿散射：光量子动量守恒的铁证</span></a></li>
+          <li><a href="#sec-1-8"><span class="no">1.8</span><span>原子尺度、卢瑟福模型的困难与氢光谱规律</span></a></li>
+          <li><a href="#sec-1-9"><span class="no">1.9</span><span>玻尔原子模型（1913）：定态、跃迁与角动量量子化</span></a></li>
+          <li><a href="#sec-1-10"><span class="no">1.10</span><span>索末菲推广、弗兰克–赫兹实验与旧量子论局限</span></a></li>
+          <li><a href="#sec-1-11"><span class="no">1.11</span><span>德布罗意物质波、驻波条件与实验验证</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>本章梳理二十世纪初物理学范式革命的历史与物理逻辑。旧量子论虽仍依附于经典轨道概念，但它在黑体辐射、光电效应与原子光谱中确立了作用量量子 ℏ 的普适地位。</p>
+    <div class="guide-flow">$$\begin{aligned}&\text{经典物理三大危机}\ \longrightarrow\ \text{普朗克能量子}\ \longrightarrow\ \text{光量子与康普顿散射}\\&\quad\longrightarrow\ \text{玻尔定态跃迁模型}\ \longrightarrow\ \text{德布罗意物质波}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>经典能量均分定理为什么必然在高频区导致黑体辐射的“紫外灾难”？</li><li>光电效应与康普顿散射各自证明了光子的哪一项粒子属性（能量 vs 动量）？</li><li>德布罗意物质波如何用“圆周驻波”自然解释玻尔角动量量子化条件？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-1-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.1</span>量子力学的地位与旧量子论的过渡性质</h2>
+    <span class="ms-pg-ref">对应课件 P1–P4</span>
+  </div>
+  <p>量子力学是描述微观粒子运动规律的理论，是深入了解物质的结构及其各种特性的基础。<strong>量子力学和相对论</strong>是现代物理学的两大支柱，它们导致了物理学在观念和思想上的彻底变革。</p>
+<p>近代物理学的诸多分支——光谱理论、原子分子结构及其化学理论、原子核结构理论、激光原理、凝聚态物理、半导体与材料科学等——其基本理论几乎全部建立在量子力学原理之上。</p>
+<p>十九世纪末二十世纪初，物理学探索从宏观深入到微观世界，大量新实验无法用经典理论解释。量子力学正是在这些实验事实与<strong>旧量子论（普朗克、爱因斯坦、玻尔量子论）</strong>的基础上建立起来的。旧量子论在经典框架上附加量子化假设，体系内部带有矛盾与局限，但它的成功指明了方向，它的缺陷揭示了彻底变革的必然性。</p>
+</section>
+
+<section class="ms-sec" id="sec-1-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.2</span>经典物理学的总图像：微粒说与波动说</h2>
+    <span class="ms-pg-ref">对应课件 P5–P12</span>
+  </div>
+  <p>十九世纪末，经典物理学把宇宙中的客体清晰地划分为两类：<strong>物质</strong>与<strong>辐射（电磁场）</strong>。</p>
+<ul>
+  <li><strong>物质的微粒说（P6–P10）：</strong>物质由遵从牛顿力学的完全可定域微粒构成，任一时刻的动力学状态由位置 $\mathbf{r}$ 与动量 $\mathbf{p}$（共 $6$ 个变量）完全确定。针对巨量自由度系统，气体分子运动论与统计力学应运而生，在几率意义下进一步巩固了微粒说。</li>
+  <li><strong>辐射的波动说（P11–P12）：</strong>辐射遵从麦克斯韦电磁理论，动力学变量是空间每一点的电场与磁场分量（无穷多自由度），无法分割为定域微粒，在干涉和衍射中展现典型波动性。菲涅耳将杨氏干涉（1801）与惠更斯原理（1678）结合，解释了全部经典光学现象；麦克斯韦方程组则统一了光与电磁波：</li>
+</ul>
+<div class="doc-eq">$$\nabla\cdot\mathbf{E}=\rho,\qquad \nabla\times\mathbf{E}=-\frac{\partial\mathbf{B}}{\partial t},\qquad \nabla\cdot\mathbf{B}=0,\qquad \nabla\times\mathbf{B}=\frac{\partial\mathbf{E}}{\partial t}+\mathbf{J}$$</div>
+<p>麦克斯韦预言电磁波存在，后由赫兹发现无线电波加以证实，光波被确认为电磁波谱中的一段。</p>
+</section>
+
+<section class="ms-sec" id="sec-1-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.3</span>经典物理学的错觉、以太危机与三大困难</h2>
+    <span class="ms-pg-ref">对应课件 P13–P22</span>
+  </div>
+  <p><strong>经典物理造成的错觉（P13–P14）：</strong>巨大成功使人们把原本对立的<strong>粒子</strong>与<strong>波</strong>两种描述方法绝对化、非此即彼；同时把<strong>拉普拉斯决定论</strong>奉为因果律的唯一形式——正如爱因斯坦后来所说“上帝是不玩掷骰子的”。遇到解释不了的现象时，人们总以为只是数学求解困难，而不怀疑基本方程。</p>
+<p><strong>以太假说与狭义相对论（P15–P20）：</strong>经典物理学家企图类比声波介质，为光波设想无处不在的“以太”。1887 年<strong>迈克耳逊–莫雷实验</strong>测得光速与地球运动方向无关，否定了以太漂移。1905 年爱因斯坦摒弃绝对时间，建立狭义相对论，证明牛顿力学只是 $v\ll c$ 时的近似；但狭义相对论本质上仍延续了经典决定论框架。</p>
+<div class="doc-result">
+  <span class="lbl">20 世纪初经典物理学的三大困难（P21–P22）</span>
+  <strong>a. 黑体辐射谱分布</strong>（紫外灾难）；<strong>b. 光电效应</strong>（红限与瞬时发射）；<strong>c. 原子的线状光谱与稳定性</strong>。这些精确实验规律不仅无法用经典理论说明，甚至与经典物理的根基直接冲突。
+</div>
+</section>
+
+<section class="ms-sec" id="sec-1-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.4</span>黑体辐射：维恩、瑞利–金斯与普朗克能量子假设</h2>
+    <span class="ms-pg-ref">对应课件 P23–P29</span>
+  </div>
+  <p><strong>黑体辐射实验规律（P23–P24）：</strong>能全部吸收外来辐射而不反射的物体称为绝对黑体（带小孔的恒温空腔是理想近似）。实验表明，热平衡时腔内辐射能量密度按频率（或波长）的分布<strong>只取决于绝对温度 $T$</strong>，与空腔几何形状及壁面材料完全无关。</p>
+<ul>
+  <li><strong>维恩公式（1896，P25）：</strong>由热力学导出 $\rho_\nu\,\mathrm{d}\nu = \nu^3 f(\nu/T)\,\mathrm{d}\nu$，再作特殊假定得 $\rho_\nu\,\mathrm{d}\nu = c_1\nu^3 e^{-c_2\nu/T}\,\mathrm{d}\nu$。在高频（短波）区与实验吻合，低频区偏离。</li>
+  <li><strong>瑞利–金斯公式（1900/1905，P26）：</strong>经典电动力学给出单位体积空腔在 $[\nu,\nu+\mathrm{d}\nu]$ 内的独立驻波模式数为 $\frac{8\pi\nu^2}{c^3}\,\mathrm{d}\nu$；经典能量均分定理赋予每个模式平均能量 $kT$（$k=1.38\times 10^{-23}\,\mathrm{J/K}$），于是得到：</li>
+</ul>
+<div class="doc-eq">$$\rho_\nu\,\mathrm{d}\nu = \frac{8\pi\nu^2}{c^3}\,kT\,\mathrm{d}\nu \qquad\text{（低频符合，高频 }\nu\to\infty\text{ 发散——“紫外灾难”）}$$</div>
+<p><strong>普朗克能量子假设（1900，P27–P29）：</strong>普朗克放弃物质与辐射连续交换能量的经典假设，假定频率为 $\nu$ 的谐振子能量只能以不可再分的分立单元<strong>能量子 $\varepsilon = h\nu$</strong> 整数倍交换（普朗克常数 $h = 6.626\times 10^{-34}\,\mathrm{J\cdot s}$，量纲为作用量“能量×时间”或“动量×长度”）。由此得到全波段与实验精确符合的黑体辐射公式：</p>
+<div class="doc-eq">$$\rho_\nu\,\mathrm{d}\nu = \frac{8\pi h\nu^3}{c^3}\cdot\frac{1}{e^{h\nu/kT}-1}\,\mathrm{d}\nu$$</div>
+<p>检查两个极限：高频 $h\nu\gg kT$ 时 $e^{h\nu/kT}-1\approx e^{h\nu/kT}$，回到维恩公式；低频 $h\nu\ll kT$ 时 $e^{h\nu/kT}-1\approx h\nu/kT$，回到瑞利–金斯公式。刚提出时学界多将其视作凑巧成功的“数学把戏”，尚未意识到它掀开了量子时代的帷幕。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定义 1.1 · 普朗克能量子假设</span><span class="sub">DEFINITION</span></div>
+  <p>空腔壁中频率为 $\nu$ 的带电谐振子，与电磁辐射场交换能量时不能连续取值，只能以最小能量份额 <strong>$\varepsilon = h\nu$</strong> 的整数倍进行：$E_n = n h\nu\;(n=0,1,2,\dots)$，其中普朗克常数 $h = 6.626\times 10^{-34}\,\mathrm{J\cdot s}$，约化普朗克常数 $\hbar = h/(2\pi)$。</p>
+</div>
+<div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 为什么能量量子化能驯服紫外灾难？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>经典能量均分定理给每一个频率模式无条件分配 $k_BT$ 的平均能量；高频区单位频率间隔的模式数正比于 $\nu^2$，于是能量密度发散。引入分立能级 $nh\nu$ 后，当高频满足 $h\nu \gg k_BT$ 时，热涨落根本不足以把振子激发到第一激发态，这些高频模式被玻尔兹曼因子 $e^{-h\nu/k_BT}$ 指数“冻结”，总辐射能量立刻收敛为有限值。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-1-5">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.5</span>光电效应三大实验特征与经典波动论的失败</h2>
+    <span class="ms-pg-ref">对应课件 P30–P36</span>
+  </div>
+  <p>光的波动说成功解释了干涉、衍射等传播现象，却在光的发射与吸收上遭遇彻底失败。光电效应实验呈现出三条尖锐特征：</p>
+<ol>
+  <li><strong>存在截止频率（红限 $\nu_0$）：</strong>只有入射光频率 $\nu>\nu_0$ 时才逸出光电子；若 $\nu<\nu_0$，无论光强多大、照射多久都无光电子产生。</li>
+  <li><strong>最大初动能仅取决于频率：</strong>光电子最大动能只随光频线性增大，与光强无关；光强只决定单位时间逸出的光电子数目（饱和光电流）。</li>
+  <li><strong>瞬时发射：</strong>只要 $\nu>\nu_0$，即使入射光极其微弱，光电子也在约 $3\times 10^{-9}\,\mathrm{s}$ 内立即射出，无需积累时间。</li>
+</ol>
+<p><strong>经典估算的致命矛盾（P35–P36）：</strong>按经典电磁波理论，能量在波面上连续均匀分布，金属表面一个原子截面积约 $10^{-19}\,\mathrm{m}^2$。当光强为 $10^{-6}\,\mathrm{W/m}^2$ 的弱光照射钠金属（脱出功约 $2.28\,\mathrm{eV}$）时，单个原子需要积累约 $10^7\,\mathrm{s}$（约 $115$ 天）才能获得足够能量逸出电子，与瞬时发射完全矛盾。</p>
+</section>
+
+<section class="ms-sec" id="sec-1-6">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.6</span>爱因斯坦光量子假说、密立根验证与光子气</h2>
+    <span class="ms-pg-ref">对应课件 P37–P44</span>
+  </div>
+  <p>1905 年爱因斯坦提出：电磁辐射本身由一束以光速 $c$ 运动的局域能量包——<strong>光量子（光子）</strong>组成，其能量与动量由普朗克–爱因斯坦关系给出：</p>
+<div class="doc-eq">$$E = h\nu = \hbar\omega,\qquad p = \frac{E}{c} = \frac{h}{\lambda},\qquad \mathbf{p} = \hbar\mathbf{k} \qquad\left(\hbar = \frac{h}{2\pi} = 1.0545\times 10^{-34}\,\mathrm{J\cdot s}\right)$$</div>
+<p>一个电子一次性吸收一个光子的全部能量 $h\nu$，克服金属脱出功 $W_0$ 后，剩余能量转化为光电子最大初动能：</p>
+<div class="doc-eq">$$E_{\mathrm{kin}} = \frac{1}{2}mv_m^2 = h\nu - W_0$$</div>
+<p><strong>密立根实验验证（Phys. Rev. 7, 355, 1916，P41–P43）：</strong>在收集极与阴极间施加反向减速电势差 $-V$，光电流恰好截止时的遏止电压 $V_s$ 满足 $eV_s = h\nu - W_0$。密立根原本意在证伪光量子说，结果却以极高精度测出 $V_s$–$\nu$ 直线的斜率 $h/e$，所得 $h$ 值与黑体辐射完全一致。</p>
+<p><strong>光子气导出普朗克公式（P44）：</strong>把空腔辐射场视为零静质量、两偏振自由度（$g=2$）的玻色光子气，由玻色–爱因斯坦分布与相空间态密度直接积分，即可不依赖谐振子假定地导出普朗克黑体辐射公式。</p>
+<div class="doc-think">
+  <strong>课堂深度思考（P45–P47）：</strong><br>
+  1. 经典物理中能否仅用宏观基本常数组合出与材料、光强无关的普适比值 $E/\nu$？<br>
+  2. 电子在吸收光子前，如何“判断”入射光子能量是否大于逸出功 $W_0$？这提示不能把相互作用简单看成经典台球式的先测再吃。<br>
+  3. 光子是电磁场的粒子化激发，它究竟是怎样的客观实体？
+</div>
+</section>
+
+<section class="ms-sec" id="sec-1-7">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.7</span>康普顿散射：光量子动量守恒的铁证</h2>
+    <span class="ms-pg-ref">对应课件 P48–P53</span>
+  </div>
+  <p>高频 X 射线入射到石墨等轻元素靶材上时，外层电子束缚能远小于光子能量，可视为近似静止的自由电子。经典电动力学预言电子在入射波驱动下作同频受迫振荡，散射波波长应保持 $\lambda'=\lambda$ 不变。</p>
+<p>实验却在原波长之外观测到一条波长变长（红移）的散射谱线，且波长增量仅依赖于散射角 $\theta$。把散射视作光子与静止自由电子的相对论弹性碰撞，联立能量守恒与动量守恒：</p>
+<div class="doc-eq">$$\begin{cases} h\nu + m_e c^2 = h\nu' + \sqrt{p_e^2 c^2 + m_e^2 c^4} \\ \mathbf{p}_\gamma = \mathbf{p}'_\gamma + \mathbf{p}_e \end{cases} \quad\Longrightarrow\quad \lambda' - \lambda = \lambda_C (1 - \cos\theta)$$</div>
+<p>其中电子康普顿波长 $\lambda_C = \dfrac{h}{m_e c} \approx 2.426\,\mathrm{pm}$。$\lambda_C$ 正比于 $h$，说明波长偏移是纯量子效应：当 $h\to 0$ 时 $\Delta\lambda\to 0$，退回经典汤姆逊散射。</p>
+<div class="doc-result">
+  <span class="lbl">小结与实用换算（P52–P53）</span>
+  单光子能量 $E_{\text{photon}} = \dfrac{hc}{\lambda} \approx \dfrac{1240}{\lambda\,(\mathrm{nm})}\,\mathrm{eV}$。一盏 $100\,\mathrm{W}$ 灯泡每秒辐射 $100\,\mathrm{J}$ 黄光（$\lambda\approx 600\,\mathrm{nm}$），约包含 $3\times 10^{20}$ 个光子，因此宏观上呈现连续平滑的电磁波。思考：<em>一个光子能否自发分裂成两个？</em>
+</div>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 1.1 · 康普顿散射中的最大波长移动</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>题目：</strong>波长为 $\lambda_0 = 0.0708\,\mathrm{nm}$ 的 X 射线（钼 $K_\alpha$ 线）射向石墨靶，求散射角 $\theta = 90^\circ$ 与背散射 $\theta = 180^\circ$ 时的康普顿波长偏移 $\Delta\lambda$ 及反冲电子获得的最大动能。</p>
+  <div class="ex-sol">
+    <p><strong>解：</strong>电子康普顿波长 $\lambda_C = \dfrac{h}{m_e c} \approx 2.426\times 10^{-3}\,\mathrm{nm}$。代入 $\Delta\lambda = \lambda_C(1-\cos\theta)$：</p>
+    <ul>
+      <li>$\theta = 90^\circ$ 时，$\Delta\lambda = \lambda_C \approx 0.00243\,\mathrm{nm}$，相对偏移约 $3.4\%$；</li>
+      <li>$\theta = 180^\circ$ 时，偏移达到极大值 $\Delta\lambda_{\max} = 2\lambda_C \approx 0.00485\,\mathrm{nm}$。</li>
+    </ul>
+    <p>此时入射光子能量 $E_0 = hc/\lambda_0 \approx 17.51\,\mathrm{keV}$，散射光子能量 $E' = hc/(\lambda_0+2\lambda_C) \approx 16.39\,\mathrm{keV}$，故反冲电子最大动能 $T_{e,\max} = E_0 - E' \approx 1.12\,\mathrm{keV}$。</p>
+  </div>
+  <p class="ex-note"><strong>点评：</strong>对可见光（$\lambda_0 \sim 500\,\mathrm{nm}$），$2\lambda_C/\lambda_0 \sim 10^{-5}$ 几乎无法分辨，这就是康普顿效应只能在短波 X 射线或 $\gamma$ 射线波段清晰观测的原因。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-1-8">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.8</span>原子尺度、卢瑟福模型的困难与氢光谱规律</h2>
+    <span class="ms-pg-ref">对应课件 P54–P59</span>
+  </div>
+  <p><strong>原子尺度估算（P54–P55）：</strong>$1\,\mathrm{cm}^3$ 液体或固体质量约 $1\,\mathrm{g}$，包含约阿伏伽德罗常数 $N_A\sim 6\times 10^{23}$ 个原子，故单个原子线度约为 $(1/N_A)^{1/3}\sim 10^{-8}\,\mathrm{cm} = 1\,\text{\AA}$。</p>
+<p>1897 年 J. J. 汤姆逊发现电子，说明原子内部可分且含负电荷；1910 年卢瑟福根据盖革–马尔斯登 $\alpha$ 粒子大角散射实验，确立了带正电微小原子核居中的<strong>有核模型</strong>。然而经典电动力学立即给出致命灾难：绕核加速运动的电子必然持续辐射电磁波，能量在约 $10^{-9}\,\mathrm{s}$ 内耗尽并螺旋坠入原子核，且辐射频率应是连续谱——经典物理无法解释原子的稳定存在与分立线状光谱。</p>
+<p><strong>氢原子光谱经验公式（P58–P59）：</strong></p>
+<div class="doc-eq">$$\text{Balmer (1885): }\lambda_n = 3646\times\frac{n^2}{n^2-4}\,\text{\AA}\qquad (n=3,4,5,\dots)$$</div>
+<div class="doc-eq">$$\text{Rydberg–Ritz (1890/1908): }\frac{1}{\lambda} = R_H\left(\frac{1}{n^2}-\frac{1}{m^2}\right),\qquad R_H = 109677.581\,\mathrm{cm}^{-1}$$</div>
+</section>
+
+<section class="ms-sec" id="sec-1-9">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.9</span>玻尔原子模型（1913）：定态、跃迁与角动量量子化</h2>
+    <span class="ms-pg-ref">对应课件 P60–P62</span>
+  </div>
+  <p>仅靠经典常数 $e, m, c$ 只能组合出经典电子半径 $r_e = e^2/(mc^2) \approx 2.8\times 10^{-13}\,\mathrm{cm}$，比真实原子小五个数量级；必须引入普朗克常数 $\hbar$ 才能得到 $\text{\AA}$ 量级的原子尺度。</p>
+<p>1913 年玻尔提出三条基本假设：（1）<strong>定态假设</strong>——原子只能处于一系列分立的能量定态，电子在定态轨道上不辐射电磁波；（2）<strong>频率条件</strong>——原子仅在两定态间跃迁时吸收或发射光子，$h\nu = |E_n - E_m|$；（3）<strong>角动量量子化条件</strong>——轨道角动量取 $\hbar$ 的整数倍。</p>
+<div class="doc-eq">$$\frac{mv^2}{r} = \frac{e^2}{r^2},\qquad J = mvr = n\hbar \quad(n=1,2,3,\dots)$$</div>
+<p>联立解出氢原子定态轨道半径与能级（高斯制；国际单位制将 $e^2$ 换为 $e^2/(4\pi\varepsilon_0)$）：</p>
+<div class="doc-eq">$$r_n = n^2 \frac{\hbar^2}{me^2} = n^2 a_0\;(a_0\approx 0.529\,\text{\AA}),\qquad E_n = -\frac{me^4}{2\hbar^2 n^2} = -\frac{13.6\,\mathrm{eV}}{n^2}$$</div>
+<p>由此理论算出的里德伯常数与光谱实验高度吻合，并成功预言了紫外区的赖曼线系（1914 年被实验证实）。</p>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定义 1.2 · 玻尔原子模型三公设</span><span class="sub">POSTULATES</span></div>
+  <p>（1）<strong>定态假设：</strong>原子只能处于一系列分立的稳定能量状态 $E_n$，处于定态的电子不辐射电磁波；（2）<strong>频率条件：</strong>原子在两定态间跃迁时发射或吸收单个光子，满足 $h\nu = |E_m - E_n|$；（3）<strong>角动量量子化：</strong>稳定圆轨道的角动量满足 $L = n\hbar\;(n=1,2,3,\dots)$。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-1-10">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.10</span>索末菲推广、弗兰克–赫兹实验与旧量子论局限</h2>
+    <span class="ms-pg-ref">对应课件 P63–P67</span>
+  </div>
+  <p>1914 年<strong>弗兰克–赫兹实验</strong>通过低能电子与汞原子非弹性碰撞，直接证实原子内部能量确实分立。1916 年<strong>索末菲</strong>把玻尔圆轨道推广到多自由度周期运动（椭圆轨道）与相对论修正：</p>
+<div class="doc-eq">$$\oint p_i\,\mathrm{d}q_i = n_i h$$</div>
+<p><strong>玻尔理论的根本局限（P65–P67）：</strong></p>
+<ul>
+  <li>无法处理氦原子及更复杂的多电子原子光谱，无法解释反常塞曼效应，不能计算光谱线强度，对散射等非束缚态无能为力。</li>
+  <li><strong>原理性矛盾：</strong>一面保留经典轨道（位置与动量同时精确确定），一面强加量子化禁戒；且跃迁假设仿佛要求电子具有“先验智慧”，预先知晓目标能级与入射光子频率是否匹配。</li>
+</ul>
+</section>
+
+<section class="ms-sec" id="sec-1-11">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">1.11</span>德布罗意物质波、驻波条件与实验验证</h2>
+    <span class="ms-pg-ref">对应课件 P68–P77</span>
+  </div>
+  <p>1924 年德布罗意由自然界对称性出发，提出一切实物微粒同样具有波粒二象性，其能量 $E$、动量 $\mathbf{p}$ 与物质波频率 $\nu$、波长 $\lambda$ 满足与光子完全相同的关系：</p>
+<div class="doc-eq">$$E = h\nu = \hbar\omega,\qquad \mathbf{p} = \hbar\mathbf{k},\qquad \lambda = \frac{h}{p}$$</div>
+<p><strong>用物质波重释玻尔量子化（P70）：</strong>电子绕核形成稳定定态的条件，是圆周长恰好容纳整数个德布罗意波长 $2\pi r = n\lambda = n(h/p)$，即 $L = rp = n\hbar$——玻尔角动量量子化自然化为环形驻波闭合条件！</p>
+<p><strong>相速度与群速度（P72–P73）：</strong>由相对论关系 $E^2 = p^2 c^2 + m_0^2 c^4$，物质波相速度 $v_p = \omega/k = E/p = c^2/v > c$，但携带能量与粒子定位的是波包的<strong>群速度</strong>：</p>
+<div class="doc-eq">$$v_g = \frac{\mathrm{d}\omega}{\mathrm{d}k} = \frac{\mathrm{d}E}{\mathrm{d}p} = \frac{pc^2}{E} = v$$</div>
+<p><strong>实验证实与宏观极限（P74–P77）：</strong>经电压 $V$ 加速的电子波长 $\lambda \approx \dfrac{1.225}{\sqrt{V}}\,\mathrm{nm}$（$54\,\mathrm{V}$ 时 $\lambda=0.167\,\mathrm{nm}$，与镍晶体晶格常数同量级），1927 年<strong>戴维孙–革末实验</strong>与 G. P. 汤姆逊实验先后观测到清晰的电子衍射。而质量 $60\,\mathrm{g}$、速度 $1000\,\mathrm{m/s}$ 的子弹波长仅 $1.1\times 10^{-35}\,\mathrm{cm}$，波动性完全无法察觉。</p>
+  <div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 物质波驻波为何让轨道分立？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>把围绕原子核运动的电子视为相干物质波，若圆周长 $2\pi r$ 不是波长 $\lambda = h/p$ 的整数倍，波绕行一周后会与自身产生相消干涉而迅速湮灭。唯有满足驻波相长条件 $2\pi r = n\lambda$ 时波幅才稳定存在，代换 $\lambda=h/p$ 立即给出 $L=rp=n\hbar$——玻尔的人为角动量量子化假设在德布罗意图像下化为自然的波动边界条件。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>为什么黑体辐射的实验谱分布只取决于空腔绝对温度 T，而与空腔材料和几何形状无关？</li><li>在光电效应中，若入射光频率低于截止频率，无论光强增大多少倍都无法打出光电子，经典电磁波理论为何无法解释？</li><li>利用能量–动量守恒证明：自由电子不能完全吸收一个光子而不发射其他粒子。</li><li>估算室温下热中子与 100 eV 电子的德布罗意波长，并比较它们与典型晶体晶格常数的量级。</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../../manuscript/index.html"><span class="k">← 书稿总目录</span><span>返回量子力学书稿门户</span></a>
+        <a class="mid" href="../../../lectures/book.html"><span class="k">SINGLE-PAGE BOOK</span><span>单页全书连读版</span></a>
+        <a class="next" href="../../02-wavefunction/manuscripts/book.html"><span class="k">下一章 · 第二章 →</span><span>波函数与波动方程</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第一章 量子力学的诞生 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 1 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

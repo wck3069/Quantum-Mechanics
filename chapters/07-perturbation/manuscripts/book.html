@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第七章 定态问题的常用近似方法 · 量子力学统一书稿</title>
+<meta name="description" content="系统建立非简并定态微扰的一级、二级修正理论，证明基态二级修正恒负性并计算极化率与平面转子；进而发展简并微扰久期方程，完整求解氢原子 n = 2 的线性 Stark 效应。">
+<meta property="og:title" content="第七章 定态问题的常用近似方法 · 量子力学统一书稿">
+<meta property="og:description" content="系统建立非简并定态微扰的一级、二级修正理论，证明基态二级修正恒负性并计算极化率与平面转子；进而发展简并微扰久期方程，完整求解氢原子 n = 2 的线性 Stark 效应。">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+</head>
+<body class="ms-reader" style="--cacc:#ffb56b">
+<canvas id="qmQuarkBg" aria-hidden="true"></canvas>
+
+<header class="ms-header">
+  <div class="in">
+    <a class="ms-brand" href="../../../manuscript/index.html" aria-label="返回量子力学书稿门户">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+  <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+  <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+  <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+  <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+  <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
+</svg>
+      <span>量子力学 · 书稿</span>
+    </a>
+    <nav class="ms-nav" aria-label="书稿导航">
+      <a href="../index.html">章节门户</a>
+      <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../lectures/book.html">全书连读</a>
+      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../theory.html">公式表</a>
+    </nav>
+    <a class="ms-cta" href="../../08-spin/manuscripts/book.html">下一章 · 自旋 →</a>
+  </div>
+</header>
+
+<div class="ms-progress" aria-hidden="true"><div class="ms-progress-bar" id="msProgressBar"></div></div>
+
+<main class="ms-wrap">
+  <section class="ms-hero" style="--cacc:#ffb56b">
+    <div class="ms-hero-grid">
+      <div>
+        <div class="ms-meta">
+          <b>第 07 章 · 第七章</b>
+          <span>·</span>
+          <span>共 5 节</span>
+          <span>·</span>
+          <span>对应课件 P364–P435</span>
+          <span>·</span>
+          <span>量子力学统一书稿</span>
+        </div>
+        <h1>定态问题的常用近似方法</h1>
+        <p class="ms-lead">系统建立非简并定态微扰的一级、二级修正理论，证明基态二级修正恒负性并计算极化率与平面转子；进而发展简并微扰久期方程，完整求解氢原子 n = 2 的线性 Stark 效应。</p>
+      </div>
+      <div class="ms-glyph-crest" aria-hidden="true">
+        <span class="g">ΔE</span>
+        <span class="sub">PERTURBATION</span>
+      </div>
+    </div>
+    <div class="ms-links">
+      <span class="lbl">配套实验</span>
+      <a href="../index.html">第 7 章交互门户</a><a href="../../../modules/perturbation/index.html">两能级能级排斥实验</a><a href="../../../levels.html">氢原子能级与光谱</a>
+    </div>
+  </section>
+
+  <div class="ms-shell">
+    <nav class="ms-toc" id="ms-toc" aria-label="本章目录">
+      <div class="ms-toc-tools">
+        <input type="search" class="ms-search" id="msSearch" placeholder="章内检索公式或关键词…" aria-label="章内检索关键词">
+        <div class="ms-search-stat" id="msSearchStat" aria-live="polite"></div>
+        <div class="ms-tool-row">
+          <button type="button" class="active" data-ms-size="md" aria-pressed="true">标准字号</button>
+          <button type="button" data-ms-size="lg" aria-pressed="false">大字号</button>
+          <button type="button" id="msPrintBtn">打印</button>
+        </div>
+      </div>
+      <details open>
+        <summary>本章目录 · CHAPTER 07</summary>
+        <ul>
+          <li><a class="active" href="#guide"><span class="no">导读</span><span>本章导读</span></a></li>
+          <li><a href="#sec-7-1"><span class="no">7.1</span><span>非简并微扰论的一般展开与各级修正公式</span></a></li>
+          <li><a href="#sec-7-2"><span class="no">7.2</span><span>微扰适用条件与基态二级修正恒负性</span></a></li>
+          <li><a href="#sec-7-3"><span class="no">7.3</span><span>典型应用：外电场中的带电谐振子、极化率与平面转子</span></a></li>
+          <li><a href="#sec-7-4"><span class="no">7.4</span><span>简并微扰论：久期方程与零级好波函数</span></a></li>
+          <li><a href="#sec-7-5"><span class="no">7.5</span><span>氢原子 Stark 效应：基态与 n = 2 四重简并态的完整计算</span></a></li>
+          <li><a href="#questions"><span class="no">习题</span><span>本章思考题</span></a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <article class="ms-body" id="msBody">
+<section class="ms-sec" id="guide">
+  <div class="ms-guide">
+    <div class="ms-callout-title"><span>本章导读 · 知识演进脉络</span><span class="sub">CHAPTER GUIDE</span></div>
+    <p>现实中绝大多数量子体系无法解析求解。定态微扰论以已知精确解 Ĥ₀ 为起点，把微弱附加相互作用 λW 按幂级数逐阶展开；当能级简并导致分母发散时，必须在简并子空间中对角化微扰矩阵以解除简并。</p>
+    <div class="guide-flow">$$\begin{aligned}&\hat H=\hat H_0+\lambda W\ \longrightarrow\ \text{非简并一级 / 二级修正}\ \longrightarrow\ \text{适用判据与极化率}\\&\quad\longrightarrow\ \text{简并子空间久期方程}\ \longrightarrow\ \text{氢原子 }n=2\text{ 线性 Stark 效应}\end{aligned}$$</div>
+    <p><strong>阅读本章前可先思考以下三个核心问题：</strong></p>
+    <ol class="guide-qs"><li>为什么一级能量修正恰等于微扰在零级态上的平均值，而二级修正对基态恒为负值？</li><li>当两个零级能级非常接近（近简并）时，非简并微扰公式为何失效？应如何处理？</li><li>氢原子基态为何没有线性 Stark 效应，而 n = 2 激发态却表现出与电场成正比的线性分裂？</li></ol>
+  </div>
+</section>
+
+<section class="ms-sec" id="sec-7-1">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">7.1</span>非简并微扰论的一般展开与各级修正公式</h2>
+    <span class="ms-pg-ref">对应课件 P364–P375</span>
+  </div>
+  <p>除氢原子、谐振子、方势阱等少数理想模型外，绝大多数真实量子体系的定态方程都无法解析求解。若哈密顿量可拆分为精确可解部分 $\hat{H}_0$ 与小微扰 $\lambda\hat{H}'$（$|\lambda|\ll 1$）：</p>
+<div class="doc-eq">$$\hat{H} = \hat{H}_0 + \lambda\hat{H}',\qquad \hat{H}_0|\psi_k^{(0)}\rangle = E_k^{(0)}|\psi_k^{(0)}\rangle$$</div>
+<p>假设第 $k$ 能级 $E_k^{(0)}$ 非简并，把精确能级与态矢按 $\lambda$ 展开：$E_k = E_k^{(0)} + \lambda E_k^{(1)} + \lambda^2 E_k^{(2)} + \cdots$，$|\psi_k\rangle = |\psi_k^{(0)}\rangle + \lambda|\psi_k^{(1)}\rangle + \lambda^2|\psi_k^{(2)}\rangle + \cdots$。代入 $\hat{H}|\psi_k\rangle = E_k|\psi_k\rangle$ 并逐阶比较 $\lambda$ 的同次幂系数：</p>
+<ul>
+  <li><strong>$\lambda^1$ 阶方程：</strong>$(\hat{H}_0 - E_k^{(0)})|\psi_k^{(1)}\rangle = (E_k^{(1)} - \hat{H}')|\psi_k^{(0)}\rangle$。左乘 $\langle\psi_k^{(0)}|$ 立即消去左边，得一级能量修正；左乘 $\langle\psi_m^{(0)}|$（$m\neq k$）得一级波函数展开系数。</li>
+  <li><strong>$\lambda^2$ 阶方程：</strong>$(\hat{H}_0 - E_k^{(0)})|\psi_k^{(2)}\rangle = (E_k^{(1)}-\hat{H}')|\psi_k^{(1)}\rangle + E_k^{(2)}|\psi_k^{(0)}\rangle$。左乘 $\langle\psi_k^{(0)}|$ 即得二级能量修正。</li>
+</ul>
+<div class="doc-result">
+  <span class="lbl">非简并微扰论核心公式（令 λ = 1，记 H′ₘₖ = ⟨ψₘ⁽⁰⁾|H′|ψₖ⁽⁰⁾⟩）</span>
+  $$E_k^{(1)} = H'_{kk} = \langle\psi_k^{(0)}|\hat{H}'|\psi_k^{(0)}\rangle$$
+  $$|\psi_k^{(1)}\rangle = \sum_{m\neq k}\frac{H'_{mk}}{E_k^{(0)} - E_m^{(0)}}|\psi_m^{(0)}\rangle,\qquad E_k^{(2)} = \sum_{m\neq k}\frac{|H'_{mk}|^2}{E_k^{(0)} - E_m^{(0)}}$$
+</div>
+  <div class="definition">
+  <div class="ms-callout-title"><span>定理 7.1 · 非简并定态微扰一、二级公式</span><span class="sub">THEOREM</span></div>
+  <p>设 $\hat{H} = \hat{H}_0 + W$，且 $\hat{H}_0$ 的第 $k$ 个本征态 $|k^{(0)}\rangle$ 非简并，则能量至二阶、波函数至一阶的微扰修正为：</p>
+  <div class="doc-eq">$$E_k^{(1)} = W_{kk},\qquad E_k^{(2)} = \sum_{m\neq k}\frac{|W_{mk}|^2}{E_k^{(0)} - E_m^{(0)}},\qquad |k^{(1)}\rangle = \sum_{m\neq k}\frac{W_{mk}}{E_k^{(0)} - E_m^{(0)}}|m^{(0)}\rangle$$</div>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-7-2">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">7.2</span>微扰适用条件与基态二级修正恒负性</h2>
+    <span class="ms-pg-ref">对应课件 P376–P382</span>
+  </div>
+  <p>为保证级数收敛（一级波函数修正远小于零级态），非简并微扰的适用判据是微扰非对角矩阵元远小于相应能级差：</p>
+<div class="doc-eq">$$\left|\frac{H'_{mk}}{E_k^{(0)} - E_m^{(0)}}\right| \ll 1 \qquad (m\neq k)$$</div>
+<p><strong>两条重要物理推论：</strong></p>
+<ol>
+  <li><strong>基态二级修正恒为负（$E_0^{(2)} \le 0$）：</strong>对基态 $k=0$，所有激发态满足 $E_0^{(0)} - E_m^{(0)} < 0$，分子 $|H'_{m0}|^2\ge 0$，故二阶微扰总是压低基态能量。</li>
+  <li><strong>能级排斥现象：</strong>若两能级靠近，耦合 $H'_{mk}$ 会把较高的能级往上推、把较低的能级往下压；一旦两能级严格简并或近简并，分母趋零导致公式发散，必须改用简并微扰论。</li>
+</ol>
+  <div class="physicsbox">
+  <div class="ms-callout-title"><span>物理图像与理解 · 能级为什么会“相互排斥”？</span><span class="sub">PHYSICAL INSIGHT</span></div>
+  <p>观察二级能量修正分母 $E_k^{(0)} - E_m^{(0)}$：所有比 $E_k^{(0)}$ 更高的能级都贡献负修正（把 $E_k$ 往下压），所有比 $E_k^{(0)}$ 更低的能级都贡献正修正（把 $E_k$ 往上推）。因此任意非零耦合 $W_{mk}$ 都会使相邻两条能级相互推开——这就是<strong>能级排斥（避免交叉）</strong>。基态下方没有任何能级，故基态二级能量修正必恒小于等于零。</p>
+</div>
+</section>
+
+<section class="ms-sec" id="sec-7-3">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">7.3</span>典型应用：外电场中的带电谐振子、极化率与平面转子</h2>
+    <span class="ms-pg-ref">对应课件 P383–P400</span>
+  </div>
+  <p><strong>算例 1：均匀弱电场 $\mathcal{E}$ 中的一维带电谐振子（$\hat{H}' = -q\mathcal{E}x$）：</strong></p>
+<ul>
+  <li>因 $x$ 为奇宇称算符，对角元 $x_{nn}=0 \implies E_n^{(1)}=0$。</li>
+  <li>唯一非零矩阵元发生在 $m=n\pm 1$：$\langle n+1|x|n\rangle = \sqrt{\frac{(n+1)\hbar}{2m\omega}}$，$\langle n-1|x|n\rangle = \sqrt{\frac{n\hbar}{2m\omega}}$。代入二级公式正负两项合并：
+    <div class="doc-eq">$$E_n^{(2)} = \frac{q^2\mathcal{E}^2}{2m\omega^2}\left[n - (n+1)\right] = -\frac{q^2\mathcal{E}^2}{2m\omega^2}$$</div>
+    有趣的是，这与直接配方 $\frac{1}{2}m\omega^2(x - \frac{q\mathcal{E}}{m\omega^2})^2 - \frac{q^2\mathcal{E}^2}{2m\omega^2}$ 得到的<strong>精确解完全一致</strong>（三阶及以上修正全为零），由此读出电极化率 $\alpha = \frac{q^2}{m\omega^2}$。
+  </li>
+</ul>
+<p><strong>算例 2：外电场中的平面转子（$\hat{H}_0 = -\frac{\hbar^2}{2I}\frac{\mathrm{d}^2}{\mathrm{d}\varphi^2}$，$\hat{H}' = -p_0\mathcal{E}\cos\varphi$）：</strong></p>
+<p>零级本征态 $\psi_m^{(0)}=\frac{1}{\sqrt{2\pi}}e^{im\varphi}$，$E_m^{(0)}=\frac{m^2\hbar^2}{2I}$。利用 $\cos\varphi=\frac{1}{2}(e^{i\varphi}+e^{-i\varphi})$，仅 $\Delta m = \pm 1$ 有非零矩阵元 $-\frac{1}{2}p_0\mathcal{E}$。对非简并基态 $m=0$，$E_0^{(1)}=0$，二级能量修正为 $E_0^{(2)} = -\frac{I p_0^2\mathcal{E}^2}{\hbar^2}$（极化率 $\alpha = \frac{2I p_0^2}{\hbar^2}$）；而对 $|m|\ge 1$ 的二重简并激发态（$\pm m$），二级微扰在 $m=\pm 1$ 处还会通过中间态 $m=0$ 解除简并。</p>
+</section>
+
+<section class="ms-sec" id="sec-7-4">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">7.4</span>简并微扰论：久期方程与零级好波函数</h2>
+    <span class="ms-pg-ref">对应课件 P401–P414</span>
+  </div>
+  <p>设未微扰能级 $E_k^{(0)}$ 是 $f$ 重简并的，对应一组正交归一零级基 $\{|k\nu\rangle\}_{\nu=1}^f$。施加微扰 $\hat{H}'$ 后，对称性往往被部分或全部破坏，原本简并的能级分裂成若干支，而简并子空间内任意线性组合 $|\phi^{(0)}\rangle = \sum_{\nu=1}^f a_\nu |k\nu\rangle$ 都是 $\hat{H}_0$ 的本征态——微扰一旦开启，体系会从无限多种组合中“锁定”特定的几个好零级态。</p>
+<p>在 $\hat{H}_0$ 表象中展开 $(\hat{H}_0 + \hat{H}')|\psi\rangle = E|\psi\rangle$，保留至一阶并在 $f$ 维简并子空间内投影，得到关于系数 $a_\nu$ 的线性齐次方程组：</p>
+<div class="doc-eq">$$\sum_{\nu=1}^f \left(H'_{\mu\nu} - E^{(1)}\delta_{\mu\nu}\right) a_\nu = 0 \qquad (\mu = 1,2,\dots,f)$$</div>
+<div class="doc-result">
+  <span class="lbl">简并微扰核心：久期方程（Secular Equation）</span>
+  非零解存在条件给出 $f$ 次代数方程：
+  $$\det\left|H'_{\mu\nu} - E^{(1)}\delta_{\mu\nu}\right| = 0$$
+  解出的 $f$ 个实根 $E^{(1)}_1,\dots,E^{(1)}_f$ 即为<strong>一级能量修正</strong>；将各根代回方程组解出的本征矢 $(a_1,\dots,a_f)$ 给出对应的<strong>好零级波函数</strong>。若初选基矢已使微扰矩阵 $H'_{\mu\nu}$ 在子空间内对角，则对角元就是一级能量修正！
+</div>
+</section>
+
+<section class="ms-sec" id="sec-7-5">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">7.5</span>氢原子 Stark 效应：基态与 n = 2 四重简并态的完整计算</h2>
+    <span class="ms-pg-ref">对应课件 P415–P435</span>
+  </div>
+  <p>将氢原子置于沿 $z$ 方向的均匀弱静电场 $\mathcal{E}$ 中，微扰哈密顿量为 $\hat{H}' = e\mathcal{E}z = e\mathcal{E}r\cos\theta$。</p>
+<p><strong>1. 基态 $n=1$（非简并，无一级 Stark 效应）：</strong>因 $\psi_{100}$ 具有确定偶宇称，而 $z$ 为奇宇称算符，积分奇函数对称区间为零：$E_1^{(1)} = e\mathcal{E}\langle 100|z|100\rangle = 0$。氢原子基态没有固有电偶极矩，只存在正比于 $\mathcal{E}^2$ 的二级 Stark 效应。</p>
+<p><strong>2. 第一激发态 $n=2$（四重简并：$\psi_{200}, \psi_{210}, \psi_{211}, \psi_{21,-1}$）：</strong>需在 4 维简并子空间内构造 $4\times 4$ 微扰矩阵 $H'_{\mu\nu} = e\mathcal{E}\langle 2l'm'|z|2lm\rangle$。应用两条<strong>选择定则</strong>大大简化计算：</p>
+<ul>
+  <li><strong>$m$ 选择定则（$\Delta m = 0$）：</strong>因 $[\hat{L}_z, z]=0$，只有 $m'=m$ 的矩阵元可能非零。</li>
+  <li><strong>宇称选择定则（$\Delta l = \pm 1$）：</strong>$z$ 为奇宇称，故同宇称态间矩阵元为零（所有对角元为零，只有 $2s$ 与 $2p_0$ 之间有耦合！）。</li>
+</ul>
+<p>直接计算唯一独立的非零矩阵元：</p>
+<div class="doc-eq">$$\langle 200|e\mathcal{E}z|210\rangle = \langle 210|e\mathcal{E}z|200\rangle = -3e\mathcal{E}a_0$$</div>
+<p>于是 $4\times 4$ 久期行列式立刻分块对角化：</p>
+<div class="doc-eq">$$\begin{vmatrix} -E^{(1)} & -3e\mathcal{E}a_0 & 0 & 0 \\ -3e\mathcal{E}a_0 & -E^{(1)} & 0 & 0 \\ 0 & 0 & -E^{(1)} & 0 \\ 0 & 0 & 0 & -E^{(1)} \end{vmatrix} = 0$$</div>
+<div class="doc-result">
+  <span class="lbl">氢原子 n = 2 线性 Stark 效应结果（P430–P435）</span>
+  四条一级能量修正与对应好零级波函数为：
+  $$E^{(1)} = +3e\mathcal{E}a_0:\;\phi_1^{(0)} = \frac{1}{\sqrt{2}}(\psi_{200} - \psi_{210});\qquad E^{(1)} = -3e\mathcal{E}a_0:\;\phi_2^{(0)} = \frac{1}{\sqrt{2}}(\psi_{200} + \psi_{210});$$
+  $$E^{(1)} = 0\;(\text{仍二重简并}):\;\psi_{211},\;\psi_{21,-1}.$$
+</div>
+<p><strong>物理意义：</strong>$\psi_{200}\pm\psi_{210}$ 混合了偶宇称 $2s$ 与奇宇称 $2p_0$，打破了关于 $xy$ 平面的反射对称性，使电子云重心偏向 $+z$ 或 $-z$ 一侧，从而产生<strong>永久感应电偶极矩 $\mp 3ea_0$</strong>，引起与电场强度 $\mathcal{E}$ 成正比的线性 Stark 分裂；原单一能级裂为 $3$ 条（中间仍二重简并）。</p>
+  <div class="example">
+  <div class="ms-callout-title"><span>例题 7.1 · 氢原子 n = 2 线性 Stark 效应的物理图景</span><span class="sub">WORKED EXAMPLE</span></div>
+  <p><strong>要点回顾：</strong>在沿 $+z$ 方向的弱静电场 $\mathcal{E}$ 中，微扰 $W = e\mathcal{E}z$ 具有奇宇称且与 $\hat{L}_z$ 对易。在 $n=2$ 的四重简并子空间 $\{\psi_{200}, \psi_{210}, \psi_{211}, \psi_{21,-1}\}$ 中：</p>
+  <div class="ex-sol">
+    <p>仅 $\psi_{200}$（偶宇称，$m=0$）与 $\psi_{210}$（奇宇称，$m=0$）之间存在非零矩阵元 $W_{12} = -3e\mathcal{E}a_0$；解 $2\times 2$ 久期方程立得裂距 $\Delta E = \pm 3e\mathcal{E}a_0$，对应的好零级态 $\frac{1}{\sqrt{2}}(\psi_{200}\mp\psi_{210})$ 电子云发生极化偏移，形成大小 $3ea_0$ 的永久电偶极矩。</p>
+  </div>
+</div>
+</section>
+
+<section class="ms-sec" id="questions">
+  <div class="ms-sec-head">
+    <h2><span class="ms-secno">习题</span>本章思考题</h2>
+    <span class="ms-pg-ref">共 4 题</span>
+  </div>
+  <ol><li>利用一级微扰方程与零级本征态的正交性，严格证明非简并一级能量修正 E_k^{(1)} = ⟨k|W|k⟩。</li><li>对于处于均匀静电场中的一维带电谐振子，对比微扰展开二级结果与配方法精确解，说明为何三阶以上修正全为零。</li><li>在氢原子 n = 2 线性 Stark 效应中，说明选择定则 Δm = 0 与宇称反号如何使 4×4 久期矩阵缩减为 2×2 块。</li><li>在两能级耦合模型中，画出本征能量随失谐 Δ 变化的曲线，解释“能级排斥（避免交叉）”现象。</li></ol>
+</section>
+
+      <nav class="ms-pager" aria-label="章节切换">
+        <a href="../../06-representation/manuscripts/book.html"><span class="k">← 上一章 · 第六章</span><span>表象理论</span></a>
+        <a class="mid" href="../../../manuscript/index.html"><span class="k">MANUSCRIPT HUB</span><span>返回书稿门户</span></a>
+        <a class="next" href="../../08-spin/manuscripts/book.html"><span class="k">下一章 · 第八章 →</span><span>电子自旋与角动量耦合</span></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="ms-footer">
+  <div class="in">
+    <span>量子力学统一书稿 · 第七章 定态问题的常用近似方法 · 山东大学 2026 秋季</span>
+    <span>
+      <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../index.html">第 7 章交互门户</a> ·
+      <a href="../../../lectures/book.html">全书连读版</a> ·
+      <a href="../../../lectures/index.html">按讲课件库</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../../../assets/mathjax/tex-svg.js"></script>
+<script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
+<script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+</body>
+</html>

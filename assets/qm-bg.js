@@ -1,117 +1,565 @@
+/* qm-bg.js — High-Energy Particle Collider & Bubble-Chamber Parallax Canvas
+   Renders 3 spatial depth planes:
+   1. Far plane: de Broglie wave-packet phase interference contours & Cherenkov rings
+   2. Mid plane: Lorentz magnetic bubble-chamber spiral pair-creation tracks (e+ / e-)
+   3. Near plane: Multi-jet quark-gluon collision vertices & drifting elementary quanta
+   Automatically lowers field intensity on long-form reading pages; honors prefers-reduced-motion. */
 (function () {
   "use strict";
   var canvas = document.getElementById("qmBg");
-  if (!canvas) return;
+  if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext("2d");
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  var body = document.body;
+  var isHome = body.classList.contains("home-page");
+  var isSim = body.classList.contains("sim-page");
+  var isReader = !!(document.querySelector(".book-shell") || document.querySelector(".doc-shell"));
+  var intensity = isHome ? 0.48 : (isSim ? 0.36 : (isReader ? 0.24 : 0.41));
+
   var W = 0, H = 0, DPR = 1;
-  var glyphs = ["e⁻", "γ", "ν", "q", "g", "p", "n", "μ", "τ", "W", "Z", "H"];
-  var colors = ["#7fe0ff", "#b79bff", "#ffd27a", "#7ff0cf", "#ff9fc4", "#9fd8ff"];
-  var dust = [], pairs = [], rings = [];
+  var TAU = Math.PI * 2;
+  var glyphs = ["e⁻", "e⁺", "γ", "ν", "u", "d", "g", "μ⁻", "W±", "Z⁰", "H"];
+  var palette = ["#6fe3ff", "#ffd27a", "#b79bff", "#6ff3cb", "#ff7585", "#6eb5ff"];
+  var quarkRGB = ["#ff7585", "#68eb9c", "#6eb5ff"];
+
+  var dust = [];
+  var spirals = [];
+  var vertices = [];
+  var rings = [];
+  var scrollY = 0;
   var t0 = performance.now();
+  var rafId = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
+  function hexA(hex, a) {
+    var alpha = Number.isFinite(a) ? Math.max(0, Math.min(1, a)) : 0;
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha.toFixed(3) + ")";
+  }
+
+  function makeSpiral(init) {
+    var margin = 0.10;
+    return {
+      x: rand(W * margin, W * (1 - margin)),
+      y: rand(H * margin, H * (1 - margin)),
+      ang: rand(0, TAU),
+      r0: rand(26, 64),
+      turns: rand(1.6, 2.8),
+      life: init ? rand(0.15, 0.85) : 0,
+      speed: rand(0.0018, 0.0036),
+      c1: "#6fe3ff",
+      c2: "#ff9fc4",
+      depth: rand(0.35, 0.65)
+    };
+  }
+
+  function makeVertex(init) {
+    var vx = isReader
+      ? (Math.random() < 0.5 ? rand(W * 0.04, W * 0.18) : rand(W * 0.84, W * 0.96))
+      : rand(W * 0.12, W * 0.88);
+    var vy = rand(H * 0.12, H * 0.88);
+    var jetCount = Math.floor(rand(3, 6));
+    var baseAng = rand(0, TAU);
+    var jets = [];
+    for (var i = 0; i < jetCount; i++) {
+      jets.push({
+        ang: baseAng + (i * TAU) / jetCount + rand(-0.35, 0.35),
+        len: rand(48, 125),
+        curv: rand(-0.48, 0.48),
+        col: i < 3 ? quarkRGB[i] : palette[Math.floor(rand(0, palette.length))],
+        gluon: i === 0
+      });
+    }
+    return {
+      x: vx,
+      y: vy,
+      life: init ? rand(0.2, 0.88) : 0,
+      speed: rand(0.0016, 0.0030),
+      jets: jets,
+      depth: rand(0.7, 1.0)
+    };
+  }
+
+  function seed() {
+    if (W < 2 || H < 2) return;
+    dust = [];
+    var n = Math.max(30, Math.min(82, Math.round((W * H) / 28000)));
+    for (var i = 0; i < n; i++) {
+      var depth = rand(0.25, 1.0);
+      dust.push({
+        x: rand(0, W),
+        y: rand(0, H),
+        r: rand(0.6, 1.9) * (0.65 + depth * 0.5),
+        vx: rand(-0.06, 0.06) * depth,
+        vy: rand(-0.05, 0.05) * depth,
+        a: rand(0.10, 0.40) * intensity,
+        c: palette[i % palette.length],
+        g: Math.random() < 0.16 ? glyphs[Math.floor(rand(0, glyphs.length))] : "",
+        ph: rand(0, TAU),
+        depth: depth
+      });
+    }
+
+    spirals = [];
+    var nSpirals = isReader ? 3 : 5;
+    for (var s = 0; s < nSpirals; s++) spirals.push(makeSpiral(true));
+
+    vertices = [];
+    var nVerts = isReader ? 2 : 4;
+    for (var v = 0; v < nVerts; v++) vertices.push(makeVertex(true));
+
+    rings = [];
+    for (var k = 0; k < 3; k++) {
+      rings.push({
+        x: rand(W * 0.1, W * 0.9),
+        y: rand(H * 0.1, H * 0.9),
+        r: rand(12, 160),
+        maxR: rand(210, 340),
+        sp: rand(0.14, 0.32)
+      });
+    }
+  }
+
+  /* Far plane: subtle wave-packet phase interference field lines */
+  function drawWaveField(time) {
+    var spanH = Math.max(1, H);
+    var lines = isReader ? 2 : 3;
+    for (var l = 0; l < lines; l++) {
+      var baseY = H * (0.24 + l * 0.28) - (scrollY * 0.05) % spanH;
+      if (baseY < -80) baseY += H + 120;
+      ctx.beginPath();
+      var step = 28;
+      for (var x = 0; x <= W + step; x += step) {
+        var env = Math.sin((x / Math.max(W, 1)) * Math.PI);
+        var y = baseY
+          + Math.sin(x * 0.0075 + time * 0.35 + l * 1.9) * 22 * env
+          + Math.cos(x * 0.019 - time * 0.22 + l) * 9 * env;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = hexA(l % 2 === 0 ? "#6fe3ff" : "#b79bff", 0.042 * intensity);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  /* Mid plane: Lorentz bubble-chamber pair-production double spirals */
+  function drawBubbleSpirals() {
+    var spanH = Math.max(1, H * 0.6);
+    for (var idx = 0; idx < spirals.length; idx++) {
+      var sp = spirals[idx];
+      if (!reduceMotion) {
+        sp.life += sp.speed;
+        if (sp.life >= 1) { spirals[idx] = makeSpiral(false); continue; }
+      }
+      var py = sp.y - (scrollY * 0.12 * sp.depth) % spanH;
+      if (!Number.isFinite(sp.x) || !Number.isFinite(py)) continue;
+      var fade = Math.sin(sp.life * Math.PI) * intensity;
+      var progress = Math.min(1, sp.life * 1.45);
+      var steps = 38;
+
+      /* Incoming virtual gamma photon dashed track */
+      var gx = sp.x - Math.cos(sp.ang) * 28;
+      var gy = py - Math.sin(sp.ang) * 28;
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(sp.x, py);
+      ctx.strokeStyle = hexA("#ffd27a", 0.16 * fade);
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+
+      /* Opposite-charge e- and e+ inward Lorentz spirals */
+      for (var charge = -1; charge <= 1; charge += 2) {
+        var col = charge < 0 ? sp.c1 : sp.c2;
+        var perp = sp.ang + charge * (Math.PI * 0.5);
+        var cx = sp.x + Math.cos(perp) * sp.r0 * 0.52;
+        var cy = py + Math.sin(perp) * sp.r0 * 0.52;
+        ctx.beginPath();
+        var startAng = perp + Math.PI;
+        var maxStep = Math.max(4, Math.floor(steps * progress));
+        var tipX = sp.x, tipY = py;
+        for (var s = 0; s <= maxStep; s++) {
+          var u = s / steps;
+          var r = sp.r0 * 0.52 * (1 - 0.82 * u);
+          var th = startAng + charge * u * sp.turns * TAU;
+          var x = cx + Math.cos(th) * r + Math.cos(sp.ang) * u * 16;
+          var y = cy + Math.sin(th) * r + Math.sin(sp.ang) * u * 16;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          tipX = x;
+          tipY = y;
+        }
+        ctx.strokeStyle = hexA(col, 0.19 * fade);
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 1.6, 0, TAU);
+        ctx.fillStyle = hexA(col, 0.48 * fade);
+        ctx.fill();
+      }
+    }
+  }
+
+  /* Near plane: High-energy quark-gluon multi-jet collision vertices */
+  function drawColliderVertices(time) {
+    var spanH = Math.max(1, H * 0.5);
+    for (var v = 0; v < vertices.length; v++) {
+      var vt = vertices[v];
+      if (!reduceMotion) {
+        vt.life += vt.speed;
+        if (vt.life >= 1) { vertices[v] = makeVertex(false); continue; }
+      }
+      var vy = vt.y - (scrollY * 0.20 * vt.depth) % spanH;
+      if (!Number.isFinite(vt.x) || !Number.isFinite(vy)) continue;
+      var fade = Math.sin(vt.life * Math.PI) * intensity;
+      var reach = Math.min(1, vt.life * 1.6);
+
+      /* Vertex flash halo */
+      var g = ctx.createRadialGradient(vt.x, vy, 0, vt.x, vy, 16);
+      g.addColorStop(0, hexA("#ffd27a", 0.30 * fade));
+      g.addColorStop(0.5, hexA("#6fe3ff", 0.10 * fade));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(vt.x, vy, 16, 0, TAU);
+      ctx.fill();
+
+      for (var j = 0; j < vt.jets.length; j++) {
+        var jet = vt.jets[j];
+        var L = jet.len * reach;
+        var ex = vt.x + Math.cos(jet.ang) * L;
+        var ey = vy + Math.sin(jet.ang) * L;
+        var ctrlAng = jet.ang + jet.curv;
+        var qx = vt.x + Math.cos(ctrlAng) * L * 0.56;
+        var qy = vy + Math.sin(ctrlAng) * L * 0.56;
+
+        if (jet.gluon) {
+          /* Helical gluon radiation coil */
+          ctx.beginPath();
+          var segs = 26;
+          for (var s = 0; s <= segs; s++) {
+            var u = s / segs;
+            var bx = (1 - u) * (1 - u) * vt.x + 2 * (1 - u) * u * qx + u * u * ex;
+            var by = (1 - u) * (1 - u) * vy + 2 * (1 - u) * u * qy + u * u * ey;
+            var nx = -Math.sin(jet.ang);
+            var ny = Math.cos(jet.ang);
+            var osc = Math.sin(u * 24 - time * 3.0) * 3.2 * Math.sin(u * Math.PI);
+            var px = bx + nx * osc;
+            var py2 = by + ny * osc;
+            if (s === 0) ctx.moveTo(px, py2);
+            else ctx.lineTo(px, py2);
+          }
+          ctx.strokeStyle = hexA("#6ff3cb", 0.22 * fade);
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(vt.x, vy);
+          ctx.quadraticCurveTo(qx, qy, ex, ey);
+          ctx.strokeStyle = hexA(jet.col, 0.22 * fade);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(ex, ey, 1.8, 0, TAU);
+        ctx.fillStyle = hexA(jet.col, 0.55 * fade);
+        ctx.fill();
+      }
+    }
+  }
+
+  var isHeadless = !!(typeof navigator !== "undefined" && navigator.webdriver);
+  var timerId = 0;
+  function scheduleNext() {
+    if (reduceMotion || rafId || timerId) return;
+    timerId = setTimeout(function () {
+      timerId = 0;
+      if (document.hidden) {
+        scheduleNext();
+        return;
+      }
+      rafId = requestAnimationFrame(draw);
+    }, isHeadless ? 420 : (isHome ? 220 : 80));
+  }
+
+  function draw(now) {
+    rafId = 0;
+    if (W < 2 || H < 2) {
+      scheduleNext();
+      return;
+    }
+    var time = reduceMotion ? 0 : (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    drawWaveField(time);
+
+    /* Cherenkov detector wavefront rings */
+    for (var k = 0; k < rings.length; k++) {
+      var rg = rings[k];
+      if (!reduceMotion) rg.r += rg.sp * 1.8;
+      if (rg.r > rg.maxR) {
+        rg.r = 0;
+        rg.x = rand(W * 0.1, W * 0.9);
+        rg.y = rand(H * 0.1, H * 0.9);
+      }
+      var alpha = 0.052 * (1 - rg.r / Math.max(1, rg.maxR)) * intensity;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, TAU);
+      ctx.strokeStyle = "rgba(111,227,255," + alpha.toFixed(3) + ")";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    drawBubbleSpirals();
+    drawColliderVertices(time);
+
+    /* Drifting subatomic quanta */
+    for (var i = 0; i < dust.length; i++) {
+      var p = dust[i];
+      if (!reduceMotion) {
+        p.x += p.vx * 1.8;
+        p.y += p.vy * 1.8;
+        if (p.x < -12) p.x = W + 12;
+        if (p.x > W + 12) p.x = -12;
+        if (p.y < -12) p.y = H + 12;
+        if (p.y > H + 12) p.y = -12;
+      }
+      var tw = reduceMotion ? 1 : (0.68 + 0.32 * Math.sin(time * 0.9 + p.ph));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, TAU);
+      ctx.fillStyle = hexA(p.c, p.a * tw);
+      ctx.fill();
+      if (p.g) {
+        ctx.font = "500 9px 'JetBrains Mono', monospace";
+        ctx.fillStyle = hexA(p.c, p.a * 0.85);
+        ctx.fillText(p.g, p.x + 5, p.y - 4);
+      }
+    }
+
+    scheduleNext();
+  }
+
   function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var nw = Math.max(0, window.innerWidth || document.documentElement.clientWidth || 0);
+    var nh = Math.max(0, window.innerHeight || document.documentElement.clientHeight || 0);
+    if (nw < 2 || nh < 2) {
+      W = nw;
+      H = nh;
+      return;
+    }
+    W = nw;
+    H = nh;
+    DPR = Math.min(window.devicePixelRatio || 1, isHome ? 1.25 : 2);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     canvas.style.width = W + "px";
     canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     seed();
+    if (reduceMotion) draw(performance.now());
   }
 
-  function seed() {
-    dust = [];
-    var n = Math.max(36, Math.min(90, Math.round(W * H / 26000)));
-    for (var i = 0; i < n; i++) {
-      dust.push({
-        x: rand(0, W), y: rand(0, H), r: rand(0.6, 2.1),
-        vx: rand(-0.07, 0.07), vy: rand(-0.06, 0.06),
-        a: rand(0.12, 0.5), c: colors[i % colors.length],
-        g: Math.random() < 0.18 ? glyphs[Math.floor(rand(0, glyphs.length))] : "",
-        ph: rand(0, Math.PI * 2)
-      });
-    }
-    pairs = [];
-    for (var j = 0; j < 5; j++) pairs.push(newPair(true));
-    rings = [];
-    for (var k = 0; k < 4; k++) rings.push({ x: rand(0, W), y: rand(0, H), r: rand(0, 60), sp: rand(0.15, 0.4), life: rand(0, 1) });
-  }
-
-  function newPair(init) {
-    return {
-      x: rand(W * 0.08, W * 0.92), y: rand(H * 0.1, H * 0.9),
-      ang: rand(0, Math.PI * 2), sep: init ? rand(8, 40) : 0,
-      sp: rand(0.09, 0.3), life: init ? rand(0.2, 0.9) : 0,
-      c: colors[Math.floor(rand(0, colors.length))]
-    };
-  }
-
-  function draw(now) {
-    var time = (now - t0) / 1000;
-    ctx.clearRect(0, 0, W, H);
-
-    rings.forEach(function (rg) {
-      rg.r += rg.sp;
-      if (rg.r > 260) { rg.r = 0; rg.x = rand(0, W); rg.y = rand(0, H); }
-      ctx.beginPath();
-      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(127,224,255," + (0.055 * (1 - rg.r / 260)).toFixed(3) + ")";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-
-    dust.forEach(function (p) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
-      if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
-      var tw = 0.65 + 0.35 * Math.sin(time * 0.9 + p.ph);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = hexA(p.c, p.a * tw);
-      ctx.fill();
-      if (p.g) {
-        ctx.font = "500 9px 'JetBrains Mono', monospace";
-        ctx.fillStyle = hexA(p.c, p.a * 0.9);
-        ctx.fillText(p.g, p.x + 5, p.y - 4);
-      }
-    });
-
-    pairs.forEach(function (pr, idx) {
-      pr.life += 0.004;
-      pr.sep = Math.min(46, pr.sep + pr.sp);
-      if (pr.life > 1) { pairs[idx] = newPair(false); return; }
-      var dx = Math.cos(pr.ang) * pr.sep, dy = Math.sin(pr.ang) * pr.sep;
-      var fade = Math.sin(pr.life * Math.PI);
-      ctx.beginPath();
-      ctx.moveTo(pr.x - dx, pr.y - dy);
-      ctx.lineTo(pr.x + dx, pr.y + dy);
-      ctx.strokeStyle = hexA(pr.c, 0.18 * fade);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      [1, -1].forEach(function (s) {
-        ctx.beginPath();
-        ctx.arc(pr.x + s * dx, pr.y + s * dy, 1.7, 0, Math.PI * 2);
-        ctx.fillStyle = hexA(pr.c, 0.6 * fade);
-        ctx.fill();
-      });
-    });
-
-    if (!reduceMotion) requestAnimationFrame(draw);
-  }
-
-  function hexA(hex, a) {
-    var n = parseInt(hex.slice(1), 16);
-    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a.toFixed(3) + ")";
-  }
+  window.addEventListener("scroll", function () {
+    scrollY = window.scrollY || window.pageYOffset || 0;
+  }, { passive: true });
 
   var rt = null;
   window.addEventListener("resize", function () {
-    clearTimeout(rt); rt = setTimeout(resize, 120);
+    clearTimeout(rt);
+    rt = setTimeout(resize, 120);
   });
+
   resize();
-  draw(performance.now());
+  if (!reduceMotion && !rafId) rafId = requestAnimationFrame(draw);
+
+  /* ---------- 全站统一跨页过渡、章节上下文记忆与全局快捷速跳 (/) ---------- */
+  (function initGlobalNavigation() {
+    if (window.__QM_NAV_BOOTED) return;
+    if (!document.createElement || !document.body || !document.body.appendChild) return;
+    window.__QM_NAV_BOOTED = true;
+
+    var docEl = document.documentElement;
+    function setSession(k, v) {
+      try { if (window.sessionStorage) window.sessionStorage.setItem(k, v); } catch (_e) {}
+    }
+
+    var pathStr = (window.location && window.location.pathname) || "";
+    var curCh = pathStr.match(/chapters\/(\d{2})-/);
+    if (curCh && curCh[1]) setSession("qm_last_chapter", curCh[1]);
+
+    /* 顶部光子细线过渡进度指示 */
+    var prog = document.createElement("div");
+    prog.className = "qm-nav-progress";
+    prog.setAttribute("aria-hidden", "true");
+    document.body.appendChild(prog);
+
+    function clearLeaving() {
+      if (docEl && docEl.classList) docEl.classList.remove("qm-leaving");
+    }
+    window.addEventListener("pageshow", clearLeaving);
+
+    window.__qmNavigate = function (href) {
+      if (!href) return;
+      if (docEl && docEl.classList) docEl.classList.add("qm-leaving");
+      window.location.href = href;
+    };
+
+    document.addEventListener("click", function (ev) {
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+      var raw = a.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || /^(mailto:|tel:|javascript:|https?:\/\/)/i.test(raw)) return;
+      var m = raw.match(/chapters\/(\d{2})-/);
+      if (m && m[1]) setSession("qm_last_chapter", m[1]);
+      if (docEl && docEl.classList) docEl.classList.add("qm-leaving");
+    });
+
+    /* 解析相对站点根目录前缀，兼容任意层级子页面与反向代理路径 */
+    function resolveRootPrefix() {
+      if (!document.querySelectorAll) return "";
+      var scripts = document.querySelectorAll("script[src]");
+      for (var i = 0; i < scripts.length; i++) {
+        var s = scripts[i].getAttribute("src") || "";
+        var idx = s.indexOf("assets/qm-");
+        if (idx !== -1) return s.slice(0, idx);
+      }
+      return "";
+    }
+
+    var ITEMS = [
+      { k: "PORTAL", t: "三维跨尺度量子场首页", m: "粒子图主舞台", p: "index.html", kw: "home 首页 粒子图 电子云 夸克" },
+      { k: "BOOK",   t: "量子力学统一书稿门户", m: "8 章 68 节教材", p: "manuscript/index.html", kw: "书稿 教材 讲义 book" },
+      { k: "CH 01",  t: "第 1 章 · 量子力学的诞生", m: "黑体 / 光电 / 康普顿", p: "chapters/01-birth/index.html", kw: "01 普朗克 玻尔 德布罗意 紫外灾难" },
+      { k: "CH 02",  t: "第 2 章 · 波函数与薛定谔方程", m: "双缝 / 态叠加", p: "chapters/02-wavefunction/index.html", kw: "02 波函数 玻恩 薛定谔 双缝" },
+      { k: "CH 03",  t: "第 3 章 · 一维定态问题", m: "势阱 / 隧穿 / 谐振子", p: "chapters/03-1d/index.html", kw: "03 方势阱 势垒贯穿 隧道 谐振子" },
+      { k: "CH 04",  t: "第 4 章 · 力学量与算符", m: "厄米算符 / 不确定度", p: "chapters/04-operators/index.html", kw: "04 算符 对易 本征值 海森堡" },
+      { k: "CH 05",  t: "第 5 章 · 三维定态与中心力场", m: "球谐函数 / 氢原子", p: "chapters/05-central/index.html", kw: "05 中心力场 氢原子 角动量 球谐" },
+      { k: "CH 06",  t: "第 6 章 · 表象理论", m: "狄拉克符号 / 矩阵", p: "chapters/06-representation/index.html", kw: "06 表象 狄拉克 基矢 变换" },
+      { k: "CH 07",  t: "第 7 章 · 定态近似方法", m: "非简并与简并微扰", p: "chapters/07-perturbation/index.html", kw: "07 微扰 简并 能级分裂 排斥" },
+      { k: "CH 08",  t: "第 8 章 · 电子自旋与角动量耦合", m: "泡利矩阵 / CG 系数", p: "chapters/08-spin/index.html", kw: "08 自旋 斯特恩 泡利 耦合" },
+      { k: "LAB 3D", t: "氢原子三维电子云实验台", m: "轨道叠加与节面", p: "orbitals.html", kw: "lab 电子云 3d 轨道 nlm" },
+      { k: "LAB",    t: "高斯波包自由扩散实验", m: "Δx·Δp 不确定度演化", p: "modules/wavepacket/index.html", kw: "lab 波包 扩散 动量" },
+      { k: "LAB",    t: "方势垒贯穿与共振透射", m: "隧道效应指数抑制", p: "modules/tunneling/index.html", kw: "lab 隧穿 势垒 透射 共振" },
+      { k: "LAB",    t: "线性谐振子与相干态振荡", m: "厄米多项式本征态", p: "modules/harmonic/index.html", kw: "lab 谐振子 相干态 零点能" },
+      { k: "LAB",    t: "斯特恩–盖拉赫自旋序列测量", m: "量子态制备与坍缩", p: "modules/spin/index.html", kw: "lab 自旋 测量 坍缩 磁矩" },
+      { k: "LAB",    t: "两能级微扰与能级避交叉", m: "耦合矩阵本征混合", p: "modules/perturbation/index.html", kw: "lab 微扰 能级排斥 两能级" },
+      { k: "REF",    t: "考前核心公式与术语速查表", m: "对易关系 / 径向函数", p: "theory.html", kw: "公式 速查 术语 狄拉克" },
+      { k: "READ",   t: "单页全书连读版（24 讲合集）", m: "435 页完整归档", p: "lectures/book.html", kw: "全书 连读 24讲 课件" }
+    ];
+
+    var dlg = null, inp = null, listBox = null, activeIdx = 0, filtered = [];
+
+    function ensureDialog() {
+      if (dlg) return dlg;
+      dlg = document.createElement("dialog");
+      dlg.id = "qmQuickJump";
+      dlg.className = "qm-qjump";
+      dlg.setAttribute("aria-label", "全站章节与交互实验速跳");
+      dlg.innerHTML =
+        '<div class="qm-qj-head">' +
+          '<input id="qmQjInput" type="search" autocomplete="off" placeholder="搜索全站章节、书稿或实验（如：双缝、隧穿、球谐、自旋）…" aria-label="搜索全站章节与交互实验">' +
+          '<button type="button" class="qm-qj-close" id="qmQjClose">Esc</button>' +
+        '</div>' +
+        '<div class="qm-qj-list" id="qmQjList" role="listbox"></div>' +
+        '<div class="qm-qj-foot"><span>↑↓ 选择 · Enter 直达</span><span>按 / 或 ⌘K 随时唤出</span></div>';
+      document.body.appendChild(dlg);
+
+      inp = document.getElementById("qmQjInput");
+      listBox = document.getElementById("qmQjList");
+      var closeBtn = document.getElementById("qmQjClose");
+      if (closeBtn) closeBtn.addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (ev) {
+        if (ev.target === dlg) dlg.close();
+      });
+      inp.addEventListener("input", function () {
+        activeIdx = 0;
+        renderList();
+      });
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          if (filtered.length) { activeIdx = (activeIdx + 1) % filtered.length; syncActive(); }
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          if (filtered.length) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; syncActive(); }
+        } else if (ev.key === "Enter") {
+          if (filtered[activeIdx]) {
+            ev.preventDefault();
+            var targetHref = resolveRootPrefix() + filtered[activeIdx].p;
+            dlg.close();
+            window.__qmNavigate(targetHref);
+          }
+        }
+      });
+      return dlg;
+    }
+
+    function syncActive() {
+      if (!listBox) return;
+      var rows = listBox.querySelectorAll(".qm-qj-item");
+      Array.prototype.forEach.call(rows, function (r, i) {
+        var on = i === activeIdx;
+        r.classList.toggle("is-active", on);
+        if (on && r.scrollIntoView) {
+          try { r.scrollIntoView({ block: "nearest" }); } catch (_e) {}
+        }
+      });
+    }
+
+    function renderList() {
+      if (!listBox) return;
+      var q = (inp && inp.value ? inp.value.trim().toLowerCase() : "");
+      var prefix = resolveRootPrefix();
+      filtered = ITEMS.filter(function (it) {
+        if (!q) return true;
+        return (it.k + " " + it.t + " " + it.m + " " + it.kw).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!filtered.length) {
+        listBox.innerHTML = '<div class="qm-qj-empty">未找到匹配的章节或物理实验</div>';
+        return;
+      }
+      listBox.innerHTML = filtered.map(function (it, idx) {
+        return '<a class="qm-qj-item' + (idx === activeIdx ? ' is-active' : '') + '" role="option" href="' + prefix + it.p + '">' +
+          '<span class="qk">' + it.k + '</span>' +
+          '<span class="qt">' + it.t + '</span>' +
+          '<span class="qm">' + it.m + '</span></a>';
+      }).join("");
+    }
+
+    function openQuickJump() {
+      var d = ensureDialog();
+      if (!d || typeof d.showModal !== "function") return;
+      if (!d.open) {
+        activeIdx = 0;
+        if (inp) inp.value = "";
+        renderList();
+        d.showModal();
+      }
+      if (inp) inp.focus();
+    }
+    window.__qmOpenQuickJump = openQuickJump;
+
+    window.addEventListener("keydown", function (ev) {
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      var editable = tag === "input" || tag === "textarea" || tag === "select" || (ev.target && ev.target.isContentEditable);
+      if ((ev.metaKey || ev.ctrlKey) && (ev.key === "k" || ev.key === "K")) {
+        ev.preventDefault();
+        openQuickJump();
+        return;
+      }
+      if (!editable && !ev.metaKey && !ev.ctrlKey && !ev.altKey && ev.key === "/") {
+        ev.preventDefault();
+        openQuickJump();
+      }
+    });
+  })();
 })();

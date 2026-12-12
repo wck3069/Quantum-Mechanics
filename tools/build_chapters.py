@@ -9,7 +9,7 @@ CHAPTERS = [
         slug="03-1d", num="03", title="一维定态问题", short="一维定态", color="#b79bff", pages="P133–P190",
         kicker="CHAPTER 03 · ONE-DIMENSIONAL STATIONARY STATES",
         lead="束缚态能级为什么分立？粒子为什么能穿过比自己能量更高的势垒？本章用方势阱、δ 势与谐振子四个可解模型，把边界条件、几率流与能级量子化一次讲透。",
-        intro="从分立能级的束缚态出发，本章转向散射态：粒子束打到方势垒上，分段写薛定谔方程，用波函数及其导数的连续条件匹配三段解，再由几率流密度定义透射与反射系数。最惊人的结果是 E<U₀ 时透射系数仍不为零——隧道效应，它解释了 α 衰变、冷发射与 p-n 结。方势垒取极限得到 δ 势，波函数连续而导数跃变。最后处理线性谐振子：稳定平衡点附近的小振动近似为二次势，级数截断要求给出 Eₙ=(n+½)ℏω 与零点能。",
+        intro="从分立能级的束缚态出发，本章转向散射态：粒子束打到方势垒上，分段写薛定谔方程，用波函数及其导数的连续条件匹配三段解，再由几率流密度定义透射与反射系数。最惊人的结果是 E < U₀ 时透射系数仍不为零——隧道效应，它解释了 α 衰变、冷发射与 p-n 结。方势垒取极限得到 δ 势，波函数连续而导数跃变。最后处理线性谐振子：稳定平衡点附近的小振动近似为二次势，级数截断要求给出 Eₙ=(n+½)ℏω 与零点能。",
         stats=[("3", "讲课堂讲义"), ("58", "页课件"), ("3", "个交互实验")],
         concepts=[
             ("3.1 · SCATTERING", "方势垒：E > U₀ 也会反射",
@@ -27,7 +27,7 @@ CHAPTERS = [
         ],
         modules=[
             ("无限深方势阱", "调能级 n 与叠加系数，观察 |ψ|² 的节点数如何随 n 增加，以及两个本征态叠加后的拍频。", "modules/well/index.html", "#b79bff", "势阱 · 叠加"),
-            ("方势垒贯穿", "扫过 E/V₀、垒宽与垒高，读取透射系数；在 E<U₀ 区用对数纵轴看指数抑制与共振透射。", "modules/tunneling/index.html", "#7fe0ff", "隧穿 · 透射"),
+            ("方势垒贯穿", "扫过 E/V₀、垒宽与垒高，读取透射系数；在 E < U₀ 区用对数纵轴看指数抑制与共振透射。", "modules/tunneling/index.html", "#7fe0ff", "隧穿 · 透射"),
             ("谐振子与相干态", "并排查看 ψₙ 与 |ψₙ|²，再让最小不确定度波包在抛物势中来回振荡。", "modules/harmonic/index.html", "#ffd27a", "Hermite · 相干态"),
         ],
         decks=[
@@ -149,7 +149,7 @@ CHAPTERS = [
         modules=[
             ("公式与术语速查", "狄拉克符号、完备性关系、表象变换与常用对易关系集中在一页。", "theory.html#dirac", "#9fd8ff", "符号 · 速查"),
             ("第 4 章 · 算符", "先看算符、对易关系与厄米性，再回到表象理论会顺很多。", "chapters/04-operators/index.html", "#ff9fc4", "算符 · 对易"),
-            ("讲义原文", "2026-10-19 课堂课件：基矢、矩阵表示与表象变换。", "lectures/pdfs/2026-10-19.pdf", "#7fe0ff", "PDF · 12 页"),
+            ("本章统一书稿（第 6 章）", "2026-10-19 课堂课件重构为规范教材：导读、定义定理框、物理图像与完整推导。", "chapters/06-representation/manuscripts/book.html", "#7fe0ff", "精装书稿 · 4 节"),
         ],
         decks=[
             ("2026-10-19", "力学量完全集、狄拉克符号与表象变换", 12, "P191–P202"),
@@ -184,7 +184,7 @@ CHAPTERS = [
         modules=[
             ("两能级能级排斥", "调节失谐 Δ 与耦合 V，观察本征值如何避开交叉、本征态如何从纯态变成 50/50 混合。", "modules/perturbation/index.html", "#ffb56b", "久期方程 · 避免交叉"),
             ("第 8 章 · 自旋", "自旋–轨道耦合与 Zeeman 效应是微扰论在原子光谱中的直接应用。", "chapters/08-spin/index.html", "#e6c98c", "应用 · 光谱"),
-            ("讲义原文", "2026-11-25 与 11-30 两份课件：非简并微扰、简并微扰与 Stark 效应。", "lectures/index.html", "#7fe0ff", "PDF · 71 页"),
+            ("本章统一书稿（第 7 章）", "非简并微扰、简并微扰与氢原子 Stark 效应，重构为含导读与例题的精装书稿。", "chapters/07-perturbation/manuscripts/book.html", "#7fe0ff", "精装书稿 · 5 节"),
         ],
         decks=[
             ("2026-11-25", "非简并微扰论：一般公式、极化率与平面转子", 37, "P364–P400"),
@@ -223,7 +223,7 @@ CHAPTERS = [
         modules=[
             ("自旋测量与 Bloch 球", "制备 |+z⟩，沿任意方向测量，观察概率随角度变化与再次测量后的坍缩。", "modules/spin/index.html", "#e6c98c", "Stern–Gerlach · 概率"),
             ("能级与光谱", "用能级阶梯与谱线读出氢原子跃迁；配合第 5 章看 1s…3d 的轨道形状。", "levels.html", "#ffd27a", "跃迁 · 谱线"),
-            ("讲义原文", "四份自旋课件：实验依据、泡利矩阵、内禀磁矩、旋–轨耦合与 CG 系数。", "lectures/index.html", "#7fe0ff", "PDF · 86 页"),
+            ("本章统一书稿（第 8 章）", "电子自旋、泡利矩阵、g=2 磁矩、CG 系数与反常塞曼效应完整教材书稿。", "chapters/08-spin/manuscripts/book.html", "#7fe0ff", "精装书稿 · 10 节"),
         ],
         decks=[
             ("2026-11-11", "电子自旋、旋量波函数与泡利矩阵", 25, "P304–P328"),
@@ -249,27 +249,29 @@ HEAD = """<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title} · 量子力学交互讲义">
 <meta property="og:description" content="{desc}">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261211">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
 </head>
 <body>
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
   <a class="monogram" href="../../index.html" aria-label="返回粒子图">
     <svg viewBox="0 0 34 34" aria-hidden="true">
-      <defs><radialGradient id="qg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff7e0"/><stop offset="60%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#ffb45e"/></radialGradient></defs>
-      <circle cx="17" cy="17" r="5.4" fill="url(#qg)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(127,224,255,.55)" stroke-width="1"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(183,155,255,.45)" stroke-width="1" transform="rotate(60 17 17)"/>
-      <ellipse cx="17" cy="17" rx="14" ry="5" fill="none" stroke="rgba(255,159,196,.35)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" stroke-width="1" transform="rotate(60 17 17)"/>
+      <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" stroke-width="1" transform="rotate(120 17 17)"/>
+      <circle cx="17" cy="13.4" r="2.0" fill="#ff7585"/>
+      <circle cx="20.1" cy="18.8" r="2.0" fill="#68eb9c"/>
+      <circle cx="13.9" cy="18.8" r="2.0" fill="#6eb5ff"/>
     </svg>
-    <span><span class="brand-title">量子力学 · 交互讲义</span><br><span class="brand-sub">QUANTUM MECHANICS · 2026</span></span>
+    <span><span class="brand-title">量子力学 · 交互讲义</span></span>
   </a>
   <div class="top-actions">
-    <a href="../../lectures/index.html">讲义库</a>
+    <a class="hot" href="manuscripts/book.html">本章书稿</a>
+    <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../lectures/book.html">全书连读</a>
     <a href="../../orbitals.html">电子云</a>
-    <a href="../../radial.html">径向</a>
-    <a href="../../levels.html">能级</a>
-    <a href="../../theory.html">公式</a>
+    <a href="../../theory.html">公式表</a>
   </div>
 </header>
 
@@ -310,9 +312,9 @@ FOOT = """  <div class="chapter-foot">
 <footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">粒子图</a></span></div></footer>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="../../assets/mathjax/tex-svg.js"></script>
-<script src="../../assets/qm-bg.js" defer></script>
+<script src="../../assets/qm-bg.js?v=20261212" defer></script>
 <script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm.js" defer></script>
+<script src="../../assets/qm.js?v=20261212" defer></script>
 </body>
 </html>
 """
@@ -336,9 +338,10 @@ for i, ch in enumerate(CHAPTERS):
         parts.append(f'<article class="card" style="--accent:{color}"><div class="k">{tag}</div><h3>{title}</h3><p>{desc}</p><div class="actions"><a class="btn" href="../../{href}">打开</a></div></article>')
     parts.append('</div></section>')
 
-    parts.append('<section class="section" id="decks"><h2><span class="num">LECTURE SLIDES</span>课件原文</h2><p>点击日期在站内阅读器打开 PDF；公式与推导保持老师原版排版。</p><div class="deck-list">')
+    ch_int = int(ch["num"])
+    parts.append(f'<section class="section" id="decks"><h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2><p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 {ch_int} 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-{ch_int}">单页全书连读版</a>。</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 {ch_int} 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-{ch_int}">单页全书定位</a></div><div class="deck-list">')
     for date, title, pages, rng in ch["decks"]:
-        parts.append(f'<a class="deck-row" href="../../lectures/pdfs/{date}.pdf" data-pdfv-title="{date} · {title}"><span class="deck-date">{date}</span><span class="deck-title">{title}</span><span class="deck-pages">{pages} 页 · {rng}</span></a>')
+        parts.append(f'<a class="deck-row" href="../../lectures/book.html#lec-{date}"><span class="deck-date">{date}</span><span class="deck-title">{title}</span><span class="deck-pages">{pages} 页 · {rng} · 连读全书</span></a>')
     parts.append('</div></section>')
 
     parts.append('<section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list">')
