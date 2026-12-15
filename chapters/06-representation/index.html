@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>表象理论 · 量子力学交互讲义</title>
-<meta name="description" content="同一个量子态，可以写成波函数 ψ(x)，也可以写成列向量、矩阵或一组展开系数。表象理论告诉我们：换一套基，就像换一个坐标系，物理不变，算式变简单。">
-<meta property="og:title" content="表象理论 · 量子力学交互讲义">
-<meta property="og:description" content="同一个量子态，可以写成波函数 ψ(x)，也可以写成列向量、矩阵或一组展开系数。表象理论告诉我们：换一套基，就像换一个坐标系，物理不变，算式变简单。">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
+<title>第6章 表象理论 · 量子力学交互讲义</title>
+<meta name="description" content="第6章 表象理论（P191–P202（按授课序紧随第4章））：力学量完全集、狄拉克左右矢符号与幺正表象变换、坐标–动量傅里叶对偶表象，以及薛定谔绘景与海森堡绘景的等价演化。">
+<meta property="og:title" content="第6章 表象理论 · 量子力学交互讲义">
+<meta property="og:description" content="第6章 表象理论（P191–P202（按授课序紧随第4章））：力学量完全集、狄拉克左右矢符号与幺正表象变换、坐标–动量傅里叶对偶表象，以及薛定谔绘景与海森堡绘景的等价演化。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261215">
 </head>
-<body>
+<body data-qm-chap="06-representation">
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
-  <a class="monogram" href="../../index.html" aria-label="返回星图">
+  <a class="monogram" href="../../index.html" aria-label="返回星图首页">
     <svg viewBox="0 0 34 34" aria-hidden="true">
       <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
       <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
@@ -28,51 +30,158 @@
     <a href="../../index.html">✦ 星图</a>
     <a class="hot" href="manuscripts/book.html">本章书稿</a>
     <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../neural/index.html">知识星云</a>
     <a href="../../lectures/book.html">全书连读</a>
-    <a href="../../orbitals.html">电子云</a>
+    <a href="../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
     <a href="../../theory.html">公式表</a>
   </div>
 </header>
 
 <section class="chapter-hero" style="--cacc:#9fd8ff">
   <div>
-    <div class="kicker">CHAPTER 06 · REPRESENTATIONS AND DIRAC NOTATION</div>
+    <div class="kicker">CHAPTER 06 · REPRESENTATION THEORY</div>
     <div class="gnum">06 <span class="gtotal">/ 08</span></div>
     <h1>表象理论</h1>
     <p class="lead">同一个量子态，可以写成波函数 ψ(x)，也可以写成列向量、矩阵或一组展开系数。表象理论告诉我们：换一套基，就像换一个坐标系，物理不变，算式变简单。</p>
-    <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P191–P202</span></div>
+    <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P191–P202（按授课序紧随第4章）</span><span class="meta-sep">·</span><span>3 个 Three.js 3D 实验室</span></div>
     <div class="chapter-hero-actions" style="--accent:#9fd8ff">
       <a class="btn" href="manuscripts/book.html">阅读本章书稿 →</a>
-      <a class="btn ghost" href="../../theory.html#dirac">狄拉克符号速查 →</a>
+      <a class="btn ghost" href="#labs">进入 3D 实验画廊 ↓</a>
     </div>
   </div>
   <aside class="chapter-side">
-    <div class="row"><b>1</b>讲课堂讲义</div><div class="row"><b>12</b>页课件</div><div class="row"><b>1</b>页符号速查</div>
+    <div class="row"><b>1</b>讲课堂讲义</div><div class="row"><b>12</b>页课件</div><div class="row"><b>3</b>个 3D 实验室</div>
   </aside>
 </section>
+
 <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#9fd8ff">
   <a href="../../index.html">✦ 星图</a>
-  <a href="../01-birth/index.html" >01 诞生</a>
-  <a href="../02-wavefunction/index.html" >02 波函数</a>
-  <a href="../03-1d/index.html" >03 一维定态</a>
-  <a href="../04-operators/index.html" >04 力学量</a>
-  <a href="../05-central/index.html" >05 中心力场</a>
-  <a href="../06-representation/index.html" class="active">06 表象</a>
-  <a href="../07-perturbation/index.html" >07 近似</a>
-  <a href="../08-spin/index.html" >08 自旋</a>
+  <a href="../01-birth/index.html">01 诞生</a>
+  <a href="../02-wavefunction/index.html">02 波函数</a>
+  <a href="../03-1d/index.html">03 一维定态</a>
+  <a href="../04-operators/index.html">04 力学量</a>
+  <a href="../05-central/index.html">05 中心力场</a>
+  <a href="index.html" class="active">06 表象</a>
+  <a href="../07-perturbation/index.html">07 近似</a>
+  <a href="../08-spin/index.html">08 自旋</a>
 </nav>
-<main class="chapter-body">
-<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>量子力学的计算高度依赖表象选择。本章引入力学量完全集 F，把它的本征态 |k⟩ 作为基矢，任意态展开为 |ψ⟩=∑aₖ|k⟩，系数 aₖ=⟨k|ψ⟩ 就是该表象下的“坐标”。算符在基矢间写成矩阵 F̂kj=⟨k|F̂|j⟩，本征方程变成矩阵本征值问题。坐标表象、动量表象与能量表象之间由酉变换连接；狄拉克符号让内积、投影与完备性关系与具体表象无关，也为后续矩阵力学与自旋计算提供统一语言。</p><div class="concept-grid"><article class="concept"><div class="k2">6.1 · COMPLETE SET</div><h3>力学量完全集与基矢</h3><p>一组彼此对易的厄米算符，若它们的共同本征态唯一地标记 Hilbert 空间中的每个态，就构成力学量完全集。以这些本征态为基矢，任何态都可唯一展开。</p><div class="eq">$$|k\rangle,\quad \langle k|j\rangle=\delta_{kj},\qquad |\psi\rangle=\sum_k a_k|k\rangle,\quad a_k=\langle k|\psi\rangle$$</div></article><article class="concept"><div class="k2">6.2 · MATRIX</div><h3>算符的矩阵表示</h3><p>在 F 表象中，算符写成矩阵元 F̂kj=⟨k|F̂|j⟩；作用在态上就是矩阵乘向量。厄米算符对应厄米矩阵，本征值问题化为 det|F-EI|=0。</p><div class="eq">$$\hat F|j\rangle=\sum_k |k\rangle\langle k|\hat F|j\rangle=\sum_k F_{kj}|k\rangle,\qquad F_{kj}=\langle k|\hat F|j\rangle$$</div></article><article class="concept"><div class="k2">6.3 · TRANSFORM</div><h3>表象变换是酉变换</h3><p>从 F 表象换到 G 表象，由变换矩阵 Uₖα=⟨k|α⟩ 连接；U 是酉矩阵，保持内积与概率不变。波函数与算符分别按 U†ψ、U†FU 变换。</p><div class="eq">$$|\psi^{(G)}\rangle=U^\dagger|\psi^{(F)}\rangle,\qquad F^{(G)}=U^\dagger F^{(F)}U,\qquad U^\dagger U=I$$</div></article><article class="concept"><div class="k2">6.4 · DIRAC</div><h3>狄拉克符号：与表象无关的写法</h3><p>右矢 |ψ⟩ 是态矢量，左矢 ⟨φ| 是其对偶；内积 ⟨φ|ψ⟩ 与表象无关。插入完备性关系 ∑|k⟩⟨k|=I，可在任意表象间切换而不改变物理。</p><div class="eq">$$\langle\phi|\psi\rangle=\langle\psi|\phi\rangle^*,\qquad \sum_k|k\rangle\langle k|=I,\qquad \langle\phi|\hat F|\psi\rangle=\sum_{k,j}\phi_k^*F_{kj}\psi_j$$</div></article><article class="concept"><div class="k2">6.5 · PICTURES</div><h3>薛定谔绘景与海森堡绘景</h3><p>同一物理，可以把时间演化放在态矢上（薛定谔绘景），也可以放在算符上（海森堡绘景）。两种写法给出相同的平均值；海森堡算符的运动方程由对易子驱动。</p><div class="eq">$$|\psi_S(t)\rangle=e^{-i\hat Ht/\hbar}|\psi_S(0)\rangle,\qquad \hat O_H(t)=e^{i\hat Ht/\hbar}\hat O_S e^{-i\hat Ht/\hbar},\qquad \frac{d\hat O_H}{dt}=\frac{i}{\hbar}[\hat H,\hat O_H]$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#9fd8ff"><div class="k">符号 · 速查</div><h3>公式与术语速查</h3><p>狄拉克符号、完备性关系、表象变换与常用对易关系集中在一页。</p><div class="actions"><a class="btn" href="../../theory.html#dirac">打开</a></div></article><article class="card" style="--accent:#ff9fc4"><div class="k">算符 · 对易</div><h3>第 4 章 · 算符</h3><p>先看算符、对易关系与厄米性，再回到表象理论会顺很多。</p><div class="actions"><a class="btn" href="../../chapters/04-operators/index.html">打开</a></div></article><article class="card" style="--accent:#7fe0ff"><div class="k">精装书稿 · 4 节</div><h3>本章统一书稿（第 6 章）</h3><p>2026-10-19 课堂课件重构为规范教材：导读、定义定理框、物理图像与完整推导。</p><div class="actions"><a class="btn" href="../../chapters/06-representation/manuscripts/book.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2><p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 6 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-6">单页全书连读版</a>。</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 6 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-6">单页全书定位</a></div><div class="deck-list"><a class="deck-row" href="../../lectures/book.html#lec-2026-10-19"><span class="deck-date">2026-10-19</span><span class="deck-title">力学量完全集、狄拉克符号与表象变换</span><span class="deck-pages">12 页 · P191–P202 · 连读全书</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>为什么坐标表象中 x̂ 是乘法算符，而 p̂ 是微分算符？换到动量表象后两者如何互换？</li><li>证明完备性关系 ∑ₖ|k⟩⟨k|=I 在任意表象下都成立。</li><li>表象变换为什么必须是酉变换？它保持哪些物理量不变？</li><li>把一维谐振子的 Ĥ 写成能量表象中的矩阵，会得到什么结构？</li></ol></section>  <div class="chapter-foot">
+<main class="chapter-body" style="--cacc:#9fd8ff">
+  <section class="section" id="labs" style="margin-top:0">
+    <h2><span class="num">3D INTERACTIVE LABS · M19–M21</span>本章 3 个 3D 物理实验室</h2>
+    <p>每个实验均在独立的三维物理舞台中运行，配备实时参数控制、示波器读数、解析自检与书稿直达；返回本章时会自动高亮定位刚浏览的实验室。</p>
+    <div class="lab-grid-3d cols-3">
+      <article class="card lab-card-3d" id="mod-M19" data-mx="M19" data-theme="hilbert" style="--accent:#9fd8ff">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M19</span>
+          <span class="lab-theme-tag">3D LAB · hilbert</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§6.1–§6.2 表象与幺正矩阵 · 课件 P191–P198</div>
+        <h3>狄拉克符号与幺正表象变换</h3>
+        <p>3D 正交基架幺正旋转台：拖拽表象旋转角观察态矢 $|\psi\rangle$ 保持空间不变，而展开系数 $c_n=\langle n|\psi\rangle$ 与算符矩阵 $A'=U^\dagger AU$ 协同变换且本征值恒定。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">狄拉克符号</span><span class="lab-tag-pill">幺正变换</span><span class="lab-tag-pill">矩阵表示</span><span class="lab-tag-pill">迹不变性</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/19-dirac-matrix-basis/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/06-representation/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+      <article class="card lab-card-3d" id="mod-M20" data-mx="M20" data-theme="hilbert" style="--accent:#9fd8ff">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M20</span>
+          <span class="lab-theme-tag">3D LAB · hilbert</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§6.3 坐标与动量表象 · 课件 P198–P200</div>
+        <h3>坐标表象与动量表象对偶</h3>
+        <p>3D 双域傅里叶对偶实验台，左侧呈现坐标波函数 $\psi(x)$、右侧同步呈现动量波函数 $\phi(p)$，支持高斯/方波/双峰/势阱态实时变换并核验归一化守恒。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">坐标表象</span><span class="lab-tag-pill">动量表象</span><span class="lab-tag-pill">傅里叶变换</span><span class="lab-tag-pill">帕塞瓦尔定理</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/20-position-momentum-rep/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/06-representation/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+      <article class="card lab-card-3d" id="mod-M21" data-mx="M21" data-theme="hilbert" style="--accent:#9fd8ff">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M21</span>
+          <span class="lab-theme-tag">3D LAB · hilbert</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§6.4 两种时间演化绘景 · 课件 P200–P202</div>
+        <h3>薛定谔绘景与海森堡绘景</h3>
+        <p>3D 双球同步演化对照：左球态矢 $|\psi_S(t)\rangle$ 随时间进动而算符基矢静止，右球态矢静止而算符基架反向旋转，示波器证实两绘景可观测量期望完全重合。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">薛定谔绘景</span><span class="lab-tag-pill">海森堡绘景</span><span class="lab-tag-pill">时间演化算符</span><span class="lab-tag-pill">期望值等价</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/21-schrodinger-heisenberg/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/06-representation/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="concepts">
+    <h2><span class="num">CORE IDEAS · 本章主线</span>核心概念与公式脉络</h2>
+    <p>量子力学的计算高度依赖表象选择。本章引入力学量完全集 F，把它的本征态 |k⟩ 作为基矢，任意态展开为 |ψ⟩=∑aₖ|k⟩，系数 aₖ=⟨k|ψ⟩ 就是该表象下的“坐标”。算符在基矢间写成矩阵 F̂kj=⟨k|F̂|j⟩，本征方程变成矩阵本征值问题。坐标表象、动量表象与能量表象之间由酉变换连接；狄拉克符号让内积、投影与完备性关系与具体表象无关，也为后续矩阵力学与自旋计算提供统一语言。</p>
+    <div class="concept-grid">
+      <article class="concept">
+        <div class="k2">6.1 · COMPLETE SET</div>
+        <h3>力学量完全集与基矢</h3>
+        <p>一组彼此对易的厄米算符，若它们的共同本征态唯一地标记 Hilbert 空间中的每个态，就构成力学量完全集。以这些本征态为基矢，任何态都可唯一展开。</p>
+        <div class="eq">$$|k\rangle,\quad \langle k|j\rangle=\delta_{kj},\qquad |\psi\rangle=\sum_k a_k|k\rangle,\quad a_k=\langle k|\psi\rangle$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">6.2 · MATRIX</div>
+        <h3>算符的矩阵表示</h3>
+        <p>在 F 表象中，算符写成矩阵元 F̂kj=⟨k|F̂|j⟩；作用在态上就是矩阵乘向量。厄米算符对应厄米矩阵，本征值问题化为 det|F-EI|=0。</p>
+        <div class="eq">$$\hat F|j\rangle=\sum_k |k\rangle\langle k|\hat F|j\rangle=\sum_k F_{kj}|k\rangle,\qquad F_{kj}=\langle k|\hat F|j\rangle$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">6.3 · TRANSFORM</div>
+        <h3>表象变换是酉变换</h3>
+        <p>从 F 表象换到 G 表象，由变换矩阵 Uₖα=⟨k|α⟩ 连接；U 是酉矩阵，保持内积与概率不变。波函数与算符分别按 U†ψ、U†FU 变换。</p>
+        <div class="eq">$$|\psi^{(G)}\rangle=U^\dagger|\psi^{(F)}\rangle,\qquad F^{(G)}=U^\dagger F^{(F)}U,\qquad U^\dagger U=I$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">6.4 · DIRAC</div>
+        <h3>狄拉克符号：与表象无关的写法</h3>
+        <p>右矢 |ψ⟩ 是态矢量，左矢 ⟨φ| 是其对偶；内积 ⟨φ|ψ⟩ 与表象无关。插入完备性关系 ∑|k⟩⟨k|=I，可在任意表象间切换而不改变物理。</p>
+        <div class="eq">$$\langle\phi|\psi\rangle=\langle\psi|\phi\rangle^*,\qquad \sum_k|k\rangle\langle k|=I,\qquad \langle\phi|\hat F|\psi\rangle=\sum_{k,j}\phi_k^*F_{kj}\psi_j$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">6.5 · PICTURES</div>
+        <h3>薛定谔绘景与海森堡绘景</h3>
+        <p>同一物理，可以把时间演化放在态矢上（薛定谔绘景），也可以放在算符上（海森堡绘景）。两种写法给出相同的平均值；海森堡算符的运动方程由对易子驱动。</p>
+        <div class="eq">$$|\psi_S(t)\rangle=e^{-i\hat Ht/\hbar}|\psi_S(0)\rangle,\qquad \hat O_H(t)=e^{i\hat Ht/\hbar}\hat O_S e^{-i\hat Ht/\hbar},\qquad \frac{d\hat O_H}{dt}=\frac{i}{\hbar}[\hat H,\hat O_H]$$</div>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="decks">
+    <h2><span class="num">UNIFIED MANUSCRIPT &amp; 24 LECTURES</span>本章统一书稿与课件原文</h2>
+    <p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 6 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-6">全书连读版</a>与<a href="../../neural/index.html">知识星云</a>。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 6 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-6">单页全书定位</a><a class="btn ghost" href="../../neural/index.html">在知识星云查看</a></div>
+    <div class="deck-list">
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-10-19"><span class="deck-date">2026-10-19</span><span class="deck-title">力学量完全集、狄拉克符号与表象变换</span><span class="deck-pages">12 页 · P191–P202 · 连读全书</span></a>
+    </div>
+  </section>
+  <section class="section" id="questions">
+    <h2><span class="num">CHECK YOURSELF</span>思考题</h2>
+    <ol class="q-list">
+      <li>为什么坐标表象中 x̂ 是乘法算符，而 p̂ 是微分算符？换到动量表象后两者如何互换？</li>
+      <li>证明完备性关系 ∑ₖ|k⟩⟨k|=I 在任意表象下都成立。</li>
+      <li>表象变换为什么必须是酉变换？它保持哪些物理量不变？</li>
+      <li>把一维谐振子的 Ĥ 写成能量表象中的矩阵，会得到什么结构？</li>
+    </ol>
+  </section>
+  <div class="chapter-foot">
     <a href="../05-central/index.html">← 05 中心力场</a>
     <a href="../../index.html">✦ 返回星图</a>
     <a href="../07-perturbation/index.html">07 近似 →</a>
   </div>
 </main>
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
-<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../neural/index.html">知识星云</a> · <a href="../../manuscript/index.html">书稿门户</a> · <a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="../../assets/mathjax/tex-svg.js"></script>
-<script src="../../assets/qm-bg.js?v=20261212" defer></script>
-<script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm.js?v=20261212" defer></script>
+<script src="../../assets/home-perf.js?v=20261215"></script>
+<script defer src="../../assets/qm-bg.js?v=20261215"></script>
+<script defer src="../../assets/qm.js?v=20261215"></script>
+<script defer src="../../assets/qm-ai-panel.js?v=20261215"></script>
 </body>
 </html>

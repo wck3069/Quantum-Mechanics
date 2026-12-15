@@ -2,234 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="refresh" content="0; url=../07-wavepacket-spreading/index.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高斯波包扩散 · 交互实验 · 量子力学</title>
-<meta name="description" content="观察自由高斯波包随时间展宽、中心以群速度移动，同时验证 Δx·Δp 保持最小值 ℏ/2。">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
-<style>
-  .stage canvas{background:transparent}
-</style>
-</head>
-<body class="sim-page">
-<canvas id="qmBg" aria-hidden="true"></canvas>
-<header class="topbar">
-  <a class="monogram" href="../../index.html">
-    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" transform="rotate(60 17 17)"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" transform="rotate(120 17 17)"/><circle cx="17" cy="13.4" r="2" fill="#ff7585"/><circle cx="20.1" cy="18.8" r="2" fill="#68eb9c"/><circle cx="13.9" cy="18.8" r="2" fill="#6eb5ff"/></svg>
-    <span><span class="brand-title">高斯波包扩散</span></span>
-  </a>
-  <div class="top-actions">
-    <a class="hot" href="../../chapters/02-wavefunction/manuscripts/book.html">第 2 章书稿</a>
-    <a href="../../chapters/02-wavefunction/index.html">第 2 章</a>
-    <a href="../../chapters/04-operators/index.html">第 4 章</a>
-    <a href="../well/index.html">势阱</a>
-    <a href="../../index.html">✦ 星图</a>
-  </div>
-</header>
-
-<div class="sim-shell">
-  <div class="stage">
-    <canvas id="wpCanvas" aria-label="高斯波包在坐标空间与动量空间中的分布"></canvas>
-    <div class="overlay">
-      <h1>自由高斯波包</h1>
-      <p>最小不确定度波包在自由空间中不会保持形状：Δx 随时间增长，Δp 恒定；中心以群速度 v=ℏk₀/m 移动。</p>
-    </div>
-    <div class="hud"><span>Δx <b id="hudX">0.50</b></span><span>Δp <b id="hudP">1.00</b></span><span>ΔxΔp <b id="hudU">0.50 ℏ</b></span></div>
-    <nav class="qm-orbit-nav" aria-label="实验导航"><a href="../../chapters/02-wavefunction/index.html">← 第 2 章</a><a href="../../chapters/04-operators/manuscripts/book.html">算符书稿</a><a href="../well/index.html">方势阱</a><span class="orb-sep" aria-hidden="true"></span><a class="is-star" href="../../index.html">✦ 星图</a></nav>
-  </div>
-
-  <aside class="panel">
-    <h2>参数</h2>
-    <div class="eq">ψ(x,0) ∝ e^{−(x−x₀)²/4σ₀²} e^{ik₀x}<br>Δx(t)=σ₀√(1+(t/2σ₀²)²)</div>
-    <div class="field">
-      <div class="row"><label for="sig">初始宽度 σ₀</label><span class="val" id="sigv">0.80</span></div>
-      <input id="sig" type="range" min="0.25" max="2" step="0.05" value="0.8">
-    </div>
-    <div class="field">
-      <div class="row"><label for="k0">平均波数 k₀</label><span class="val" id="k0v">1.20</span></div>
-      <input id="k0" type="range" min="0" max="4" step="0.05" value="1.2">
-    </div>
-    <div class="field">
-      <div class="row"><label for="time">时间 t</label><span class="val" id="timev">0.0</span></div>
-      <input id="time" type="range" min="0" max="14" step="0.1" value="0">
-    </div>
-    <div class="btns">
-      <button type="button" id="play" class="primary">暂停演化</button>
-      <button type="button" id="reset">回到 t=0</button>
-    </div>
-    <div class="readout">
-      <div><span class="lbl">Δx(t)</span><span class="num" id="rx">0.80</span></div>
-      <div><span class="lbl">Δp = ℏ/2σ₀</span><span class="num" id="rp">0.63</span></div>
-      <div><span class="lbl">ΔxΔp / (ℏ/2)</span><span class="num" id="ru">1.00</span></div>
-      <div><span class="lbl">中心位置 ⟨x⟩</span><span class="num" id="rc">0.00</span></div>
-    </div>
-    <p class="hint">σ₀ 越小，初始 Δx 越小、Δp 越大，波包展宽得越快。动量空间始终是宽度 1/(2σ₀) 的高斯。</p>
-  </aside>
-</div>
-
+<title>自由高斯波包与色散扩散 (M7) · 跳转</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
 <script>
 (function () {
-  var canvas = document.getElementById("wpCanvas");
-  var ctx = canvas.getContext("2d");
-  var W = 0, H = 0, DPR = 1;
-  var sig0 = 0.8, k0 = 1.2, t = 0, playing = true, last = 0;
-
-  function resize() {
-    var b = canvas.parentElement.getBoundingClientRect();
-    W = b.width; H = b.height;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  window.addEventListener("resize", resize);
-
-  function sigma() { return sig0 * Math.sqrt(1 + Math.pow(t / (2 * sig0 * sig0), 2)); }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    var padL = Math.max(46, W * 0.07), padR = 28, padT = 96, padB = 42;
-    var gw = W - padL - padR, gh = H - padT - padB;
-    if (gw < 120 || gh < 100) return;
-
-    var s = sigma();
-    var xc = k0 * t;
-    var half = Math.max(6, 5 * s + Math.abs(xc));
-    var xmin = -half, xmax = half;
-    var xOf = function (x) { return padL + gw * (x - xmin) / (xmax - xmin); };
-    var yc = padT + gh * 0.52;
-    var amp = gh * 0.30;
-
-    ctx.strokeStyle = "rgba(146,182,255,.08)";
-    for (var g = 0; g <= 6; g++) {
-      var yy = padT + gh * g / 6;
-      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + gw, yy); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.moveTo(padL, yc); ctx.lineTo(padL + gw, yc);
-    ctx.strokeStyle = "rgba(232,238,255,.18)"; ctx.stroke();
-
-    ctx.beginPath();
-    for (var i = 0; i <= 360; i++) {
-      var x = xmin + (xmax - xmin) * i / 360;
-      var d = x - xc;
-      var env = Math.exp(-d * d / (2 * s * s));
-      var y = yc - amp * env;
-      if (i === 0) ctx.moveTo(xOf(x), y); else ctx.lineTo(xOf(x), y);
-    }
-    ctx.strokeStyle = "rgba(255,210,122,.38)"; ctx.lineWidth = 1.2; ctx.stroke();
-
-    ctx.beginPath();
-    for (var j = 0; j <= 360; j++) {
-      var xx = xmin + (xmax - xmin) * j / 360;
-      var dd = xx - xc;
-      var env2 = Math.exp(-dd * dd / (2 * s * s));
-      var phase = k0 * xx - 0.5 * k0 * k0 * t;
-      var y2 = yc - amp * env2 * Math.cos(phase);
-      if (j === 0) ctx.moveTo(xOf(xx), y2); else ctx.lineTo(xOf(xx), y2);
-    }
-    ctx.strokeStyle = "#b79bff"; ctx.lineWidth = 1.8; ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(padL, padT + gh - 6);
-    for (var q = 0; q <= 360; q++) {
-      var xq = xmin + (xmax - xmin) * q / 360;
-      var dq = xq - xc;
-      var prob = Math.exp(-dq * dq / (2 * s * s));
-      ctx.lineTo(xOf(xq), padT + gh - 6 - 46 * prob);
-    }
-    ctx.lineTo(padL + gw, padT + gh - 6);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(127,224,255,.14)"; ctx.fill();
-
-    ctx.fillStyle = "rgba(232,238,255,.55)";
-    ctx.font = "11px 'JetBrains Mono', monospace";
-    ctx.fillText("x", padL + gw - 8, padT + gh + 26);
-    ctx.fillText("Re ψ", padL + 4, padT - 6);
-    ctx.fillStyle = "rgba(255,210,122,.65)";
-    ctx.fillText("包络", padL + 48, padT - 6);
-    ctx.fillStyle = "rgba(127,224,255,.65)";
-    ctx.fillText("|ψ|²", padL + 88, padT - 6);
-
-    drawMomentum(padL + gw * 0.60, padT + 8, gw * 0.36, gh * 0.34);
-  }
-
-  function drawMomentum(x0, y0, w, h) {
-    ctx.save();
-    ctx.fillStyle = "rgba(5,9,20,.55)";
-    ctx.fillRect(x0, y0, w, h);
-    ctx.strokeStyle = "rgba(146,182,255,.18)";
-    ctx.strokeRect(x0, y0, w, h);
-    ctx.fillStyle = "rgba(109,124,164,.95)";
-    ctx.font = "10px 'JetBrains Mono', monospace";
-    ctx.fillText("动量空间 |φ(p)|²", x0 + 8, y0 + 14);
-
-    var sp = 1 / (2 * sig0);
-    var pmin = -3, pmax = 5;
-    ctx.beginPath();
-    for (var i = 0; i <= 160; i++) {
-      var p = pmin + (pmax - pmin) * i / 160;
-      var d = (p - k0) / sp;
-      var v = Math.exp(-d * d / 2);
-      var px = x0 + 8 + (w - 16) * i / 160;
-      var py = y0 + h - 12 - (h - 34) * v;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.strokeStyle = "#7fe0ff"; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.fillStyle = "rgba(127,224,255,.10)";
-    ctx.lineTo(x0 + w - 8, y0 + h - 12);
-    ctx.lineTo(x0 + 8, y0 + h - 12);
-    ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = "rgba(232,238,255,.45)";
-    ctx.font = "9px 'JetBrains Mono', monospace";
-    ctx.fillText("p = k₀", x0 + 8, y0 + h - 2);
-    ctx.textAlign = "right"; ctx.fillText("σp = 1/2σ₀", x0 + w - 8, y0 + h - 2); ctx.textAlign = "left";
-    ctx.restore();
-  }
-
-  function tick(ts) {
-    if (!last) last = ts;
-    var dt = Math.min(0.05, (ts - last) / 1000);
-    last = ts;
-    if (playing) {
-      t += dt * 2.2;
-      if (t > 14) t = 0;
-      document.getElementById("time").value = t.toFixed(1);
-      syncReadout();
-      draw();
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function syncReadout() {
-    var s = sigma();
-    var dp = 1 / (2 * sig0);
-    document.getElementById("sigv").textContent = sig0.toFixed(2);
-    document.getElementById("k0v").textContent = k0.toFixed(2);
-    document.getElementById("timev").textContent = t.toFixed(1);
-    document.getElementById("rx").textContent = s.toFixed(2);
-    document.getElementById("rp").textContent = dp.toFixed(2);
-    document.getElementById("ru").textContent = (2 * s * dp).toFixed(2);
-    document.getElementById("rc").textContent = (k0 * t).toFixed(2);
-    document.getElementById("hudX").textContent = s.toFixed(2);
-    document.getElementById("hudP").textContent = dp.toFixed(2);
-    document.getElementById("hudU").textContent = (s * dp).toFixed(2) + " ℏ";
-  }
-
-  document.getElementById("sig").addEventListener("input", function (e) { sig0 = +e.target.value; syncReadout(); draw(); });
-  document.getElementById("k0").addEventListener("input", function (e) { k0 = +e.target.value; syncReadout(); draw(); });
-  document.getElementById("time").addEventListener("input", function (e) { t = +e.target.value; syncReadout(); draw(); });
-  document.getElementById("play").addEventListener("click", function () {
-    playing = !playing; this.textContent = playing ? "暂停演化" : "继续演化";
-  });
-  document.getElementById("reset").addEventListener("click", function () {
-    t = 0; document.getElementById("time").value = 0; syncReadout(); draw();
-  });
-
-  resize(); syncReadout(); draw(); requestAnimationFrame(tick);
+  var qs = window.location.search || '';
+  var hs = window.location.hash || '';
+  window.location.replace('../07-wavepacket-spreading/index.html' + qs + hs);
 })();
 </script>
-<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #040711; color: #dbe7ff; font-family: system-ui, sans-serif; }
+  a { color: #7fe0ff; }
+</style>
+</head>
+<body>
+  <p>正在跳转到新 3D 实验室：<a href="../07-wavepacket-spreading/index.html">自由高斯波包与色散扩散 (M7)</a>…</p>
 </body>
 </html>

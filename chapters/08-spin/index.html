@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>电子自旋与角动量耦合 · 量子力学交互讲义</title>
-<meta name="description" content="基态氢原子没有轨道角动量，却在斯特恩–盖拉赫实验里分裂成两束。电子必须带一个没有经典对应的内禀角动量——自旋。它用二分量旋量描述，用泡利矩阵运算，并给出 g=2">
-<meta property="og:title" content="电子自旋与角动量耦合 · 量子力学交互讲义">
-<meta property="og:description" content="基态氢原子没有轨道角动量，却在斯特恩–盖拉赫实验里分裂成两束。电子必须带一个没有经典对应的内禀角动量——自旋。它用二分量旋量描述，用泡利矩阵运算，并给出 g=2">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
+<title>第8章 电子自旋与角动量耦合 · 量子力学交互讲义</title>
+<meta name="description" content="第8章 电子自旋与角动量耦合（P304–P389（第7章之前讲授））：斯特恩–盖拉赫级联测量与 Bloch 球、泡利矩阵代数、角动量耦合与 Clebsch–Gordan 系数、自旋–轨道精细结构与反常塞曼效应。">
+<meta property="og:title" content="第8章 电子自旋与角动量耦合 · 量子力学交互讲义">
+<meta property="og:description" content="第8章 电子自旋与角动量耦合（P304–P389（第7章之前讲授））：斯特恩–盖拉赫级联测量与 Bloch 球、泡利矩阵代数、角动量耦合与 Clebsch–Gordan 系数、自旋–轨道精细结构与反常塞曼效应。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261215">
 </head>
-<body>
+<body data-qm-chap="08-spin">
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
-  <a class="monogram" href="../../index.html" aria-label="返回星图">
+  <a class="monogram" href="../../index.html" aria-label="返回星图首页">
     <svg viewBox="0 0 34 34" aria-hidden="true">
       <circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/>
       <ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)" stroke-width="1"/>
@@ -28,51 +30,161 @@
     <a href="../../index.html">✦ 星图</a>
     <a class="hot" href="manuscripts/book.html">本章书稿</a>
     <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../neural/index.html">知识星云</a>
     <a href="../../lectures/book.html">全书连读</a>
-    <a href="../../orbitals.html">电子云</a>
+    <a href="../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
     <a href="../../theory.html">公式表</a>
   </div>
 </header>
 
 <section class="chapter-hero" style="--cacc:#e6c98c">
   <div>
-    <div class="kicker">CHAPTER 08 · SPIN AND ANGULAR MOMENTUM COUPLING</div>
+    <div class="kicker">CHAPTER 08 · ELECTRON SPIN &amp; ANGULAR MOMENTUM COUPLING</div>
     <div class="gnum">08 <span class="gtotal">/ 08</span></div>
     <h1>电子自旋与角动量耦合</h1>
     <p class="lead">基态氢原子没有轨道角动量，却在斯特恩–盖拉赫实验里分裂成两束。电子必须带一个没有经典对应的内禀角动量——自旋。它用二分量旋量描述，用泡利矩阵运算，并给出 g=2 的磁矩。</p>
-    <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P304–P363</span></div>
+    <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P304–P389（第7章之前讲授）</span><span class="meta-sep">·</span><span>3 个 Three.js 3D 实验室</span></div>
     <div class="chapter-hero-actions" style="--accent:#e6c98c">
       <a class="btn" href="manuscripts/book.html">阅读本章书稿 →</a>
-      <a class="btn ghost" href="../../modules/spin/index.html">自旋测量与 Bloch 球 →</a>
+      <a class="btn ghost" href="#labs">进入 3D 实验画廊 ↓</a>
     </div>
   </div>
   <aside class="chapter-side">
-    <div class="row"><b>4</b>讲课堂讲义</div><div class="row"><b>86</b>页课件</div><div class="row"><b>1</b>个自旋实验</div>
+    <div class="row"><b>4</b>讲课堂讲义</div><div class="row"><b>86</b>页课件</div><div class="row"><b>3</b>个 3D 实验室</div>
   </aside>
 </section>
+
 <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#e6c98c">
   <a href="../../index.html">✦ 星图</a>
-  <a href="../01-birth/index.html" >01 诞生</a>
-  <a href="../02-wavefunction/index.html" >02 波函数</a>
-  <a href="../03-1d/index.html" >03 一维定态</a>
-  <a href="../04-operators/index.html" >04 力学量</a>
-  <a href="../05-central/index.html" >05 中心力场</a>
-  <a href="../06-representation/index.html" >06 表象</a>
-  <a href="../07-perturbation/index.html" >07 近似</a>
-  <a href="../08-spin/index.html" class="active">08 自旋</a>
+  <a href="../01-birth/index.html">01 诞生</a>
+  <a href="../02-wavefunction/index.html">02 波函数</a>
+  <a href="../03-1d/index.html">03 一维定态</a>
+  <a href="../04-operators/index.html">04 力学量</a>
+  <a href="../05-central/index.html">05 中心力场</a>
+  <a href="../06-representation/index.html">06 表象</a>
+  <a href="../07-perturbation/index.html">07 近似</a>
+  <a href="index.html" class="active">08 自旋</a>
 </nav>
-<main class="chapter-body">
-<section class="section" id="concepts" style="margin-top:0"><h2><span class="num">CORE IDEAS · 本章主线</span>把这一章拆成几张图</h2><p>斯特恩–盖拉赫实验与碱金属光谱精细结构迫使人们引入自旋：S_z 只取 ±ℏ/2，自旋磁矩与角动量之比是轨道值的两倍。二分量旋量 ψ=(ψ↑,ψ↓) 与泡利矩阵 σ 构成自旋的完整语言。把 L 与 S 相加得到总角动量 J，非耦合基与耦合基由 Clebsch–Gordan 系数连接，三角形规则决定允许的 J。把 J=L+S 用于中心力场，得到 j=l±½ 的旋–轨耦合态，解释钠黄双线与反常 Zeeman 效应。</p><div class="concept-grid"><article class="concept"><div class="k2">8.1 · STERN–GERLACH</div><h3>自旋的实验依据</h3><p>基态氢原子 l=0，轨道磁矩为零，但非均匀磁场仍把束流分成两束。这说明存在一种只取两个投影值的新磁矩；碱金属双线进一步给出能级分裂的证据。</p><div class="eq">$$S_z=\pm\frac{\hbar}{2},\qquad \mu_{sz}=g_sS_z=\pm\mu_B,\qquad g_s=2g_L$$</div></article><article class="concept"><div class="k2">8.2 · SPINOR</div><h3>二分量旋量与泡利矩阵</h3><p>自旋态写成二分量旋量，α、β 是 S_z 的两个本征态。自旋算符 Ŝ=(ℏ/2)σ，泡利矩阵满足对易与反对易关系；任意方向的自旋投影本征态都可由 α、β 叠加得到。</p><div class="eq">$$\chi=a\alpha+b\beta=\begin{pmatrix}a\\b\end{pmatrix},\qquad \sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\ \sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\ \sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$$</div></article><article class="concept"><div class="k2">8.3 · MAGNETIC MOMENT</div><h3>内禀磁矩与 g=2</h3><p>把自由电子的哈密顿量写成 Pauli 形式 ½m(σ·p)²，放入磁场后自动出现 -(eℏ/2mc)σ·B 项，对应 μ_s=-(e/mc)S。自旋的 g 因子是轨道值的两倍，这是相对论性 Dirac 方程的非相对论印记。</p><div class="eq">$$\vec\mu_s=-\frac{e}{mc}\vec S,\qquad g_l=-1,\quad g_s=-2$$</div></article><article class="concept"><div class="k2">8.4 · COUPLING</div><h3>总角动量与旋–轨耦合</h3><p>J=L+S 仍满足角动量代数，J² 与 Jz 守恒，而 L、S 各自不再守恒。中心力场中的耦合态是二分量球旋量，总角动量只能取 j=l±½，能量分裂正是钠黄双线的来源。</p><div class="eq">$$\vec J=\vec L+\vec S,\qquad j=l\pm\frac12,\qquad \vec S\cdot\vec L=\frac{\hbar^2}{2}\left[j(j+1)-l(l+1)-\frac34\right]$$</div></article><article class="concept"><div class="k2">8.5 · CG</div><h3>两个角动量的耦合与 CG 系数</h3><p>非耦合基 |j₁m₁j₂m₂⟩ 与耦合基 |JM⟩ 由 Clebsch–Gordan 系数连接。总角动量满足三角形规则 J=|j₁-j₂|…j₁+j₂，维数守恒；两个自旋 ½ 耦合成三重态与单重态。</p><div class="eq">$$|JM\rangle=\sum_{m_1+m_2=M}C^{j_1m_1,j_2m_2}_{JM}|j_1m_1j_2m_2\rangle,\qquad J=|j_1-j_2|,\dots,j_1+j_2$$</div></article></div></section><section class="section"><h2><span class="num">INTERACTIVE LABS</span>上手实验</h2><div class="grid"><article class="card" style="--accent:#e6c98c"><div class="k">Stern–Gerlach · 概率</div><h3>自旋测量与 Bloch 球</h3><p>制备 |+z⟩，沿任意方向测量，观察概率随角度变化与再次测量后的坍缩。</p><div class="actions"><a class="btn" href="../../modules/spin/index.html">打开</a></div></article><article class="card" style="--accent:#ffd27a"><div class="k">跃迁 · 谱线</div><h3>能级与光谱</h3><p>用能级阶梯与谱线读出氢原子跃迁；配合第 5 章看 1s…3d 的轨道形状。</p><div class="actions"><a class="btn" href="../../levels.html">打开</a></div></article><article class="card" style="--accent:#7fe0ff"><div class="k">精装书稿 · 10 节</div><h3>本章统一书稿（第 8 章）</h3><p>电子自旋、泡利矩阵、g=2 磁矩、CG 系数与反常塞曼效应完整教材书稿。</p><div class="actions"><a class="btn" href="../../chapters/08-spin/manuscripts/book.html">打开</a></div></article></div></section><section class="section" id="decks"><h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2><p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 8 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-8">单页全书连读版</a>。</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 8 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-8">单页全书定位</a></div><div class="deck-list"><a class="deck-row" href="../../lectures/book.html#lec-2026-11-11"><span class="deck-date">2026-11-11</span><span class="deck-title">电子自旋、旋量波函数与泡利矩阵</span><span class="deck-pages">25 页 · P304–P328 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-11-16"><span class="deck-date">2026-11-16</span><span class="deck-title">两个角动量的耦合与 Clebsch–Gordan 系数</span><span class="deck-pages">16 页 · P329–P344 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-11-18"><span class="deck-date">2026-11-18</span><span class="deck-title">Pauli 矩阵、内禀磁矩与总角动量</span><span class="deck-pages">20 页 · P345–P364 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-11-23"><span class="deck-date">2026-11-23</span><span class="deck-title">旋–轨耦合态、钠黄双线与反常 Zeeman 效应</span><span class="deck-pages">25 页 · P365–P389 · 连读全书</span></a></div></section><section class="section"><h2><span class="num">CHECK YOURSELF</span>思考题</h2><ol class="q-list"><li>斯特恩–盖拉赫实验中，为什么基态氢原子（l=0）仍分裂成两束？</li><li>证明泡利矩阵满足 σᵢσⱼ=δᵢⱼI+iεijkσₖ，并由此写出 [σᵢ,σⱼ]。</li><li>为什么自旋的 g 因子是 2 而不是 1？这一差别在什么实验里能直接看到？</li><li>两个自旋 ½ 耦合时，三重态与单重态分别对应什么 J、M？它们的对称性有何不同？</li></ol></section>  <div class="chapter-foot">
+<main class="chapter-body" style="--cacc:#e6c98c">
+  <section class="section" id="labs" style="margin-top:0">
+    <h2><span class="num">3D INTERACTIVE LABS · M25–M27</span>本章 3 个 3D 物理实验室</h2>
+    <p>每个实验均在独立的三维物理舞台中运行，配备实时参数控制、示波器读数、解析自检与书稿直达；返回本章时会自动高亮定位刚浏览的实验室。</p>
+    <div class="lab-grid-3d cols-3">
+      <article class="card lab-card-3d" id="mod-M25" data-mx="M25" data-theme="magnetic" style="--accent:#e6c98c">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M25</span>
+          <span class="lab-theme-tag">3D LAB · magnetic</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§8.1–§8.2 自旋与泡利矩阵 · 课件 P304–P325</div>
+        <h3>斯特恩–盖拉赫与 Bloch 球</h3>
+        <p>3D 级联斯特恩–盖拉赫非均匀磁体分束台（支持 Z / Z→X / Z→X→Z 级联滤束）联动可拖拽 3D Bloch 球与拉莫尔进动，直观演示测量坍缩概率 $\cos^2(\theta/2)$。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">斯特恩-盖拉赫</span><span class="lab-tag-pill">Bloch球</span><span class="lab-tag-pill">泡利矩阵</span><span class="lab-tag-pill">态坍缩</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/25-stern-gerlach-bloch/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/08-spin/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+      <article class="card lab-card-3d" id="mod-M26" data-mx="M26" data-theme="magnetic" style="--accent:#e6c98c">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M26</span>
+          <span class="lab-theme-tag">3D LAB · magnetic</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§8.3–§8.5, §8.7 角动量耦合 · 课件 P326–P355</div>
+        <h3>角动量耦合与 Clebsch–Gordan 系数</h3>
+        <p>3D 角动量矢量耦合锥动态展示 $\mathbf{L}$ 与 $\mathbf{S}$ 绕总角动量 $\mathbf{J}$ 同步进动，实时切换 $\frac12\otimes\frac12$ 与 $1\otimes\frac12$ 精确 CG 展开权重及钠 $D_1/D_2$ 精细结构。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">角动量耦合</span><span class="lab-tag-pill">CG系数</span><span class="lab-tag-pill">旋轨耦合</span><span class="lab-tag-pill">精细结构</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/26-spin-orbit-cg/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/08-spin/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+      <article class="card lab-card-3d" id="mod-M27" data-mx="M27" data-theme="magnetic" style="--accent:#e6c98c">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M27</span>
+          <span class="lab-theme-tag">3D LAB · magnetic</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§8.6–§8.7 g=2 磁矩与塞曼分裂 · 课件 P350–P363</div>
+        <h3>电子自旋磁矩与反常塞曼效应</h3>
+        <p>3D 磁矩进动与光谱分裂仪：直观展示 $g_s=2$ 导致总磁矩 $\boldsymbol\mu$ 不共线于 $\mathbf{J}$、朗德因子 $g_J$ 投影及从弱场反常塞曼到强场帕邢–巴克效应的连续过渡。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">g=2</span><span class="lab-tag-pill">朗德因子</span><span class="lab-tag-pill">反常塞曼</span><span class="lab-tag-pill">帕邢-巴克效应</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/27-anomalous-zeeman/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/08-spin/manuscripts/book.html">对应书稿</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="concepts">
+    <h2><span class="num">CORE IDEAS · 本章主线</span>核心概念与公式脉络</h2>
+    <p>斯特恩–盖拉赫实验与碱金属光谱精细结构迫使人们引入自旋：S_z 只取 ±ℏ/2，自旋磁矩与角动量之比是轨道值的两倍。二分量旋量 ψ=(ψ↑,ψ↓) 与泡利矩阵 σ 构成自旋的完整语言。把 L 与 S 相加得到总角动量 J，非耦合基与耦合基由 Clebsch–Gordan 系数连接，三角形规则决定允许的 J。把 J=L+S 用于中心力场，得到 j=l±½ 的旋–轨耦合态，解释钠黄双线与反常 Zeeman 效应。</p>
+    <div class="concept-grid">
+      <article class="concept">
+        <div class="k2">8.1 · STERN–GERLACH</div>
+        <h3>自旋的实验依据</h3>
+        <p>基态氢原子 l=0，轨道磁矩为零，但非均匀磁场仍把束流分成两束。这说明存在一种只取两个投影值的新磁矩；碱金属双线进一步给出能级分裂的证据。</p>
+        <div class="eq">$$S_z=\pm\frac{\hbar}{2},\qquad \mu_{sz}=g_sS_z=\pm\mu_B,\qquad g_s=2g_L$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">8.2 · SPINOR</div>
+        <h3>二分量旋量与泡利矩阵</h3>
+        <p>自旋态写成二分量旋量，α、β 是 S_z 的两个本征态。自旋算符 Ŝ=(ℏ/2)σ，泡利矩阵满足对易与反对易关系；任意方向的自旋投影本征态都可由 α、β 叠加得到。</p>
+        <div class="eq">$$\chi=a\alpha+b\beta=\begin{pmatrix}a\\b\end{pmatrix},\qquad \sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\ \sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\ \sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">8.3 · MAGNETIC MOMENT</div>
+        <h3>内禀磁矩与 g=2</h3>
+        <p>把自由电子的哈密顿量写成 Pauli 形式 ½m(σ·p)²，放入磁场后自动出现 -(eℏ/2mc)σ·B 项，对应 μ_s=-(e/mc)S。自旋的 g 因子是轨道值的两倍，这是相对论性 Dirac 方程的非相对论印记。</p>
+        <div class="eq">$$\vec\mu_s=-\frac{e}{mc}\vec S,\qquad g_l=-1,\quad g_s=-2$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">8.4 · COUPLING</div>
+        <h3>总角动量与旋–轨耦合</h3>
+        <p>J=L+S 仍满足角动量代数，J² 与 Jz 守恒，而 L、S 各自不再守恒。中心力场中的耦合态是二分量球旋量，总角动量只能取 j=l±½，能量分裂正是钠黄双线的来源。</p>
+        <div class="eq">$$\vec J=\vec L+\vec S,\qquad j=l\pm\frac12,\qquad \vec S\cdot\vec L=\frac{\hbar^2}{2}\left[j(j+1)-l(l+1)-\frac34\right]$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">8.5 · CG</div>
+        <h3>两个角动量的耦合与 CG 系数</h3>
+        <p>非耦合基 |j₁m₁j₂m₂⟩ 与耦合基 |JM⟩ 由 Clebsch–Gordan 系数连接。总角动量满足三角形规则 J=|j₁-j₂|…j₁+j₂，维数守恒；两个自旋 ½ 耦合成三重态与单重态。</p>
+        <div class="eq">$$|JM\rangle=\sum_{m_1+m_2=M}C^{j_1m_1,j_2m_2}_{JM}|j_1m_1j_2m_2\rangle,\qquad J=|j_1-j_2|,\dots,j_1+j_2$$</div>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="decks">
+    <h2><span class="num">UNIFIED MANUSCRIPT &amp; 24 LECTURES</span>本章统一书稿与课件原文</h2>
+    <p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 8 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-8">全书连读版</a>与<a href="../../neural/index.html">知识星云</a>。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 8 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-8">单页全书定位</a><a class="btn ghost" href="../../neural/index.html">在知识星云查看</a></div>
+    <div class="deck-list">
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-11-11"><span class="deck-date">2026-11-11</span><span class="deck-title">电子自旋、旋量波函数与泡利矩阵</span><span class="deck-pages">25 页 · P304–P328 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-11-16"><span class="deck-date">2026-11-16</span><span class="deck-title">两个角动量的耦合与 Clebsch–Gordan 系数</span><span class="deck-pages">16 页 · P329–P344 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-11-18"><span class="deck-date">2026-11-18</span><span class="deck-title">Pauli 矩阵、内禀磁矩与总角动量</span><span class="deck-pages">20 页 · P345–P364 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-11-23"><span class="deck-date">2026-11-23</span><span class="deck-title">旋–轨耦合态、钠黄双线与反常 Zeeman 效应</span><span class="deck-pages">25 页 · P365–P389 · 连读全书</span></a>
+    </div>
+  </section>
+  <section class="section" id="questions">
+    <h2><span class="num">CHECK YOURSELF</span>思考题</h2>
+    <ol class="q-list">
+      <li>斯特恩–盖拉赫实验中，为什么基态氢原子（l=0）仍分裂成两束？</li>
+      <li>证明泡利矩阵满足 σᵢσⱼ=δᵢⱼI+iεijkσₖ，并由此写出 [σᵢ,σⱼ]。</li>
+      <li>为什么自旋的 g 因子是 2 而不是 1？这一差别在什么实验里能直接看到？</li>
+      <li>两个自旋 ½ 耦合时，三重态与单重态分别对应什么 J、M？它们的对称性有何不同？</li>
+    </ol>
+  </section>
+  <div class="chapter-foot">
     <a href="../07-perturbation/index.html">← 07 近似</a>
     <a href="../../index.html">✦ 返回星图</a>
-    <a href="../../manuscript/index.html">统一书稿 →</a>
+    <a href="../../neural/index.html">知识星云 →</a>
   </div>
 </main>
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
-<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../neural/index.html">知识星云</a> · <a href="../../manuscript/index.html">书稿门户</a> · <a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="../../assets/mathjax/tex-svg.js"></script>
-<script src="../../assets/qm-bg.js?v=20261212" defer></script>
-<script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm.js?v=20261212" defer></script>
+<script src="../../assets/home-perf.js?v=20261215"></script>
+<script defer src="../../assets/qm-bg.js?v=20261215"></script>
+<script defer src="../../assets/qm.js?v=20261215"></script>
+<script defer src="../../assets/qm-ai-panel.js?v=20261215"></script>
 </body>
 </html>

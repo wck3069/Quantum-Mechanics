@@ -7,9 +7,11 @@
 <meta name="description" content="把物理可观测量抽象为 Hilbert 空间中的线性厄米算符，建立正则对易关系与角动量代数，严格证明厄米算符性质、不确定度关系、共同本征态定理、守恒量与位力/海尔曼–费曼定理。">
 <meta property="og:title" content="第四章 力学量与算符 · 量子力学统一书稿">
 <meta property="og:description" content="把物理可观测量抽象为 Hilbert 空间中的线性厄米算符，建立正则对易关系与角动量代数，严格证明厄米算符性质、不确定度关系、共同本征态定理、守恒量与位力/海尔曼–费曼定理。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#ff9fc4">
+<body class="ms-reader" data-qm-chap="04-operators" style="--cacc:#ff9fc4">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../05-central/manuscripts/book.html">下一章 · 中心力场 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 4 章交互门户</a><a href="../../../modules/wavepacket/index.html">波包与不确定度验证</a><a href="../../../theory.html">算符与公式速查表</a>
+      <a href="../index.html">第 4 章交互门户</a><a href="../../../modules/12-hermitian-commutator/index.html">M12 厄米算符与对易关系</a><a href="../../../modules/13-uncertainty-relation/index.html">M13 一般不确定度与压缩态</a><a href="../../../modules/14-ehrenfest-conservation/index.html">M14 埃伦费斯特定理与守恒量</a>
     </div>
   </section>
 
@@ -164,6 +168,18 @@
   <div class="ms-callout-title"><span>定理 4.1 · 厄米算符的三大基本性质</span><span class="sub">THEOREM</span></div>
   <p>设 $\hat{A}$ 为满足 $\langle\phi|\hat{A}\psi\rangle = \langle\hat{A}\phi|\psi\rangle$ 的线性厄米算符，则：（1）其一切本征值 $A_n$ 必为<strong>实数</strong>；（2）属于不同本征值的本征函数彼此<strong>正交</strong>（$\langle\psi_m|\psi_n\rangle=0, A_m\neq A_n$）；（3）全体本征函数构成 Hilbert 空间中的<strong>完备正交归一系</strong>，任意态均可展开为 $\psi = \sum_n c_n\psi_n$ 且测得 $A_n$ 的几率为 $|c_n|^2$。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M12" aria-label="配套 3D 交互实验 M12：厄米算符与对易关系">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M12</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M12 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">厄米算符与对易关系</div>
+      <p class="ms-demo-desc">在 3D 希尔伯特谱几何台验证厄米算符实本征值与正交本征基，交互对比可对易算符 $[\hat A,\hat B]=0$ 与不对易算符作用顺序差异。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/12-hermitian-commutator/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-4-5">
@@ -180,6 +196,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 不确定度关系不是仪器精度的限制</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>$\Delta x\,\Delta p_x \ge \hbar/2$ 刻画的是<strong>量子态本身固有的统计涨落</strong>（对大量全同制备的系综分别测量位置与动量所得标准差之积），而非单次测量仪器粗糙带来的误差。即使使用理想无噪声仪器，也不存在一个波函数能同时把位置与动量压缩到下界以下；唯有高斯波包恰好取到等号。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M13" aria-label="配套 3D 交互实验 M13：一般不确定度关系与压缩态">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M13</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M13 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">一般不确定度关系与压缩态</div>
+      <p class="ms-demo-desc">拖动相空间 3D Wigner 准概率峰与压缩参数 $r$，观察位置–动量压缩权衡、面积下界 $\Delta x\Delta p=\hbar/2$ 与一般 Robertson 界。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/13-uncertainty-relation/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-4-6">
@@ -205,6 +233,18 @@
   <li>若体系存在两个<strong>互不对易</strong>的守恒量 $\hat{F},\hat{G}$（$[\hat{F},\hat{H}]=[\hat{G},\hat{H}]=0$ 但 $[\hat{F},\hat{G}]\neq 0$），则体系的能级<strong>一般必然简并</strong>（因为共同本征态 $\psi$ 经 $\hat{G}$ 作用后仍是同能级本征态，但不再是原态的倍数）。</li>
   <li>反之，若某能级 $E_n$ 非简并，则其定态波函数必同时是所有守恒量的本征态。</li>
 </ul>
+  <aside class="ms-demo" data-qm-demo="M14" aria-label="配套 3D 交互实验 M14：埃伦费斯特定理与守恒量">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M14</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M14 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">埃伦费斯特定理与守恒量</div>
+      <p class="ms-demo-desc">将波包期望轨迹 $\langle\hat x\rangle(t)$ 与经典质点同台演化：在谐振子中严格重合，在非谐四次势中展示量子展宽偏离与守恒期望校验。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/14-ehrenfest-conservation/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-4-8">
@@ -261,6 +301,7 @@
     <span>量子力学统一书稿 · 第四章 力学量与算符 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 4 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -282,5 +323,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

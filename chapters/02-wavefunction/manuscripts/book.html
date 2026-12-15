@@ -7,9 +7,11 @@
 <meta name="description" content="从单电子双缝衍射确立波函数的玻恩统计诠释与态叠加原理，经由五大物理先决条件与哈密顿–雅可比类比建立含时与定态薛定谔方程，并导出几率流守恒与多粒子推广。">
 <meta property="og:title" content="第二章 波函数与波动方程 · 量子力学统一书稿">
 <meta property="og:description" content="从单电子双缝衍射确立波函数的玻恩统计诠释与态叠加原理，经由五大物理先决条件与哈密顿–雅可比类比建立含时与定态薛定谔方程，并导出几率流守恒与多粒子推广。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#7fe0ff">
+<body class="ms-reader" data-qm-chap="02-wavefunction" style="--cacc:#7fe0ff">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../03-1d/manuscripts/book.html">下一章 · 一维定态 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 2 章交互门户</a><a href="../index.html#lab-doubleslit">单电子双缝实验</a><a href="../index.html#lab-superposition">归一化与态叠加</a><a href="../../../modules/wavepacket/index.html">高斯波包扩散</a>
+      <a href="../index.html">第 2 章交互门户</a><a href="../../../modules/05-double-slit-whichway/index.html">M5 单电子双缝与路径探测</a><a href="../../../modules/06-hilbert-superposition/index.html">M6 希尔伯特空间与态叠加</a><a href="../../../modules/07-wavepacket-spreading/index.html">M7 自由高斯波包与色散扩散</a>
     </div>
   </section>
 
@@ -127,6 +131,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 单电子逐个射入为何依然出现干涉条纹？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>干涉不是“多个电子相互碰撞”的结果，而是<strong>单个电子的几率幅自身与自身相干叠加</strong>（$\Psi = \Psi_1 + \Psi_2$）。屏上每一次闪光都是定域的粒子点（粒子性），但成千上万次独立事件累积出的空间分布服从 $|\Psi_1+\Psi_2|^2$（波动性）。一旦在缝后加装路径探测器，“通过哪条缝”变为可区分事实，交叉干涉项 $2\operatorname{Re}(\Psi_1^*\Psi_2)$ 立即消失。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M5" aria-label="配套 3D 交互实验 M5：单电子双缝与路径探测">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M5</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M5 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">单电子双缝与路径探测</div>
+      <p class="ms-demo-desc">逐粒子发射单电子在荧光屏上累积统计干涉条纹，调节缝后探测激光强度，量化验证互补关系 $V^2+D^2=1$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/05-double-slit-whichway/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-2-2">
@@ -164,6 +180,18 @@
   <p>若 $\Psi_1,\Psi_2$ 是同一系统的可能量子态，则任意线性组合 $\Psi = c_1\Psi_1 + c_2\Psi_2$ 也是该系统的可能状态。注意：<strong>量子叠加针对同一个物理系统，是在抽象态空间（Hilbert 空间）而非物理空间进行的</strong>。例如自旋向上态 $\Phi_\uparrow$ 与向下态 $\Phi_\downarrow$ 的叠加 $\frac{1}{\sqrt{2}}(\Phi_\uparrow+\Phi_\downarrow)$ 并不代表自旋为零，而是测量时各以 $1/2$ 概率测得向上或向下。</p>
 <div class="doc-eq">$$(\psi,\Phi) = \int \psi^*(\mathbf{r},t)\Phi(\mathbf{r},t)\,\mathrm{d}\tau,\qquad (\psi,\Phi)=(\Phi,\psi)^*,\qquad (\Phi,\Phi)\ge 0$$</div>
 <p><strong>对波动方程的限制与量子因果性（P114–P115）：</strong>态叠加原理直接要求波动方程必为<strong>线性齐次微分方程</strong> $\hat{L}_t\Psi=0$。给定初态 $\Psi(\mathbf{r},t_0)$ 后，未来任意时刻的<strong>波函数（量子态）</strong>由方程完全决定；但单次测量得到的物理量取值遵循统计概率规律。</p>
+  <aside class="ms-demo" data-qm-demo="M6" aria-label="配套 3D 交互实验 M6：希尔伯特空间与态叠加">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M6</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M6 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">希尔伯特空间与态叠加</div>
+      <p class="ms-demo-desc">在 3D 复波函数螺旋带中切换态混合比与相对相位 $\phi$，直观拆分经典概率和与量子交叉干涉项 $2\operatorname{Re}(c_1^*c_2\psi_1^*\psi_2)$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/06-hilbert-superposition/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-2-5">
@@ -190,6 +218,18 @@
 <p>等相面 $S=\text{const}$ 传播的相速度为 $u = \dfrac{E}{\sqrt{2m(E-V)}}$。设物质波 $\Psi(x,t) = A(x)e^{iS/\hbar} = A(x)e^{i(W-Et)/\hbar}$，代入波动方程 $\partial_x^2\Psi - \frac{1}{u^2}\partial_t^2\Psi = 0$ 得定态方程 $\partial_x^2\Psi + \frac{2m}{\hbar^2}(E-V)\Psi = 0$。再利用 $i\hbar\frac{\partial\Psi}{\partial t} = E\Psi$ 消去状态参量 $E$，即得<strong>含时薛定谔方程</strong>：</p>
 <div class="doc-eq">$$i\hbar\frac{\partial\Psi(\mathbf{r},t)}{\partial t} = \left[-\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf{r},t)\right]\Psi(\mathbf{r},t)$$</div>
 <p>需要强调：薛定谔方程作为量子力学的基本公设，不能从经典力学严格“证明”，上述类比只是揭示其结构必然性的物理洞察。</p>
+  <aside class="ms-demo" data-qm-demo="M7" aria-label="配套 3D 交互实验 M7：自由高斯波包与色散扩散">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M7</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M7 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">自由高斯波包与色散扩散</div>
+      <p class="ms-demo-desc">观察 3D 复螺旋高斯波包按含时薛定谔方程传播与色散展宽，验证宽度演化律 $\sigma(t)=\sigma_0\sqrt{1+(\hbar t/2m\sigma_0^2)^2}$ 与动量谱不变性。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/07-wavepacket-spreading/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-2-7">
@@ -269,6 +309,7 @@
     <span>量子力学统一书稿 · 第二章 波函数与波动方程 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 2 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -290,5 +331,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

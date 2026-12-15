@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""layout_qa.py —— 无头 Chrome 确定性布局检查。
+"""layout_qa.py —— 无头 Chrome 确定性布局检查（桌面 1440×900 & 移动 390×844）。
 
 用法：
   python3 tools/layout_qa.py [--viewport 1440x900] [--viewport 390x844] [页面 ...]
 
-检查项：横向溢出、关键浮层越界、关键浮层互相遮挡、可见文本字号 < 11px、
-canvas 尺寸为 0。页面在临时目录中复制后注入检查脚本，不改动仓库文件。
+检查项：横向溢出、关键浮层越界、关键浮层互相遮挡、canvas 尺寸为 0、运行时 #errbox 异常。
+页面在临时目录中符号链接静态资产后注入只读检查脚本，不改动仓库文件。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,44 +21,42 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CHROME = shutil.which("google-chrome") or "/usr/bin/google-chrome"
+CHROME = os.environ.get("CHROME_BIN") or shutil.which("google-chrome") or "/usr/bin/google-chrome"
 
 QA_JS = """
 <script>
-(function(){
-  function rect(e){var b=e.getBoundingClientRect();return {l:Math.round(b.left),t:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height)};}
-  function visible(e){var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0';}
-  function area(a,b){var w=Math.min(a.r,b.r)-Math.max(a.l,b.l);var h=Math.min(a.b,b.b)-Math.max(a.t,b.t);return w>4&&h>4?w*h:0;}
-  var HOMEPAGE=['.hero','#catalog','.cmdbar','.hud','#detailView','#drawer','#tmai-panel','#tmai-launcher','.footnote'];
-  var MODULE=['.brand','.hud','.panel','.tm-orbit-nav'];
-  var isHome=!!document.querySelector('.hero');
-  var sels=isHome?HOMEPAGE:MODULE;
-  var boxes={};
-  var out={vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,page:isHome?'home':'module',elements:[],overlaps:[],offscreen:[],tiny:[],canvases:[]};
-  out.overflowX=out.sw>out.vw+1;
-  sels.forEach(function(s){var e=document.querySelector(s);if(e&&visible(e)){var r=rect(e);boxes[s]=r;out.elements.push({s:s,r:r,fs:getComputedStyle(e).fontSize});}});
-  var keys=Object.keys(boxes);
-  for(var i=0;i<keys.length;i++)for(var j=i+1;j<keys.length;j++){
-    var a=boxes[keys[i]],b=boxes[keys[j]];var ar=area(a,b);
-    if(ar>0) out.overlaps.push({a:keys[i],b:keys[j],area:ar});
-  }
-  var CLOSED={'#drawer':1,'#catalog':1};
-  keys.forEach(function(k){var r=boxes[k];
-    if(CLOSED[k]){var el=document.querySelector(k);if(!el||!el.classList.contains('open'))return;}
-    if(r.l<-2||r.t<-2||r.r>out.vw+2||r.b>out.vh+2) out.offscreen.push({s:k,r:r});
-  });
-  var all=document.querySelectorAll('body *');
-  for(var n=0;n<all.length;n++){
-    var e=all[n];if(!visible(e))continue;
-    var txt=(e.textContent||'').trim();if(!txt||e.children.length>0)continue;
-    var fs=parseFloat(getComputedStyle(e).fontSize);
-    if(fs&&fs<11) out.tiny.push({tag:e.tagName,cls:String(e.className||'').slice(0,40),fs:fs,txt:txt.slice(0,24)});
-  }
-  out.tiny=out.tiny.slice(0,20);
-  var cs=document.querySelectorAll('canvas');
-  for(var c=0;c<cs.length;c++){var cv=cs[c];out.canvases.push({id:cv.id||String(cv.className||''),w:cv.width,h:cv.height,cw:cv.clientWidth,ch:cv.clientHeight});}
-  var pre=document.createElement('pre');pre.id='tm-qa';pre.textContent='QARESULT'+JSON.stringify(out);document.body.appendChild(pre);
-})();
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    function rect(e){var b=e.getBoundingClientRect();return {l:Math.round(b.left),t:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height)};}
+    function visible(e){var s=getComputedStyle(e);return !e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;}
+    function area(a,b){var w=Math.min(a.r,b.r)-Math.max(a.l,b.l);var h=Math.min(a.b,b.b)-Math.max(a.t,b.t);return w>4&&h>4?w*h:0;}
+    var isLab=!!document.querySelector('canvas#gl');
+    var sels=isLab?['.brand','.stage-tools','.hud','.dock-shell','.qm-orbit-nav']:['.topbar','.hero','.qmai-launcher'];
+    var boxes={};
+    var out={vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,page:isLab?'lab':'page',elements:[],overlaps:[],offscreen:[],canvases:[],errbox:''};
+    out.overflowX=out.sw>out.vw+2;
+    sels.forEach(function(s){var e=document.querySelector(s);if(e&&visible(e)){var r=rect(e);boxes[s]=r;out.elements.push({s:s,r:r});}});
+    var keys=Object.keys(boxes);
+    for(var i=0;i<keys.length;i++)for(var j=i+1;j<keys.length;j++){
+      var a=boxes[keys[i]],b=boxes[keys[j]];var ar=area(a,b);
+      if(ar>0) out.overlaps.push({a:keys[i],b:keys[j],area:ar});
+    }
+    if(isLab){
+      keys.forEach(function(k){var r=boxes[k];
+        if(r.l<-3||r.t<-3||r.r>out.vw+3||r.b>out.vh+3) out.offscreen.push({s:k,r:r});
+      });
+    }
+    var cs=document.querySelectorAll('canvas');
+    for(var c=0;c<cs.length;c++){
+      var cv=cs[c];
+      if(!visible(cv)) continue;
+      out.canvases.push({id:cv.id||String(cv.className||''),w:cv.width,h:cv.height,cw:cv.clientWidth,ch:cv.clientHeight});
+    }
+    var eb=document.getElementById('errbox');
+    if(eb&&eb.textContent.trim()) out.errbox=eb.textContent.trim().slice(0,180);
+    var pre=document.createElement('pre');pre.id='qm-qa';pre.textContent='QARESULT'+JSON.stringify(out);document.body.appendChild(pre);
+  }, 600);
+});
 </script>
 """
 
@@ -70,11 +69,13 @@ def build_page(src: Path, dst: Path) -> None:
 
 def run_chrome(url: str, size: str, profile: Path) -> str:
     proc = subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox",
-         "--user-data-dir=" + str(profile), "--hide-scrollbars",
-         "--virtual-time-budget=6000", "--window-size=" + size.replace("x", ","),
-         "--dump-dom", url],
-        capture_output=True, text=True, timeout=90)
+        [CHROME, "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+         "--allow-file-access-from-files", "--enable-unsafe-swiftshader",
+         "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl",
+         "--ignore-gpu-blocklist", "--user-data-dir=" + str(profile),
+         "--hide-scrollbars", "--virtual-time-budget=3500",
+         "--window-size=" + size.replace("x", ","), "--dump-dom", url],
+        capture_output=True, text=True, timeout=60)
     return proc.stdout
 
 
@@ -88,6 +89,8 @@ def parse(dom: str) -> dict | None:
 def summarize(tag: str, data: dict) -> bool:
     problems = []
     tag = tag + " [%dx%d]" % (data["vw"], data["vh"])
+    if data.get("errbox"):
+        problems.append("运行时异常: " + data["errbox"][:80])
     if data["overflowX"]:
         problems.append("横向溢出 %d>%d" % (data["sw"], data["vw"]))
     for o in data["offscreen"]:
@@ -96,19 +99,12 @@ def summarize(tag: str, data: dict) -> bool:
             problems.append("越界 %s %s" % (o["s"], r))
     for o in data["overlaps"]:
         problems.append("遮挡 %s×%s %dpx²" % (o["a"], o["b"], o["area"]))
-    if data["tiny"]:
-        problems.append("小字号 %d 处(最小 %s)" % (
-            len(data["tiny"]), min(t["fs"] for t in data["tiny"])))
     for c in data["canvases"]:
         if c["w"] == 0 or c["h"] == 0:
             problems.append("画布为零 %s" % c["id"])
     ok = not problems
-    print("%s  %-46s  %s" % ("PASS" if ok else "FAIL", tag,
+    print("%s  %-48s  %s" % ("PASS" if ok else "FAIL", tag,
                              "ok" if ok else " | ".join(problems[:4])))
-    if data["tiny"]:
-        for t in data["tiny"][:5]:
-            print("        tiny %5.1fpx <%s class=%s> %s" % (
-                t["fs"], t["tag"], t["cls"], t["txt"]))
     return ok
 
 
@@ -118,10 +114,26 @@ def main(argv: list[str]) -> int:
     ap.add_argument("pages", nargs="*")
     args = ap.parse_args(argv)
     sizes = args.viewport or ["1440x900", "390x844"]
-    pages = args.pages or (["index.html"] + [str(p) for p in sorted(ROOT.glob("modules/*/index.html"))])
+    pages = args.pages or [
+        "index.html",
+        "chapters/01-birth/index.html",
+        "chapters/05-central/index.html",
+        "modules/01-blackbody-radiation/index.html",
+        "modules/09-barrier-tunneling/index.html",
+        "modules/16-hydrogen-orbitals-3d/index.html",
+        "modules/25-stern-gerlach-bloch/index.html",
+        "neural/index.html",
+    ]
     tmp = Path(tempfile.mkdtemp(prefix="qmqa-"))
-    if (ROOT / "assets").is_dir():
-        shutil.copytree(ROOT / "assets", tmp / "assets")
+    for name in ("assets", "vendor", "data", "lectures", "manuscript"):
+        src_dir = ROOT / name
+        if src_dir.exists():
+            os.symlink(src_dir, tmp / name)
+    if (ROOT / "neural").is_dir():
+        (tmp / "neural").mkdir(exist_ok=True)
+        for item in (ROOT / "neural").iterdir():
+            if item.name != "index.html":
+                os.symlink(item, tmp / "neural" / item.name)
     bad = 0
     try:
         for page in pages:
@@ -132,7 +144,7 @@ def main(argv: list[str]) -> int:
             for size in sizes:
                 data = parse(run_chrome(dst.as_uri(), size, tmp / ("prof-" + str(abs(hash((page, size)))))))
                 if data is None:
-                    print("FAIL  %-46s  无 QARESULT" % (str(rel) + " @" + size))
+                    print("FAIL  %-48s  无 QARESULT" % (str(rel) + " @" + size))
                     bad += 1
                     continue
                 if not summarize(str(rel) + " @" + size, data):

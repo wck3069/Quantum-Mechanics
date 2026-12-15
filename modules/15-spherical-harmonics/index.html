@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角动量量子化与球谐函数 · M15 · 量子力学 3D 实验室</title>
+<meta name="description" content="三维参数化球谐函数曲面 r(θ,φ)=|Y_l^m(θ,φ)|，一键切换实球谐双色瓣与复球谐连续相位旋流，同台叠加角动量空间量子化进动圆锥与极角截线示波器。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch5-central-physics.js"></script>
+</head>
+<body data-qm-mx="M15" data-lab-theme="atomic">
+<main class="stage">
+  <canvas id="gl" aria-label="三维球谐函数与角动量空间量子化进动锥交互舞台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器不支持 WebGL，无法渲染三维量子实验室，请启用硬件加速或更换现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>M15 · 角动量量子化与球谐函数</h1>
+      <span class="brand-meta" id="brandMeta">l=2 · m=1 · |L|=√6 ħ</span>
+    </div>
+    <div class="insight" id="insight">
+      球谐函数 $Y_l^m(\theta,\varphi)$ 是 $\hat{L}^2$ 与 $\hat{L}_z$ 的共同本征态；角动量矢量绕 $z$ 轴在半顶角 $\theta_L$ 的圆锥上进动，始终有 $L_\perp &gt; 0$。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div>$$\hat{L}^2 Y_l^m = l(l+1)\hbar^2 Y_l^m,\qquad \hat{L}_z Y_l^m = m\hbar Y_l^m$$</div>
+      <div>$$Y_l^m(\theta,\varphi) = (-1)^m \sqrt{\frac{2l+1}{4\pi}\frac{(l-m)!}{(l+m)!}}\,P_l^m(\cos\theta)\,e^{\mathrm{i}m\varphi}$$</div>
+      <div>$$\cos\theta_L = \frac{m}{\sqrt{l(l+1)}},\qquad L_\perp = \sqrt{l(l+1)-m^2}\,\hbar$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="三维视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">全景</button>
+      <button type="button" data-cam="front" aria-pressed="false">侧视 xOz</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视 xOy</button>
+      <button type="button" data-cam="cone" aria-pressed="false">进动锥</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="球谐函数与角动量参数控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slL">角量子数 l</label><span class="ctrl-val" id="valL">2 (d)</span></div>
+          <input id="slL" type="range" min="0" max="3" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slM">磁量子数 m</label><span class="ctrl-val" id="valM">+1</span></div>
+          <input id="slM" type="range" min="-2" max="2" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slSpeed">进动与相位速率 ω</label><span class="ctrl-val" id="valSpeed">1.00</span></div>
+          <input id="slSpeed" type="range" min="0" max="2.5" step="0.05" value="1.0">
+        </div>
+      </div>
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnReal">实球谐 (正负双色)</button>
+          <button type="button" class="lab-btn" id="btnComplex">复球谐 (e<sup>imφ−iωt</sup>)</button>
+          <label class="lab-check"><input type="checkbox" id="chkCone" checked>进动锥</label>
+          <label class="lab-check"><input type="checkbox" id="chkWire" checked>经纬网</label>
+          <button type="button" class="lab-btn" id="btnPause">暂停</button>
+          <button type="button" class="lab-btn" data-preset="1,0">p<sub>z</sub></button>
+          <button type="button" class="lab-btn" data-preset="2,0">d<sub>z²</sub></button>
+          <button type="button" class="lab-btn" data-preset="3,2">f(3,2)</button>
+          <button type="button" class="lab-btn" data-preset="3,-2">f<sub>xyz</sub></button>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/05-central/manuscripts/book.html">第5章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hud" aria-live="polite">
+    <span>态 <b id="hudState" class="is-emerald">d_xz</b></span>
+    <span>|L| <b id="hudLmag" class="is-gold">2.449 ħ</b></span>
+    <span>L<sub>z</sub> <b id="hudLz">1.00 ħ</b></span>
+    <span>L<sub>⊥</sub> <b id="hudLperp" class="is-violet">2.236 ħ</b></span>
+    <span>半顶角 θ<sub>L</sub> <b id="hudTheta" class="is-coral">65.9°</b></span>
+    <span>宇称 (−1)<sup>l</sup> <b id="hudParity">+1</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  phaseToColor,
+  createGlowSpriteTexture,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH5 = window.QM_CH5_PHYSICS;
+const $ = (id) => document.getElementById(id);
+
+const canvas = $('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'atomic',
+  cameraPos: [5.6, 4.1, 6.4],
+  cameraTarget: [0, 0.25, 0],
+  fov: 40,
+  minDistance: 3.2,
+  maxDistance: 24
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'atomic', { radius: 6.2, floorY: 0, showFloor: true });
+
+const labels = createLabelManager($('labelsLayer'));
+const scope = createMiniScope({
+  stageEl: document.querySelector('.stage'),
+  toolsEl: $('stageTools'),
+  title: '极角截线 |Yₗᵐ|² 与 m 空间量子化',
+  meta: 'l=2, m=+1',
+  width: 288,
+  height: 142
+});
+
+/* ---------- State ---------- */
+const L_LETTER = ['s', 'p', 'd', 'f'];
+const state = {
+  l: 2,
+  m: 1,
+  mode: 'real',     // 'real' | 'complex'
+  showCone: true,
+  showWire: true,
+  paused: false,
+  speed: 1.0,
+  time: 0,
+  surfScale: 2.15,
+  lScale: 1.02
+};
+
+function realOrbName(l, m) {
+  if (l === 0) return 's (球对称)';
+  if (l === 1) return m === 0 ? 'p_z' : (m === 1 ? 'p_x' : 'p_y');
+  if (l === 2) {
+    const map = { '-2': 'd_xy', '-1': 'd_yz', '0': 'd_z²', '1': 'd_xz', '2': 'd_x²−y²' };
+    return map[String(m)] || `d(${m})`;
+  }
+  const fMap = {
+    '-3': 'f_y(3x²−y²)', '-2': 'f_xyz', '-1': 'f_yz²',
+    '0': 'f_z³', '1': 'f_xz²', '2': 'f_z(x²−y²)', '3': 'f_x(x²−3y²)'
+  };
+  return fMap[String(m)] || `f(${m})`;
+}
+
+/* ---------- 3D Coordinate Axes & Reference Frame ---------- */
+const axesGroup = new THREE.Group();
+scene.add(axesGroup);
+
+function buildAxisLine(a, b, color, opacity = 0.55) {
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+// Quantization axis z mapped to Three.js +Y (consistent with ch5-central-physics y-up convention)
+axesGroup.add(buildAxisLine([0, -4.0, 0], [0, 4.3, 0], 0x7ff0cf, 0.72));
+axesGroup.add(buildAxisLine([-4.0, 0, 0], [4.0, 0, 0], 0x7fe0ff, 0.34));
+axesGroup.add(buildAxisLine([0, 0, -4.0], [0, 0, 4.0], 0xb9a7ff, 0.34));
+
+const zTip = new THREE.Mesh(
+  new THREE.ConeGeometry(0.085, 0.28, 16),
+  new THREE.MeshStandardMaterial({ color: 0x7ff0cf, emissive: 0x2cc8a0, emissiveIntensity: 0.65, roughness: 0.3 })
+);
+zTip.position.set(0, 4.32, 0);
+axesGroup.add(zTip);
+
+const originCore = new THREE.Mesh(
+  new THREE.SphereGeometry(0.11, 20, 20),
+  materials.glowGold
+);
+axesGroup.add(originCore);
+
+/* ---------- Parametric Spherical Harmonic Mesh ---------- */
+const N_THETA = 64;
+const N_PHI = 96;
+const VERTS = (N_THETA + 1) * (N_PHI + 1);
+const surfPos = new Float32Array(VERTS * 3);
+const surfCol = new Float32Array(VERTS * 3);
+const surfIdx = [];
+for (let it = 0; it < N_THETA; it++) {
+  for (let ip = 0; ip < N_PHI; ip++) {
+    const a = it * (N_PHI + 1) + ip;
+    const b = a + 1;
+    const c = (it + 1) * (N_PHI + 1) + ip;
+    const d = c + 1;
+    surfIdx.push(a, c, b, b, c, d);
+  }
+}
+
+const surfGeo = new THREE.BufferGeometry();
+surfGeo.setAttribute('position', new THREE.BufferAttribute(surfPos, 3));
+surfGeo.setAttribute('color', new THREE.BufferAttribute(surfCol, 3));
+surfGeo.setIndex(surfIdx);
+
+const surfMat = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.26,
+  metalness: 0.14,
+  side: THREE.DoubleSide,
+  transparent: true,
+  opacity: 0.90
+});
+const surfMesh = new THREE.Mesh(surfGeo, surfMat);
+scene.add(surfMesh);
+
+// Subtle meridian/latitude wireframe lines sampled directly from the harmonic surface
+const wireGroup = new THREE.Group();
+scene.add(wireGroup);
+const wireMat = new THREE.LineBasicMaterial({ color: 0xe6f6ff, transparent: true, opacity: 0.20 });
+const LAT_STEPS = 7;
+const LON_STEPS = 12;
+const latLines = [];
+const lonLines = [];
+for (let i = 0; i < LAT_STEPS; i++) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N_PHI + 1) * 3), 3));
+  const line = new THREE.Line(g, wireMat);
+  wireGroup.add(line);
+  latLines.push(line);
+}
+for (let j = 0; j < LON_STEPS; j++) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N_THETA + 1) * 3), 3));
+  const line = new THREE.Line(g, wireMat);
+  wireGroup.add(line);
+  lonLines.push(line);
+}
+
+// Phase-current orbiting glow beads (visible in complex mode when m != 0)
+const CURRENT_N = 28;
+const currentPos = new Float32Array(CURRENT_N * 3);
+const currentCol = new Float32Array(CURRENT_N * 3);
+const currentGeo = new THREE.BufferGeometry();
+currentGeo.setAttribute('position', new THREE.BufferAttribute(currentPos, 3));
+currentGeo.setAttribute('color', new THREE.BufferAttribute(currentCol, 3));
+const currentPoints = new THREE.Points(
+  currentGeo,
+  new THREE.PointsMaterial({
+    size: 0.26,
+    map: createGlowSpriteTexture('#ffffff', 'rgba(127,224,255,0)'),
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+scene.add(currentPoints);
+
+// Precompute spherical harmonic amplitudes on the (theta, phi) grid whenever (l, m, mode) changes
+const cachedRad = new Float32Array(VERTS);
+const cachedSign = new Float32Array(VERTS);
+const cachedBasePhase = new Float32Array(VERTS);
+const cachedSinT = new Float32Array(N_THETA + 1);
+const cachedCosT = new Float32Array(N_THETA + 1);
+const cachedSinP = new Float32Array(N_PHI + 1);
+const cachedCosP = new Float32Array(N_PHI + 1);
+for (let it = 0; it <= N_THETA; it++) {
+  const th = (Math.PI * it) / N_THETA;
+  cachedSinT[it] = Math.sin(th);
+  cachedCosT[it] = Math.cos(th);
+}
+for (let ip = 0; ip <= N_PHI; ip++) {
+  const ph = (Math.PI * 2 * ip) / N_PHI;
+  cachedSinP[ip] = Math.sin(ph);
+  cachedCosP[ip] = Math.cos(ph);
+}
+
+const cPos = new THREE.Color(0x5be8ff);
+const cNeg = new THREE.Color(0xff7ba2);
+const cTmp = new THREE.Color();
+
+function rebuildSurfaceGeometry() {
+  const { l, m, mode } = state;
+  let maxAmp = 1e-6;
+  let idx = 0;
+  for (let it = 0; it <= N_THETA; it++) {
+    const th = (Math.PI * it) / N_THETA;
+    for (let ip = 0; ip <= N_PHI; ip++) {
+      const ph = (Math.PI * 2 * ip) / N_PHI;
+      if (mode === 'real') {
+        const yv = CH5.realSphericalHarmonic(l, m, th, ph);
+        const a = Math.abs(yv);
+        cachedRad[idx] = a;
+        cachedSign[idx] = yv >= 0 ? 1 : -1;
+        cachedBasePhase[idx] = yv >= 0 ? 0 : Math.PI;
+        if (a > maxAmp) maxAmp = a;
+      } else {
+        const yc = CH5.complexSphericalHarmonic(l, m, th, ph);
+        cachedRad[idx] = yc.abs;
+        cachedSign[idx] = 1;
+        cachedBasePhase[idx] = yc.phase;
+        if (yc.abs > maxAmp) maxAmp = yc.abs;
+      }
+      idx++;
+    }
+  }
+
+  const scale = state.surfScale / maxAmp;
+  idx = 0;
+  for (let it = 0; it <= N_THETA; it++) {
+    const st = cachedSinT[it];
+    const ct = cachedCosT[it];
+    for (let ip = 0; ip <= N_PHI; ip++) {
+      const r = cachedRad[idx] * scale;
+      // Right-handed physics->Three.js mapping: (X, Y, Z)_phys -> (X, Z, -Y)_world
+      surfPos[idx * 3] = r * st * cachedCosP[ip];
+      surfPos[idx * 3 + 1] = r * ct;
+      surfPos[idx * 3 + 2] = -r * st * cachedSinP[ip];
+      idx++;
+    }
+  }
+  surfGeo.attributes.position.needsUpdate = true;
+  surfGeo.computeVertexNormals();
+
+  // Update wireframe cage from surface positions
+  for (let k = 0; k < LAT_STEPS; k++) {
+    const it = Math.round(((k + 1) / (LAT_STEPS + 1)) * N_THETA);
+    const arr = latLines[k].geometry.attributes.position.array;
+    for (let ip = 0; ip <= N_PHI; ip++) {
+      const vIdx = (it * (N_PHI + 1) + ip) * 3;
+      arr[ip * 3] = surfPos[vIdx];
+      arr[ip * 3 + 1] = surfPos[vIdx + 1];
+      arr[ip * 3 + 2] = surfPos[vIdx + 2];
+    }
+    latLines[k].geometry.attributes.position.needsUpdate = true;
+  }
+  for (let j = 0; j < LON_STEPS; j++) {
+    const ip = Math.round((j / LON_STEPS) * N_PHI);
+    const arr = lonLines[j].geometry.attributes.position.array;
+    for (let it = 0; it <= N_THETA; it++) {
+      const vIdx = (it * (N_PHI + 1) + ip) * 3;
+      arr[it * 3] = surfPos[vIdx];
+      arr[it * 3 + 1] = surfPos[vIdx + 1];
+      arr[it * 3 + 2] = surfPos[vIdx + 2];
+    }
+    lonLines[j].geometry.attributes.position.needsUpdate = true;
+  }
+
+  updateSurfaceColors(state.time);
+}
+
+function updateSurfaceColors(t) {
+  const omega = 2.0;
+  if (state.mode === 'real') {
+    for (let i = 0; i < VERTS; i++) {
+      const col = cachedSign[i] >= 0 ? cPos : cNeg;
+      surfCol[i * 3] = col.r;
+      surfCol[i * 3 + 1] = col.g;
+      surfCol[i * 3 + 2] = col.b;
+    }
+  } else {
+    const shift = omega * t;
+    for (let i = 0; i < VERTS; i++) {
+      phaseToColor(cachedBasePhase[i] - shift, cTmp);
+      surfCol[i * 3] = cTmp.r;
+      surfCol[i * 3 + 1] = cTmp.g;
+      surfCol[i * 3 + 2] = cTmp.b;
+    }
+  }
+  surfGeo.attributes.color.needsUpdate = true;
+}
+
+/* ---------- Spatial Quantization Angular Momentum Precession Cone ---------- */
+const coneGroup = new THREE.Group();
+scene.add(coneGroup);
+
+const coneSphereWire = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 20),
+  new THREE.MeshBasicMaterial({ color: 0x7ff0cf, wireframe: true, transparent: true, opacity: 0.08 })
+);
+coneGroup.add(coneSphereWire);
+
+const coneRingsGroup = new THREE.Group();
+coneGroup.add(coneRingsGroup);
+
+const activeConeMat = new THREE.MeshStandardMaterial({
+  color: 0xffd27a,
+  emissive: 0xd99b26,
+  emissiveIntensity: 0.35,
+  transparent: true,
+  opacity: 0.16,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  roughness: 0.3
+});
+let activeConeMesh = null;
+
+const activeRingMesh = new THREE.Mesh(
+  new THREE.TorusGeometry(1, 0.022, 12, 80),
+  new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.92 })
+);
+activeRingMesh.rotation.x = Math.PI / 2;
+coneGroup.add(activeRingMesh);
+
+const arrowL = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.044, emissiveIntensity: 0.55 });
+const arrowLz = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.032, emissiveIntensity: 0.45 });
+coneGroup.add(arrowL.group, arrowLz.group);
+
+const projDropPos = new Float32Array(6);
+const projDropGeo = new THREE.BufferGeometry();
+projDropGeo.setAttribute('position', new THREE.BufferAttribute(projDropPos, 3));
+const projDropLine = new THREE.Line(
+  projDropGeo,
+  new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.78 })
+);
+coneGroup.add(projDropLine);
+
+let coneData = CH5.angularMomentumCone(state.l, state.m, 1);
+
+function rebuildCone() {
+  coneData = CH5.angularMomentumCone(state.l, state.m, 1);
+  while (coneRingsGroup.children.length) {
+    const ch = coneRingsGroup.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+  if (activeConeMesh) {
+    coneGroup.remove(activeConeMesh);
+    activeConeMesh.geometry.dispose();
+    activeConeMesh = null;
+  }
+
+  const LmagW = coneData.Lmag * state.lScale;
+  const LzW = coneData.Lz * state.lScale;
+  const LperpW = coneData.Lperp * state.lScale;
+
+  if (state.l === 0) {
+    coneSphereWire.visible = false;
+    activeRingMesh.visible = false;
+    arrowL.group.visible = false;
+    arrowLz.group.visible = false;
+    projDropLine.visible = false;
+    return;
+  }
+
+  coneSphereWire.visible = true;
+  coneSphereWire.scale.setScalar(LmagW);
+
+  // All 2l+1 quantized projection circles on the |L| sphere
+  for (let mk = -state.l; mk <= state.l; mk++) {
+    const c = CH5.angularMomentumCone(state.l, mk, 1);
+    const r = Math.max(0.05, c.Lperp * state.lScale);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(r, mk === state.m ? 0.014 : 0.010, 8, 64),
+      new THREE.MeshBasicMaterial({
+        color: mk === state.m ? 0xffd27a : 0x7fe0ff,
+        transparent: true,
+        opacity: mk === state.m ? 0.85 : 0.24
+      })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = c.Lz * state.lScale;
+    coneRingsGroup.add(ring);
+  }
+
+  activeRingMesh.visible = true;
+  activeRingMesh.scale.set(LperpW, LperpW, 1);
+  activeRingMesh.position.y = LzW;
+
+  // Translucent precession cone (or equatorial disc when m === 0)
+  if (Math.abs(LzW) < 1e-4) {
+    const discGeo = new THREE.CircleGeometry(LperpW, 64);
+    discGeo.rotateX(-Math.PI / 2);
+    activeConeMesh = new THREE.Mesh(discGeo, activeConeMat);
+  } else {
+    const h = Math.abs(LzW);
+    const cylGeo = new THREE.CylinderGeometry(
+      LzW > 0 ? LperpW : 0.001,
+      LzW > 0 ? 0.001 : LperpW,
+      h, 64, 1, true
+    );
+    cylGeo.translate(0, LzW * 0.5, 0);
+    activeConeMesh = new THREE.Mesh(cylGeo, activeConeMat);
+  }
+  coneGroup.add(activeConeMesh);
+  updatePrecession(state.time);
+}
+
+const _origin = new THREE.Vector3(0, 0, 0);
+const _vecL = new THREE.Vector3();
+const _vecLz = new THREE.Vector3();
+const _labelL = new THREE.Vector3();
+const _labelLz = new THREE.Vector3();
+const _labelZTop = new THREE.Vector3(0, 4.55, 0);
+const _labelOrb = new THREE.Vector3(0, -2.95, 0);
+
+function updatePrecession(t) {
+  if (state.l === 0) return;
+  const ang = t * 1.45;
+  const LzW = coneData.Lz * state.lScale;
+  const LperpW = coneData.Lperp * state.lScale;
+  const lx = LperpW * Math.cos(ang);
+  const lz = -LperpW * Math.sin(ang);
+  _vecL.set(lx, LzW, lz);
+  _vecLz.set(0, LzW, 0);
+
+  arrowL.setVector(_origin, _vecL);
+  if (Math.abs(LzW) > 0.05) {
+    arrowLz.setVector(_origin, _vecLz);
+  } else {
+    arrowLz.group.visible = false;
+  }
+
+  projDropLine.visible = true;
+  projDropPos[0] = lx; projDropPos[1] = LzW; projDropPos[2] = lz;
+  projDropPos[3] = 0;  projDropPos[4] = LzW; projDropPos[5] = 0;
+  projDropGeo.attributes.position.needsUpdate = true;
+
+  _labelL.set(lx * 1.08, LzW + 0.22, lz * 1.08);
+  _labelLz.set(0.32, LzW, 0);
+}
+
+function updateCurrentParticles(t) {
+  const show = state.mode === 'complex' && state.m !== 0;
+  currentPoints.visible = show;
+  if (!show) return;
+  const dir = state.m > 0 ? 1 : -1;
+  const ringR = 2.68;
+  for (let i = 0; i < CURRENT_N; i++) {
+    const phi = (i / CURRENT_N) * Math.PI * 2 + dir * t * (0.9 + 0.35 * Math.abs(state.m));
+    currentPos[i * 3] = ringR * Math.cos(phi);
+    currentPos[i * 3 + 1] = 0.12 * Math.sin(phi * Math.abs(state.m) - t * 2);
+    currentPos[i * 3 + 2] = -ringR * Math.sin(phi);
+    phaseToColor(state.m * phi - 2.0 * t, cTmp);
+    currentCol[i * 3] = cTmp.r;
+    currentCol[i * 3 + 1] = cTmp.g;
+    currentCol[i * 3 + 2] = cTmp.b;
+  }
+  currentGeo.attributes.position.needsUpdate = true;
+  currentGeo.attributes.color.needsUpdate = true;
+}
+
+/* ---------- 2D Mini Scope: Polar Slice |Y_l^m(θ,φ0)|^2 + Quantized m Projection Fan ---------- */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+  const { l, m, mode } = state;
+
+  // Divider between left polar slice and right m-projection diagram
+  const midX = Math.round(W * 0.52);
+  ctx.strokeStyle = 'rgba(146,182,255,0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(midX, 8);
+  ctx.lineTo(midX, H - 8);
+  ctx.stroke();
+
+  // Left: Polar cross-section |Y_l^m(θ, φ0)|^2 (polar plot in z-x plane)
+  const cx = midX * 0.50;
+  const cy = H * 0.54;
+  const maxR = Math.min(midX * 0.40, H * 0.40);
+  const phi0 = (mode === 'real' && m < 0) ? Math.PI / (2 * Math.abs(m)) : 0;
+
+  // Reference rings & axes
+  ctx.strokeStyle = 'rgba(127,240,207,0.16)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - maxR - 6); ctx.lineTo(cx, cy + maxR + 6);
+  ctx.moveTo(cx - maxR - 6, cy); ctx.lineTo(cx + maxR + 6, cy);
+  ctx.stroke();
+
+  let maxProb = 1e-9;
+  const N_ANG = 180;
+  const probs = new Float64Array(N_ANG + 1);
+  for (let i = 0; i <= N_ANG; i++) {
+    const th = (Math.PI * i) / N_ANG;
+    const p = mode === 'real'
+      ? Math.pow(CH5.realSphericalHarmonic(l, m, th, phi0), 2)
+      : CH5.complexSphericalHarmonic(l, m, th, 0).prob;
+    probs[i] = p;
+    if (p > maxProb) maxProb = p;
+  }
+
+  // Draw right (φ = φ0) and left (φ = φ0 + π) polar rose
+  ctx.beginPath();
+  for (let i = 0; i <= N_ANG; i++) {
+    const th = (Math.PI * i) / N_ANG;
+    const r = (probs[i] / maxProb) * maxR;
+    const px = cx + r * Math.sin(th);
+    const py = cy - r * Math.cos(th);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  for (let i = N_ANG; i >= 0; i--) {
+    const th = (Math.PI * i) / N_ANG;
+    const r = (probs[i] / maxProb) * maxR;
+    const px = cx - r * Math.sin(th);
+    const py = cy - r * Math.cos(th);
+    ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = mode === 'real' ? 'rgba(91,232,255,0.22)' : 'rgba(185,167,255,0.26)';
+  ctx.fill();
+  ctx.strokeStyle = mode === 'real' ? '#62e8ff' : '#c6b4ff';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  ctx.fillStyle = '#92b8c4';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`|Y|²(θ,φ₀) 截线`, 6, 13);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#7ff0cf';
+  ctx.fillText('z', cx + 7, 15);
+
+  // Right: 2l+1 quantized L_z = m ħ vector fan
+  const fx = midX + 20;
+  const fy = H * 0.54;
+  const fanR = Math.min(W - midX - 36, H * 0.40);
+
+  ctx.strokeStyle = 'rgba(127,240,207,0.38)';
+  ctx.beginPath();
+  ctx.moveTo(fx, fy - fanR - 6);
+  ctx.lineTo(fx, fy + fanR + 6);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255,210,122,0.25)';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.arc(fx, fy, fanR, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#92b8c4';
+  ctx.textAlign = 'left';
+  ctx.fillText(`2l+1=${2 * l + 1} 态`, midX + 8, 13);
+
+  if (l === 0) {
+    ctx.fillStyle = '#ffd27a';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText('L = 0', fx + 10, fy + 4);
+  } else {
+    const Lmag = Math.sqrt(l * (l + 1));
+    for (let mk = -l; mk <= l; mk++) {
+      const yNorm = mk / Lmag;
+      const xNorm = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+      const ex = fx + fanR * xNorm;
+      const ey = fy - fanR * yNorm;
+      const active = mk === m;
+
+      ctx.strokeStyle = active ? '#ffd27a' : 'rgba(127,224,255,0.34)';
+      ctx.lineWidth = active ? 2.2 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Horizontal projection line to z-axis
+      ctx.strokeStyle = active ? 'rgba(110,240,200,0.75)' : 'rgba(146,182,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(fx, ey);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.fillStyle = active ? '#ffd27a' : 'rgba(190,215,245,0.68)';
+      ctx.beginPath();
+      ctx.arc(ex, ey, active ? 3.2 : 2.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillText((mk > 0 ? '+' : '') + mk, ex + 5, ey + 3.5);
+    }
+  }
+
+  // Energy/Projection bar: L_z^2 / L^2 vs L_perp^2 / L^2
+  if (l === 0) {
+    scope.setEnergyBars([{ label: '球对称 s 态', value: 1, color: '#6ef0c8', text: '|L| = 0 · 各向同性' }], 1);
+  } else {
+    const L2 = l * (l + 1);
+    const lz2 = m * m;
+    const lp2 = L2 - lz2;
+    scope.setEnergyBars([
+      { label: 'L_z²/L²', value: lz2, color: '#6ef0c8', text: `L_z²/L² ${((lz2 / L2) * 100).toFixed(0)}%` },
+      { label: 'L_⊥²/L²', value: lp2, color: '#ffd27a', text: `L_⊥²/L² ${((lp2 / L2) * 100).toFixed(0)}%` }
+    ], L2);
+  }
+}
+
+/* ---------- UI Sync ---------- */
+function syncUI() {
+  const { l, m, mode } = state;
+  const c = CH5.angularMomentumCone(l, m, 1);
+  const signM = m > 0 ? `+${m}` : String(m);
+  const orbTxt = mode === 'real' ? realOrbName(l, m) : `Y_${l}^{${signM}}`;
+
+  $('valL').textContent = `${l} (${L_LETTER[l]})`;
+  $('valM').textContent = signM;
+  $('valSpeed').textContent = state.speed.toFixed(2);
+
+  $('brandMeta').innerHTML = `l=<b>${l}</b> · m=<b>${signM}</b> · |L|=<b>√${l * (l + 1)} ħ</b>`;
+  $('hudState').textContent = orbTxt;
+  $('hudLmag').textContent = `${c.Lmag.toFixed(3)} ħ`;
+  $('hudLz').textContent = `${signM} ħ`;
+  $('hudLperp').textContent = `${c.Lperp.toFixed(3)} ħ`;
+  $('hudTheta').textContent = l === 0 ? '—' : `${c.thetaDeg.toFixed(1)}°`;
+  $('hudParity').textContent = l % 2 === 0 ? '+1 (偶)' : '−1 (奇)';
+
+  if (mode === 'real') {
+    $('insight').innerHTML =
+      `<strong>实球谐 ${orbTxt}</strong>：青色瓣 $\\psi&gt;0$、珊瑚色瓣 $\\psi&lt;0$，角向节面数 $l=${l}$。` +
+      (l > 0 ? `角动量矢量绕 $z$ 轴进动，半顶角 $\\theta_L=${c.thetaDeg.toFixed(1)}^\\circ$，无法严格贴合 $z$ 轴。` : '球对称基态 $L=0$，所有方向概率相等。');
+  } else {
+    $('insight').innerHTML =
+      `<strong>复球谐 $Y_{${l}}^{${signM}}(\\theta,\\varphi)e^{-\\mathrm{i}\\omega t}$</strong>：幅值 $|Y_l^m|$ 绕 $z$ 轴旋转对称，彩色相位沿方位角 $\\varphi$ 周期旋转 $m=${signM}$ 圈` +
+      (m !== 0 ? `（产生绕 $z$ 轴稳恒概率流与轨道磁矩 $\\mu_z = -m\\mu_B$）。` : '（$m=0$ 无方位角净环流）。');
+  }
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([$('insight')]).catch(() => {});
+  }
+
+  $('btnReal').classList.toggle('is-primary', mode === 'real');
+  $('btnComplex').classList.toggle('is-primary', mode === 'complex');
+  scope.setMeta(`l=${l}, m=${signM} (${mode === 'real' ? '实' : '复'})`);
+
+  coneGroup.visible = state.showCone;
+  wireGroup.visible = state.showWire;
+
+  rebuildSurfaceGeometry();
+  rebuildCone();
+  drawScope();
+}
+
+function setQuantumNumbers(l, m) {
+  state.l = Math.max(0, Math.min(3, Math.round(l)));
+  const slM = $('slM');
+  slM.min = String(-state.l);
+  slM.max = String(state.l);
+  state.m = Math.max(-state.l, Math.min(state.l, Math.round(m)));
+  $('slL').value = String(state.l);
+  slM.value = String(state.m);
+  syncUI();
+}
+
+$('slL').addEventListener('input', (e) => setQuantumNumbers(Number(e.target.value), state.m));
+$('slM').addEventListener('input', (e) => setQuantumNumbers(state.l, Number(e.target.value)));
+$('slSpeed').addEventListener('input', (e) => {
+  state.speed = Number(e.target.value);
+  $('valSpeed').textContent = state.speed.toFixed(2);
+});
+$('btnReal').addEventListener('click', () => { state.mode = 'real'; syncUI(); });
+$('btnComplex').addEventListener('click', () => { state.mode = 'complex'; syncUI(); });
+$('chkCone').addEventListener('change', (e) => { state.showCone = e.target.checked; coneGroup.visible = state.showCone; });
+$('chkWire').addEventListener('change', (e) => { state.showWire = e.target.checked; wireGroup.visible = state.showWire; });
+$('btnPause').addEventListener('click', () => {
+  state.paused = !state.paused;
+  $('btnPause').textContent = state.paused ? '继续' : '暂停';
+});
+document.querySelectorAll('[data-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const [pl, pm] = btn.dataset.preset.split(',').map(Number);
+    setQuantumNumbers(pl, pm);
+  });
+});
+
+wireDockCollapse($('dockShell'), $('dockToggle'), $('btnEq'), $('eqPop'));
+$('btnEq').addEventListener('click', () => {
+  if (!$('eqPop').hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([$('eqPop')]).catch(() => {});
+  }
+});
+
+const camPresets = {
+  iso:   { pos: [5.6, 4.1, 6.4], target: [0, 0.25, 0] },
+  front: { pos: [0.0, 1.2, 8.6], target: [0, 0.1, 0] },
+  top:   { pos: [0.01, 9.2, 0.01], target: [0, 0, 0] },
+  cone:  { pos: [4.2, 3.2, 4.8], target: [0, 0.6, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), camPresets, engine);
+
+/* ---------- Render Loop ---------- */
+syncUI();
+engine.startLoop((dt, w, h) => {
+  if (!state.paused) {
+    state.time += dt * state.speed;
+  }
+  if (state.mode === 'complex') {
+    updateSurfaceColors(state.time);
+    updateCurrentParticles(state.time);
+  } else {
+    currentPoints.visible = false;
+  }
+  if (state.showCone && state.l > 0) {
+    updatePrecession(state.time);
+  }
+
+  labels.update('zAxis', _labelZTop, camera, w, h, 'z (L_z 量子化轴)', 'is-emerald', true);
+  const orbName = state.mode === 'real' ? realOrbName(state.l, state.m) : `Y_${state.l}^{${state.m}}`;
+  labels.update('orb', _labelOrb, camera, w, h, `${orbName} · l=${state.l}, m=${state.m}`, 'is-cyan', true);
+
+  const showL = state.showCone && state.l > 0;
+  labels.update('vecL', _labelL, camera, w, h, `|L| = √${state.l * (state.l + 1)} ħ`, 'is-gold', showL);
+  labels.update('vecLz', _labelLz, camera, w, h, `L_z = ${state.m} ħ`, 'is-emerald', showL && state.m !== 0);
+});
+
+/* ---------- ?selftest=1 Mathematical Verification ---------- */
+if (/[?&]selftest=1(?:&|$)/.test(location.search)) {
+  const GL16_X = [
+    -0.9894009349916499, -0.9445750230732326, -0.8656312023878318, -0.7554044083550030,
+    -0.6178762444026438, -0.4580167776572274, -0.2816035507792589, -0.0950125098376374,
+     0.0950125098376374,  0.2816035507792589,  0.4580167776572274,  0.6178762444026438,
+     0.7554044083550030,  0.8656312023878318,  0.9445750230732326,  0.9894009349916499
+  ];
+  const GL16_W = [
+    0.0271524594117541, 0.0622535239386479, 0.0951585116824928, 0.1246289712555339,
+    0.1495959888165767, 0.1691565193950025, 0.1826034150449236, 0.1894506104550685,
+    0.1894506104550685, 0.1826034150449236, 0.1691565193950025, 0.1495959888165767,
+    0.1246289712555339, 0.0951585116824928, 0.0622535239386479, 0.0271524594117541
+  ];
+  const states = [];
+  for (let l = 0; l <= 3; l++) for (let m = -l; m <= l; m++) states.push([l, m]);
+  const nPhi = 24;
+  const dPhi = (Math.PI * 2) / nPhi;
+
+  let maxRealErr = 0;
+  let maxCompErr = 0;
+  for (let a = 0; a < states.length; a++) {
+    const [l1, m1] = states[a];
+    for (let b = a; b < states.length; b++) {
+      const [l2, m2] = states[b];
+      let sr = 0, scre = 0, scim = 0;
+      for (let i = 0; i < GL16_X.length; i++) {
+        const th = Math.acos(GL16_X[i]);
+        const w = GL16_W[i] * dPhi;
+        for (let j = 0; j < nPhi; j++) {
+          const ph = j * dPhi;
+          sr += CH5.realSphericalHarmonic(l1, m1, th, ph) * CH5.realSphericalHarmonic(l2, m2, th, ph) * w;
+          const y1 = CH5.complexSphericalHarmonic(l1, m1, th, ph);
+          const y2 = CH5.complexSphericalHarmonic(l2, m2, th, ph);
+          scre += (y1.re * y2.re + y1.im * y2.im) * w;
+          scim += (y1.re * y2.im - y1.im * y2.re) * w;
+        }
+      }
+      const exp = a === b ? 1 : 0;
+      maxRealErr = Math.max(maxRealErr, Math.abs(sr - exp));
+      maxCompErr = Math.max(maxCompErr, Math.hypot(scre - exp, scim));
+    }
+  }
+
+  let maxUnsoldErr = 0;
+  let maxParityErr = 0;
+  const tTh = 1.09, tPh = 2.13;
+  for (let l = 0; l <= 3; l++) {
+    let sumP = 0;
+    const pSign = l % 2 === 0 ? 1 : -1;
+    for (let m = -l; m <= l; m++) {
+      const y = CH5.complexSphericalHarmonic(l, m, tTh, tPh);
+      const yInv = CH5.complexSphericalHarmonic(l, m, Math.PI - tTh, tPh + Math.PI);
+      maxParityErr = Math.max(maxParityErr, Math.hypot(yInv.re - pSign * y.re, yInv.im - pSign * y.im));
+      sumP += y.prob;
+    }
+    maxUnsoldErr = Math.max(maxUnsoldErr, Math.abs(sumP - (2 * l + 1) / (4 * Math.PI)));
+  }
+
+  const c11 = CH5.angularMomentumCone(1, 1);
+  const c20 = CH5.angularMomentumCone(2, 0);
+  const c33 = CH5.angularMomentumCone(3, 3);
+  const coneOk = Math.abs(c11.thetaDeg - 45) < 1e-11 &&
+                 Math.abs(c20.thetaDeg - 90) < 1e-11 &&
+                 c33.Lperp > 1.7 &&
+                 Math.abs(c33.Lmag * c33.Lmag - (c33.Lz * c33.Lz + c33.Lperp * c33.Lperp)) < 1e-12;
+
+  const y00Err = Math.abs(CH5.realSphericalHarmonic(0, 0, 0.7, 1.2) - 1 / Math.sqrt(4 * Math.PI));
+  const y20Err = Math.abs(CH5.realSphericalHarmonic(2, 0, 0.7, 1.2) - Math.sqrt(5 / (16 * Math.PI)) * (3 * Math.cos(0.7) ** 2 - 1));
+
+  renderSelfTestPanel($('selftestPanel'), [
+    { name: 'Real Y_{l,m} (l≤3, 16 states) orthonormality', ok: maxRealErr < 1e-11, detail: `maxErr=${maxRealErr.toExponential(2)}` },
+    { name: 'Complex Y_l^m (l≤3, 16 states) orthonormality', ok: maxCompErr < 1e-11, detail: `maxErr=${maxCompErr.toExponential(2)}` },
+    { name: 'Unsöld addition theorem Σ|Y_l^m|² = (2l+1)/4π', ok: maxUnsoldErr < 1e-12, detail: `maxErr=${maxUnsoldErr.toExponential(2)}` },
+    { name: 'Parity inversion Y_l^m(π−θ,φ+π) = (−1)^l Y_l^m', ok: maxParityErr < 1e-12, detail: `maxErr=${maxParityErr.toExponential(2)}` },
+    { name: 'Angular momentum cone L_z² + L_⊥² = l(l+1)ħ² & L_⊥>0', ok: coneOk, detail: `θ(1,1)=${c11.thetaDeg.toFixed(2)}°, L_⊥(3,3)=${c33.Lperp.toFixed(3)}ħ` },
+    { name: 'Closed-form Y_0^0 & Y_2^0 exactness', ok: y00Err < 1e-14 && y20Err < 1e-14, detail: `err=(${y00Err.toExponential(1)}, ${y20Err.toExponential(1)})` }
+  ]);
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

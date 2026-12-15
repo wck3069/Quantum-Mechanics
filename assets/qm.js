@@ -41,6 +41,75 @@
     } catch (_e) {}
   }
 
+  function safeLocalGet(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function safeLocalSet(key, val) {
+    try {
+      if (window.localStorage) {
+        if (val == null) window.localStorage.removeItem(key);
+        else window.localStorage.setItem(key, val);
+      }
+    } catch (_e) {}
+  }
+
+  /* 首页自适应画质调度回退内核（当 home-perf.js 未加载或独立沙箱测试时优雅回退） */
+  function getHomePerfApi() {
+    if (window.QM_HOME_PERF && typeof window.QM_HOME_PERF.getPreset === "function") {
+      return window.QM_HOME_PERF;
+    }
+    var presets = {
+      eco: {
+        tier: "eco", bgDprCap: 1.0, stageDprCap: 1.0, targetFps: 40, minFrameMs: 24, bgIntervalMs: 64,
+        cloudSamplesDesktop: 160, cloudSamplesMobile: 95, fieldParticlesDesktop: 48, fieldParticlesMobile: 26,
+        quarkRings: 1, glowLayers: 1, allowHiOnZoom: false
+      },
+      balanced: {
+        tier: "balanced", bgDprCap: 1.0, stageDprCap: 1.35, targetFps: 60, minFrameMs: 16, bgIntervalMs: 42,
+        cloudSamplesDesktop: 280, cloudSamplesMobile: 160, fieldParticlesDesktop: 84, fieldParticlesMobile: 48,
+        quarkRings: 2, glowLayers: 2, allowHiOnZoom: false
+      },
+      high: {
+        tier: "high", bgDprCap: 1.25, stageDprCap: 1.75, targetFps: 60, minFrameMs: 15.5, bgIntervalMs: 28,
+        cloudSamplesDesktop: 420, cloudSamplesMobile: 220, fieldParticlesDesktop: 120, fieldParticlesMobile: 68,
+        quarkRings: 3, glowLayers: 3, allowHiOnZoom: true
+      }
+    };
+    return {
+      STORAGE_KEY: "qm-home-perf",
+      TIER_PRESETS: presets,
+      normalizeMode: function (m) { return (m === "auto" || m === "eco" || m === "high") ? m : "auto"; },
+      nextMode: function (m) { return m === "auto" ? "eco" : (m === "eco" ? "high" : "auto"); },
+      modeLabel: function (m, tier) {
+        if (m === "eco") return "省电";
+        if (m === "high") return "高画质";
+        return tier === "eco" ? "自动·省电" : "自动·均衡";
+      },
+      detectInitialTier: function (env) {
+        return (env && env.reducedMotion) ? "eco" : "balanced";
+      },
+      resolveTier: function (m, autoTier) {
+        if (m === "eco") return "eco";
+        if (m === "high") return "high";
+        return autoTier === "eco" ? "eco" : "balanced";
+      },
+      getPreset: function (tier) { return presets[tier] || presets.balanced; },
+      computeCanvasDpr: function (rawDpr, tier) {
+        var r = Math.max(1, Number(rawDpr) || 1);
+        var p = presets[tier] || presets.balanced;
+        return { bgDpr: Math.min(r, p.bgDprCap), stageDpr: Math.min(r, p.stageDprCap) };
+      },
+      createWatchdog: function () {
+        return { reset: function () {}, sample: function () { return false; }, stats: function () { return {}; } };
+      }
+    };
+  }
+
   /* 跨页平滑过渡跳转（若全局过渡协调器已加载则优先调用，否则安全回退） */
   function navigateToHref(href, chapterNum) {
     if (!href) return;
@@ -323,14 +392,84 @@
     var scaleBarEl = $("scaleControlBar");
     var resetBtnEl = $("stageResetBtn");
     var playBtnEl = $("stagePlayBtn");
+    var perfBtnEl = $("perfModeBtn");
+
+    var perfApi = getHomePerfApi();
+    var navInfo = typeof navigator !== "undefined" ? navigator : {};
+    function detectHardwareAutoTier() {
+      return perfApi.detectInitialTier({
+        reducedMotion: reduceMotion,
+        hardwareConcurrency: navInfo.hardwareConcurrency,
+        deviceMemory: navInfo.deviceMemory,
+        devicePixelRatio: window.devicePixelRatio || 1,
+        innerWidth: window.innerWidth || 1440,
+        innerHeight: window.innerHeight || 900
+      });
+    }
+    var initPerfMode = perfApi.normalizeMode(safeLocalGet(perfApi.STORAGE_KEY));
+    var initAutoTier = detectHardwareAutoTier();
+    var initTier = perfApi.resolveTier(initPerfMode, initAutoTier);
+    var perfState = {
+      mode: initPerfMode,
+      autoTier: initAutoTier,
+      tier: initTier,
+      preset: perfApi.getPreset(initTier)
+    };
+    window.__QM_PERF_STATE = {
+      mode: perfState.mode,
+      autoTier: perfState.autoTier,
+      tier: perfState.tier,
+      preset: perfState.preset
+    };
+    var watchdog = perfApi.createWatchdog();
+
+    function syncPerfBtnUI() {
+      if (!perfBtnEl) return;
+      var label = perfApi.modeLabel(perfState.mode, perfState.tier);
+      perfBtnEl.textContent = label;
+      if (perfBtnEl.setAttribute) {
+        perfBtnEl.setAttribute("data-perf-mode", perfState.mode);
+        perfBtnEl.setAttribute("data-perf-tier", perfState.tier);
+        perfBtnEl.setAttribute("aria-label", "画质与性能模式：" + label + "（点击切换）");
+      }
+    }
+
+    function dispatchPerfChangeEvent(reason) {
+      window.__QM_PERF_STATE = {
+        mode: perfState.mode,
+        autoTier: perfState.autoTier,
+        tier: perfState.tier,
+        preset: perfState.preset
+      };
+      syncPerfBtnUI();
+      if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+        try {
+          window.dispatchEvent(new CustomEvent("qm:perf-change", {
+            detail: {
+              mode: perfState.mode,
+              autoTier: perfState.autoTier,
+              tier: perfState.tier,
+              preset: perfState.preset,
+              reason: reason || "update"
+            }
+          }));
+        } catch (_e) {}
+      }
+    }
 
     var w = 0, h = 0, dpr = 1;
     var cx = 0, cy = 0, maxR = 200, focalLen = 640;
     var t0 = performance.now();
     var paused = reduceMotion;
     var pausedTime = 0;
-    var VOXEL_COUNT = 880;
+    function computeCloudSampleCount(viewW) {
+      var p = perfState.preset || {};
+      var compact = (viewW || window.innerWidth || 1440) <= 860;
+      return compact ? (p.cloudSamplesMobile || 160) : (p.cloudSamplesDesktop || 280);
+    }
+    var VOXEL_COUNT = computeCloudSampleCount(window.innerWidth || 1440);
     var activeUntil = 0;
+    var lastFrameNow = 0;
 
     function syncPlayBtnUI() {
       if (!playBtnEl) return;
@@ -420,7 +559,7 @@
       return n + "s";
     }
 
-    function setTargetOrbital(n, l, m) {
+    function setTargetOrbital(n, l, m, forceResample) {
       var nextKey = n + ":" + l + ":" + m;
       if (!cam.currCloud) {
         cam.currCloud = P3D.sampleOrbitalCloud(n, l, m, VOXEL_COUNT, 2026);
@@ -430,11 +569,12 @@
         currN = n; currL = l; currM = m;
         return;
       }
-      if (nextKey !== cam.currKey) {
-        cam.prevCloud = cam.currCloud;
+      if (forceResample || nextKey !== cam.currKey) {
+        cam.prevCloud = forceResample ? null : cam.currCloud;
         cam.currCloud = P3D.sampleOrbitalCloud(n, l, m, VOXEL_COUNT, 2026);
+        if (forceResample) cam.prevCloud = cam.currCloud;
         cam.currKey = nextKey;
-        cam.morphMix = paused ? 1 : 0;
+        cam.morphMix = (paused || forceResample) ? 1 : 0;
         currN = n; currL = l; currM = m;
       }
     }
@@ -569,11 +709,30 @@
       var box = canvas.parentElement.getBoundingClientRect();
       w = Math.max(320, Number.isFinite(box.width) && box.width > 0 ? box.width : (window.innerWidth || 320));
       h = Math.max(380, Number.isFinite(box.height) && box.height > 0 ? box.height : (window.innerHeight || 380));
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var dprBudget = perfApi.computeCanvasDpr(window.devicePixelRatio || 1, perfState.tier);
+      dpr = dprBudget && Number.isFinite(dprBudget.stageDpr)
+        ? dprBudget.stageDpr
+        : Math.min(window.devicePixelRatio || 1, 1.35);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var nextSamples = computeCloudSampleCount(w);
+      if (nextSamples !== VOXEL_COUNT) {
+        VOXEL_COUNT = nextSamples;
+        setTargetOrbital(currN, currL, currM, true);
+      }
       layout(true);
+    }
+
+    function applyPerfState(nextModeVal, nextAutoTierVal, reason) {
+      perfState.mode = perfApi.normalizeMode(nextModeVal);
+      perfState.autoTier = nextAutoTierVal === "eco" ? "eco" : "balanced";
+      perfState.tier = perfApi.resolveTier(perfState.mode, perfState.autoTier);
+      perfState.preset = perfApi.getPreset(perfState.tier);
+      dispatchPerfChangeEvent(reason);
+      resize();
+      if (paused) draw(performance.now(), true);
+      else wakeStage();
     }
 
     /* 同步舞台浮动锁定操作条与悬停提示 (#anchorLockHud) */
@@ -799,8 +958,10 @@
         var alpha = Math.min(0.90, (0.20 + b.weight * 0.48) * pr.fog * cloudAlpha);
         if (alpha < 0.025) continue;
 
-        /* 柔和体积云雾底衬层：消除孤立粒子噪点感，营造深邃丝绒波函数包络 */
-        if (i % 12 === 0 && b.weight > 0.36) {
+        /* 柔和体积云雾底衬层：按当前画质档位 glowLayers 自适应密度 */
+        var glowLayers = (perfState.preset && perfState.preset.glowLayers) || 2;
+        var nebStride = glowLayers >= 3 ? 8 : (glowLayers >= 2 ? 12 : 24);
+        if (i % nebStride === 0 && b.weight > 0.36) {
           queue.push({
             type: "nebula",
             zCam: pr.zCam + 1.5,
@@ -923,15 +1084,25 @@
 
       var bagScale = 0.14 + 0.46 * qcdVis;
 
+      var qRings = (perfState.preset && perfState.preset.quarkRings) || 2;
       pushRingSegments3D(queue, function (u) {
         var a = u * TAU;
         return { x: Math.cos(a) * bagScale * 1.18, y: 0, z: Math.sin(a) * bagScale * 1.18 };
       }, 36, "#ffd27a", 0.28 * qcdVis, 1.05, true);
 
-      pushRingSegments3D(queue, function (u) {
-        var a = u * TAU;
-        return { x: Math.cos(a) * bagScale * 1.18, y: Math.sin(a) * bagScale * 1.18, z: 0 };
-      }, 36, "#6fe3ff", 0.18 * qcdVis, 0.9, true);
+      if (qRings >= 2) {
+        pushRingSegments3D(queue, function (u) {
+          var a = u * TAU;
+          return { x: Math.cos(a) * bagScale * 1.18, y: Math.sin(a) * bagScale * 1.18, z: 0 };
+        }, 36, "#6fe3ff", 0.18 * qcdVis, 0.9, true);
+      }
+
+      if (qRings >= 3) {
+        pushRingSegments3D(queue, function (u) {
+          var a = u * TAU;
+          return { x: 0, y: Math.sin(a) * bagScale * 1.18, z: Math.cos(a) * bagScale * 1.18 };
+        }, 36, "#b79bff", 0.15 * qcdVis, 0.85, true);
+      }
 
       var quarkSpecs = [
         { lbl: "u", charge: "+⅔e", col: "#ff7585", baseAng: 0,                tilt:  0.34 },
@@ -1505,25 +1676,39 @@
 
     var isSoftwareHeadless = !!(typeof navigator !== "undefined" && navigator.webdriver);
     var stageScheduled = false;
+    var stageTimerId = 0;
+    var stageRafId = 0;
     function scheduleStage() {
-      if (paused || stageScheduled) return;
+      if (paused || doc.hidden || stageScheduled) return;
       stageScheduled = true;
       var st = stageCtrl.getState();
-      var delay = isSoftwareHeadless ? 320 : 56;
-      if (!cam.isSettled) {
-        delay = isSoftwareHeadless ? 48 : 34;
-      } else if (!isSoftwareHeadless && performance.now() < activeUntil) {
-        delay = 34;
-      } else if (!isSoftwareHeadless && (st.lockedChapter || st.catalogExpanded || st.hoveredChapter)) {
-        delay = 160;
+      var minMs = Math.max(12, Number((perfState.preset || {}).minFrameMs) || 16);
+      var delay = isSoftwareHeadless ? 320 : minMs;
+      if (!isSoftwareHeadless) {
+        if (!cam.isSettled || performance.now() < activeUntil) {
+          delay = minMs;
+        } else if (st.lockedChapter || st.catalogExpanded || st.hoveredChapter) {
+          delay = Math.max(minMs, perfState.tier === "eco" ? 180 : 120);
+        } else {
+          delay = Math.max(minMs, perfState.tier === "eco" ? 28 : 16);
+        }
       }
-      setTimeout(function () {
-        if (doc.hidden) {
+      if (!isSoftwareHeadless && delay <= 17) {
+        stageRafId = requestAnimationFrame(function (ts) {
+          stageRafId = 0;
           stageScheduled = false;
-          scheduleStage();
+          draw(ts);
+        });
+        return;
+      }
+      stageTimerId = setTimeout(function () {
+        stageTimerId = 0;
+        if (doc.hidden || paused) {
+          stageScheduled = false;
           return;
         }
-        requestAnimationFrame(function (ts) {
+        stageRafId = requestAnimationFrame(function (ts) {
+          stageRafId = 0;
           stageScheduled = false;
           draw(ts);
         });
@@ -1532,8 +1717,9 @@
 
     function wakeStage() {
       activeUntil = performance.now() + 420;
+      if (doc.hidden) return;
       if (paused) {
-        draw(performance.now());
+        draw(performance.now(), true);
         return;
       }
       if (!stageScheduled) {
@@ -1736,7 +1922,16 @@
       }
     }
 
-    function draw(now) {
+    function draw(now, forceDraw) {
+      if (doc.hidden && !forceDraw) return;
+      var minFrameMs = Number((perfState.preset || {}).minFrameMs) || 16;
+      var frameDeltaMs = (lastFrameNow > 0 && Number.isFinite(now)) ? (now - lastFrameNow) : 16.7;
+      if (!forceDraw && !paused && lastFrameNow > 0 && Number.isFinite(now) && frameDeltaMs >= 0 && frameDeltaMs < (minFrameMs - 0.5)) {
+        scheduleStage();
+        return;
+      }
+      var drawStart = performance.now();
+      if (Number.isFinite(now)) lastFrameNow = now;
       if (!paused) {
         pausedTime = (now - t0) / 1000;
       }
@@ -1799,6 +1994,19 @@
 
       for (var i = 0; i < drawQueue.length; i++) {
         renderQueueItem(drawQueue[i]);
+      }
+
+      var drawMs = performance.now() - drawStart;
+      var wdActive = perfState.mode === "auto"
+        && perfState.tier !== "eco"
+        && !paused
+        && !doc.hidden
+        && !isSoftwareHeadless;
+      if (wdActive && watchdog && typeof watchdog.sample === "function") {
+        if (watchdog.sample(drawMs, frameDeltaMs, true)) {
+          applyPerfState("auto", "eco", "watchdog-downgrade");
+          return;
+        }
       }
 
       scheduleStage();
@@ -1994,6 +2202,40 @@
         resetCameraAndUnlock();
       });
     }
+    if (perfBtnEl && perfBtnEl.addEventListener) {
+      syncPerfBtnUI();
+      perfBtnEl.addEventListener("click", function () {
+        var next = perfApi.nextMode(perfState.mode);
+        safeLocalSet(perfApi.STORAGE_KEY, next);
+        var nextAuto = next === "auto" ? detectHardwareAutoTier() : perfState.autoTier;
+        if (next === "auto" && watchdog && typeof watchdog.reset === "function") {
+          watchdog.reset();
+        }
+        applyPerfState(next, nextAuto, "user-toggle");
+      });
+    }
+
+    if (doc.addEventListener) {
+      doc.addEventListener("visibilitychange", function () {
+        if (doc.hidden) {
+          if (stageTimerId) {
+            clearTimeout(stageTimerId);
+            stageTimerId = 0;
+          }
+          if (stageRafId) {
+            if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(stageRafId);
+            stageRafId = 0;
+          }
+          stageScheduled = false;
+        } else {
+          lastFrameNow = 0;
+          if (!paused) {
+            t0 = performance.now() - pausedTime * 1000;
+            wakeStage();
+          }
+        }
+      });
+    }
 
     /* 键盘无障碍操控：1-8 锁定对应章节，Enter 进入已锁定章，Esc 优先关闭顶栏浮层/抽屉，再解除锁定 */
     window.addEventListener("keydown", function (ev) {
@@ -2038,6 +2280,7 @@
     });
 
     resize();
+    syncPerfBtnUI();
     updateCursor();
 
     /* 检查 URL ?focus=0X 或刚从章节页返回的上下文记忆 */
@@ -2052,7 +2295,7 @@
       syncStageHud();
     }
 
-    draw(performance.now());
+    draw(performance.now(), true);
   }
 
   /* ---------- 右侧液态星辉玻璃章表 (CHAPTER CATALOG)、底部 C1–C8 命令坞与顶栏标签筛选联动 ---------- */
@@ -2216,14 +2459,18 @@
       var bookLink = slug
         ? '<a data-ch="' + esc(c.num) + '" href="chapters/' + esc(slug) + '/manuscripts/book.html">本章书稿</a>'
         : "";
-      var mods = (c.modules || []).slice(0, 2).map(function (m) {
-        return '<a data-ch="' + esc(c.num) + '" href="' + esc(m.href) + '">' + esc(m.title) + '</a>';
+      var modsList = (c.modules || []).map(function (m) {
+        var mxTag = m.mx ? ('<span class="mx">' + esc(m.mx) + '</span>') : "";
+        return '<a class="det-mod-link" data-ch="' + esc(c.num) + '" href="' + esc(m.href) + '">' +
+          mxTag + '<span class="mt">' + esc(m.title) + '</span><span class="ma" aria-hidden="true">→</span></a>';
       }).join("");
+      var modsHtml = modsList ? ('<div class="det-modules" aria-label="本章 3D 实验室列表">' + modsList + '</div>') : "";
       detail.innerHTML =
         '<div class="det-head"><h3>C' + parseInt(c.num, 10) + " · " + esc(c.title) + '</h3>' +
         '<button type="button" class="det-unlock" id="detailUnlockBtn" aria-label="解除锁定">解锁</button></div>' +
         '<p>' + esc(c.summary) + '</p>' +
-        '<div class="actions"><a class="pri" data-ch="' + esc(c.num) + '" href="' + esc(c.href) + '">进入第 ' + esc(c.num) + ' 章 →</a>' + bookLink + mods + '</div>';
+        modsHtml +
+        '<div class="actions"><a class="pri" data-ch="' + esc(c.num) + '" href="' + esc(c.href) + '">进入第 ' + esc(c.num) + ' 章门户 →</a>' + bookLink + '</div>';
 
       var unBtn = $("detailUnlockBtn");
       if (unBtn) {
@@ -2571,6 +2818,29 @@
     });
   }
 
+  /* ---------- 章节门户 ?ret=M* 返回高亮定位 ---------- */
+  function initChapterReturnHighlight() {
+    if (!doc.querySelector || !window.location || !window.location.search) return;
+    var ret = "";
+    try {
+      ret = new URLSearchParams(window.location.search).get("ret") || "";
+    } catch (_e) {
+      return;
+    }
+    ret = String(ret).trim().toUpperCase();
+    if (!/^M\d{1,2}$/.test(ret)) return;
+    var card = doc.querySelector('.lab-card-3d[data-mx="' + ret + '"]') || $("mod-" + ret);
+    if (!card) return;
+    if (card.classList) card.classList.add("is-returned");
+    if (typeof card.scrollIntoView === "function") {
+      setTimeout(function () {
+        try {
+          card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+        } catch (_e) {}
+      }, 80);
+    }
+  }
+
   function boot() {
     if ($("catalog") && typeof stageCtrl.setCatalogExpanded === "function") {
       var savedOpen = safeSessionGet("qm_cat_open");
@@ -2583,6 +2853,7 @@
     initSpatialCards();
     initReveal();
     initNav();
+    initChapterReturnHighlight();
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot);
   else boot();

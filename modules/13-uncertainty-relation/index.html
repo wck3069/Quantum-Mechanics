@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M13 一般不确定度关系与压缩态 · 量子力学 3D 实验室</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch4-operators-physics.js"></script>
+</head>
+<body data-qm-mx="M13" data-qm-chap="04-operators" data-lab-theme="hilbert">
+  <main class="stage">
+    <canvas id="gl"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未启用 WebGL，无法渲染三维相空间 Wigner 曲面实验室。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>一般不确定度关系与压缩态</h1>
+        <div class="brand-meta"><b>M13</b> · §4.5 · 相空间 Wigner 曲面与压缩椭圆</div>
+      </div>
+      <div class="insight" id="insightBox">
+        拖拽底面 1σ 椭圆上的金色/青色手柄调节压缩强度 $r$ 与压缩角 $\phi$：椭圆被压扁拉伸时相空间面积严格守恒（$\pi\hbar/2$），倾斜产生协方差 $\operatorname{Cov}(x,p)\neq 0$，但薛定谔不等式始终精确饱和。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$(\Delta x)^2(\Delta p)^2 \ge \left(\frac{\hbar}{2}\right)^2 + \operatorname{Cov}(x,p)^2,\qquad \operatorname{Cov}(x,p) = -\frac{\hbar}{2}\sinh(2r)\sin\phi$$</div>
+        <div>$$W(x,p)=\frac{1}{\pi\hbar}\exp\!\left[-\frac{2}{\hbar^2}\bigl(V_{pp}\delta x^2 - 2\operatorname{Cov}\,\delta x\delta p + V_{xx}\delta p^2\bigr)\right]$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与工具">
+      <div class="seg" role="group" aria-label="相机视角">
+        <button type="button" data-cam="iso" aria-pressed="true">全景 3D</button>
+        <button type="button" data-cam="top" aria-pressed="false">相空间俯视</button>
+        <button type="button" data-cam="xside" aria-pressed="false">坐标投影</button>
+        <button type="button" data-cam="pside" aria-pressed="false">动量投影</button>
+      </div>
+      <div class="seg">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="实验控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngR">压缩强度 r</label>
+              <span class="ctrl-val" id="valR">+0.65</span>
+            </div>
+            <input type="range" id="rngR" min="-1.2" max="1.2" step="0.01" value="0.65">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngPhi">压缩角 φ</label>
+              <span class="ctrl-val" id="valPhi">45° (0.25π)</span>
+            </div>
+            <input type="range" id="rngPhi" min="0" max="180" step="1" value="45">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngX0">相空间中心 x₀</label>
+              <span class="ctrl-val" id="valX0">+0.00</span>
+            </div>
+            <input type="range" id="rngX0" min="-1.6" max="1.6" step="0.05" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngP0">相空间中心 p₀</label>
+              <span class="ctrl-val" id="valP0">+0.00</span>
+            </div>
+            <input type="range" id="rngP0" min="-1.6" max="1.6" step="0.05" value="0">
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn" id="btnCoherent">相干圆态 (r=0)</button>
+            <button type="button" class="lab-btn" id="btnSqX">位置压缩 (r=+0.8)</button>
+            <button type="button" class="lab-btn" id="btnSqP">动量压缩 (r=-0.8)</button>
+            <button type="button" class="lab-btn is-primary" id="btnRotate">旋转压缩角 φ</button>
+            <button type="button" class="lab-btn" id="btnReset">重置</button>
+          </div>
+          <a class="lab-doc-link" href="../../chapters/04-operators/manuscripts/book.html">第4章书稿 →</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>Δx<b id="hudDx" class="is-cyan">0.707</b></span>
+      <span>Δp<b id="hudDp" class="is-rose">0.707</b></span>
+      <span>Δx·Δp<b id="hudProd" class="is-gold">0.500</b></span>
+      <span>Cov(x,p)<b id="hudCov" class="is-violet">0.000</b></span>
+      <span>薛定谔界<b id="hudSch" class="is-emerald">0.500 ✓</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine, createQuantumStage, createWaveRibbon3D,
+      createLabelManager, createMiniScope, createDirectManipulator,
+      createGlowSpriteTexture, wireDockCollapse, wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const P = window.QM_CH4_PHYSICS;
+    if (!P) throw new Error('QM_CH4_PHYSICS not loaded');
+
+    /* ---------- DOM References ---------- */
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const insightBox = document.getElementById('insightBox');
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    const selftestPanel = document.getElementById('selftestPanel');
+
+    const rngR = document.getElementById('rngR');
+    const rngPhi = document.getElementById('rngPhi');
+    const rngX0 = document.getElementById('rngX0');
+    const rngP0 = document.getElementById('rngP0');
+    const valR = document.getElementById('valR');
+    const valPhi = document.getElementById('valPhi');
+    const valX0 = document.getElementById('valX0');
+    const valP0 = document.getElementById('valP0');
+
+    const btnCoherent = document.getElementById('btnCoherent');
+    const btnSqX = document.getElementById('btnSqX');
+    const btnSqP = document.getElementById('btnSqP');
+    const btnRotate = document.getElementById('btnRotate');
+    const btnReset = document.getElementById('btnReset');
+
+    const hudDx = document.getElementById('hudDx');
+    const hudDp = document.getElementById('hudDp');
+    const hudProd = document.getElementById('hudProd');
+    const hudCov = document.getElementById('hudCov');
+    const hudSch = document.getElementById('hudSch');
+
+    /* ---------- Constants (natural units m = omega = hbar = 1) ---------- */
+    const M = 1.0, OMEGA = 1.0, HBAR = 1.0;
+    const SIG0 = Math.sqrt(HBAR / (2 * M * OMEGA)); // 1 / sqrt(2)
+    const W_PEAK = 1 / (Math.PI * HBAR);
+    const DOMAIN = 3.6;
+    const PHASE_SCALE = 1.26;
+    const BASE_Y = 0.09;
+    const PEAK_H = 3.45;
+    const GRID_N = 65;
+
+    function linspace(min, max, n) {
+      const arr = new Array(n);
+      const step = (max - min) / (n - 1);
+      for (let i = 0; i < n; i++) arr[i] = min + i * step;
+      return arr;
+    }
+
+    const xSampleArr = linspace(-DOMAIN, DOMAIN, 161);
+    const pSampleArr = linspace(-DOMAIN, DOMAIN, 161);
+
+    /* ---------- Self-Test Suite (?selftest=1) ---------- */
+    function runSelfTests() {
+      const checks = [];
+      const xTest = linspace(-6, 6, 401);
+
+      // 1. Coherent state minimum uncertainty (r=0)
+      const c0 = P.squeezedGaussianState(xTest, 0, 0, 0, 0, M, OMEGA, HBAR);
+      checks.push({
+        name: '相干态最小不确定度 Δx=Δp=1/√2, ΔxΔp=ℏ/2',
+        ok: Math.abs(c0.deltaX - SIG0) < 1e-13 && Math.abs(c0.deltaP - SIG0) < 1e-13 &&
+            Math.abs(c0.product - 0.5) < 1e-13 && Math.abs(c0.covXP) < 1e-13,
+        detail: `Δx=${c0.deltaX.toFixed(5)}, Δp=${c0.deltaP.toFixed(5)}, ΔxΔp=${c0.product.toFixed(6)}`
+      });
+
+      // 2. Position & momentum squeezing area invariance (r = +-0.8, phi = 0)
+      const sx = P.squeezedGaussianState(xTest, 0.8, 0, 0, 0, M, OMEGA, HBAR);
+      const sp = P.squeezedGaussianState(xTest, -0.8, 0, 0, 0, M, OMEGA, HBAR);
+      const okSq = Math.abs(sx.deltaX - SIG0 * Math.exp(-0.8)) < 1e-13 &&
+                   Math.abs(sx.deltaP - SIG0 * Math.exp(0.8)) < 1e-13 &&
+                   Math.abs(sx.product - 0.5) < 1e-13 &&
+                   Math.abs(sp.product - 0.5) < 1e-13;
+      checks.push({
+        name: '坐标/动量压缩面积严格守恒 (r=±0.8, φ=0)',
+        ok: okSq,
+        detail: `r=+0.8: Δx=${sx.deltaX.toFixed(4)}, Δp=${sx.deltaP.toFixed(4)}, 积=${sx.product.toFixed(6)}`
+      });
+
+      // 3. Rotated squeezed state: Cov != 0, Robertson exceeded, Schrodinger identically saturated
+      const sr = P.squeezedGaussianState(xTest, 0.72, Math.PI / 3, 0.4, -0.3, M, OMEGA, HBAR);
+      const schErr = Math.abs(sr.product - sr.schrodingerBound);
+      checks.push({
+        name: '斜压缩协方差与薛定谔不等式精确饱和 (r=0.72, φ=π/3)',
+        ok: Math.abs(sr.covXP) > 0.5 && sr.product > sr.robertsonBound && sr.robertsonSatisfied &&
+            sr.schrodingerSaturated && schErr < 1e-13,
+        detail: `Cov=${sr.covXP.toFixed(4)}, ΔxΔp=${sr.product.toFixed(6)}, 薛定谔界=${sr.schrodingerBound.toFixed(6)}, 差=${schErr.toExponential(1)}`
+      });
+
+      // 4. Wigner peak & 2D phase-space normalization integral
+      const wg = sr.wignerGrid(81, 81, 6.0, 6.0);
+      const peakVal = sr.wignerAt(0.4, -0.3);
+      checks.push({
+        name: 'Wigner 准概率峰值 1/(πℏ) 与二维相空间归一化',
+        ok: Math.abs(peakVal - W_PEAK) < 1e-13 && Math.abs(wg.integral - 1.0) < 5e-3,
+        detail: `W_max=${peakVal.toFixed(5)} (理论 ${W_PEAK.toFixed(5)}), ∬W dxdp=${wg.integral.toFixed(5)}`
+      });
+
+      // 5. General finite-dimensional Robertson uncertainty on spin-1/2 & spin-1
+      const sHalf = P.angularMomentumMatrices(0.5, 1.0);
+      const rSpin = P.robertsonUncertainty(sHalf.Jx, sHalf.Jy, [P.complex(1, 0), P.complex(0, 0)]);
+      const sOne = P.angularMomentumMatrices(1, 1.0);
+      const rOne = P.robertsonUncertainty(sOne.Jx, sOne.Jy, [P.complex(0.5, -0.3), P.complex(0.7, 0.2), P.complex(-0.2, 0.6)]);
+      checks.push({
+        name: '一般 Robertson 不等式 (自旋-1/2 饱和 & l=1 任意态)',
+        ok: rSpin.satisfied && Math.abs(rSpin.product - 0.25) < 1e-13 && Math.abs(rSpin.lowerBound - 0.25) < 1e-13 &&
+            rOne.satisfied && rOne.product >= rOne.schrodingerBound - 1e-12,
+        detail: `s=1/2: ΔJxΔJy=${rSpin.product.toFixed(4)}==下界${rSpin.lowerBound.toFixed(4)}; l=1: ${rOne.product.toFixed(4)}≥${rOne.lowerBound.toFixed(4)}`
+      });
+
+      return renderSelfTestPanel(selftestPanel, checks);
+    }
+
+    if (new URLSearchParams(location.search).get('selftest') === '1') {
+      runSelfTests();
+    }
+
+    /* ---------- Application State ---------- */
+    const state = {
+      r: 0.65,
+      phiDeg: 45,
+      x0: 0.0,
+      p0: 0.0,
+      autoRotate: false
+    };
+
+    /* ---------- 3D Engine & Stage ---------- */
+    const engine = createLabEngine(canvas, {
+      theme: 'hilbert',
+      cameraPos: [6.8, 6.2, 7.6],
+      cameraTarget: [0, 1.05, 0],
+      fov: 42,
+      minDistance: 4.0,
+      maxDistance: 24
+    });
+    const { scene, camera } = engine;
+    createQuantumStage(engine, 'hilbert', { radius: 6.4, floorY: 0 });
+
+    /* ---------- Phase Space Axes (x -> +X, p -> -Z) ---------- */
+    const axisLen = DOMAIN * PHASE_SCALE + 0.35;
+    function addPhaseAxis(from, to, color) {
+      const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+      scene.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.62 })));
+    }
+    addPhaseAxis(new THREE.Vector3(-axisLen, BASE_Y, 0), new THREE.Vector3(axisLen, BASE_Y, 0), 0x7fe0ff);
+    addPhaseAxis(new THREE.Vector3(0, BASE_Y, axisLen), new THREE.Vector3(0, BASE_Y, -axisLen), 0xff85c0);
+    addPhaseAxis(new THREE.Vector3(0, BASE_Y, 0), new THREE.Vector3(0, BASE_Y + PEAK_H + 0.45, 0), 0xffd27a);
+
+    // Subtle square phase-space boundary frame
+    const lim = DOMAIN * PHASE_SCALE;
+    const framePts = [
+      new THREE.Vector3(-lim, BASE_Y, -lim),
+      new THREE.Vector3(lim, BASE_Y, -lim),
+      new THREE.Vector3(lim, BASE_Y, lim),
+      new THREE.Vector3(-lim, BASE_Y, lim),
+      new THREE.Vector3(-lim, BASE_Y, -lim)
+    ];
+    scene.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(framePts),
+      new THREE.LineBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.22 })
+    ));
+
+    /* ---------- 3D Wigner Quasi-Probability Mountain Surface ---------- */
+    const surfPos = new Float32Array(GRID_N * GRID_N * 3);
+    const surfCol = new Float32Array(GRID_N * GRID_N * 3);
+    const surfIdx = [];
+    for (let jp = 0; jp < GRID_N - 1; jp++) {
+      for (let jx = 0; jx < GRID_N - 1; jx++) {
+        const a = jp * GRID_N + jx;
+        const b = a + 1;
+        const c = (jp + 1) * GRID_N + jx;
+        const d = c + 1;
+        surfIdx.push(a, b, c, b, d, c);
+      }
+    }
+    const surfGeo = new THREE.BufferGeometry();
+    surfGeo.setAttribute('position', new THREE.BufferAttribute(surfPos, 3));
+    surfGeo.setAttribute('color', new THREE.BufferAttribute(surfCol, 3));
+    surfGeo.setIndex(surfIdx);
+
+    const wignerMesh = new THREE.Mesh(
+      surfGeo,
+      new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.30, metalness: 0.14,
+        transparent: true, opacity: 0.84, side: THREE.DoubleSide
+      })
+    );
+    scene.add(wignerMesh);
+
+    const wignerWire = new THREE.Mesh(
+      surfGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0xd8f4ff, wireframe: true, transparent: true, opacity: 0.12
+      })
+    );
+    scene.add(wignerWire);
+
+    function wignerColor(t, out) {
+      // Perceptually vivid quantum phase-space heatmap: deep indigo -> cyan -> rose -> warm gold
+      const u = Math.max(0, Math.min(1, t));
+      if (u < 0.25) {
+        const k = u / 0.25;
+        out.setRGB(0.08 + 0.10 * k, 0.10 + 0.34 * k, 0.28 + 0.50 * k);
+      } else if (u < 0.62) {
+        const k = (u - 0.25) / 0.37;
+        out.setRGB(0.18 + 0.66 * k, 0.44 + 0.16 * k, 0.78 + 0.14 * k);
+      } else {
+        const k = (u - 0.62) / 0.38;
+        out.setRGB(0.84 + 0.16 * k, 0.60 + 0.30 * k, 0.92 - 0.24 * k);
+      }
+      return out;
+    }
+
+    /* ---------- 1-Sigma Squeezed Ellipse Ring, Coherent Reference Circle & Bounding Box ---------- */
+    const ELL_SEG = 96;
+    const baseEllPos = new Float32Array((ELL_SEG + 1) * 3);
+    const baseEllGeo = new THREE.BufferGeometry();
+    baseEllGeo.setAttribute('position', new THREE.BufferAttribute(baseEllPos, 3));
+    const baseEllLine = new THREE.Line(
+      baseEllGeo,
+      new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.98 })
+    );
+    scene.add(baseEllLine);
+
+    // Translucent area-invariant 1-sigma ellipse fill disc (triangle fan indexed)
+    const fillPos = new Float32Array((ELL_SEG + 2) * 3);
+    const fillIdx = [];
+    for (let i = 1; i <= ELL_SEG; i++) fillIdx.push(0, i, i + 1);
+    const fillGeo = new THREE.BufferGeometry();
+    fillGeo.setAttribute('position', new THREE.BufferAttribute(fillPos, 3));
+    fillGeo.setIndex(fillIdx);
+    const fillMesh = new THREE.Mesh(
+      fillGeo,
+      new THREE.MeshBasicMaterial({ color: 0x5ee0ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+    );
+    scene.add(fillMesh);
+
+    // Floating 1-sigma contour ring right on the Wigner mountain (W = W_max * exp(-1/2))
+    const ridgePos = new Float32Array((ELL_SEG + 1) * 3);
+    const ridgeGeo = new THREE.BufferGeometry();
+    ridgeGeo.setAttribute('position', new THREE.BufferAttribute(ridgePos, 3));
+    const ridgeLine = new THREE.Line(
+      ridgeGeo,
+      new THREE.LineBasicMaterial({ color: 0xffe49a, transparent: true, opacity: 0.95 })
+    );
+    scene.add(ridgeLine);
+
+    // Reference vacuum/coherent circle (r=0, radius = SIG0)
+    const refPos = new Float32Array((ELL_SEG + 1) * 3);
+    const refGeo = new THREE.BufferGeometry();
+    refGeo.setAttribute('position', new THREE.BufferAttribute(refPos, 3));
+    const refCircle = new THREE.Line(
+      refGeo,
+      new THREE.LineBasicMaterial({ color: 0xd0c6ff, transparent: true, opacity: 0.42 })
+    );
+    scene.add(refCircle);
+
+    // Axis-aligned bounding rectangle [x0 +- Delta x] x [p0 +- Delta p]
+    const bboxPos = new Float32Array(5 * 3);
+    const bboxGeo = new THREE.BufferGeometry();
+    bboxGeo.setAttribute('position', new THREE.BufferAttribute(bboxPos, 3));
+    const bboxLine = new THREE.Line(
+      bboxGeo,
+      new THREE.LineBasicMaterial({ color: 0xff85c0, transparent: true, opacity: 0.78 })
+    );
+    scene.add(bboxLine);
+
+    // Principal squeezing axes lines inside the ellipse
+    const uAxisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const vAxisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const uAxisLine = new THREE.Line(uAxisGeo, new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.85 }));
+    const vAxisLine = new THREE.Line(vAxisGeo, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.85 }));
+    scene.add(uAxisLine, vAxisLine);
+
+    /* ---------- 3D Back-Wall Marginal Curtains |psi(x)|^2 & |phi(p)|^2 ---------- */
+    const xRibbon = createWaveRibbon3D(xSampleArr.length, { lineOpacity: 0.92, curtainOpacity: 0.28 });
+    scene.add(xRibbon.group);
+
+    const pRibbon = createWaveRibbon3D(pSampleArr.length, { lineOpacity: 0.92, curtainOpacity: 0.28 });
+    // Rotate pRibbon so its internal x-axis maps along -Z (momentum p axis) on the left wall X = -lim
+    pRibbon.group.rotation.y = Math.PI / 2;
+    pRibbon.group.position.set(-lim, 0, 0);
+    scene.add(pRibbon.group);
+
+    /* ---------- Direct 3D Draggable Handles ---------- */
+    function makeHandle(color, emissive, radius = 0.17) {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 22, 18),
+        new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.82, roughness: 0.2, metalness: 0.15 })
+      );
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture('#ffffff', 'rgba(255,210,122,0)'),
+        transparent: true, opacity: 0.82, depthWrite: false
+      }));
+      sp.scale.set(radius * 4.2, radius * 4.2, 1);
+      m.add(sp);
+      scene.add(m);
+      return m;
+    }
+    const handleV = makeHandle(0xffd27a, 0xe8a020, 0.17);
+    const handleU = makeHandle(0x7fe0ff, 0x1aaae8, 0.15);
+    const handleCenter = makeHandle(0xff9fc4, 0xd84888, 0.14);
+
+    /* ---------- Labels & Mini Scope ---------- */
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      title: '边际概率 |ψ(x)|² 与 |φ(p)|²',
+      meta: 'Δx·Δp = 0.500',
+      width: 286,
+      height: 140,
+      onOpen: () => drawScope()
+    });
+
+    /* ---------- Physics Snapshot & Geometry Update ---------- */
+    let snap = null;
+    const _tmpCol = new THREE.Color();
+    const _posPeak = new THREE.Vector3();
+    const _posBBoxX = new THREE.Vector3();
+    const _posBBoxP = new THREE.Vector3();
+    const _posHandleV = new THREE.Vector3();
+    const _posAxisX = new THREE.Vector3(axisLen + 0.15, BASE_Y + 0.15, 0);
+    const _posAxisP = new THREE.Vector3(0, BASE_Y + 0.15, -axisLen - 0.15);
+
+    const xWorldArr = xSampleArr.map((x) => x * PHASE_SCALE);
+    const pWorldArr = pSampleArr.map((p) => p * PHASE_SCALE);
+
+    function updateScene() {
+      const phiRad = (state.phiDeg * Math.PI) / 180;
+      const sq = P.squeezedGaussianState(xSampleArr, state.r, phiRad, state.x0, state.p0, M, OMEGA, HBAR);
+      const wg = sq.wignerGrid(GRID_N, GRID_N, DOMAIN, DOMAIN);
+
+      // 1. Update 3D Wigner mountain vertices & colors
+      for (let jp = 0; jp < GRID_N; jp++) {
+        const pVal = wg.pAxis[jp];
+        const wz = -pVal * PHASE_SCALE;
+        const row = wg.values[jp];
+        for (let jx = 0; jx < GRID_N; jx++) {
+          const xVal = wg.xAxis[jx];
+          const wVal = row[jx];
+          const idx = (jp * GRID_N + jx) * 3;
+          surfPos[idx] = xVal * PHASE_SCALE;
+          surfPos[idx + 1] = BASE_Y + (wVal / W_PEAK) * PEAK_H;
+          surfPos[idx + 2] = wz;
+          wignerColor(wVal / W_PEAK, _tmpCol);
+          surfCol[idx] = _tmpCol.r;
+          surfCol[idx + 1] = _tmpCol.g;
+          surfCol[idx + 2] = _tmpCol.b;
+        }
+      }
+      surfGeo.attributes.position.needsUpdate = true;
+      surfGeo.attributes.color.needsUpdate = true;
+      surfGeo.computeVertexNormals();
+
+      // 2. Update 1-sigma ellipse, fill disc, floating 1-sigma ridge & coherent circle
+      const a = SIG0 * Math.exp(-state.r);
+      const b = SIG0 * Math.exp(+state.r);
+      const ch = Math.cos(0.5 * phiRad);
+      const sh = Math.sin(0.5 * phiRad);
+      const yBaseRing = BASE_Y + 0.03;
+      const yRidge = BASE_Y + Math.exp(-0.5) * PEAK_H + 0.03;
+
+      fillPos[0] = state.x0 * PHASE_SCALE;
+      fillPos[1] = BASE_Y + 0.015;
+      fillPos[2] = -state.p0 * PHASE_SCALE;
+
+      for (let i = 0; i <= ELL_SEG; i++) {
+        const t = (i / ELL_SEG) * Math.PI * 2;
+        const u = a * Math.cos(t);
+        const v = b * Math.sin(t);
+        const ex = state.x0 + u * ch - v * sh;
+        const ep = state.p0 + u * sh + v * ch;
+        const wx = ex * PHASE_SCALE;
+        const wz = -ep * PHASE_SCALE;
+
+        baseEllPos[i * 3] = wx;
+        baseEllPos[i * 3 + 1] = yBaseRing;
+        baseEllPos[i * 3 + 2] = wz;
+
+        fillPos[(i + 1) * 3] = wx;
+        fillPos[(i + 1) * 3 + 1] = BASE_Y + 0.015;
+        fillPos[(i + 1) * 3 + 2] = wz;
+
+        ridgePos[i * 3] = wx;
+        ridgePos[i * 3 + 1] = yRidge;
+        ridgePos[i * 3 + 2] = wz;
+
+        const rx = (state.x0 + SIG0 * Math.cos(t)) * PHASE_SCALE;
+        const rz = -(state.p0 + SIG0 * Math.sin(t)) * PHASE_SCALE;
+        refPos[i * 3] = rx;
+        refPos[i * 3 + 1] = yBaseRing + 0.005;
+        refPos[i * 3 + 2] = rz;
+      }
+      baseEllGeo.attributes.position.needsUpdate = true;
+      fillGeo.attributes.position.needsUpdate = true;
+      ridgeGeo.attributes.position.needsUpdate = true;
+      refGeo.attributes.position.needsUpdate = true;
+
+      // 3. Axis-aligned bounding rectangle [x0 +- Delta x] x [p0 +- Delta p]
+      const xL = (state.x0 - sq.deltaX) * PHASE_SCALE;
+      const xR = (state.x0 + sq.deltaX) * PHASE_SCALE;
+      const zT = -(state.p0 + sq.deltaP) * PHASE_SCALE;
+      const zB = -(state.p0 - sq.deltaP) * PHASE_SCALE;
+      const yBox = yBaseRing + 0.01;
+      const corners = [[xL, zT], [xR, zT], [xR, zB], [xL, zB], [xL, zT]];
+      for (let i = 0; i < 5; i++) {
+        bboxPos[i * 3] = corners[i][0];
+        bboxPos[i * 3 + 1] = yBox;
+        bboxPos[i * 3 + 2] = corners[i][1];
+      }
+      bboxGeo.attributes.position.needsUpdate = true;
+
+      // 4. Principal axes & draggable handle positions
+      const ux = a * ch, up = a * sh;
+      const vx = -b * sh, vp = b * ch;
+      const uArr = uAxisGeo.attributes.position.array;
+      uArr[0] = (state.x0 - ux) * PHASE_SCALE; uArr[1] = yBox; uArr[2] = -(state.p0 - up) * PHASE_SCALE;
+      uArr[3] = (state.x0 + ux) * PHASE_SCALE; uArr[4] = yBox; uArr[5] = -(state.p0 + up) * PHASE_SCALE;
+      uAxisGeo.attributes.position.needsUpdate = true;
+
+      const vArr = vAxisGeo.attributes.position.array;
+      vArr[0] = (state.x0 - vx) * PHASE_SCALE; vArr[1] = yBox; vArr[2] = -(state.p0 - vp) * PHASE_SCALE;
+      vArr[3] = (state.x0 + vx) * PHASE_SCALE; vArr[4] = yBox; vArr[5] = -(state.p0 + vp) * PHASE_SCALE;
+      vAxisGeo.attributes.position.needsUpdate = true;
+
+      handleU.position.set((state.x0 + ux) * PHASE_SCALE, BASE_Y + 0.14, -(state.p0 + up) * PHASE_SCALE);
+      handleV.position.set((state.x0 + vx) * PHASE_SCALE, BASE_Y + 0.14, -(state.p0 + vp) * PHASE_SCALE);
+      handleCenter.position.set(state.x0 * PHASE_SCALE, BASE_Y + 0.13, -state.p0 * PHASE_SCALE);
+
+      // 5. Back-wall marginal probability ribbons |psi(x)|^2 and |phi(p)|^2
+      const vpp = sq.deltaP * sq.deltaP;
+      const pNorm = 1 / Math.sqrt(2 * Math.PI * vpp);
+      const pProb = pSampleArr.map((p) => {
+        const dp = p - state.p0;
+        return pNorm * Math.exp(-(dp * dp) / (2 * vpp));
+      });
+      const xSqrt = sq.prob.map((v) => Math.sqrt(v));
+      const pSqrt = pProb.map((v) => Math.sqrt(v));
+      xRibbon.update(xWorldArr, xSqrt, null, {
+        mode: 'prob', yBase: BASE_Y, zBase: -lim, ampScale: 1.95, color: 0x7fe0ff
+      });
+      pRibbon.update(pWorldArr, pSqrt, null, {
+        mode: 'prob', yBase: BASE_Y, zBase: 0, ampScale: 1.95, color: 0xff85c0
+      });
+
+      // Label anchor coordinates
+      _posPeak.set(state.x0 * PHASE_SCALE, BASE_Y + PEAK_H + 0.25, -state.p0 * PHASE_SCALE);
+      _posBBoxX.set(state.x0 * PHASE_SCALE, BASE_Y + 0.16, zB + 0.22);
+      _posBBoxP.set(xR + 0.25, BASE_Y + 0.16, -state.p0 * PHASE_SCALE);
+      _posHandleV.copy(handleV.position).add(new THREE.Vector3(0, 0.24, 0));
+
+      snap = { sq, pProb };
+      updateUI();
+      drawScope();
+    }
+
+    function updateUI() {
+      if (!snap) return;
+      const { sq } = snap;
+      const phiPi = state.phiDeg / 180;
+      valR.textContent = `${state.r >= 0 ? '+' : ''}${state.r.toFixed(2)}`;
+      valPhi.textContent = `${Math.round(state.phiDeg)}° (${phiPi.toFixed(2)}π)`;
+      valX0.textContent = `${state.x0 >= 0 ? '+' : ''}${state.x0.toFixed(2)}`;
+      valP0.textContent = `${state.p0 >= 0 ? '+' : ''}${state.p0.toFixed(2)}`;
+
+      hudDx.textContent = sq.deltaX.toFixed(3);
+      hudDp.textContent = sq.deltaP.toFixed(3);
+      hudProd.textContent = sq.product.toFixed(4);
+      hudCov.textContent = `${sq.covXP >= 0 ? '+' : ''}${sq.covXP.toFixed(3)}`;
+      hudSch.textContent = `${sq.schrodingerBound.toFixed(4)} ${sq.schrodingerSaturated ? '饱和 ✓' : ''}`;
+
+      const excess = sq.product - sq.robertsonBound;
+      if (Math.abs(state.r) < 0.02) {
+        insightBox.innerHTML =
+          `相干圆态 (r ≈ 0)：<span class="c-cyan">Δx = Δp = 0.707</span>，无关联 Cov(x,p) = 0，` +
+          `Robertson 与薛定谔下界同时饱和于 <strong>ℏ/2 = 0.500</strong>。`;
+      } else if (excess < 1e-3) {
+        const who = sq.deltaX < sq.deltaP ? '坐标 x 被压窄、动量 p 反压缩展宽' : '动量 p 被压窄、坐标 x 反压缩展宽';
+        insightBox.innerHTML =
+          `正交轴压缩：${who}，1σ 椭圆面积严格守恒于 <strong>πℏ/2</strong>，乘积 <strong>Δx·Δp = 0.500 = ℏ/2</strong> 精确取等！`;
+      } else {
+        insightBox.innerHTML =
+          `斜压缩角 φ=${Math.round(state.phiDeg)}°：椭圆倾斜产生协方差 <span class="c-violet">Cov(x,p) = ${sq.covXP.toFixed(3)}</span>，` +
+          `外切矩形 Δx·Δp = <strong>${sq.product.toFixed(3)} &gt; ℏ/2</strong>，但仍 <strong>100% 饱和薛定谔界</strong> <span class="c-emerald">${sq.schrodingerBound.toFixed(3)}</span>！`;
+      }
+
+      scope.setMeta(`Δx·Δp = ${sq.product.toFixed(3)} = √((ℏ/2)²+Cov²)`);
+      const prod2 = sq.product * sq.product;
+      const rob2 = sq.robertsonBound * sq.robertsonBound;
+      const cov2 = sq.covXP * sq.covXP;
+      scope.setEnergyBars([
+        { label: '(ℏ/2)²', value: rob2, color: '#7fe0ff', text: `(ℏ/2)² ${((rob2 / prod2) * 100).toFixed(0)}%` },
+        { label: 'Cov²', value: cov2, color: '#ffd27a', text: `Cov² ${((cov2 / prod2) * 100).toFixed(0)}%` }
+      ], prod2);
+    }
+
+    function drawScope() {
+      if (!snap || !scope.isOpen()) return;
+      const { ctx, width: W, height: H } = scope;
+      const { sq, pProb } = snap;
+      ctx.clearRect(0, 0, W, H);
+
+      const midX = Math.floor(W / 2);
+      const pad = 8;
+      const plotH = H - 30;
+      const baseY = H - 14;
+      const maxY = Math.max(1.35, ...sq.prob, ...pProb);
+
+      // Divider
+      ctx.strokeStyle = 'rgba(146,182,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(midX, 6);
+      ctx.lineTo(midX, H - 6);
+      ctx.stroke();
+
+      function drawMarginal(xs, probs, mean, sigma, xLeft, xRight, color, fillRgba, title) {
+        const w = xRight - xLeft;
+        const mapX = (val) => xLeft + ((val + DOMAIN) / (2 * DOMAIN)) * w;
+        const mapY = (val) => baseY - (val / maxY) * plotH;
+
+        ctx.font = '600 10px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = color;
+        ctx.fillText(title, xLeft + 2, 13);
+
+        // Coherent r=0 reference dashed Gaussian
+        const refNorm = 1 / Math.sqrt(2 * Math.PI * SIG0 * SIG0);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(195, 180, 255, 0.36)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const d = xs[i] - mean;
+          const rVal = refNorm * Math.exp(-(d * d) / (2 * SIG0 * SIG0));
+          const px = mapX(xs[i]), py = mapY(rVal);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Filled curve
+        ctx.beginPath();
+        ctx.moveTo(mapX(xs[0]), baseY);
+        for (let i = 0; i < xs.length; i++) {
+          ctx.lineTo(mapX(xs[i]), mapY(probs[i]));
+        }
+        ctx.lineTo(mapX(xs[xs.length - 1]), baseY);
+        ctx.closePath();
+        ctx.fillStyle = fillRgba;
+        ctx.fill();
+
+        // Stroke curve
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const px = mapX(xs[i]), py = mapY(probs[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Baseline & +-sigma width span bracket
+        ctx.strokeStyle = 'rgba(200,220,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xLeft, baseY);
+        ctx.lineTo(xRight, baseY);
+        ctx.stroke();
+
+        const x1 = Math.max(xLeft, mapX(mean - sigma));
+        const x2 = Math.min(xRight, mapX(mean + sigma));
+        ctx.strokeStyle = '#ffd27a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, baseY + 5);
+        ctx.lineTo(x2, baseY + 5);
+        ctx.stroke();
+      }
+
+      drawMarginal(
+        xSampleArr, sq.prob, state.x0, sq.deltaX,
+        pad, midX - 6, '#7fe0ff', 'rgba(127,224,255,0.22)',
+        `|ψ(x)|²  Δx=${sq.deltaX.toFixed(2)}`
+      );
+      drawMarginal(
+        pSampleArr, pProb, state.p0, sq.deltaP,
+        midX + 6, W - pad, '#ff85c0', 'rgba(255,133,192,0.22)',
+        `|φ(p)|²  Δp=${sq.deltaP.toFixed(2)}`
+      );
+    }
+
+    /* ---------- 3D Direct Manipulation of r, phi and (x0, p0) ---------- */
+    const horizNormal = new THREE.Vector3(0, 1, 0);
+    const dragPlaneOrigin = new THREE.Vector3(0, BASE_Y + 0.14, 0);
+
+    function applyEllipseHandleDrag(hit) {
+      const dx = hit.x / PHASE_SCALE - state.x0;
+      const dp = -hit.z / PHASE_SCALE - state.p0;
+      const dist = Math.max(0.16, Math.hypot(dx, dp));
+      let alpha = Math.atan2(dp, dx) % Math.PI;
+      if (alpha < 0) alpha += Math.PI;
+      let rNew, phiNew;
+      if (alpha <= Math.PI * 0.5) {
+        phiNew = 2 * alpha;
+        rNew = -Math.log(dist / SIG0);
+      } else {
+        phiNew = 2 * (alpha - Math.PI * 0.5);
+        rNew = Math.log(dist / SIG0);
+      }
+      state.r = Math.max(-1.2, Math.min(1.2, rNew));
+      state.phiDeg = Math.max(0, Math.min(180, (phiNew * 180) / Math.PI));
+      rngR.value = state.r.toFixed(2);
+      rngPhi.value = String(Math.round(state.phiDeg));
+      updateScene();
+    }
+
+    createDirectManipulator(engine, {
+      tipText: '直接拖拽 1σ 椭圆上的金色/青色手柄调节压缩 r 与旋转角 φ，或拖拽中心粉球平移 (x₀, p₀)',
+      getTargets: () => [
+        {
+          mesh: handleV,
+          hint: '拖动椭圆长/短轴手柄：实时改变压缩强度 r 与压缩角 φ（面积恒为 πℏ/2）',
+          planeNormal: horizNormal,
+          planeOrigin: dragPlaneOrigin,
+          onDrag: applyEllipseHandleDrag
+        },
+        {
+          mesh: handleU,
+          hint: '拖动椭圆正交轴手柄：实时改变压缩强度 r 与压缩角 φ',
+          planeNormal: horizNormal,
+          planeOrigin: dragPlaneOrigin,
+          onDrag: applyEllipseHandleDrag
+        },
+        {
+          mesh: handleCenter,
+          hint: '拖动中心球体：在相空间平移相干位移 (x₀, p₀)',
+          planeNormal: horizNormal,
+          planeOrigin: dragPlaneOrigin,
+          onDrag: (hit) => {
+            state.x0 = Math.max(-1.6, Math.min(1.6, hit.x / PHASE_SCALE));
+            state.p0 = Math.max(-1.6, Math.min(1.6, -hit.z / PHASE_SCALE));
+            rngX0.value = state.x0.toFixed(2);
+            rngP0.value = state.p0.toFixed(2);
+            updateScene();
+          }
+        }
+      ]
+    });
+
+    /* ---------- Controls & Camera Wiring ---------- */
+    wireDockCollapse(
+      document.getElementById('dockShell'),
+      document.getElementById('dockToggle'),
+      btnEq,
+      eqPop
+    );
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+
+    const CAM_PRESETS = {
+      iso: { pos: [6.8, 6.2, 7.6], target: [0, 1.05, 0] },
+      top: { pos: [0.0, 11.8, 0.02], target: [0, 0.1, 0] },
+      xside: { pos: [0.0, 3.1, 10.6], target: [0, 1.2, 0] },
+      pside: { pos: [10.6, 3.1, 0.0], target: [0, 1.2, 0] }
+    };
+    wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+    function syncSliders() {
+      rngR.value = state.r.toFixed(2);
+      rngPhi.value = String(Math.round(state.phiDeg));
+      rngX0.value = state.x0.toFixed(2);
+      rngP0.value = state.p0.toFixed(2);
+    }
+
+    rngR.addEventListener('input', () => { state.r = Number(rngR.value); updateScene(); });
+    rngPhi.addEventListener('input', () => { state.phiDeg = Number(rngPhi.value); updateScene(); });
+    rngX0.addEventListener('input', () => { state.x0 = Number(rngX0.value); updateScene(); });
+    rngP0.addEventListener('input', () => { state.p0 = Number(rngP0.value); updateScene(); });
+
+    btnCoherent.addEventListener('click', () => {
+      state.r = 0; state.phiDeg = 0; state.autoRotate = false;
+      btnRotate.classList.remove('is-active');
+      syncSliders(); updateScene();
+    });
+    btnSqX.addEventListener('click', () => {
+      state.r = 0.8; state.phiDeg = 0; state.autoRotate = false;
+      btnRotate.classList.remove('is-active');
+      syncSliders(); updateScene();
+    });
+    btnSqP.addEventListener('click', () => {
+      state.r = -0.8; state.phiDeg = 0; state.autoRotate = false;
+      btnRotate.classList.remove('is-active');
+      syncSliders(); updateScene();
+    });
+    btnRotate.addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      btnRotate.classList.toggle('is-active', state.autoRotate);
+      btnRotate.textContent = state.autoRotate ? '暂停旋转 φ' : '旋转压缩角 φ';
+    });
+    btnReset.addEventListener('click', () => {
+      state.r = 0.65; state.phiDeg = 45; state.x0 = 0; state.p0 = 0; state.autoRotate = false;
+      btnRotate.classList.remove('is-active');
+      btnRotate.textContent = '旋转压缩角 φ';
+      syncSliders();
+      engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+      updateScene();
+    });
+
+    /* ---------- Initial Compute & Loop ---------- */
+    updateScene();
+
+    engine.startLoop((dt, w, h) => {
+      if (state.autoRotate) {
+        state.phiDeg = (state.phiDeg + dt * 26) % 180;
+        rngPhi.value = String(Math.round(state.phiDeg));
+        updateScene();
+      }
+      if (!snap) return;
+      const { sq } = snap;
+      labels.update('peak', _posPeak, camera, w, h, `W_max = 1/πℏ = ${W_PEAK.toFixed(3)}`, 'is-gold', true);
+      labels.update('dx', _posBBoxX, camera, w, h, `Δx = ${sq.deltaX.toFixed(2)}`, 'is-cyan', true);
+      labels.update('dp', _posBBoxP, camera, w, h, `Δp = ${sq.deltaP.toFixed(2)}`, 'is-rose', true);
+      labels.update('drag', _posHandleV, camera, w, h, '拖拽调 r, φ (面积=πℏ/2)', 'is-hero', true);
+      labels.update('axX', _posAxisX, camera, w, h, '+x 坐标', 'is-cyan', true);
+      labels.update('axP', _posAxisP, camera, w, h, '+p 动量', 'is-rose', true);
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

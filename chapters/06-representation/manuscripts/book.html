@@ -7,9 +7,11 @@
 <meta name="description" content="以力学量完全集的本征态为正交完备基，把抽象态矢与算符具体化为列向量与矩阵；通过幺正变换连接坐标、动量与能量表象，并对比薛定谔绘景与海森堡绘景。">
 <meta property="og:title" content="第六章 表象理论 · 量子力学统一书稿">
 <meta property="og:description" content="以力学量完全集的本征态为正交完备基，把抽象态矢与算符具体化为列向量与矩阵；通过幺正变换连接坐标、动量与能量表象，并对比薛定谔绘景与海森堡绘景。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#9fd8ff">
+<body class="ms-reader" data-qm-chap="06-representation" style="--cacc:#9fd8ff">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../07-perturbation/manuscripts/book.html">下一章 · 近似 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 6 章交互门户</a><a href="../../../theory.html#dirac">狄拉克符号速查</a><a href="../../04-operators/manuscripts/book.html">回顾第 4 章算符</a>
+      <a href="../index.html">第 6 章交互门户</a><a href="../../../modules/19-dirac-matrix-basis/index.html">M19 狄拉克符号与幺正变换</a><a href="../../../modules/20-position-momentum-rep/index.html">M20 坐标表象与动量表象对偶</a><a href="../../../modules/21-schrodinger-heisenberg/index.html">M21 薛定谔绘景与海森堡绘景</a>
     </div>
   </section>
 
@@ -132,6 +136,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 表象变换就是 Hilbert 空间的“旋转坐标系”</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>三维欧氏空间中，同一个矢量 $\mathbf{v}$ 在两套正交直角坐标系下有不同的三分量，但矢量长度与点积在正交旋转下不变。在量子力学中，Hilbert 空间中的抽象态矢 $|\psi\rangle$ 是客观物理状态，选择不同力学量完全集如同选定不同正交基；幺正变换 $U^\dagger U = I$ 保证一切跃迁几率 $|\langle\phi|\psi\rangle|^2$、对易关系和本征谱严格不变。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M19" aria-label="配套 3D 交互实验 M19：狄拉克符号与幺正表象变换">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M19</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M19 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">狄拉克符号与幺正表象变换</div>
+      <p class="ms-demo-desc">拖拽 3D 正交基架幺正旋转角，见证态矢 $|\psi\rangle$ 空间不变而展开系数与算符矩阵 $A'=U^\dagger AU$ 协同变换且迹与本征值恒定。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/19-dirac-matrix-basis/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-6-3">
@@ -144,6 +160,18 @@
 <p>由此得出动量波函数与坐标波函数互为<strong>傅里叶变换</strong>：</p>
 <div class="doc-eq">$$\varphi(p) = \langle p|\psi\rangle = \frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^\infty e^{-ipx/\hbar}\psi(x)\,\mathrm{d}x$$</div>
 <p>检查算符矩阵元：在坐标表象中 $\hat{x}$ 是乘法算符、$\hat{p}=-i\hbar\frac{\partial}{\partial x}$ 是微分算符；转换到动量表象后，经分部积分可证 $\langle p'|\hat{x}|p''\rangle = i\hbar\frac{\partial}{\partial p'}\delta(p'-p'')$，即<strong>动量表象中 $\hat{p}$ 为乘法算符，而 $\hat{x}=i\hbar\frac{\partial}{\partial p}$ 为微分算符</strong>。</p>
+  <aside class="ms-demo" data-qm-demo="M20" aria-label="配套 3D 交互实验 M20：坐标表象与动量表象对偶">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M20</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M20 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">坐标表象与动量表象对偶</div>
+      <p class="ms-demo-desc">在 3D 双域傅里叶对偶实验台同步调控坐标波函数 $\psi(x)$ 与动量波函数 $\phi(p)$，直观检验宽窄反比展宽与帕塞瓦尔归一化守恒。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/20-position-momentum-rep/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-6-4">
@@ -170,6 +198,18 @@
   </div>
   <p class="ex-note"><strong>点评：</strong>算符演化形式与经典匀速直线运动 $x(t)=x_0+(p_0/m)t$ 惊人一致，却完整保留了 $[\hat{x}_H(t),\hat{p}_H(t)]=i\hbar$ 的量子不对易性。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M21" aria-label="配套 3D 交互实验 M21：薛定谔绘景与海森堡绘景">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M21</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M21 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">薛定谔绘景与海森堡绘景</div>
+      <p class="ms-demo-desc">3D 双球同步对照：左球态矢随时间进动而基矢静止，右球态矢静止而算符基架反向旋转，实时证实两绘景可观测量期望完全重合。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/21-schrodinger-heisenberg/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -194,6 +234,7 @@
     <span>量子力学统一书稿 · 第六章 表象理论 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 6 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -215,5 +256,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

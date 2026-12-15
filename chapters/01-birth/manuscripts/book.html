@@ -7,9 +7,11 @@
 <meta name="description" content="从经典物理学的三大实验危机出发，沿普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔原子模型到德布罗意物质波，还原旧量子论如何一步步逼出全新的微观力学。">
 <meta property="og:title" content="第一章 量子力学的诞生 · 量子力学统一书稿">
 <meta property="og:description" content="从经典物理学的三大实验危机出发，沿普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔原子模型到德布罗意物质波，还原旧量子论如何一步步逼出全新的微观力学。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#ffd27a">
+<body class="ms-reader" data-qm-chap="01-birth" style="--cacc:#ffd27a">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../02-wavefunction/manuscripts/book.html">下一章 · 波函数 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 1 章交互门户</a><a href="../index.html#lab-blackbody">黑体辐射实验</a><a href="../index.html#lab-photoelectric">光电效应实验</a><a href="../index.html#lab-compton">康普顿散射实验</a><a href="../index.html#lab-debroglie">德布罗意驻波</a>
+      <a href="../index.html">第 1 章交互门户</a><a href="../../../modules/01-blackbody-radiation/index.html">M1 黑体辐射与紫外灾难</a><a href="../../../modules/02-photoelectric-effect/index.html">M2 光电效应与遏止电势</a><a href="../../../modules/03-compton-scattering/index.html">M3 康普顿散射与光子动量</a><a href="../../../modules/04-bohr-debroglie/index.html">M4 玻尔定态与德布罗意驻波</a>
     </div>
   </section>
 
@@ -167,6 +171,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 为什么能量量子化能驯服紫外灾难？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>经典能量均分定理给每一个频率模式无条件分配 $k_BT$ 的平均能量；高频区单位频率间隔的模式数正比于 $\nu^2$，于是能量密度发散。引入分立能级 $nh\nu$ 后，当高频满足 $h\nu \gg k_BT$ 时，热涨落根本不足以把振子激发到第一激发态，这些高频模式被玻尔兹曼因子 $e^{-h\nu/k_BT}$ 指数“冻结”，总辐射能量立刻收敛为有限值。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M1" aria-label="配套 3D 交互实验 M1：黑体辐射与紫外灾难">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M1</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M1 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">黑体辐射与紫外灾难</div>
+      <p class="ms-demo-desc">拖动 3D 黑体空腔温度与探测波长，同屏对比普朗克能量子截断与瑞利–金斯高频发散，直观检验维恩位移律与 $\sigma T^4$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/01-blackbody-radiation/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-1-5">
@@ -200,6 +216,18 @@
   2. 电子在吸收光子前，如何“判断”入射光子能量是否大于逸出功 $W_0$？这提示不能把相互作用简单看成经典台球式的先测再吃。<br>
   3. 光子是电磁场的粒子化激发，它究竟是怎样的客观实体？
 </div>
+  <aside class="ms-demo" data-qm-demo="M2" aria-label="配套 3D 交互实验 M2：光电效应与密立根遏止电势">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M2</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M2 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">光电效应与密立根遏止电势</div>
+      <p class="ms-demo-desc">在 3D 真空光电管中调节入射光波长、光强、金属逸出功与反向遏止电压，实时观察电子抛物折返与密立根 $V_s$–$\nu$ 线性律。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/02-photoelectric-effect/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-1-7">
@@ -228,6 +256,18 @@
   </div>
   <p class="ex-note"><strong>点评：</strong>对可见光（$\lambda_0 \sim 500\,\mathrm{nm}$），$2\lambda_C/\lambda_0 \sim 10^{-5}$ 几乎无法分辨，这就是康普顿效应只能在短波 X 射线或 $\gamma$ 射线波段清晰观测的原因。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M3" aria-label="配套 3D 交互实验 M3：康普顿散射与光子动量">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M3</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M3 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">康普顿散射与光子动量</div>
+      <p class="ms-demo-desc">直接拖拽 X 射线散射角 $\theta$，实时观测光子波长红移 $\Delta\lambda=\lambda_C(1-\cos\theta)$、反冲电子 3D 动量闭环与双峰散射谱。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/03-compton-scattering/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-1-8">
@@ -257,6 +297,18 @@
   <div class="ms-callout-title"><span>定义 1.2 · 玻尔原子模型三公设</span><span class="sub">POSTULATES</span></div>
   <p>（1）<strong>定态假设：</strong>原子只能处于一系列分立的稳定能量状态 $E_n$，处于定态的电子不辐射电磁波；（2）<strong>频率条件：</strong>原子在两定态间跃迁时发射或吸收单个光子，满足 $h\nu = |E_m - E_n|$；（3）<strong>角动量量子化：</strong>稳定圆轨道的角动量满足 $L = n\hbar\;(n=1,2,3,\dots)$。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M4" aria-label="配套 3D 交互实验 M4：玻尔定态跃迁与轨道角动量量子化">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M4</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M4 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">玻尔定态跃迁与轨道角动量量子化</div>
+      <p class="ms-demo-desc">在 3D 原子定态轨道间切换主量子数 $n$，亲手触发能级跃迁辐射光子，验证轨道角动量 $L=n\hbar$ 量子化条件。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/04-bohr-debroglie/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-1-10">
@@ -288,6 +340,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 物质波驻波为何让轨道分立？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>把围绕原子核运动的电子视为相干物质波，若圆周长 $2\pi r$ 不是波长 $\lambda = h/p$ 的整数倍，波绕行一周后会与自身产生相消干涉而迅速湮灭。唯有满足驻波相长条件 $2\pi r = n\lambda$ 时波幅才稳定存在，代换 $\lambda=h/p$ 立即给出 $L=rp=n\hbar$——玻尔的人为角动量量子化假设在德布罗意图像下化为自然的波动边界条件。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M4" aria-label="配套 3D 交互实验 M4：玻尔定态与德布罗意驻波">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M4</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M4 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">玻尔定态与德布罗意驻波</div>
+      <p class="ms-demo-desc">连续调节圆周非整数波数直观见证相消干涉与整数 $n$ 驻波闭合，同步演示物质波相速与群速关系。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/04-bohr-debroglie/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -312,6 +376,7 @@
     <span>量子力学统一书稿 · 第一章 量子力学的诞生 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 1 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -333,5 +398,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

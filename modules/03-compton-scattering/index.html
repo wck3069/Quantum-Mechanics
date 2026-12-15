@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M3 康普顿散射与光子动量 · 量子力学 3D 实验室</title>
+  <meta name="description" content="交互式 3D X 射线散射靶台、可直接拖拽的测角仪探测器、红移散射波列、3D 动量守恒矢量、Klein-Nishina 极坐标光环与双峰散射谱示波器。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch1-birth-physics.js"></script>
+</head>
+<body data-qm-mx="M3" data-lab-theme="optics">
+  <div class="stage">
+    <canvas id="gl" aria-label="康普顿散射与光子动量 3D 实验室场景"></canvas>
+    <div class="labels-layer" id="labelsLayer"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL，请启用硬件加速。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>M3 · 康普顿散射与光子动量</h1>
+        <span class="brand-meta">θ = <b id="metaTheta">90°</b> · Δλ = <b id="metaDlam">2.426 pm</b></span>
+      </div>
+      <div class="insight" id="insightBox">
+        光子不仅携带能量 <i>hν</i>，还携带动量 <i>p</i> = <i>h</i>/λ。与自由电子作相对论弹性碰撞后，散射光子波长严格红移 <strong>Δλ = λ<sub>C</sub>(1 − cos θ)</strong>，与入射波长和靶材料无关。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div class="eq-line">康普顿波长偏移：$\Delta\lambda = \lambda' - \lambda_0 = \lambda_C (1 - \cos\theta),\quad \lambda_C = \dfrac{h}{m_e c} \approx 2.4263\,\text{pm}$</div>
+        <div class="eq-line">相对论四动量守恒：$E_0 = E' + T_e,\quad \vec{p}_0 = \vec{p}' + \vec{p}_e,\quad (m_e c^2 + T_e)^2 - (p_e c)^2 = (m_e c^2)^2$</div>
+        <div class="eq-line">反冲电子角关系：$\cot\varphi = \left(1 + \dfrac{E_0}{m_e c^2}\right)\tan\dfrac{\theta}{2}$</div>
+        <div class="eq-line">Klein–Nishina 微分截面：$W_{\text{KN}} = \dfrac{1}{2} P^2 \left(P + \dfrac{1}{P} - \sin^2\theta\right),\quad P = \dfrac{E'}{E_0}$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与视图工具">
+      <div class="seg">
+        <button type="button" data-cam="overview" aria-pressed="true">全览</button>
+        <button type="button" data-cam="top" aria-pressed="false">正俯视</button>
+        <button type="button" data-cam="target" aria-pressed="false">靶台动量</button>
+        <button type="button" data-cam="detector" aria-pressed="false">探测器视角</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slTheta">散射角 θ（可直接在 3D 拖拽探测器）</label>
+              <span class="ctrl-val" id="valTheta">90°</span>
+            </div>
+            <input id="slTheta" type="range" min="0" max="180" step="1" value="90">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slLogLam">入射波长 λ₀ / 光子能量 E₀</label>
+              <span class="ctrl-val" id="valLam0">71.07 pm · 17.4 keV</span>
+            </div>
+            <input id="slLogLam" type="range" min="0" max="1000" step="1" value="933">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="chkVec">矢量与动量守恒闭合</label>
+              <span class="ctrl-val" id="valMassShell">质壳误差 0</span>
+            </div>
+            <label class="lab-check">
+              <input id="chkVec" type="checkbox" checked>
+              <span>显示 3D 动量矢量与闭合线</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" data-preset="mo90">钼 Kα 90° (71.07 pm)</button>
+            <button type="button" class="lab-btn" data-preset="mo180">钼 Kα 180° 背散射</button>
+            <button type="button" class="lab-btn" data-preset="mc2">511 keV γ (90°)</button>
+            <button type="button" class="lab-btn" data-preset="gamma2m">2 MeV 前向喷束 (45°)</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="lab-btn" id="btnPlay">暂停</button>
+            <button type="button" class="lab-btn" id="btnReset">复位</button>
+            <a class="lab-doc-link" href="../../chapters/01-birth/manuscripts/book.html">第1章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>散射波长 λ' <b class="is-gold" id="hudLamP">73.50 pm</b></span>
+      <span>散射光子 E' <b class="is-gold" id="hudEout">16.87 keV</b></span>
+      <span>反冲动能 T<sub>e</sub> <b class="is-coral" id="hudTe">0.58 keV</b></span>
+      <span>反冲角 φ <b class="is-emerald" id="hudPhi">44.0°</b></span>
+      <span>KN 相对截面 <b id="hudKn">0.468</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createContactShadowDisc,
+      createVectorArrow3D,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const PHY = window.QM_CH1_PHYSICS;
+    const canvas = document.getElementById('gl');
+
+    const CAMERA_PRESETS = {
+      overview: { pos: [0.2, 6.2, 10.6],  target: [0, 1.4, 0] },
+      top:      { pos: [0.0, 12.2, 0.01], target: [0, 1.4, 0] },
+      target:   { pos: [2.6, 4.1, 5.2],   target: [0.4, 1.85, 0] },
+      detector: { pos: [-2.8, 3.8, 6.6],  target: [1.2, 1.85, -1.2] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'optics',
+      cameraPos: CAMERA_PRESETS.overview.pos,
+      cameraTarget: CAMERA_PRESETS.overview.target,
+      fov: 40
+    });
+    const { scene, camera, materials, isSoftwareGl } = engine;
+
+    createQuantumStage(engine, 'optics', { width: 14.4, depth: 9.2, floorY: 0 });
+
+    // Log-scale helper between 0.6 pm (2066 keV) and 100 pm (12.4 keV)
+    const LAM_MIN_PM = 0.6;
+    const LAM_MAX_PM = 100.0;
+    function sliderToLambdaPm(s) {
+      const u = Math.min(1, Math.max(0, s / 1000));
+      return LAM_MIN_PM * Math.pow(LAM_MAX_PM / LAM_MIN_PM, u);
+    }
+    function lambdaPmToSlider(lamPm) {
+      const clamped = Math.min(LAM_MAX_PM, Math.max(LAM_MIN_PM, lamPm));
+      return Math.round((Math.log(clamped / LAM_MIN_PM) / Math.log(LAM_MAX_PM / LAM_MIN_PM)) * 1000);
+    }
+
+    const state = {
+      thetaDeg: 90,
+      lambda0Pm: 71.07,
+      showVectors: true,
+      playing: true,
+      phase: 0,
+      scatter: null
+    };
+
+    /* ==================== 1. 3D X-Ray Scattering Goniometer Table ==================== */
+    const PLANE_Y = 1.85;
+    const TRACK_R = 3.85;
+
+    // Circular graduated goniometer track on optical bench + elevated brass guide ring
+    const gonioFloorRing = new THREE.Mesh(
+      new THREE.RingGeometry(TRACK_R - 0.16, TRACK_R + 0.16, 72),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+    );
+    gonioFloorRing.rotation.x = -Math.PI / 2;
+    gonioFloorRing.position.y = 0.02;
+    scene.add(gonioFloorRing);
+
+    // Tick marks every 15 degrees around the goniometer circle
+    const tickPos = [];
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = (deg * Math.PI) / 180;
+      const major = deg % 45 === 0;
+      const r0 = TRACK_R - (major ? 0.28 : 0.16);
+      const r1 = TRACK_R + (major ? 0.28 : 0.16);
+      tickPos.push(Math.cos(a) * r0, 0.03, -Math.sin(a) * r0);
+      tickPos.push(Math.cos(a) * r1, 0.03, -Math.sin(a) * r1);
+    }
+    const tickGeo = new THREE.BufferGeometry();
+    tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickPos, 3));
+    scene.add(new THREE.LineSegments(tickGeo, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.48 })));
+
+    // Elevated scattering-plane guide semicircle (0..180 deg)
+    const elevatedTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(TRACK_R, 0.036, 10, 64, Math.PI),
+      materials.brass
+    );
+    elevatedTrack.rotation.x = -Math.PI / 2;
+    elevatedTrack.position.y = PLANE_Y - 0.52;
+    scene.add(elevatedTrack);
+
+    // Support pillars for the elevated semicircle track
+    for (const angDeg of [0, 60, 120, 180]) {
+      const a = (angDeg * Math.PI) / 180;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, PLANE_Y - 0.52, 12), materials.darkSteel);
+      post.position.set(Math.cos(a) * TRACK_R, (PLANE_Y - 0.52) * 0.5, -Math.sin(a) * TRACK_R);
+      scene.add(post);
+    }
+
+    // Center Graphite Target & Target Electron at (0, PLANE_Y, 0)
+    const targetPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, PLANE_Y - 0.42, 24), materials.darkSteel);
+    targetPedestal.position.set(0, (PLANE_Y - 0.42) * 0.5, 0);
+    const targetCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.14, 24), materials.brass);
+    targetCollar.position.set(0, PLANE_Y - 0.44, 0);
+    // Translucent graphite target block so the free electron inside is clearly visible
+    const graphiteMat = new THREE.MeshStandardMaterial({
+      color: 0x2b3244, roughness: 0.45, metalness: 0.62, transparent: true, opacity: 0.52
+    });
+    const graphiteBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.78, 28), graphiteMat);
+    graphiteBlock.position.set(0, PLANE_Y, 0);
+    const targetElectron = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), materials.glowCyan);
+    targetElectron.position.set(0, PLANE_Y, 0);
+    const targetHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: materials.glowTex, color: 0x7fe0ff, transparent: true, opacity: 0.65,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    targetHalo.position.set(0, PLANE_Y, 0);
+    targetHalo.scale.set(0.95, 0.95, 1);
+    scene.add(targetPedestal, targetCollar, graphiteBlock, targetElectron, targetHalo);
+
+    const targetShadow = createContactShadowDisc(1.1, 1.1, 0.46);
+    targetShadow.position.set(0, 0.012, 0);
+    scene.add(targetShadow);
+
+    // X-Ray Source Tube & Lead Collimator at x = -4.95
+    const sourceGroup = new THREE.Group();
+    sourceGroup.position.set(-4.95, PLANE_Y, 0);
+    scene.add(sourceGroup);
+    const xTube = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 1.35, 24), materials.darkSteel);
+    xTube.rotation.z = Math.PI / 2;
+    const xNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.55, 20), materials.brass);
+    xNozzle.rotation.z = Math.PI / 2;
+    xNozzle.position.x = 0.85;
+    const xAperture = new THREE.Mesh(new THREE.CircleGeometry(0.11, 18), new THREE.MeshBasicMaterial({ color: 0x8ae8ff }));
+    xAperture.rotation.y = Math.PI / 2;
+    xAperture.position.x = 1.13;
+    const xStand = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, PLANE_Y - 0.35, 16), materials.darkSteel);
+    xStand.position.set(-0.1, -(PLANE_Y + 0.35) * 0.5 + 0.02, 0);
+    sourceGroup.add(xTube, xNozzle, xAperture, xStand);
+
+    // Incident axis dashed reference ray extending forward (+x) to show θ = 0°
+    const fwdGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, PLANE_Y, 0),
+      new THREE.Vector3(TRACK_R + 0.3, PLANE_Y, 0)
+    ]);
+    const fwdLine = new THREE.Line(fwdGeo, new THREE.LineDashedMaterial({
+      color: 0x7fe0ff, dashSize: 0.18, gapSize: 0.14, transparent: true, opacity: 0.42
+    }));
+    fwdLine.computeLineDistances();
+    scene.add(fwdLine);
+
+    /* ==================== 2. Draggable 3D X-Ray Spectrometer Detector Carriage ==================== */
+    const detectorGroup = new THREE.Group();
+    scene.add(detectorGroup);
+
+    const detBody = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 0.56), materials.darkSteel);
+    const detNose = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.19, 0.48, 20), materials.brass);
+    detNose.rotation.z = Math.PI / 2;
+    detNose.position.x = -0.64;
+    const detLensMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+    const detLens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), detLensMat);
+    detLens.rotation.y = -Math.PI / 2;
+    detLens.position.x = -0.89;
+
+    // Prominent glowing grip ring around the detector so users recognize it is directly draggable
+    const detGripMat = new THREE.MeshStandardMaterial({
+      color: 0xffd27a, emissive: 0xe8a628, emissiveIntensity: 0.78, roughness: 0.24, metalness: 0.4
+    });
+    const detGripRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.055, 12, 32), detGripMat);
+    detGripRing.rotation.x = Math.PI / 2;
+    detGripRing.position.y = -0.44;
+    const detCarriage = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.48, 16), materials.brass);
+    detCarriage.position.y = -0.32;
+    const detHit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.85, 12, 10),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    detectorGroup.add(detBody, detNose, detLens, detGripRing, detCarriage, detHit);
+
+    // Angle sector arc showing θ between +x and detector direction
+    const ARC_PTS = 40;
+    const arcPos = new Float32Array(ARC_PTS * 3);
+    const arcGeo = new THREE.BufferGeometry();
+    arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
+    const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.85 }));
+    scene.add(arcLine);
+
+    createDirectManipulator(engine, {
+      tipText: '直接沿圆轨拖动 3D 黄铜探测器，实时改变散射角 θ 并观察波长红移',
+      targets: [
+        {
+          mesh: detectorGroup,
+          hint: '沿测角圆轨拖动探测器 (0° ~ 180°)',
+          planeNormal: new THREE.Vector3(0, 1, 0),
+          planeOrigin: new THREE.Vector3(0, PLANE_Y, 0),
+          onDrag: (hitPt) => {
+            let deg;
+            if (hitPt.z > 0.05) {
+              deg = hitPt.x >= 0 ? 0 : 180;
+            } else {
+              deg = (Math.atan2(-hitPt.z, hitPt.x) * 180) / Math.PI;
+            }
+            state.thetaDeg = Math.round(Math.min(180, Math.max(0, deg)));
+            slTheta.value = String(state.thetaDeg);
+            syncPhysicsUI();
+          }
+        }
+      ]
+    });
+
+    /* ==================== 3. Incident & Redshifted Scattered Wave Trains ==================== */
+    function createWaveTrain(nPts, colorHex) {
+      const linePos = new Float32Array(nPts * 3);
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+      const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.96 });
+      const line = new THREE.Line(lineGeo, lineMat);
+
+      const ribPos = new Float32Array(nPts * 2 * 3);
+      const indices = [];
+      for (let i = 0; i < nPts - 1; i++) {
+        const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+      const ribGeo = new THREE.BufferGeometry();
+      ribGeo.setAttribute('position', new THREE.BufferAttribute(ribPos, 3));
+      ribGeo.setIndex(indices);
+      const ribMat = new THREE.MeshBasicMaterial({
+        color: colorHex, transparent: true, opacity: 0.28,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const rib = new THREE.Mesh(ribGeo, ribMat);
+
+      const group = new THREE.Group();
+      group.add(line, rib);
+      scene.add(group);
+      return { nPts, linePos, lineGeo, lineMat, ribPos, ribGeo, ribMat, group };
+    }
+
+    const incWave = createWaveTrain(96, 0x7fe0ff);
+    const outWave = createWaveTrain(96, 0xffd27a);
+
+    /* ==================== 4. 3D Momentum Vectors & Recoil Electron ==================== */
+    const arrowIn = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.045 });
+    const arrowOut = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.045 });
+    const arrowRecoil = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.048 });
+    scene.add(arrowIn.group, arrowOut.group, arrowRecoil.group);
+
+    // Momentum closure dashed line: from tip of pOut to tip of pIn (visually = pRecoil!)
+    const closurePos = new Float32Array(6);
+    const closureGeo = new THREE.BufferGeometry();
+    closureGeo.setAttribute('position', new THREE.BufferAttribute(closurePos, 3));
+    const closureLine = new THREE.Line(
+      closureGeo,
+      new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.68 })
+    );
+    scene.add(closureLine);
+
+    // Animated recoil electron flying along -φ
+    const recoilParticle = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), materials.glowCoral);
+    scene.add(recoilParticle);
+    const recoilTrailPos = new Float32Array(6);
+    const recoilTrailGeo = new THREE.BufferGeometry();
+    recoilTrailGeo.setAttribute('position', new THREE.BufferAttribute(recoilTrailPos, 3));
+    const recoilTrail = new THREE.Line(
+      recoilTrailGeo,
+      new THREE.LineBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.85 })
+    );
+    scene.add(recoilTrail);
+
+    /* ==================== 5. Klein-Nishina Polar Angular Distribution Glow Ring ==================== */
+    const KN_SEGS = 128;
+    const KN_Y = 0.22;
+    const knLinePos = new Float32Array((KN_SEGS + 1) * 3);
+    const knLineGeo = new THREE.BufferGeometry();
+    knLineGeo.setAttribute('position', new THREE.BufferAttribute(knLinePos, 3));
+    const knLoop = new THREE.Line(
+      knLineGeo,
+      new THREE.LineBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.92 })
+    );
+    scene.add(knLoop);
+
+    // Translucent polar ribbon filling the Klein-Nishina lobe
+    const knFanPos = new Float32Array((KN_SEGS + 1) * 2 * 3);
+    const knFanIdx = [];
+    for (let i = 0; i < KN_SEGS; i++) {
+      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+      knFanIdx.push(a, b, c, b, d, c);
+    }
+    const knFanGeo = new THREE.BufferGeometry();
+    knFanGeo.setAttribute('position', new THREE.BufferAttribute(knFanPos, 3));
+    knFanGeo.setIndex(knFanIdx);
+    const knFanMesh = new THREE.Mesh(
+      knFanGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x9b82ff, transparent: true, opacity: 0.16,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    scene.add(knFanMesh);
+
+    // Low-energy Thomson (1 + cos²θ)/2 reference polar outline
+    const thomsonPts = [];
+    for (let i = 0; i <= KN_SEGS; i++) {
+      const a = (i / KN_SEGS) * Math.PI * 2;
+      const w = 0.5 * (1 + Math.cos(a) * Math.cos(a));
+      const r = 0.55 + 2.45 * w;
+      thomsonPts.push(new THREE.Vector3(Math.cos(a) * r, KN_Y - 0.02, -Math.sin(a) * r));
+    }
+    const thomsonLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(thomsonPts),
+      new THREE.LineDashedMaterial({ color: 0x7fe0ff, dashSize: 0.15, gapSize: 0.12, transparent: true, opacity: 0.34 })
+    );
+    thomsonLine.computeLineDistances();
+    scene.add(thomsonLine);
+
+    // Highlight ray on KN lobe at current scattering angle θ
+    const knRayPos = new Float32Array(6);
+    const knRayGeo = new THREE.BufferGeometry();
+    knRayGeo.setAttribute('position', new THREE.BufferAttribute(knRayPos, 3));
+    const knRay = new THREE.Line(knRayGeo, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.88 }));
+    scene.add(knRay);
+
+    /* ==================== 6. Labels & 2D Dual-Peak Scope ==================== */
+    const labels = createLabelManager(document.getElementById('labelsLayer'));
+    const scope = createMiniScope({
+      title: '康普顿双峰散射谱 (λ₀ 与 λ\')',
+      meta: 'Δλ = 2.426 pm',
+      width: 286,
+      height: 142
+    });
+
+    /* ==================== 7. UI Wiring & Physics Sync ==================== */
+    const slTheta = document.getElementById('slTheta');
+    const slLogLam = document.getElementById('slLogLam');
+    const chkVec = document.getElementById('chkVec');
+    const valTheta = document.getElementById('valTheta');
+    const valLam0 = document.getElementById('valLam0');
+    const valMassShell = document.getElementById('valMassShell');
+    const metaTheta = document.getElementById('metaTheta');
+    const metaDlam = document.getElementById('metaDlam');
+    const hudLamP = document.getElementById('hudLamP');
+    const hudEout = document.getElementById('hudEout');
+    const hudTe = document.getElementById('hudTe');
+    const hudPhi = document.getElementById('hudPhi');
+    const hudKn = document.getElementById('hudKn');
+    const insightBox = document.getElementById('insightBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+    const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
+
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    function updateKleinNishinaRing(eInKeV, thetaDeg) {
+      for (let i = 0; i <= KN_SEGS; i++) {
+        const deg = (i / KN_SEGS) * 360;
+        const a = (deg * Math.PI) / 180;
+        const w = PHY.kleinNishinaWeight(eInKeV, deg);
+        const r = 0.55 + 2.45 * w;
+        const x = Math.cos(a) * r;
+        const z = -Math.sin(a) * r;
+        knLinePos[i * 3] = x;
+        knLinePos[i * 3 + 1] = KN_Y;
+        knLinePos[i * 3 + 2] = z;
+
+        const bi = i * 6;
+        knFanPos[bi] = Math.cos(a) * 0.45; knFanPos[bi + 1] = KN_Y; knFanPos[bi + 2] = -Math.sin(a) * 0.45;
+        knFanPos[bi + 3] = x;              knFanPos[bi + 4] = KN_Y; knFanPos[bi + 5] = z;
+      }
+      knLineGeo.attributes.position.needsUpdate = true;
+      knFanGeo.attributes.position.needsUpdate = true;
+
+      const rad = (thetaDeg * Math.PI) / 180;
+      const wCur = PHY.kleinNishinaWeight(eInKeV, thetaDeg);
+      const rCur = 0.55 + 2.45 * wCur;
+      knRayPos[0] = 0; knRayPos[1] = KN_Y + 0.02; knRayPos[2] = 0;
+      knRayPos[3] = Math.cos(rad) * rCur; knRayPos[4] = KN_Y + 0.02; knRayPos[5] = -Math.sin(rad) * rCur;
+      knRayGeo.attributes.position.needsUpdate = true;
+    }
+
+    function drawDualPeakScope() {
+      if (!scope.isOpen()) return;
+      const s = state.scatter;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      const padL = 26, padR = 10, padT = 16, padB = 22;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+
+      // Display window centered nicely around λ₀ and λ₀ + 2λ_C
+      const spanPm = 6.6;
+      const lamMin = Math.max(0, s.lambda0Pm - 1.0);
+      const lamMax = lamMin + spanPm;
+      const xOf = (lam) => padL + ((lam - lamMin) / (lamMax - lamMin)) * pw;
+      const yOf = (val) => padT + ph - val * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#040813';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + ph); ctx.lineTo(W - padR, padT + ph);
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph);
+      ctx.stroke();
+
+      const sigma = 0.34; // instrument spectrometer broadening (pm)
+      const knW = PHY.kleinNishinaWeight(s.eInKeV, s.thetaDeg);
+      const ampUnshifted = 0.54;
+      const ampShifted = 0.25 + 0.68 * knW;
+
+      const gauss = (x, mu, amp) => {
+        const d = (x - mu) / sigma;
+        return amp * Math.exp(-0.5 * d * d);
+      };
+
+      const N = 160;
+      // Unmodified peak (bound electrons) at λ0
+      ctx.strokeStyle = 'rgba(127, 224, 255, 0.62)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 2.5]);
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const lam = lamMin + (i / N) * (lamMax - lamMin);
+        const v = gauss(lam, s.lambda0Pm, ampUnshifted);
+        if (i === 0) ctx.moveTo(xOf(lam), yOf(v));
+        else ctx.lineTo(xOf(lam), yOf(v));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Shifted Compton peak at λ'
+      ctx.strokeStyle = 'rgba(255, 210, 122, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const lam = lamMin + (i / N) * (lamMax - lamMin);
+        const v = gauss(lam, s.lambdaPrimePm, ampShifted);
+        if (i === 0) ctx.moveTo(xOf(lam), yOf(v));
+        else ctx.lineTo(xOf(lam), yOf(v));
+      }
+      ctx.stroke();
+
+      // Combined spectrometer total curve (bright fill)
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const lam = lamMin + (i / N) * (lamMax - lamMin);
+        const v = Math.min(0.98, gauss(lam, s.lambda0Pm, ampUnshifted) + gauss(lam, s.lambdaPrimePm, ampShifted));
+        if (i === 0) ctx.moveTo(xOf(lam), yOf(v));
+        else ctx.lineTo(xOf(lam), yOf(v));
+      }
+      ctx.strokeStyle = '#eaf4ff';
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+      ctx.lineTo(xOf(lamMax), padT + ph);
+      ctx.lineTo(xOf(lamMin), padT + ph);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 210, 122, 0.14)';
+      ctx.fill();
+
+      // Vertical markers & Δλ bracket
+      const x0 = xOf(s.lambda0Pm);
+      const x1 = xOf(Math.min(lamMax, s.lambdaPrimePm));
+      ctx.strokeStyle = '#7fe0ff';
+      ctx.beginPath(); ctx.moveTo(x0, padT + 4); ctx.lineTo(x0, padT + ph); ctx.stroke();
+      ctx.strokeStyle = '#ffd27a';
+      ctx.beginPath(); ctx.moveTo(x1, padT + 4); ctx.lineTo(x1, padT + ph); ctx.stroke();
+
+      if (s.deltaLambdaPm > 0.12) {
+        const by = padT + 10;
+        ctx.strokeStyle = '#6ef0c8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, by); ctx.lineTo(x1, by);
+        ctx.stroke();
+      }
+
+      // Labels
+      ctx.fillStyle = '#9db2d9';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`λ₀=${s.lambda0Pm.toFixed(1)}`, x0, H - 7);
+      if (x1 - x0 > 38) {
+        ctx.fillStyle = '#ffd27a';
+        ctx.fillText(`λ'=${s.lambdaPrimePm.toFixed(1)}`, x1, H - 7);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#9db2d9';
+      ctx.fillText('pm', W - 4, H - 7);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7fe0ff'; ctx.fillText('未移峰', padL + 4, 11);
+      ctx.fillStyle = '#ffd27a'; ctx.fillText('康普顿移位峰', padL + 44, 11);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6ef0c8';
+      ctx.fillText(`Δλ=${s.deltaLambdaPm.toFixed(2)}pm`, W - padR, 11);
+    }
+
+    const originVec = new THREE.Vector3(0, PLANE_Y, 0);
+    const vecIn3 = new THREE.Vector3();
+    const vecOut3 = new THREE.Vector3();
+    const vecRec3 = new THREE.Vector3();
+    const colStart = new THREE.Color(0x7fe0ff);
+    const colEnd = new THREE.Color(0xff857a);
+    const outCol = new THREE.Color();
+
+    function syncPhysicsUI() {
+      const s = PHY.comptonScatter(state.lambda0Pm, state.thetaDeg);
+      state.scatter = s;
+      const knW = PHY.kleinNishinaWeight(s.eInKeV, s.thetaDeg);
+      const rad = (state.thetaDeg * Math.PI) / 180;
+
+      // Exact 4-momentum mass-shell verification
+      const mc2 = PHY.CONST.me_c2_keV;
+      const massShellRelErr = Math.abs(((mc2 + s.recoilKeV) ** 2 - s.pRecoil.mag ** 2) - mc2 * mc2) / (mc2 * mc2);
+
+      valTheta.textContent = `${state.thetaDeg}°`;
+      valLam0.textContent = `${s.lambda0Pm.toFixed(2)} pm · ${s.eInKeV.toFixed(1)} keV`;
+      valMassShell.textContent = `四动量误差 ${massShellRelErr.toExponential(1)}`;
+      metaTheta.textContent = `${state.thetaDeg}°`;
+      metaDlam.textContent = `${s.deltaLambdaPm.toFixed(3)} pm`;
+
+      hudLamP.textContent = `${s.lambdaPrimePm.toFixed(2)} pm`;
+      hudEout.textContent = `${s.eOutKeV.toFixed(2)} keV`;
+      hudTe.textContent = `${s.recoilKeV.toFixed(2)} keV`;
+      hudPhi.textContent = state.thetaDeg === 0 ? '—' : `${s.recoilAngleDeg.toFixed(1)}°`;
+      hudKn.textContent = knW.toFixed(3);
+
+      // Position draggable detector along circular goniometer track
+      detectorGroup.position.set(Math.cos(rad) * TRACK_R, PLANE_Y, -Math.sin(rad) * TRACK_R);
+      detectorGroup.rotation.y = rad;
+
+      // Update θ angle sector arc
+      for (let i = 0; i < ARC_PTS; i++) {
+        const a = (i / (ARC_PTS - 1)) * rad;
+        arcPos[i * 3] = Math.cos(a) * 1.48;
+        arcPos[i * 3 + 1] = PLANE_Y;
+        arcPos[i * 3 + 2] = -Math.sin(a) * 1.48;
+      }
+      arcGeo.attributes.position.needsUpdate = true;
+      arcLine.visible = state.thetaDeg > 1;
+
+      // Update 3D momentum vectors (normalized so |pIn| == 2.55 world units)
+      const pScale = 2.55 / Math.max(1e-6, s.pIn.mag);
+      vecIn3.set(s.pIn.x * pScale, 0, -s.pIn.y * pScale);
+      vecOut3.set(s.pOut.x * pScale, 0, -s.pOut.y * pScale);
+      vecRec3.set(s.pRecoil.x * pScale, 0, -s.pRecoil.y * pScale);
+
+      arrowIn.group.visible = state.showVectors;
+      arrowOut.group.visible = state.showVectors;
+      arrowRecoil.group.visible = state.showVectors && s.pRecoil.mag > 1e-4;
+      closureLine.visible = state.showVectors && s.pRecoil.mag > 1e-4;
+
+      if (state.showVectors) {
+        arrowIn.setVector(new THREE.Vector3(-vecIn3.x, PLANE_Y + 0.04, 0), vecIn3);
+        arrowOut.setVector(originVec, vecOut3);
+        arrowRecoil.setVector(originVec, vecRec3);
+
+        // Closure vector from tip of pOut to tip of pIn (parallel & equal to pRecoil)
+        closurePos[0] = vecOut3.x; closurePos[1] = PLANE_Y; closurePos[2] = vecOut3.z;
+        closurePos[3] = vecIn3.x;  closurePos[4] = PLANE_Y; closurePos[5] = 0;
+        closureGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Redshift tint on scattered wave & detector lens
+      const redT = Math.min(1, s.deltaLambdaPm / (2 * PHY.CONST.lambdaC_pm));
+      outCol.copy(colStart).lerp(colEnd, 0.28 + 0.72 * redT);
+      outWave.lineMat.color.copy(outCol);
+      outWave.ribMat.color.copy(outCol);
+      detLensMat.color.copy(outCol);
+
+      // Update Klein-Nishina polar ring
+      updateKleinNishinaRing(s.eInKeV, state.thetaDeg);
+
+      // Update mini-scope & energy partition bars (E' + Te = E0)
+      scope.setMeta(`E₀=${s.eInKeV.toFixed(1)} keV · θ=${state.thetaDeg}°`);
+      scope.setEnergyBars([
+        { label: "E'", value: s.eOutKeV, color: '#ffd27a', text: `散射光子 ${((s.eOutKeV / s.eInKeV) * 100).toFixed(1)}%` },
+        { label: 'Te', value: s.recoilKeV, color: '#ff857a', text: `反冲电子 ${((s.recoilKeV / s.eInKeV) * 100).toFixed(1)}%` }
+      ], s.eInKeV);
+
+      // Dynamic physical insight
+      const lamCRatio = s.deltaLambdaPm / PHY.CONST.lambdaC_pm;
+      if (state.thetaDeg === 0) {
+        insightBox.innerHTML = `前向散射 (θ = 0°)：Δλ = 0，光子未传递动量给电子，Klein–Nishina 相对截面达最大值 <strong>1.000</strong>。`;
+      } else if (state.thetaDeg === 180) {
+        insightBox.innerHTML = `最大背散射 (θ = 180°)：波长偏移达极值 <strong>Δλ = 2λ<sub>C</sub> = 4.853 pm</strong>，反冲电子沿正前向 φ = 0° 射出，获得最大反冲动能 <strong>${s.recoilKeV.toFixed(2)} keV</strong>。`;
+      } else if (s.eInKeV >= 400) {
+        insightBox.innerHTML = `高能相对论 γ 散射 (E₀ = ${s.eInKeV.toFixed(0)} keV)：反冲电子带走 <span class="c-coral">${((s.recoilKeV / s.eInKeV) * 100).toFixed(1)}%</span> 能量；下方紫色 Klein–Nishina 光环强烈前向聚束！`;
+      } else {
+        insightBox.innerHTML = `θ = ${state.thetaDeg}° 处偏移 <strong>Δλ = ${lamCRatio.toFixed(2)} λ<sub>C</sub> (${s.deltaLambdaPm.toFixed(3)} pm)</strong>；右上方示波器展示未移峰（束缚内壳电子）与康普顿移位峰（自由电子）。`;
+      }
+
+      drawDualPeakScope();
+    }
+
+    slTheta.addEventListener('input', () => {
+      state.thetaDeg = Number(slTheta.value);
+      syncPhysicsUI();
+    });
+    slLogLam.addEventListener('input', () => {
+      state.lambda0Pm = sliderToLambdaPm(Number(slLogLam.value));
+      syncPhysicsUI();
+    });
+    chkVec.addEventListener('change', () => {
+      state.showVectors = chkVec.checked;
+      syncPhysicsUI();
+    });
+
+    const PRESETS = {
+      mo90:    { thetaDeg: 90,  lambda0Pm: 71.07 },
+      mo180:   { thetaDeg: 180, lambda0Pm: 71.07 },
+      mc2:     { thetaDeg: 90,  lambda0Pm: PHY.CONST.lambdaC_pm },
+      gamma2m: { thetaDeg: 45,  lambda0Pm: 0.62 }
+    };
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        state.thetaDeg = p.thetaDeg;
+        state.lambda0Pm = p.lambda0Pm;
+        slTheta.value = String(p.thetaDeg);
+        slLogLam.value = String(lambdaPmToSlider(p.lambda0Pm));
+        presetBtns.forEach((b) => b.classList.toggle('is-primary', b === btn));
+        syncPhysicsUI();
+      });
+    });
+
+    btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? '暂停' : '继续';
+    });
+    btnReset.addEventListener('click', () => {
+      state.thetaDeg = 90;
+      state.lambda0Pm = 71.07;
+      state.showVectors = true;
+      state.playing = true;
+      slTheta.value = '90';
+      slLogLam.value = String(lambdaPmToSlider(71.07));
+      chkVec.checked = true;
+      btnPlay.textContent = '暂停';
+      engine.setCameraPreset(CAMERA_PRESETS.overview.pos, CAMERA_PRESETS.overview.target);
+      syncPhysicsUI();
+    });
+
+    /* ==================== 8. Animation Loop ==================== */
+    const lblSource = new THREE.Vector3(-4.8, PLANE_Y + 0.85, 0);
+    const lblTarget = new THREE.Vector3(0, PLANE_Y + 0.85, 0);
+    const lblDet = new THREE.Vector3();
+    const lblRecoil = new THREE.Vector3();
+
+    function updateWavesAndRecoil(phase) {
+      const s = state.scatter;
+      const rad = (state.thetaDeg * Math.PI) / 180;
+      const dxOut = Math.cos(rad);
+      const dzOut = -Math.sin(rad);
+
+      // Incident X-ray wave train from x = -3.82 to 0
+      const kIn = 8.2; // crisp short visual wavelength
+      const incLen = 3.82;
+      for (let i = 0; i < incWave.nPts; i++) {
+        const u = i / (incWave.nPts - 1);
+        const x = -incLen + u * incLen;
+        const env = 0.25 + 0.75 * Math.sin(u * Math.PI);
+        const yOff = 0.28 * env * Math.sin(kIn * (x + incLen) - phase * 9.0);
+        incWave.linePos[i * 3] = x;
+        incWave.linePos[i * 3 + 1] = PLANE_Y + yOff;
+        incWave.linePos[i * 3 + 2] = 0;
+
+        const bi = i * 6;
+        incWave.ribPos[bi] = x;     incWave.ribPos[bi + 1] = PLANE_Y;        incWave.ribPos[bi + 2] = 0;
+        incWave.ribPos[bi + 3] = x; incWave.ribPos[bi + 4] = PLANE_Y + yOff; incWave.ribPos[bi + 5] = 0;
+      }
+      incWave.lineGeo.attributes.position.needsUpdate = true;
+      incWave.ribGeo.attributes.position.needsUpdate = true;
+
+      // Scattered redshifted photon wave train from 0 to TRACK_R - 0.85 along θ
+      // Visually exaggerate wavelength stretch monotonically with Δλ/λ_C + real λ'/λ0 so redshift is unmistakable
+      const shiftFactor = 1.0 + 0.55 * (s.deltaLambdaPm / PHY.CONST.lambdaC_pm) + 0.35 * Math.min(2.5, (s.lambdaPrimePm / s.lambda0Pm - 1));
+      const kOut = kIn / shiftFactor;
+      const outLen = TRACK_R - 0.90;
+      for (let i = 0; i < outWave.nPts; i++) {
+        const u = i / (outWave.nPts - 1);
+        const r = u * outLen;
+        const env = 0.25 + 0.75 * Math.sin(u * Math.PI);
+        const yOff = 0.28 * env * Math.sin(kOut * r - phase * (9.0 / Math.sqrt(shiftFactor)));
+        const px = dxOut * r;
+        const pz = dzOut * r;
+        outWave.linePos[i * 3] = px;
+        outWave.linePos[i * 3 + 1] = PLANE_Y + yOff;
+        outWave.linePos[i * 3 + 2] = pz;
+
+        const bi = i * 6;
+        outWave.ribPos[bi] = px;     outWave.ribPos[bi + 1] = PLANE_Y;        outWave.ribPos[bi + 2] = pz;
+        outWave.ribPos[bi + 3] = px; outWave.ribPos[bi + 4] = PLANE_Y + yOff; outWave.ribPos[bi + 5] = pz;
+      }
+      outWave.lineGeo.attributes.position.needsUpdate = true;
+      outWave.ribGeo.attributes.position.needsUpdate = true;
+
+      // Animated recoil electron flying outward along pRecoil
+      if (s.pRecoil.mag > 1e-4) {
+        recoilParticle.visible = true;
+        recoilTrail.visible = true;
+        const recSpeed = 0.42 + 0.55 * Math.min(1, s.recoilKeV / Math.max(1, s.eInKeV));
+        const prog = (phase * recSpeed) % 1;
+        const recDirX = s.pRecoil.x / s.pRecoil.mag;
+        const recDirZ = -s.pRecoil.y / s.pRecoil.mag;
+        const maxDist = 3.1;
+        const dist = prog * maxDist;
+        const tailDist = Math.max(0, dist - 0.65);
+
+        recoilParticle.position.set(recDirX * dist, PLANE_Y, recDirZ * dist);
+        const sc = 0.65 + 0.55 * Math.sin(prog * Math.PI);
+        recoilParticle.scale.set(sc, sc, sc);
+
+        recoilTrailPos[0] = recDirX * tailDist; recoilTrailPos[1] = PLANE_Y; recoilTrailPos[2] = recDirZ * tailDist;
+        recoilTrailPos[3] = recDirX * dist;     recoilTrailPos[4] = PLANE_Y; recoilTrailPos[5] = recDirZ * dist;
+        recoilTrailGeo.attributes.position.needsUpdate = true;
+      } else {
+        recoilParticle.visible = false;
+        recoilTrail.visible = false;
+      }
+    }
+
+    slLogLam.value = String(lambdaPmToSlider(state.lambda0Pm));
+    syncPhysicsUI();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      if (state.playing) state.phase += dt;
+      updateWavesAndRecoil(state.phase);
+
+      const s = state.scatter;
+      labels.update('src', lblSource, camera, viewW, viewH,
+        `入射 X/γ 光 · λ₀=${s.lambda0Pm.toFixed(2)} pm`, 'is-cyan');
+      labels.update('tgt', lblTarget, camera, viewW, viewH,
+        '石墨靶自由电子', '');
+      lblDet.set(detectorGroup.position.x, PLANE_Y + 0.78, detectorGroup.position.z);
+      labels.update('det', lblDet, camera, viewW, viewH,
+        `可拖探测器 θ=${state.thetaDeg}° · λ'=${s.lambdaPrimePm.toFixed(2)} pm`, 'is-gold');
+
+      if (s.pRecoil.mag > 1e-4) {
+        const rx = s.pRecoil.x / s.pRecoil.mag;
+        const rz = -s.pRecoil.y / s.pRecoil.mag;
+        lblRecoil.set(rx * 2.15, PLANE_Y + 0.58, rz * 2.15);
+        labels.update('rec', lblRecoil, camera, viewW, viewH,
+          `反冲电子 φ=${s.recoilAngleDeg.toFixed(1)}° · Te=${s.recoilKeV.toFixed(2)} keV`, 'is-coral', true);
+      } else {
+        labels.hide('rec');
+      }
+    });
+
+    /* ==================== 9. Strict Self-Test (?selftest=1) ==================== */
+    if (new URLSearchParams(location.search).get('selftest') === '1') {
+      const checks = [];
+      const lamCPm = PHY.CONST.lambdaC_pm;
+      const s90 = PHY.comptonScatter(71.07, 90);
+      const s180 = PHY.comptonScatter(71.07, 180);
+      const shiftErr = Math.max(
+        Math.abs(s90.deltaLambdaPm - lamCPm),
+        Math.abs(s180.deltaLambdaPm - 2 * lamCPm)
+      );
+      checks.push({
+        name: '康普顿波长偏移 Δλ(90°)=λ_C 与 Δλ(180°)=2λ_C',
+        ok: shiftErr < 1e-12 && s180.recoilAngleDeg === 0,
+        detail: `Δλ(90°)=${s90.deltaLambdaPm.toFixed(5)} pm, Δλ(180°)=${s180.deltaLambdaPm.toFixed(5)} pm`
+      });
+
+      const sRel = PHY.comptonScatter(0.62, 90);
+      const eRelErr = Math.abs(sRel.eOutKeV + sRel.recoilKeV - sRel.eInKeV) / sRel.eInKeV;
+      checks.push({
+        name: '能量守恒 E₀ = E\' + Te (2 MeV γ, 90°)',
+        ok: eRelErr < 1e-13,
+        detail: `E₀=${sRel.eInKeV.toFixed(2)}, E'+Te=${(sRel.eOutKeV + sRel.recoilKeV).toFixed(2)}, relErr=${eRelErr.toExponential(1)}`
+      });
+
+      const pxErr = Math.abs(sRel.pOut.x + sRel.pRecoil.x - sRel.pIn.x) / sRel.eInKeV;
+      const pyErr = Math.abs(sRel.pOut.y + sRel.pRecoil.y - sRel.pIn.y) / sRel.eInKeV;
+      checks.push({
+        name: '三维动量守恒 p₀ = p\' + p_e',
+        ok: pxErr < 1e-12 && pyErr < 1e-12,
+        detail: `pxRelErr=${pxErr.toExponential(1)}, pyRelErr=${pyErr.toExponential(1)}`
+      });
+
+      const mc2 = PHY.CONST.me_c2_keV;
+      const msSq = (mc2 + sRel.recoilKeV) ** 2 - sRel.pRecoil.mag ** 2;
+      const msErr = Math.abs(msSq - mc2 * mc2) / (mc2 * mc2);
+      checks.push({
+        name: '反冲电子相对论质壳不变量 (m_e c² + Te)² - (p_e c)² = (m_e c²)²',
+        ok: msErr < 1e-11,
+        detail: `relErr=${msErr.toExponential(2)}`
+      });
+
+      const knLow90 = PHY.kleinNishinaWeight(1e-4, 90);
+      const knHi0 = PHY.kleinNishinaWeight(2000, 0);
+      const knHi90 = PHY.kleinNishinaWeight(2000, 90);
+      const knHi180 = PHY.kleinNishinaWeight(2000, 180);
+      checks.push({
+        name: 'Klein–Nishina 汤姆逊极限 (0.5) 与高能前向尖峰',
+        ok: Math.abs(knLow90 - 0.5) < 1e-5 && Math.abs(knHi0 - 1) < 1e-14 && knHi90 > knHi180 && knHi180 < 0.08,
+        detail: `Thomson(90°)=${knLow90.toFixed(6)}, 2MeV(180°)=${knHi180.toFixed(4)}`
+      });
+
+      renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+  </script>
+  <script defer src="../../assets/qm-seq.js"></script>
+  <script defer src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

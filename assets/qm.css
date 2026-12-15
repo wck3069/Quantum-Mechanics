@@ -2564,6 +2564,235 @@ dialog.qm-qjump[open] {
   gap: 10px;
 }
 
+/* ---------- 章节 3D 实验模块画廊 (#labs · M1–M27) 与 ?ret=M* 返回高亮 ---------- */
+.lab-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+.lab-grid-3d.cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1040px) {
+  .lab-grid-3d {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .lab-grid-3d,
+  .lab-grid-3d.cols-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-card-3d {
+  scroll-margin-top: 96px;
+}
+.lab-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.lab-mx-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #06101e;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, var(--cyan)) 86%, #ffffff), var(--accent, var(--cyan)));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent, var(--cyan)) 60%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.lab-theme-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--cyan)) 34%, rgba(148, 184, 245, 0.22));
+  background: color-mix(in srgb, var(--accent, var(--cyan)) 10%, rgba(7, 13, 28, 0.78));
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent, var(--cyan)) 82%, #eef4ff);
+}
+.lab-theme-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent, var(--cyan));
+  box-shadow: 0 0 8px var(--accent, var(--cyan));
+  flex: none;
+}
+.lab-card-src {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--qm-muted);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-card-3d h3 {
+  margin: 4px 0 10px;
+  font-size: 19px;
+  line-height: 1.36;
+}
+.lab-card-3d p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.80;
+}
+.lab-card-3d p mjx-container {
+  font-size: 0.96em;
+}
+.lab-tag-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+.lab-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 184, 245, 0.20);
+  background: rgba(14, 24, 50, 0.62);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--qm-text-2);
+  white-space: nowrap;
+}
+.lab-ret-badge {
+  display: none;
+  align-items: center;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--solar)) 65%, #ffffff);
+  background: color-mix(in srgb, var(--accent, var(--solar)) 22%, rgba(6, 12, 26, 0.85));
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #fff6dc;
+}
+@keyframes qmReturnPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, var(--solar)) 64%, transparent), var(--ui-raised);
+  }
+  55% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent, var(--solar)) 0%, transparent), 0 0 34px -6px color-mix(in srgb, var(--accent, var(--solar)) 68%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--solar)) 52%, transparent), 0 0 28px -8px color-mix(in srgb, var(--accent, var(--solar)) 52%, transparent);
+  }
+}
+html body .card.lab-card-3d.is-returned {
+  border-color: color-mix(in srgb, var(--accent, var(--solar)) 78%, #ffffff);
+  animation: qmReturnPulse 1.6s var(--ease-out) forwards;
+}
+html body .card.lab-card-3d.is-returned .lab-ret-badge {
+  display: inline-flex;
+}
+
+/* ---------- 首页章表抽屉全量 3D 模块列表 (.det-modules) 与画质模式切换按钮 (#perfModeBtn) ---------- */
+html body .detail .det-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 11px;
+  max-height: 162px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #293862 transparent;
+}
+html body .detail .det-mod-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5.5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 184, 245, 0.16);
+  background: rgba(14, 23, 48, 0.64);
+  color: #dbe6ff;
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: border-color 0.14s var(--ease-out), background 0.14s var(--ease-out), color 0.14s var(--ease-out);
+}
+html body .detail .det-mod-link:hover {
+  text-decoration: none;
+  color: #ffffff;
+  background: rgba(24, 38, 76, 0.88);
+  border-color: color-mix(in srgb, var(--cacc, #7fe0ff) 62%, rgba(255, 255, 255, 0.2));
+}
+html body .detail .det-mod-link .mx {
+  flex: none;
+  min-width: 30px;
+  text-align: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cacc, #ffd27a);
+  background: color-mix(in srgb, var(--cacc, #ffd27a) 16%, rgba(4, 8, 20, 0.8));
+  border: 1px solid color-mix(in srgb, var(--cacc, #ffd27a) 38%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+html body .detail .det-mod-link .mt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .detail .det-mod-link .ma {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--qm-muted);
+  flex: none;
+}
+html body .detail .det-mod-link:hover .ma {
+  color: var(--cacc, #ffd27a);
+}
+
+html body .cmd-btn.cmd-perf {
+  gap: 6px;
+  padding: 0 10px;
+  color: #dbe7ff;
+  border-color: rgba(138, 174, 240, 0.24);
+}
+html body .cmd-btn.cmd-perf::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7fe0ff;
+  box-shadow: 0 0 8px rgba(127, 224, 255, 0.7);
+  flex: none;
+}
+html body .cmd-btn.cmd-perf[data-perf-tier="eco"]::before {
+  background: #68eb9c;
+  box-shadow: 0 0 8px rgba(104, 235, 156, 0.72);
+}
+html body .cmd-btn.cmd-perf[data-perf-tier="high"]::before {
+  background: #ffd27a;
+  box-shadow: 0 0 8px rgba(255, 210, 122, 0.78);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }

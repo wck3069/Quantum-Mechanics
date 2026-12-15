@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自由高斯波包与色散扩散 · 3D 量子实验室</title>
+<meta name="description" content="3D 空间光槽内的复螺旋自由高斯波包，支持解析解与 Crank–Nicolson 数值演化同屏对比，相位色彩直显群速度色散，双域示波器同步对照坐标展宽与动量谱守恒。">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<style>
+  .eq-pop p { margin: 4px 0; }
+  .eq-pop .eq-title { font-weight: 650; color: var(--lab-accent); margin-bottom: 5px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch2-wavefunction-physics.js"></script>
+</head>
+<body data-qm-mx="M7" data-lab-theme="well" data-qm-chap="02-wavefunction">
+<main class="stage">
+  <canvas id="gl" aria-label="自由高斯波包与色散扩散三维量子实验室"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未能初始化 WebGL 三维渲染环境，请开启硬件加速或使用支持 WebGL2 的现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>自由高斯波包与色散扩散</h1>
+      <span class="brand-meta"><b>M7</b> · §2.5–§2.6 含时薛定谔方程 · 课件 P117–P132</span>
+    </div>
+    <p class="insight" id="insightBox">自由粒子色散关系 ω=ℏk²/2m 使不同波数成分以不同群速前进：<strong>高波数跑在前沿（螺旋紧密）、低波数落在后沿（螺旋稀疏）</strong>，导致坐标宽度 <span class="c-cyan">σ(t)</span> 持续展宽而动量谱 <span class="c-violet">|φ(p)|²</span> 严格守恒！</p>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div class="eq-title">自由高斯波包解析解与 Crank–Nicolson 幺正演化</div>
+      <p>$$\mathrm{i}\hbar\frac{\partial \psi}{\partial t} = -\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2},\qquad x_c(t) = x_0 + v_g t = x_0 + \frac{p_0}{m}t$$</p>
+      <p>$$\sigma(t) = \sigma_0\sqrt{1+\left(\frac{\hbar t}{2m\sigma_0^2}\right)^2},\qquad \sigma_p = \frac{\hbar}{2\sigma_0}=\text{const}$$</p>
+      <p>$$\left(I + \frac{\mathrm{i}\Delta t}{2\hbar}\hat H\right)\psi^{n+1} = \left(I - \frac{\mathrm{i}\Delta t}{2\hbar}\hat H\right)\psi^n \quad (\text{无条件幺正保模})$$</p>
+    </div>
+  </header>
+
+  <div class="stage-tools">
+    <div class="seg" role="group" aria-label="视角切换">
+      <button type="button" data-cam="iso" aria-pressed="true">立体光槽</button>
+      <button type="button" data-cam="front" aria-pressed="false">侧面展宽</button>
+      <button type="button" data-cam="chirp" aria-pressed="false">纵轴看啁啾</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视螺距</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slSigma0">初始宽度 σ₀</label>
+            <span class="ctrl-val" id="valSigma0">0.75</span>
+          </div>
+          <input id="slSigma0" type="range" min="0.45" max="1.60" step="0.05" value="0.75">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slP0">平均动量 p₀</label>
+            <span class="ctrl-val" id="valP0">2.00</span>
+          </div>
+          <input id="slP0" type="range" min="-3.0" max="3.0" step="0.1" value="2.0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slMass">粒子质量 m</label>
+            <span class="ctrl-val" id="valMass">1.00</span>
+          </div>
+          <input id="slMass" type="range" min="0.6" max="2.5" step="0.1" value="1.0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slTime">演化时间 t</label>
+            <span class="ctrl-val" id="valTime">0.00</span>
+          </div>
+          <input id="slTime" type="range" min="0" max="6.0" step="0.02" value="0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-active" data-mode="compare">同屏对比 (解析+CN)</button>
+          <button type="button" class="lab-btn" data-mode="analytic">解析传播</button>
+          <button type="button" class="lab-btn" data-mode="cn">CN 数值</button>
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停演化</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 t=0</button>
+          <button type="button" class="lab-btn" id="btnSpeed">速度 1.0×</button>
+        </div>
+        <div class="btn-group">
+          <a class="lab-doc-link" href="../../chapters/02-wavefunction/manuscripts/book.html">第2章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>时间 t <b id="hudT">0.00</b></span>
+    <span>中心 x_c <b id="hudXc" class="is-emerald">-5.50</b></span>
+    <span>宽度 σ(t) <b id="hudSig">0.750</b></span>
+    <span>动量宽 σ_p <b id="hudSigP" class="is-violet">0.667</b></span>
+    <span>Δx·Δp/ℏ <b id="hudUnc" class="is-gold">0.500</b></span>
+    <span>CN 误差 L₂ <b id="hudL2" class="is-coral">0.0000</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH2_PHYSICS;
+if (!P) throw new Error('QM_CH2_PHYSICS 未加载');
+
+/* ==================== DOM Elements ==================== */
+const canvas = document.getElementById('gl');
+const labelsLayer = document.getElementById('labelsLayer');
+const insightBox = document.getElementById('insightBox');
+const eqPop = document.getElementById('eqPop');
+const btnEq = document.getElementById('btnEq');
+const dockShell = document.getElementById('dockShell');
+const dockToggle = document.getElementById('dockToggle');
+const selftestPanel = document.getElementById('selftestPanel');
+
+const slSigma0 = document.getElementById('slSigma0');
+const slP0 = document.getElementById('slP0');
+const slMass = document.getElementById('slMass');
+const slTime = document.getElementById('slTime');
+const valSigma0 = document.getElementById('valSigma0');
+const valP0 = document.getElementById('valP0');
+const valMass = document.getElementById('valMass');
+const valTime = document.getElementById('valTime');
+
+const modeBtns = document.querySelectorAll('[data-mode]');
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
+const btnSpeed = document.getElementById('btnSpeed');
+
+const hudT = document.getElementById('hudT');
+const hudXc = document.getElementById('hudXc');
+const hudSig = document.getElementById('hudSig');
+const hudSigP = document.getElementById('hudSigP');
+const hudUnc = document.getElementById('hudUnc');
+const hudL2 = document.getElementById('hudL2');
+
+/* ==================== Engine & Stage ==================== */
+const engine = createLabEngine(canvas, {
+  theme: 'well',
+  cameraPos: [0.6, 5.8, 14.4],
+  cameraTarget: [0, 1.6, 0],
+  fov: 40,
+  minDistance: 3.6,
+  maxDistance: 34
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'well', { width: 15.6, depth: 8.2, floorY: 0 });
+
+const labels = createLabelManager(labelsLayer);
+wireDockCollapse(dockShell, dockToggle, btnEq, eqPop);
+
+const CAM_PRESETS = {
+  iso: { pos: [0.6, 5.8, 14.4], target: [0, 1.6, 0] },
+  front: { pos: [0.0, 2.35, 14.6], target: [0, 1.65, 0] },
+  chirp: { pos: [9.4, 3.6, 5.4], target: [0.4, 2.0, 0] },
+  top: { pos: [0.0, 14.6, 0.01], target: [0, 1.6, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* ==================== Spatial & Crank–Nicolson Grid ==================== */
+const HBAR = 1.0;
+const T_MAX = 6.0;
+const DT_CN = 0.015;
+
+// Large CN computational buffer [-24, +24] prevents boundary reflections across visual window [-14, +14]
+const CN_X_MIN = -24.0;
+const CN_X_MAX = 24.0;
+const CN_N = 961;
+const CN_DX = (CN_X_MAX - CN_X_MIN) / (CN_N - 1); // 0.05
+const cnX = new Array(CN_N);
+for (let i = 0; i < CN_N; i++) cnX[i] = CN_X_MIN + i * CN_DX;
+
+// Visual slice: x in [-14, +14], stride 2 -> 281 exact grid points
+const VIS_X_MIN = -14.0;
+const VIS_X_MAX = 14.0;
+const CN_START = Math.round((VIS_X_MIN - CN_X_MIN) / CN_DX); // 200
+const CN_STRIDE = 2;
+const VIS_N = Math.round((VIS_X_MAX - VIS_X_MIN) / (CN_DX * CN_STRIDE)) + 1; // 281
+
+const WORLD_HALF_X = 6.8;
+const HELIX_Y_BASE = 2.68;
+const HELIX_AMP_SCALE = 1.38;
+const PROB_Y_BASE = 0.08;
+const PROB_AMP_SCALE = 2.15;
+
+function physXToWorld(x) {
+  return (x / VIS_X_MAX) * WORLD_HALF_X;
+}
+
+const visXPhys = new Array(VIS_N);
+const visXWorld = new Array(VIS_N);
+for (let k = 0; k < VIS_N; k++) {
+  const x = cnX[CN_START + k * CN_STRIDE];
+  visXPhys[k] = x;
+  visXWorld[k] = physXToWorld(x);
+}
+
+// Momentum grid for split-screen scope
+const P_MIN = -6.0;
+const P_MAX = 6.0;
+const P_N = 201;
+const pGrid = new Array(P_N);
+for (let i = 0; i < P_N; i++) pGrid[i] = P_MIN + ((P_MAX - P_MIN) * i) / (P_N - 1);
+
+/* ==================== Simulation State ==================== */
+const state = {
+  x0: -5.5,
+  sigma0: 0.75,
+  p0: 2.0,
+  mass: 1.0,
+  t: 0,
+  mode: 'compare', // 'compare' | 'analytic' | 'cn'
+  playing: true,
+  speedIdx: 1      // [0.5, 1.0, 1.8]
+};
+const SPEEDS = [0.5, 1.0, 1.8];
+
+let cnRe = new Float64Array(CN_N);
+let cnIm = new Float64Array(CN_N);
+let cnProb = new Float64Array(CN_N);
+let cnNorm = 1.0;
+let cnSteps = 0;
+
+// Reusable sliced buffers for visual ribbons
+const cnVisRe = new Array(VIS_N);
+const cnVisIm = new Array(VIS_N);
+const cnVisProb = new Array(VIS_N);
+
+function getPacketParams() {
+  return {
+    x0: state.x0,
+    p0: state.p0,
+    sigma0: state.sigma0,
+    mass: state.mass,
+    hbar: HBAR
+  };
+}
+
+let initAnalytic = null;
+let curAnalytic = null;
+let curMomentumProb = null;
+let curL2Err = 0;
+
+function resetCNToZero() {
+  const initFull = P.gaussianPacketAnalytic(cnX, 0, getPacketParams());
+  cnRe = Float64Array.from(initFull.re);
+  cnIm = Float64Array.from(initFull.im);
+  cnProb = Float64Array.from(initFull.prob);
+  cnNorm = initFull.norm;
+  cnSteps = 0;
+  initAnalytic = P.gaussianPacketAnalytic(visXPhys, 0, getPacketParams());
+}
+
+function syncCNToTime(targetT) {
+  const targetSteps = Math.max(0, Math.round(targetT / DT_CN));
+  if (targetSteps < cnSteps) {
+    resetCNToZero();
+  }
+  const stepsToRun = targetSteps - cnSteps;
+  for (let s = 0; s < stepsToRun; s++) {
+    const res = P.crankNicolsonStep1D(cnRe, cnIm, 0, CN_DX, DT_CN, state.mass, HBAR);
+    cnRe = res.re;
+    cnIm = res.im;
+    cnProb = res.prob;
+    cnNorm = res.norm;
+  }
+  cnSteps = targetSteps;
+}
+
+/* ==================== 3D Optical Waveguide Channel & Ruler ==================== */
+const channelGroup = new THREE.Group();
+scene.add(channelGroup);
+
+// Transparent frosted glass channel sidewalls
+const railGeo = new THREE.BoxGeometry(WORLD_HALF_X * 2 + 0.2, 0.72, 0.08);
+const frontGlass = new THREE.Mesh(railGeo, materials.glassCyan);
+frontGlass.position.set(0, 0.36, 2.20);
+const backGlass = new THREE.Mesh(railGeo, materials.glassViolet);
+backGlass.position.set(0, 0.36, -2.20);
+channelGroup.add(frontGlass, backGlass);
+
+// End bulkheads at X = ±6.8
+for (const sx of [-1, 1]) {
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.88, 4.56), materials.darkSteel);
+  cap.position.set(sx * (WORLD_HALF_X + 0.14), 0.44, 0);
+  cap.castShadow = true;
+  channelGroup.add(cap);
+
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 4.56), materials.brushedAlum);
+  trim.position.set(sx * (WORLD_HALF_X + 0.14), 0.90, 0);
+  channelGroup.add(trim);
+}
+
+// Luminous floor ruler bar with tick marks every Δx = 2
+const rulerBar = new THREE.Mesh(
+  new THREE.BoxGeometry(WORLD_HALF_X * 2, 0.04, 0.22),
+  materials.darkSteel
+);
+rulerBar.position.set(0, 0.02, 1.88);
+channelGroup.add(rulerBar);
+
+for (let xTick = -14; xTick <= 14; xTick += 2) {
+  const isZero = xTick === 0;
+  const tick = new THREE.Mesh(
+    new THREE.BoxGeometry(isZero ? 0.05 : 0.025, 0.045, isZero ? 0.44 : 0.24),
+    new THREE.MeshBasicMaterial({ color: isZero ? 0x7fe0ff : 0x7a8ec4, transparent: true, opacity: isZero ? 0.9 : 0.55 })
+  );
+  tick.position.set(physXToWorld(xTick), 0.04, 1.88);
+  channelGroup.add(tick);
+}
+
+// Central helix waveguide axis rod
+const axisRod = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.015, 0.015, WORLD_HALF_X * 2, 10),
+  new THREE.MeshBasicMaterial({ color: 0x9ea8e8, transparent: true, opacity: 0.42 })
+);
+axisRod.rotation.z = Math.PI / 2;
+axisRod.position.set(0, HELIX_Y_BASE, 0);
+channelGroup.add(axisRod);
+
+/* ==================== 3D Tracking Ruler: x_c(t), ±σ(t) Envelope & v_g Arrow ==================== */
+const trackerGroup = new THREE.Group();
+scene.add(trackerGroup);
+
+// Center cursor bead & vertical beam at x_c(t)
+const centerBead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 18), materials.glowEmerald);
+centerBead.position.set(0, 0.15, 1.88);
+trackerGroup.add(centerBead);
+
+const centerPost = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.016, 0.016, HELIX_Y_BASE + 1.05, 8),
+  new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.36, depthWrite: false })
+);
+centerPost.position.set(0, (HELIX_Y_BASE + 1.05) * 0.5, 0);
+trackerGroup.add(centerPost);
+
+// Group velocity vector arrow v_g = p0 / m
+const vgArrow = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.036, headRadius: 0.095, headLength: 0.24 });
+scene.add(vgArrow.group);
+
+// ±σ(t) expanding envelope bracket posts and floor width band
+const sigmaBand = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.0, 3.6),
+  new THREE.MeshBasicMaterial({
+    color: 0xffd27a, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
+  })
+);
+sigmaBand.rotation.x = -Math.PI / 2;
+sigmaBand.position.set(0, 0.03, 0);
+scene.add(sigmaBand);
+
+const bracketGeo = new THREE.BoxGeometry(0.045, 0.42, 3.7);
+const bracketMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.72 });
+const sigmaLeftBracket = new THREE.Mesh(bracketGeo, bracketMat);
+const sigmaRightBracket = new THREE.Mesh(bracketGeo, bracketMat);
+sigmaLeftBracket.position.y = sigmaRightBracket.position.y = 0.21;
+scene.add(sigmaLeftBracket, sigmaRightBracket);
+
+// Subtle initial ±σ0 reference markers at x0 (draggable launch position!)
+const initLaunchHandle = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 18), materials.glowGold);
+initLaunchHandle.position.set(physXToWorld(state.x0), 0.18, -1.85);
+scene.add(initLaunchHandle);
+
+const initSpanRing = new THREE.Mesh(
+  new THREE.BoxGeometry(1.0, 0.035, 0.12),
+  new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.42 })
+);
+initSpanRing.position.set(physXToWorld(state.x0), 0.04, -1.85);
+scene.add(initSpanRing);
+
+/* ==================== 3D Wavefunction Helices & Probability Curtains ==================== */
+// Primary phase-colored 3D complex helix and floor probability curtain
+const mainHelix = createWaveRibbon3D(VIS_N, { lineOpacity: 0.98, curtainOpacity: 0.30 });
+const mainProb = createWaveRibbon3D(VIS_N, { lineOpacity: 0.96, curtainOpacity: 0.44 });
+scene.add(mainHelix.group, mainProb.group);
+
+// Gold Crank–Nicolson numerical comparison overlay curves (helix + probability)
+const cnHelixPos = new Float32Array(VIS_N * 3);
+const cnHelixGeo = new THREE.BufferGeometry();
+cnHelixGeo.setAttribute('position', new THREE.BufferAttribute(cnHelixPos, 3));
+const cnHelixLine = new THREE.Line(
+  cnHelixGeo,
+  new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.95 })
+);
+
+const cnProbPos = new Float32Array(VIS_N * 3);
+const cnProbGeo = new THREE.BufferGeometry();
+cnProbGeo.setAttribute('position', new THREE.BufferAttribute(cnProbPos, 3));
+const cnProbLine = new THREE.Line(
+  cnProbGeo,
+  new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.92 })
+);
+scene.add(cnHelixLine, cnProbLine);
+
+/* ==================== Direct 3D Manipulator (Drag Launch Position x0) ==================== */
+createDirectManipulator(engine, {
+  tipText: '拖拽后侧轨道上的金色发射球可水平移动波包初始中心 x₀',
+  targets: [
+    {
+      mesh: initLaunchHandle,
+      hint: '左右拖动调节波包初始位置 x₀',
+      planeNormal: new THREE.Vector3(0, 1, 0),
+      planeOrigin: new THREE.Vector3(0, 0.18, -1.85),
+      onDrag(pt) {
+        const physX = Math.max(-9.0, Math.min(4.0, (pt.x / WORLD_HALF_X) * VIS_X_MAX));
+        state.x0 = Math.round(physX * 4) / 4;
+        state.t = 0;
+        slTime.value = '0';
+        resetCNToZero();
+        updateAllVisuals();
+      }
+    }
+  ]
+});
+
+/* ==================== 2D Split-Screen Mini Scope (|ψ(x,t)|² vs |φ(p)|²) ==================== */
+const scope = createMiniScope({
+  title: '双域示波：坐标展宽 vs 动量守恒',
+  meta: 'σ(t)/σ₀=1.00 · σ_p=0.67',
+  width: 292,
+  height: 174
+});
+
+function drawScope() {
+  const sigT = curAnalytic.sigmaT;
+  const sigP = curAnalytic.sigmaP;
+  const prod = sigT * sigP; // >= 0.5 * hbar
+  const minBound = 0.5 * HBAR;
+  const excess = Math.max(0, prod - minBound);
+
+  scope.setMeta(`σ/σ₀=${(sigT / state.sigma0).toFixed(2)} · σ_p=${sigP.toFixed(2)}`);
+  scope.setEnergyBars([
+    { label: '最小界 ℏ/2', value: minBound, color: '#6ef0c8', text: `下界 ℏ/2=0.50` },
+    { label: '色散展宽超额', value: excess, color: '#b9a7ff', text: `ΔxΔp=${prod.toFixed(2)}ℏ` }
+  ], Math.max(prod, 1.0));
+
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 12, padR = 10;
+  const pw = W - padL - padR;
+
+  /* ----- TOP PANEL: Coordinate-space |ψ(x,t)|² spreading ----- */
+  const topT = 15, topB = 82;
+  const topH = topB - topT;
+  const toX = (x) => padL + ((x - VIS_X_MIN) / (VIS_X_MAX - VIS_X_MIN)) * pw;
+  const peakInitX = 1 / (Math.sqrt(2 * Math.PI) * state.sigma0);
+  const scaleX = Math.max(0.35, peakInitX * 1.12);
+  const toYx = (v) => topB - Math.min(1.02, v / scaleX) * topH;
+
+  // Baseline & ±σ(t) shaded window
+  const xcPx = toX(curAnalytic.xCenter);
+  const xlPx = Math.max(padL, toX(curAnalytic.xCenter - sigT));
+  const xrPx = Math.min(padL + pw, toX(curAnalytic.xCenter + sigT));
+  ctx.fillStyle = 'rgba(255, 210, 122, 0.11)';
+  ctx.fillRect(xlPx, topT, Math.max(0, xrPx - xlPx), topH);
+
+  ctx.strokeStyle = 'rgba(146,182,255,0.20)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, topB); ctx.lineTo(padL + pw, topB);
+  ctx.stroke();
+
+  // Initial t=0 envelope (faint dotted reference)
+  ctx.save();
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = 'rgba(146, 182, 255, 0.35)';
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  for (let i = 0; i < VIS_N; i++) {
+    const px = toX(visXPhys[i]);
+    const py = toYx(initAnalytic.prob[i]);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Analytic |ψ(x,t)|² filled curve (cyan)
+  if (state.mode !== 'cn') {
+    ctx.fillStyle = 'rgba(127, 224, 255, 0.24)';
+    ctx.beginPath();
+    ctx.moveTo(toX(visXPhys[0]), topB);
+    for (let i = 0; i < VIS_N; i++) ctx.lineTo(toX(visXPhys[i]), toYx(curAnalytic.prob[i]));
+    ctx.lineTo(toX(visXPhys[VIS_N - 1]), topB);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#7fe0ff';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < VIS_N; i++) {
+      const px = toX(visXPhys[i]);
+      const py = toYx(curAnalytic.prob[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // CN numerical |ψ_CN(x,t)|² curve (dashed/solid gold)
+  if (state.mode !== 'analytic') {
+    ctx.save();
+    if (state.mode === 'compare') ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < VIS_N; i++) {
+      const px = toX(visXPhys[i]);
+      const py = toYx(cnVisProb[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Center marker line
+  if (xcPx >= padL && xcPx <= padL + pw) {
+    ctx.strokeStyle = 'rgba(110, 240, 200, 0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(xcPx, topT); ctx.lineTo(xcPx, topB);
+    ctx.stroke();
+  }
+
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#7fe0ff';
+  ctx.fillText(`坐标空间 |ψ(x,t)|²  σ(t)=${sigT.toFixed(2)}`, padL + 2, 11);
+  if (state.mode === 'compare') {
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText('-- CN', padL + pw - 34, 11);
+  }
+
+  /* ----- DIVIDER ----- */
+  ctx.strokeStyle = 'rgba(146,182,255,0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, 91); ctx.lineTo(padL + pw, 91);
+  ctx.stroke();
+
+  /* ----- BOTTOM PANEL: Momentum-space |φ(p)|² strictly conserved ----- */
+  const botT = 107, botB = 160;
+  const botH = botB - botT;
+  const toXp = (p) => padL + ((p - P_MIN) / (P_MAX - P_MIN)) * pw;
+  const peakP = 1 / (Math.sqrt(2 * Math.PI) * sigP);
+  const scaleP = Math.max(0.35, peakP * 1.12);
+  const toYp = (v) => botB - Math.min(1.02, v / scaleP) * botH;
+
+  ctx.strokeStyle = 'rgba(146,182,255,0.20)';
+  ctx.beginPath();
+  ctx.moveTo(padL, botB); ctx.lineTo(padL + pw, botB);
+  ctx.stroke();
+
+  // ±σ_p shaded band
+  const plPx = Math.max(padL, toXp(state.p0 - sigP));
+  const prPx = Math.min(padL + pw, toXp(state.p0 + sigP));
+  ctx.fillStyle = 'rgba(185, 167, 255, 0.14)';
+  ctx.fillRect(plPx, botT, Math.max(0, prPx - plPx), botH);
+
+  // |φ(p)|² fill + stroke (violet)
+  ctx.fillStyle = 'rgba(185, 167, 255, 0.30)';
+  ctx.beginPath();
+  ctx.moveTo(toXp(pGrid[0]), botB);
+  for (let i = 0; i < P_N; i++) ctx.lineTo(toXp(pGrid[i]), toYp(curMomentumProb[i]));
+  ctx.lineTo(toXp(pGrid[P_N - 1]), botB);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#c4b5fd';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  for (let i = 0; i < P_N; i++) {
+    const px = toXp(pGrid[i]);
+    const py = toYp(curMomentumProb[i]);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // p0 line
+  const p0Px = toXp(state.p0);
+  if (p0Px >= padL && p0Px <= padL + pw) {
+    ctx.strokeStyle = 'rgba(255, 159, 196, 0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(p0Px, botT); ctx.lineTo(p0Px, botB);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#d5c4ff';
+  ctx.fillText(`动量空间 |φ(p)|² 守恒不变  σ_p=${sigP.toFixed(2)}`, padL + 2, 102);
+  ctx.fillStyle = '#9db4db';
+  ctx.fillText('p=-6', padL, H - 3);
+  ctx.fillText(`p₀=${state.p0.toFixed(1)}`, padL + pw * 0.5 - 16, H - 3);
+  ctx.fillText('+6', padL + pw - 14, H - 3);
+}
+
+/* ==================== Master Visual Update ==================== */
+const _vgOrigin = new THREE.Vector3();
+const _vgVec = new THREE.Vector3();
+
+function updateAllVisuals() {
+  const needCN = state.mode !== 'analytic';
+  if (needCN) {
+    syncCNToTime(state.t);
+  }
+  // Evaluate analytic at exact CN timestamp when comparing so phase alignment is exact
+  const evalT = needCN ? (cnSteps * DT_CN) : state.t;
+  const params = getPacketParams();
+  curAnalytic = P.gaussianPacketAnalytic(visXPhys, evalT, params);
+  curMomentumProb = curAnalytic.momentumProb(pGrid);
+
+  // Extract visual CN slice & compute live L2 error vs analytic on full CN domain
+  if (needCN) {
+    for (let k = 0; k < VIS_N; k++) {
+      const ci = CN_START + k * CN_STRIDE;
+      cnVisRe[k] = cnRe[ci];
+      cnVisIm[k] = cnIm[ci];
+      cnVisProb[k] = cnProb[ci];
+    }
+    let errSq = 0;
+    for (let k = 0; k < VIS_N; k++) {
+      const dr = cnVisRe[k] - curAnalytic.re[k];
+      const di = cnVisIm[k] - curAnalytic.im[k];
+      errSq += (dr * dr + di * di) * (CN_DX * CN_STRIDE);
+    }
+    curL2Err = Math.sqrt(errSq);
+  } else {
+    curL2Err = 0;
+  }
+
+  // 1. Update primary 3D phase-colored helix + probability curtain
+  const srcRe = state.mode === 'cn' ? cnVisRe : curAnalytic.re;
+  const srcIm = state.mode === 'cn' ? cnVisIm : curAnalytic.im;
+
+  mainHelix.update(visXWorld, srcRe, srcIm, {
+    mode: 'helix',
+    yBase: HELIX_Y_BASE,
+    zBase: 0,
+    ampScale: HELIX_AMP_SCALE
+  });
+
+  mainProb.update(visXWorld, srcRe, srcIm, {
+    mode: 'prob',
+    yBase: PROB_Y_BASE,
+    zBase: 0,
+    ampScale: PROB_AMP_SCALE
+  });
+
+  // 2. Update gold CN comparison overlay in 'compare' mode
+  const showOverlay = state.mode === 'compare';
+  cnHelixLine.visible = showOverlay;
+  cnProbLine.visible = showOverlay;
+  if (showOverlay) {
+    for (let k = 0; k < VIS_N; k++) {
+      const xw = visXWorld[k];
+      cnHelixPos[k * 3] = xw;
+      cnHelixPos[k * 3 + 1] = HELIX_Y_BASE + cnVisRe[k] * HELIX_AMP_SCALE;
+      cnHelixPos[k * 3 + 2] = cnVisIm[k] * HELIX_AMP_SCALE + 0.015;
+
+      cnProbPos[k * 3] = xw;
+      cnProbPos[k * 3 + 1] = PROB_Y_BASE + cnVisProb[k] * PROB_AMP_SCALE + 0.015;
+      cnProbPos[k * 3 + 2] = 0.04;
+    }
+    cnHelixGeo.attributes.position.needsUpdate = true;
+    cnProbGeo.attributes.position.needsUpdate = true;
+  }
+
+  // 3. Update floor tracking markers: x_c(t), ±σ(t) envelope, group velocity arrow
+  const xc = curAnalytic.xCenter;
+  const sigT = curAnalytic.sigmaT;
+  const xcW = Math.max(-WORLD_HALF_X, Math.min(WORLD_HALF_X, physXToWorld(xc)));
+  const sigW = (sigT / VIS_X_MAX) * WORLD_HALF_X;
+
+  trackerGroup.position.x = xcW;
+  sigmaBand.position.x = xcW;
+  sigmaBand.scale.x = Math.max(0.05, sigW * 2);
+  sigmaLeftBracket.position.x = Math.max(-WORLD_HALF_X, xcW - sigW);
+  sigmaRightBracket.position.x = Math.min(WORLD_HALF_X, xcW + sigW);
+
+  const vg = state.p0 / state.mass;
+  _vgOrigin.set(xcW, 0.36, 1.88);
+  _vgVec.set(vg * 0.62, 0, 0);
+  vgArrow.setVector(_vgOrigin, _vgVec);
+
+  initLaunchHandle.position.x = physXToWorld(state.x0);
+  initSpanRing.position.x = physXToWorld(state.x0);
+  initSpanRing.scale.x = Math.max(0.08, (state.sigma0 * 2 / VIS_X_MAX) * WORLD_HALF_X);
+
+  // 4. UI & HUD readouts
+  valSigma0.textContent = state.sigma0.toFixed(2);
+  valP0.textContent = state.p0.toFixed(2);
+  valMass.textContent = state.mass.toFixed(2);
+  valTime.textContent = evalT.toFixed(2);
+  slTime.value = Math.min(T_MAX, evalT).toFixed(2);
+
+  hudT.textContent = evalT.toFixed(2);
+  hudXc.textContent = xc.toFixed(2);
+  hudSig.textContent = sigT.toFixed(3);
+  hudSigP.textContent = curAnalytic.sigmaP.toFixed(3);
+  hudUnc.textContent = ((sigT * curAnalytic.sigmaP) / HBAR).toFixed(3);
+  hudL2.textContent = needCN ? curL2Err.toExponential(2) : '解析精确';
+
+  const spreadRatio = sigT / state.sigma0;
+  if (evalT < 0.08) {
+    insightBox.innerHTML = `初态 t≈0 为<strong>最小不确定度高斯波包</strong>（Δx·Δp = <span class="c-emerald">0.500 ℏ</span>）：各位置相位梯度均匀等于 p₀/ℏ，尚无空间啁啾。`;
+  } else if (state.mode === 'compare') {
+    insightBox.innerHTML = `同屏对比模式：青紫彩虹螺旋为解析解，金色叠线为 <strong>Crank–Nicolson 数值解</strong>（L₂ 误差 <span class="c-coral">${curL2Err.toExponential(1)}</span>，保模 ‖ψ‖²=${cnNorm.toFixed(6)}）；宽度已展宽至初始的 <span class="c-cyan">${spreadRatio.toFixed(2)}×</span>。`;
+  } else {
+    insightBox.innerHTML = `群速度色散展宽中（σ(t)/σ₀ = <span class="c-cyan">${spreadRatio.toFixed(2)}×</span>，v_g = <span class="c-emerald">${vg.toFixed(2)}</span>）：注意波包前沿螺旋更密（高波数快跑）、后沿更疏（低波数慢行），而下方示波器动量谱 <span class="c-violet">|φ(p)|²</span> 丝毫不变。`;
+  }
+
+  drawScope();
+}
+
+/* ==================== Event Listeners ==================== */
+function onParamChange() {
+  state.sigma0 = parseFloat(slSigma0.value);
+  state.p0 = parseFloat(slP0.value);
+  state.mass = parseFloat(slMass.value);
+  // Auto-position initial launch point nicely for sign of momentum
+  if (state.p0 > 0.35) state.x0 = -5.5;
+  else if (state.p0 < -0.35) state.x0 = 5.5;
+  else state.x0 = 0.0;
+  state.t = 0;
+  resetCNToZero();
+  updateAllVisuals();
+}
+
+slSigma0.addEventListener('input', onParamChange);
+slP0.addEventListener('input', onParamChange);
+slMass.addEventListener('input', onParamChange);
+
+slTime.addEventListener('input', () => {
+  state.t = parseFloat(slTime.value);
+  updateAllVisuals();
+});
+
+modeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    modeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    if (state.mode !== 'analytic') syncCNToTime(state.t);
+    updateAllVisuals();
+  });
+});
+
+btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  btnPlay.textContent = state.playing ? '暂停演化' : '继续演化';
+  btnPlay.classList.toggle('is-primary', state.playing);
+});
+
+btnReset.addEventListener('click', () => {
+  state.t = 0;
+  resetCNToZero();
+  updateAllVisuals();
+});
+
+btnSpeed.addEventListener('click', () => {
+  state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+  btnSpeed.textContent = `速度 ${SPEEDS[state.speedIdx].toFixed(1)}×`;
+});
+
+resetCNToZero();
+updateAllVisuals();
+
+/* ==================== 3D Labels & Animation Loop ==================== */
+const posHelixLbl = new THREE.Vector3(0, HELIX_Y_BASE + 1.55, 0);
+const posCenterLbl = new THREE.Vector3(0, 0.72, 2.05);
+const posSigmaLbl = new THREE.Vector3(0, 0.56, 1.45);
+const posProbLbl = new THREE.Vector3(-4.2, 1.38, -0.3);
+const posCNLbl = new THREE.Vector3(4.2, 3.85, 0);
+
+engine.startLoop((dt, w, h) => {
+  if (state.playing) {
+    state.t += dt * SPEEDS[state.speedIdx];
+    const nextXc = state.x0 + (state.p0 / state.mass) * state.t;
+    if (state.t >= T_MAX || Math.abs(nextXc) > 12.6) {
+      state.t = 0;
+      resetCNToZero();
+    }
+    updateAllVisuals();
+  }
+
+  const xcW = Math.max(-WORLD_HALF_X, Math.min(WORLD_HALF_X, physXToWorld(curAnalytic.xCenter)));
+  const sigW = (curAnalytic.sigmaT / VIS_X_MAX) * WORLD_HALF_X;
+  const vg = state.p0 / state.mass;
+
+  posHelixLbl.x = xcW;
+  posCenterLbl.x = xcW;
+  posSigmaLbl.x = Math.min(WORLD_HALF_X - 0.3, xcW + sigW);
+
+  labels.update('helix', posHelixLbl, camera, w, h, '复螺旋波包 ψ(x,t) · 前密高k / 后疏低k', 'is-violet');
+  labels.update('center', posCenterLbl, camera, w, h, `x_c=${curAnalytic.xCenter.toFixed(2)} (v_g=${vg.toFixed(2)})`, 'is-emerald');
+  labels.update('sigma', posSigmaLbl, camera, w, h, `±σ(t)=${curAnalytic.sigmaT.toFixed(2)}`, 'is-gold');
+  labels.update('prob', posProbLbl, camera, w, h, '空间概率密度 |ψ(x,t)|²', 'is-cyan');
+  labels.update(
+    'cn', posCNLbl, camera, w, h,
+    `CN 数值叠线 · L₂=${curL2Err.toExponential(1)}`, 'is-gold',
+    state.mode === 'compare'
+  );
+});
+
+/* ==================== 5 Strict Mathematical Self-Tests (?selftest=1) ==================== */
+function runSelfTests() {
+  const checks = [];
+  const trapz = (xs, ys) => {
+    let s = 0;
+    for (let i = 0; i < xs.length - 1; i++) s += 0.5 * (ys[i] + ys[i + 1]) * (xs[i + 1] - xs[i]);
+    return s;
+  };
+
+  const pTest = { x0: -2.0, p0: 2.2, sigma0: 0.9, mass: 1.1, hbar: 1.0 };
+  const xsFine = Array.from({ length: 2401 }, (_, i) => -24 + (48 * i) / 2400);
+  const psFine = Array.from({ length: 1601 }, (_, i) => -10 + (20 * i) / 1600);
+
+  // 1. Minimum uncertainty at t=0: σ0 * σ_p == ℏ/2
+  const pkt0 = P.gaussianPacketAnalytic(xsFine, 0, pTest);
+  const unc0Err = Math.abs(pTest.sigma0 * pkt0.sigmaP - 0.5 * pTest.hbar);
+  checks.push({
+    name: '初态最小不确定度关系 σ₀·σ_p = ℏ/2',
+    ok: unc0Err < 1e-12,
+    detail: `σ₀σ_p=${(pTest.sigma0 * pkt0.sigmaP).toFixed(12)}, err=${unc0Err.toExponential(2)}`
+  });
+
+  // 2. Analytical width spreading law σ(t) = σ0*sqrt(1 + (ℏt/2mσ0²)²) matches numerical variance
+  const tEval = 2.0;
+  const pktT = P.gaussianPacketAnalytic(xsFine, tEval, pTest);
+  const tau = (pTest.hbar * tEval) / (2 * pTest.mass * pTest.sigma0 * pTest.sigma0);
+  const sigTheory = pTest.sigma0 * Math.sqrt(1 + tau * tau);
+  const meanX = trapz(xsFine, xsFine.map((x, i) => x * pktT.prob[i]));
+  const varX = trapz(xsFine, xsFine.map((x, i) => (x - meanX) * (x - meanX) * pktT.prob[i]));
+  const sigNum = Math.sqrt(varX);
+  const spreadErr = Math.abs(sigNum - sigTheory);
+  checks.push({
+    name: '解析色散宽度律 σ(t) 与数值方差一致性',
+    ok: spreadErr < 1e-7 && Math.abs(meanX - pktT.xCenter) < 1e-7,
+    detail: `σ_num=${sigNum.toFixed(6)}, σ_ex=${sigTheory.toFixed(6)}, err=${spreadErr.toExponential(2)}`
+  });
+
+  // 3. Momentum distribution |φ(p)|² strictly conserved in time and normalized
+  const phi0 = pkt0.momentumProb(psFine);
+  const phiT = pktT.momentumProb(psFine);
+  const pNormArea = trapz(psFine, phi0);
+  let maxPDrift = 0;
+  for (let i = 0; i < psFine.length; i++) maxPDrift = Math.max(maxPDrift, Math.abs(phiT[i] - phi0[i]));
+  checks.push({
+    name: '动量空间概率密度 |φ(p)|² 归一化且严格守恒',
+    ok: Math.abs(pNormArea - 1) < 1e-8 && maxPDrift < 1e-14,
+    detail: `∫|φ|²dp=${pNormArea.toFixed(9)}, maxDrift=${maxPDrift.toExponential(2)}`
+  });
+
+  // 4. Crank–Nicolson strict unitarity over 150 steps (< 1e-10 norm drift)
+  const cnParams = { x0: -3.0, p0: 2.0, sigma0: 1.0, mass: 1.0, hbar: 1.0 };
+  const Ntest = 1601;
+  const xMinT = -20, xMaxT = 20;
+  const dxT = (xMaxT - xMinT) / (Ntest - 1); // 0.025
+  const xsCN = Array.from({ length: Ntest }, (_, i) => xMinT + i * dxT);
+  const initCN = P.gaussianPacketAnalytic(xsCN, 0, cnParams);
+  let reT = Float64Array.from(initCN.re);
+  let imT = Float64Array.from(initCN.im);
+  const dtT = 0.01;
+  const stepsT = 150; // T = 1.5
+  let maxNormDrift = 0;
+  let lastT = null;
+  for (let s = 0; s < stepsT; s++) {
+    lastT = P.crankNicolsonStep1D(reT, imT, 0, dxT, dtT, cnParams.mass, cnParams.hbar);
+    reT = lastT.re;
+    imT = lastT.im;
+    maxNormDrift = Math.max(maxNormDrift, Math.abs(lastT.norm - 1));
+  }
+  checks.push({
+    name: 'Crank–Nicolson 150 步严格幺正保模 (漂移 < 1e-10)',
+    ok: maxNormDrift < 1e-10,
+    detail: `max|‖ψ‖²-1|=${maxNormDrift.toExponential(2)}`
+  });
+
+  // 5. Crank–Nicolson vs Analytic complex ψ L2 consistency at t = 1.5
+  const exactCN = P.gaussianPacketAnalytic(xsCN, stepsT * dtT, cnParams);
+  let l2Sq = 0;
+  let cnMeanX = 0;
+  for (let i = 0; i < Ntest; i++) {
+    const dr = reT[i] - exactCN.re[i];
+    const di = imT[i] - exactCN.im[i];
+    l2Sq += (dr * dr + di * di) * dxT;
+    cnMeanX += xsCN[i] * lastT.prob[i] * dxT;
+  }
+  const l2Err = Math.sqrt(l2Sq);
+  const centerErr = Math.abs(cnMeanX - exactCN.xCenter);
+  checks.push({
+    name: 'CN 数值解与解析解 L₂ 一致性 (t=1.5)',
+    ok: l2Err < 5e-3 && centerErr < 5e-3,
+    detail: `L2=${l2Err.toExponential(2)}, |Δ⟨x⟩|=${centerErr.toExponential(2)}`
+  });
+
+  renderSelfTestPanel(selftestPanel, checks);
+}
+
+if (new URLSearchParams(location.search).get('selftest') === '1') {
+  runSelfTests();
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

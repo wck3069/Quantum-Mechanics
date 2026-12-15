@@ -2,195 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="refresh" content="0; url=../22-two-level-avoided/index.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>两能级与能级排斥 · 交互实验 · 量子力学</title>
-<meta name="description" content="调节失谐与耦合强度，观察两能级本征值如何避免交叉、本征态如何混合，对应简并微扰的久期方程。">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
-<style>
-  .stage canvas{background:transparent}
-  .comp{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px;border:1px solid var(--qm-line)}
-  .comp i{display:block;height:100%}
-</style>
-</head>
-<body class="sim-page">
-<canvas id="qmBg" aria-hidden="true"></canvas>
-<header class="topbar">
-  <a class="monogram" href="../../index.html">
-    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.2" fill="none" stroke="rgba(122,228,255,0.22)" stroke-width="0.8" stroke-dasharray="2 3"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(122,228,255,0.62)"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(185,158,255,0.52)" transform="rotate(60 17 17)"/><ellipse cx="17" cy="17" rx="13.8" ry="5.2" fill="none" stroke="rgba(255,212,126,0.46)" transform="rotate(120 17 17)"/><circle cx="17" cy="13.4" r="2" fill="#ff7585"/><circle cx="20.1" cy="18.8" r="2" fill="#68eb9c"/><circle cx="13.9" cy="18.8" r="2" fill="#6eb5ff"/></svg>
-    <span><span class="brand-title">两能级能级排斥</span></span>
-  </a>
-  <div class="top-actions">
-    <a class="hot" href="../../chapters/07-perturbation/manuscripts/book.html">第 7 章书稿</a>
-    <a href="../../chapters/07-perturbation/index.html">第 7 章</a>
-    <a href="../../chapters/08-spin/index.html">第 8 章</a>
-    <a href="../spin/index.html">自旋</a>
-    <a href="../../index.html">✦ 星图</a>
-  </div>
-</header>
-
-<div class="sim-shell">
-  <div class="stage">
-    <canvas id="pertCanvas" aria-label="两能级本征值随失谐的避免交叉"></canvas>
-    <div class="overlay">
-      <h1>能级排斥与避免交叉</h1>
-      <p>H = [[Δ/2, V],[V, −Δ/2]]。本征值 E±=±√((Δ/2)²+V²)；耦合 V 让两条能级在 Δ=0 处推开 2V，本征态也随之混合。</p>
-    </div>
-    <div class="hud"><span>能隙 <b id="hudGap">2.00</b></span><span>失谐 <b id="hudD">0.00</b></span><span>混合 <b id="hudMix">50%</b></span></div>
-    <nav class="qm-orbit-nav" aria-label="实验导航"><a href="../../chapters/07-perturbation/index.html">← 第 7 章</a><a href="../../chapters/07-perturbation/manuscripts/book.html">本章书稿</a><a href="../spin/index.html">自旋测量</a><span class="orb-sep" aria-hidden="true"></span><a class="is-star" href="../../index.html">✦ 星图</a></nav>
-  </div>
-
-  <aside class="panel">
-    <h2>参数</h2>
-    <div class="eq">E± = ±√((Δ/2)² + V²)<br>tan 2θ = 2V / Δ</div>
-    <div class="field">
-      <div class="row"><label for="delta">失谐 Δ = E₁−E₂</label><span class="val" id="deltav">0.00</span></div>
-      <input id="delta" type="range" min="-4" max="4" step="0.02" value="0">
-    </div>
-    <div class="field">
-      <div class="row"><label for="coup">耦合 V</label><span class="val" id="coupv">1.00</span></div>
-      <input id="coup" type="range" min="0" max="2" step="0.02" value="1">
-    </div>
-    <div class="btns">
-      <button type="button" id="snap" class="primary">回到共振 Δ=0</button>
-      <button type="button" id="weak">弱耦合 V=0.1</button>
-    </div>
-    <div class="readout">
-      <div><span class="lbl">E₊</span><span class="num" id="rEp">+1.00</span></div>
-      <div><span class="lbl">E₋</span><span class="num" id="rEm">−1.00</span></div>
-      <div><span class="lbl">能隙 2√(Δ²/4+V²)</span><span class="num" id="rGap">2.00</span></div>
-      <div><span class="lbl">下态 |1⟩ 成分</span><span class="num" id="rMix">50%</span></div>
-    </div>
-    <div class="comp"><i id="bar1" style="width:50%;background:#7fe0ff"></i><i id="bar2" style="width:50%;background:#b79bff"></i></div>
-    <p class="hint">Δ=0 时两态完全混合（各 50%），能隙恰好 2V；|Δ|≫V 时本征态几乎回到纯 |1⟩ 或 |2⟩，能级贴近未耦合直线。这就是“能级排斥”。</p>
-  </aside>
-</div>
-
+<title>两能级微扰与避免交叉 (M22) · 跳转</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
 <script>
 (function () {
-  var canvas = document.getElementById("pertCanvas");
-  var ctx = canvas.getContext("2d");
-  var W = 0, H = 0, DPR = 1;
-  var delta = 0, V = 1;
-
-  function resize() {
-    var b = canvas.parentElement.getBoundingClientRect();
-    W = b.width; H = b.height;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  window.addEventListener("resize", resize);
-
-  function eigen(d) {
-    var r = Math.sqrt(d * d / 4 + V * V);
-    return [r, -r, r];
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    var padL = Math.max(52, W * 0.08), padR = 34, padT = 96, padB = 50;
-    var gw = W - padL - padR, gh = H - padT - padB;
-    if (gw < 120 || gh < 100) return;
-
-    var dmin = -4, dmax = 4, emax = Math.max(3, Math.sqrt(4 + V * V) * 1.2);
-    var xOf = function (d) { return padL + gw * (d - dmin) / (dmax - dmin); };
-    var yOf = function (e) { return padT + gh * (1 - (e + emax) / (2 * emax)); };
-
-    ctx.strokeStyle = "rgba(146,182,255,.08)";
-    for (var g = 0; g <= 8; g++) {
-      var yy = padT + gh * g / 8;
-      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + gw, yy); ctx.stroke();
-    }
-
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(xOf(dmin), yOf(dmin / 2)); ctx.lineTo(xOf(dmax), yOf(dmax / 2));
-    ctx.strokeStyle = "rgba(146,182,255,.35)"; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(xOf(dmin), yOf(-dmin / 2)); ctx.lineTo(xOf(dmax), yOf(-dmax / 2));
-    ctx.strokeStyle = "rgba(255,159,196,.35)"; ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.beginPath();
-    for (var i = 0; i <= 300; i++) {
-      var d = dmin + (dmax - dmin) * i / 300;
-      var e = eigen(d)[0];
-      var x = xOf(d), y = yOf(e);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = "#7fe0ff"; ctx.lineWidth = 2.2; ctx.stroke();
-
-    ctx.beginPath();
-    for (var j = 0; j <= 300; j++) {
-      var d2 = dmin + (dmax - dmin) * j / 300;
-      var e2 = eigen(d2)[1];
-      var x2 = xOf(d2), y2 = yOf(e2);
-      if (j === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
-    }
-    ctx.strokeStyle = "#b79bff"; ctx.lineWidth = 2.2; ctx.stroke();
-
-    var es = eigen(delta);
-    [es[0], es[1]].forEach(function (e, idx) {
-      var px = xOf(delta), py = yOf(e);
-      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = idx === 0 ? "#7fe0ff" : "#b79bff"; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.stroke();
-    });
-
-    var gap = 2 * Math.sqrt(delta * delta / 4 + V * V);
-    if (Math.abs(delta) < 0.2) {
-      ctx.beginPath();
-      ctx.moveTo(xOf(0), yOf(gap / 2)); ctx.lineTo(xOf(0), yOf(-gap / 2));
-      ctx.strokeStyle = "rgba(255,210,122,.55)"; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.fillStyle = "rgba(255,210,122,.85)";
-      ctx.font = "11px 'JetBrains Mono', monospace";
-      ctx.fillText("2V", xOf(0) + 8, yOf(0) + 4);
-    }
-
-    ctx.beginPath(); ctx.moveTo(xOf(0), padT); ctx.lineTo(xOf(0), padT + gh);
-    ctx.strokeStyle = "rgba(255,210,122,.18)"; ctx.stroke();
-
-    ctx.fillStyle = "rgba(232,238,255,.55)";
-    ctx.font = "11px 'JetBrains Mono', monospace";
-    ctx.fillText("E", padL - 18, padT - 8);
-    ctx.fillText("Δ", padL + gw - 8, padT + gh + 26);
-    ctx.fillText("未耦合 E₁", xOf(dmax) - 84, yOf(dmax / 2) - 8);
-    ctx.fillStyle = "rgba(255,159,196,.7)";
-    ctx.fillText("未耦合 E₂", xOf(dmax) - 84, yOf(-dmax / 2) + 16);
-  }
-
-  function sync() {
-    var es = eigen(delta);
-    var th = 0.5 * Math.atan2(2 * V, delta);
-    var p1 = Math.cos(th) * Math.cos(th);
-    var gap = es[0] - es[1];
-    document.getElementById("deltav").textContent = delta.toFixed(2);
-    document.getElementById("coupv").textContent = V.toFixed(2);
-    document.getElementById("rEp").textContent = (es[0] >= 0 ? "+" : "") + es[0].toFixed(3);
-    document.getElementById("rEm").textContent = (es[1] >= 0 ? "+" : "") + es[1].toFixed(3);
-    document.getElementById("rGap").textContent = gap.toFixed(3);
-    document.getElementById("rMix").textContent = Math.round(p1 * 100) + "%";
-    document.getElementById("hudGap").textContent = gap.toFixed(2);
-    document.getElementById("hudD").textContent = delta.toFixed(2);
-    document.getElementById("hudMix").textContent = Math.round(p1 * 100) + "%";
-    document.getElementById("bar1").style.width = (p1 * 100).toFixed(1) + "%";
-    document.getElementById("bar2").style.width = ((1 - p1) * 100).toFixed(1) + "%";
-    draw();
-  }
-
-  document.getElementById("delta").addEventListener("input", function (e) { delta = +e.target.value; sync(); });
-  document.getElementById("coup").addEventListener("input", function (e) { V = +e.target.value; sync(); });
-  document.getElementById("snap").addEventListener("click", function () {
-    delta = 0; document.getElementById("delta").value = 0; sync();
-  });
-  document.getElementById("weak").addEventListener("click", function () {
-    V = 0.1; document.getElementById("coup").value = 0.1; sync();
-  });
-
-  resize(); sync();
+  var qs = window.location.search || '';
+  var hs = window.location.hash || '';
+  window.location.replace('../22-two-level-avoided/index.html' + qs + hs);
 })();
 </script>
-<script src="../../assets/qm-bg.js?v=20261212" defer></script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #040711; color: #dbe7ff; font-family: system-ui, sans-serif; }
+  a { color: #7fe0ff; }
+</style>
+</head>
+<body>
+  <p>正在跳转到新 3D 实验室：<a href="../22-two-level-avoided/index.html">两能级微扰与避免交叉 (M22)</a>…</p>
 </body>
 </html>

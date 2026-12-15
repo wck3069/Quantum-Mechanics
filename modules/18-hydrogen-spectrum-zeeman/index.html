@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>氢原子光谱与正常塞曼效应 · M18 · 量子力学 3D 实验室</title>
+<meta name="description" content="三维氢原子发光能级阶梯（n=1..6）、真实光谱色发光光子波包跃迁动画、三维赫姆霍兹电磁线圈与实时 2l+1 子能级正常塞曼分裂，以及 Lyman/Balmer/Paschen 光谱与三重线示波器。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch5-central-physics.js"></script>
+</head>
+<body data-qm-mx="M18" data-lab-theme="spectrum">
+<main class="stage">
+  <canvas id="gl" aria-label="氢原子三维发光能级阶梯、光子跃迁与赫姆霍兹线圈正常塞曼分裂舞台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器不支持 WebGL，无法渲染三维量子实验室，请启用硬件加速或更换现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>M18 · 氢原子光谱与正常塞曼效应</h1>
+      <span class="brand-meta" id="brandMeta">Hα (3d→2p) · 656.1 nm · B=2.0 T</span>
+    </div>
+    <div class="insight" id="insight">
+      点击<strong>发射光子</strong>观察电子从 $n_{\mathrm{hi}}$ 跃迁至 $n_{\mathrm{lo}}$ 并辐射对应光谱色光子波包；开启外磁场 $B$ 后能级分裂为 $2l+1$ 条子能级，但受选择定则 $\Delta m=0,\pm 1$ 约束，正常塞曼光谱严格分裂为 <strong>3 条等距谱线</strong>。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div>$$E_n = -\frac{13.606}{n^2}\,\mathrm{eV},\qquad h\nu = E_{n_{\mathrm{hi}}} - E_{n_{\mathrm{lo}}} = \frac{hc}{\lambda}$$</div>
+      <div>$$\Delta E_{\mathrm{Zeeman}} = m_l \mu_B B,\qquad \Delta\nu_L = \frac{\mu_B B}{h} \approx 13.996\,\mathrm{GHz/T}$$</div>
+      <div>$$\Delta l = \pm 1,\;\Delta m_l \in \{-1, 0, +1\} \implies \nu \in \{\nu_0 - \Delta\nu_L,\; \nu_0,\; \nu_0 + \Delta\nu_L\}$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="三维视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">全景实验台</button>
+      <button type="button" data-cam="tower" aria-pressed="false">能级与线圈</button>
+      <button type="button" data-cam="split" aria-pressed="false">塞曼子能级</button>
+      <button type="button" data-cam="spec" aria-pressed="false">光谱探测屏</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="氢原子光谱与塞曼磁场控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slNHi">上能级 n<sub>hi</sub></label><span class="ctrl-val" id="valNHi">3 (−1.51 eV)</span></div>
+          <input id="slNHi" type="range" min="2" max="6" step="1" value="3">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slNLo">下能级 n<sub>lo</sub></label><span class="ctrl-val" id="valNLo">2 (−3.40 eV)</span></div>
+          <input id="slNLo" type="range" min="1" max="2" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="selPair">角动量跃迁 (Δl=±1)</label><span class="ctrl-val" id="valPair">9 支→3 线</span></div>
+          <select id="selPair"></select>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slB">外磁场 B (Tesla)</label><span class="ctrl-val" id="valB">2.0 T</span></div>
+          <input id="slB" type="range" min="0" max="5" step="0.1" value="2.0">
+        </div>
+      </div>
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnEmit">✦ 发射光子 (Space)</button>
+          <button type="button" class="lab-btn" id="btnEmitTriplet">发射三重线 (σ⁻/π/σ⁺)</button>
+          <button type="button" class="lab-btn" id="btnToggleB">B = 0 / 2.5 T</button>
+          <button type="button" class="lab-btn" data-line="2,1">Lyα 2→1</button>
+          <button type="button" class="lab-btn" data-line="3,2">Hα 3→2</button>
+          <button type="button" class="lab-btn" data-line="4,2">Hβ 4→2</button>
+          <button type="button" class="lab-btn" data-line="5,2">Hγ 5→2</button>
+          <button type="button" class="lab-btn" data-line="4,3">Paα 4→3</button>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/05-central/manuscripts/book.html">第5章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hud" aria-live="polite">
+    <span>谱线 <b id="hudLine" class="is-emerald">Hα (巴尔末系)</b></span>
+    <span>波长 λ <b id="hudWl" class="is-gold">656.1 nm</b></span>
+    <span>光子能量 ΔE <b id="hudDe">1.890 eV</b></span>
+    <span>拉莫尔频移 Δν<sub>L</sub> <b id="hudLarmor" class="is-violet">27.99 GHz</b></span>
+    <span>塞曼分裂 <b id="hudSplit" class="is-coral">3 条等距线 (9支)</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  wavelengthToColor,
+  createGlowSpriteTexture,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH5 = window.QM_CH5_PHYSICS;
+const $ = (id) => document.getElementById(id);
+const L_LETTER = ['s', 'p', 'd', 'f'];
+
+const canvas = $('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'spectrum',
+  cameraPos: [1.0, 5.2, 13.0],
+  cameraTarget: [0.6, 2.35, 0],
+  fov: 40,
+  minDistance: 3.4,
+  maxDistance: 28
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'spectrum', { width: 14.2, depth: 7.6, floorY: 0 });
+
+const labels = createLabelManager($('labelsLayer'));
+const scope = createMiniScope({
+  stageEl: document.querySelector('.stage'),
+  toolsEl: $('stageTools'),
+  title: '氢原子发射光谱与正常塞曼三重线',
+  meta: 'Hα · 656.1 nm',
+  width: 288,
+  height: 150
+});
+
+/* ---------- State ---------- */
+const state = {
+  nHi: 3,
+  nLo: 2,
+  lHi: 2,
+  lLo: 1,
+  B: 2.0,
+  zeeman: null,
+  time: 0,
+  photons: [],        // active flying 3D photon wavepackets
+  screenHits: []      // glowing flash hits on spectrometer screen
+};
+
+/* ---------- Energy Height Mapping (n = 1..6 + E = 0 Ionization Ceiling) ---------- */
+const TOWER_X = -1.65;
+const SCREEN_X = 4.65;
+
+function energyToY(E_eV) {
+  const ratio = Math.max(0, Math.min(1, -E_eV / CH5.CONSTANTS.RYDBERG_EV));
+  return 0.55 + 4.35 * (1 - Math.pow(ratio, 0.46));
+}
+const Y_ION = energyToY(0); // 4.90
+
+/* ---------- 3D Luminous Energy-Level Staircase (n = 1..6) ---------- */
+const towerGroup = new THREE.Group();
+towerGroup.position.set(TOWER_X, 0, 0);
+scene.add(towerGroup);
+
+// Central energy column spine
+const spineMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.05, 0.07, Y_ION, 16),
+  materials.darkSteel
+);
+spineMesh.position.y = Y_ION * 0.5;
+towerGroup.add(spineMesh);
+
+// Ionization ceiling disc at E = 0
+const ionDisc = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.95, 1.95, 0.03, 48),
+  new THREE.MeshBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+);
+ionDisc.position.y = Y_ION;
+const ionRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.95, 0.016, 8, 72),
+  new THREE.MeshBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.62 })
+);
+ionRing.rotation.x = Math.PI / 2;
+ionRing.position.y = Y_ION;
+towerGroup.add(ionDisc, ionRing);
+
+// 6 glowing energy level platforms
+const levelNodes = [];
+for (let n = 1; n <= 6; n++) {
+  const y = energyToY(CH5.hydrogenEnergyEv(n, 1));
+  const rad = 1.65 - (n - 1) * 0.11;
+  const discMat = new THREE.MeshStandardMaterial({
+    color: 0x3b6ca8,
+    emissive: 0x1c4a82,
+    emissiveIntensity: 0.35,
+    transparent: true,
+    opacity: 0.58,
+    roughness: 0.25,
+    metalness: 0.35
+  });
+  const rimMat = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.55 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.03, 0.06, 48), discMat);
+  disc.position.y = y;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.022, 10, 72), rimMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = y;
+  towerGroup.add(disc, rim);
+  levelNodes.push({ n, y, rad, disc, discMat, rim, rimMat });
+}
+
+/* ---------- 3D Helmholtz Electromagnetic Coils (Magnetic Field B) ---------- */
+const coilGroup = new THREE.Group();
+coilGroup.position.set(TOWER_X, 0, 0);
+scene.add(coilGroup);
+
+const coilCopperMat = new THREE.MeshStandardMaterial({
+  color: 0xc9744d,
+  emissive: 0xff9b38,
+  emissiveIntensity: 0.08,
+  roughness: 0.28,
+  metalness: 0.82
+});
+const coilHousingMat = materials.darkSteel;
+
+const COIL_R = 2.55;
+const COIL_YS = [1.05, 4.35];
+for (const cy of COIL_YS) {
+  // Copper winding torus
+  const winding = new THREE.Mesh(new THREE.TorusGeometry(COIL_R, 0.17, 18, 72), coilCopperMat);
+  winding.rotation.x = Math.PI / 2;
+  winding.position.y = cy;
+  coilGroup.add(winding);
+
+  // Machined brass outer collar rings
+  const flangeTop = new THREE.Mesh(new THREE.TorusGeometry(COIL_R + 0.12, 0.045, 10, 72), materials.brass);
+  flangeTop.rotation.x = Math.PI / 2;
+  flangeTop.position.y = cy + 0.14;
+  const flangeBot = flangeTop.clone();
+  flangeBot.position.y = cy - 0.14;
+  coilGroup.add(flangeTop, flangeBot);
+}
+
+// 4 vertical brass support pillars connecting Helmholtz coils to optical bench
+for (let i = 0; i < 4; i++) {
+  const ang = (Math.PI / 4) + (i * Math.PI) / 2;
+  const px = (COIL_R + 0.15) * Math.cos(ang);
+  const pz = (COIL_R + 0.15) * Math.sin(ang);
+  const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 4.55, 12), coilHousingMat);
+  strut.position.set(px, 2.275, pz);
+  coilGroup.add(strut);
+}
+
+// Magnetic field flux lines & B vector arrow
+const bFieldGroup = new THREE.Group();
+coilGroup.add(bFieldGroup);
+const bLineMat = new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.35 });
+for (let i = 0; i < 8; i++) {
+  const ang = (i * Math.PI * 2) / 8;
+  const r = 2.05;
+  const x = r * Math.cos(ang), z = r * Math.sin(ang);
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x, 0.35, z), new THREE.Vector3(x, 5.15, z)
+  ]);
+  bFieldGroup.add(new THREE.Line(geo, bLineMat));
+}
+const bArrow = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.046, emissiveIntensity: 0.58 });
+bArrow.setVector(new THREE.Vector3(-COIL_R - 0.55, 1.35, 0), new THREE.Vector3(0, 2.6, 0));
+bFieldGroup.add(bArrow.group);
+
+/* ---------- Dynamic Zeeman Sublevel Bars & Allowed Transition Arrows ---------- */
+const zeemanGroup = new THREE.Group();
+zeemanGroup.position.set(TOWER_X, 0, 0);
+scene.add(zeemanGroup);
+
+// Orbiting electron orb on active energy level
+const electronOrb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.11, 18, 18),
+  new THREE.MeshStandardMaterial({ color: 0x7fe0ff, emissive: 0x38bdf8, emissiveIntensity: 1.0, roughness: 0.18 })
+);
+const electronHalo = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: createGlowSpriteTexture('#c7f5ff', 'rgba(127,224,255,0)'),
+    transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+  })
+);
+electronHalo.scale.setScalar(0.62);
+electronOrb.add(electronHalo);
+towerGroup.add(electronOrb);
+
+let electronJump = null; // { t, dur, yFrom, yTo, radFrom, radTo }
+
+/* ---------- 3D Spectrometer Detector Screen on Right Side ---------- */
+const specGroup = new THREE.Group();
+specGroup.position.set(SCREEN_X, 0, 0);
+scene.add(specGroup);
+
+const specFrame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.85, 4.45), materials.darkSteel);
+specFrame.position.y = 2.35;
+specGroup.add(specFrame);
+
+const specGlass = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.1, 3.45),
+  new THREE.MeshStandardMaterial({ color: 0x070d1e, roughness: 0.35, metalness: 0.25 })
+);
+specGlass.rotation.y = -Math.PI / 2;
+specGlass.position.set(-0.10, 2.35, 0);
+specGroup.add(specGlass);
+
+// Pedestal legs
+for (const lz of [-1.7, 1.7]) {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.45, 12), materials.brass);
+  leg.position.set(0, 0.225, lz);
+  specGroup.add(leg);
+}
+
+// Dynamic spectral bars rendered directly onto the 3D detector screen face
+const screenBarsGroup = new THREE.Group();
+screenBarsGroup.position.set(-0.12, 2.35, 0);
+specGroup.add(screenBarsGroup);
+
+const photonGroup = new THREE.Group();
+scene.add(photonGroup);
+
+function clearGroup(grp) {
+  while (grp.children.length) {
+    const ch = grp.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) {
+      if (Array.isArray(ch.material)) ch.material.forEach((m) => m.dispose());
+      else ch.material.dispose();
+    }
+  }
+}
+
+/* ---------- Build Allowed (lHi, lLo) Dropdown ---------- */
+function populateAllowedPairs() {
+  const sel = $('selPair');
+  const prevKey = `${state.lHi},${state.lLo}`;
+  sel.innerHTML = '';
+  const pairs = [];
+  const maxLHi = Math.min(3, state.nHi - 1);
+  const maxLLo = Math.min(3, state.nLo - 1);
+  for (let lh = maxLHi; lh >= 0; lh--) {
+    for (let ll = maxLLo; ll >= 0; ll--) {
+      if (Math.abs(lh - ll) === 1) pairs.push([lh, ll]);
+    }
+  }
+  let matched = false;
+  for (const [lh, ll] of pairs) {
+    const opt = document.createElement('option');
+    const key = `${lh},${ll}`;
+    opt.value = key;
+    opt.textContent = `${state.nHi}${L_LETTER[lh]} (l=${lh}) → ${state.nLo}${L_LETTER[ll]} (l=${ll})`;
+    if (key === prevKey) matched = true;
+    sel.appendChild(opt);
+  }
+  if (!matched && pairs.length) {
+    state.lHi = pairs[0][0];
+    state.lLo = pairs[0][1];
+  }
+  sel.value = `${state.lHi},${state.lLo}`;
+}
+
+/* ---------- Rebuild 3D Energy Levels, Zeeman Sublevels & Spectrometer Screen ---------- */
+const cSpec = new THREE.Color();
+
+function branchTintColor(baseNm, deltaM) {
+  wavelengthToColor(baseNm, cSpec);
+  const col = cSpec.clone();
+  if (deltaM === 1) col.lerp(new THREE.Color(0x7fe0ff), 0.30);       // σ+ blue-shifted
+  else if (deltaM === -1) col.lerp(new THREE.Color(0xff857a), 0.30); // σ- red-shifted
+  return col;
+}
+
+function rebuildTowerAndZeeman() {
+  const z = CH5.normalZeemanSplitting(state.nHi, state.lHi, state.nLo, state.lLo, state.B, 1);
+  state.zeeman = z;
+  const tr = z.baseTransition;
+  const baseCol = wavelengthToColor(tr.wavelengthNm, new THREE.Color());
+
+  // 1. Highlight selected nHi / nLo platforms
+  for (const lv of levelNodes) {
+    const isHi = lv.n === state.nHi;
+    const isLo = lv.n === state.nLo;
+    if (isHi) {
+      lv.discMat.color.setHex(0x62e8ff);
+      lv.discMat.emissive.setHex(0x22a6d4);
+      lv.discMat.emissiveIntensity = 0.72;
+      lv.discMat.opacity = state.B > 0.01 ? 0.24 : 0.75;
+      lv.rimMat.color.setHex(0x7fe0ff);
+      lv.rimMat.opacity = 0.92;
+    } else if (isLo) {
+      lv.discMat.color.setHex(0x6ef0c8);
+      lv.discMat.emissive.setHex(0x1f9c74);
+      lv.discMat.emissiveIntensity = 0.68;
+      lv.discMat.opacity = state.B > 0.01 ? 0.24 : 0.75;
+      lv.rimMat.color.setHex(0x6ef0c8);
+      lv.rimMat.opacity = 0.92;
+    } else {
+      lv.discMat.color.setHex(0x293b66);
+      lv.discMat.emissive.setHex(0x121d3b);
+      lv.discMat.emissiveIntensity = 0.22;
+      lv.discMat.opacity = 0.40;
+      lv.rimMat.color.setHex(0x627eb5);
+      lv.rimMat.opacity = 0.30;
+    }
+  }
+
+  // 2. Helmholtz coil excitation glow & B field lines
+  const bNorm = Math.min(1, state.B / 5.0);
+  coilCopperMat.emissiveIntensity = 0.05 + bNorm * 0.95;
+  bFieldGroup.visible = state.B > 0.02;
+  bLineMat.opacity = 0.14 + bNorm * 0.42;
+
+  // 3. Zeeman 2l+1 sublevel splitting discs & dipole transition beams
+  clearGroup(zeemanGroup);
+  const yHi = levelNodes[state.nHi - 1].y;
+  const yLo = levelNodes[state.nLo - 1].y;
+  const gapY = Math.max(0.4, yHi - yLo);
+  // Visual magnification of sublevel shift (clearly proportional to m * B, bounded cleanly within gap)
+  const maxStep = Math.min(0.11, (gapY * 0.34) / Math.max(1, state.lHi + state.lLo + 1));
+  const splitStep = maxStep * (state.B / 5.0);
+
+  const subPosHi = new Map();
+  const subPosLo = new Map();
+
+  if (state.B > 0.02) {
+    // Upper 2*lHi + 1 sublevels
+    const rHi = levelNodes[state.nHi - 1].rad * 0.92;
+    for (const lv of z.upperLevels) {
+      const sy = yHi + lv.m * splitStep;
+      subPosHi.set(lv.m, sy);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rHi, 0.018, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.88 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = sy;
+      zeemanGroup.add(ring);
+    }
+
+    // Lower 2*lLo + 1 sublevels
+    const rLo = levelNodes[state.nLo - 1].rad * 0.92;
+    for (const lv of z.lowerLevels) {
+      const sy = yLo + lv.m * splitStep;
+      subPosLo.set(lv.m, sy);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rLo, 0.018, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.88 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = sy;
+      zeemanGroup.add(ring);
+    }
+
+    // All allowed Δm ∈ {-1, 0, +1} transition beams arranged neatly on the front arc
+    const nTrans = z.transitions.length;
+    z.transitions.forEach((item, idx) => {
+      const frac = nTrans > 1 ? (idx / (nTrans - 1) - 0.5) : 0;
+      const ang = frac * Math.PI * 0.72; // fan across front arc
+      const rBeam = 1.05;
+      const bx = rBeam * Math.sin(ang);
+      const bz = rBeam * Math.cos(ang);
+      const y1 = subPosHi.get(item.mHi);
+      const y2 = subPosLo.get(item.mLo);
+      const col = branchTintColor(tr.wavelengthNm, item.deltaM);
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(bx, y1, bz),
+        new THREE.Vector3(bx, y2, bz)
+      ]);
+      zeemanGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.85 })));
+      // Downward arrowhead at lower endpoint
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.036, 0.11, 10),
+        new THREE.MeshBasicMaterial({ color: col })
+      );
+      tip.rotation.x = Math.PI;
+      tip.position.set(bx, y2 + 0.055, bz);
+      zeemanGroup.add(tip);
+    });
+  } else {
+    // Single unsplit transition beam in center-front
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, yHi, 0.9),
+      new THREE.Vector3(0, yLo, 0.9)
+    ]);
+    zeemanGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: baseCol, transparent: true, opacity: 0.95 })));
+    const tip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.055, 0.16, 12),
+      new THREE.MeshBasicMaterial({ color: baseCol })
+    );
+    tip.rotation.x = Math.PI;
+    tip.position.set(0, yLo + 0.08, 0.9);
+    zeemanGroup.add(tip);
+  }
+
+  // 4. Update 3D Spectrometer Detector Screen Bars (strictly 1 line at B=0, 3 equidistant lines at B>0)
+  clearGroup(screenBarsGroup);
+  const spreadZ = 0.24 * state.B; // strictly proportional to Larmor splitting Δν_L ∝ B
+  for (const line of z.distinctLines) {
+    const lz = state.B > 0.02 ? line.deltaM * spreadZ : 0;
+    const tintDm = state.B > 0.02 ? line.deltaM : 0;
+    const col = branchTintColor(tr.wavelengthNm, tintDm);
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03, 2.75, 0.085),
+      new THREE.MeshStandardMaterial({
+        color: col, emissive: col, emissiveIntensity: 1.35, roughness: 0.2
+      })
+    );
+    bar.position.set(0, 0, lz);
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.32, 2.95),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+    );
+    glow.rotation.y = -Math.PI / 2;
+    glow.position.set(-0.02, 0, lz);
+    screenBarsGroup.add(bar, glow);
+  }
+}
+
+/* ---------- 3D Luminous Photon Wavepacket Spawner ---------- */
+function spawnPhoton(deltaM = 0, delay = 0) {
+  const z = state.zeeman;
+  const tr = z.baseTransition;
+  const yHi = levelNodes[state.nHi - 1].y;
+  const yLo = levelNodes[state.nLo - 1].y;
+  const yMid = 0.5 * (yHi + yLo);
+  const targetZ = state.B > 0.02 ? deltaM * 0.24 * state.B : 0;
+
+  // Trigger electron downward jump
+  electronJump = {
+    t: 0,
+    dur: 0.42,
+    yFrom: yHi,
+    yTo: yLo,
+    radFrom: levelNodes[state.nHi - 1].rad * 0.85,
+    radTo: levelNodes[state.nLo - 1].rad * 0.85
+  };
+
+  const col = branchTintColor(tr.wavelengthNm, deltaM);
+  const grp = new THREE.Group();
+
+  // Sinusoidal Gaussian-enveloped 3D photon wavepacket
+  const N = 48;
+  const pos = new Float32Array(N * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const waveLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.96 }));
+
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 14, 14),
+    new THREE.MeshBasicMaterial({ color: col })
+  );
+  const halo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('#ffffff', 'rgba(255,255,255,0)'),
+      color: col,
+      transparent: true,
+      opacity: 0.90,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  halo.scale.setScalar(0.85);
+  grp.add(waveLine, core, halo);
+  grp.visible = delay <= 0;
+  photonGroup.add(grp);
+
+  // Shorter wavelength (higher energy) -> higher spatial carrier frequency visually
+  const kVisual = Math.max(7, Math.min(26, 9500 / Math.max(110, tr.wavelengthNm)));
+
+  state.photons.push({
+    grp, geo, pos, N, kVisual,
+    startX: TOWER_X + 0.9,
+    endX: SCREEN_X - 0.18,
+    y: yMid + deltaM * 0.16,
+    z: targetZ,
+    t: -delay,
+    dur: 1.25
+  });
+}
+
+function updatePhotons(dt) {
+  for (let i = state.photons.length - 1; i >= 0; i--) {
+    const p = state.photons[i];
+    p.t += dt;
+    if (p.t < 0) continue;
+    p.grp.visible = true;
+    const u = p.t / p.dur;
+    if (u >= 1) {
+      photonGroup.remove(p.grp);
+      p.geo.dispose();
+      state.photons.splice(i, 1);
+      continue;
+    }
+    const cx = p.startX + (p.endX - p.startX) * u;
+    const cz = p.z * Math.min(1, u * 1.4);
+    p.grp.position.set(cx, p.y, cz);
+
+    const halfLen = 0.78;
+    for (let j = 0; j < p.N; j++) {
+      const s = -halfLen + (2 * halfLen * j) / (p.N - 1);
+      const env = Math.exp(-s * s * 6.5);
+      p.pos[j * 3] = s;
+      p.pos[j * 3 + 1] = 0.24 * env * Math.sin(p.kVisual * s - p.t * 22);
+      p.pos[j * 3 + 2] = 0;
+    }
+    p.geo.attributes.position.needsUpdate = true;
+  }
+}
+
+/* ---------- 2D Mini Scope: Hydrogen Emission Spectrum (nm) + Normal Zeeman Triplet Zoom ---------- */
+function drawScope() {
+  if (!scope.isOpen() || !state.zeeman) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+  const z = state.zeeman;
+  const tr = z.baseTransition;
+
+  // Upper half: Log-wavelength Hydrogen Spectrum (Lyman / Balmer / Paschen)
+  const topY = 16, topH = 54;
+  const padL = 10, padR = 10;
+  const iw = W - padL - padR;
+  const logMin = Math.log10(85);
+  const logMax = Math.log10(2600);
+  const Xwl = (nm) => padL + ((Math.log10(nm) - logMin) / (logMax - logMin)) * iw;
+
+  // Faint visible band backdrop (380..780 nm)
+  const xVis0 = Xwl(380), xVis1 = Xwl(780);
+  const visGrad = ctx.createLinearGradient(xVis0, 0, xVis1, 0);
+  visGrad.addColorStop(0.00, 'rgba(130,60,255,0.22)');
+  visGrad.addColorStop(0.28, 'rgba(0,160,255,0.22)');
+  visGrad.addColorStop(0.52, 'rgba(0,235,120,0.22)');
+  visGrad.addColorStop(0.75, 'rgba(255,210,0,0.22)');
+  visGrad.addColorStop(1.00, 'rgba(255,40,40,0.22)');
+  ctx.fillStyle = visGrad;
+  ctx.fillRect(xVis0, topY, xVis1 - xVis0, topH);
+
+  ctx.strokeStyle = 'rgba(146,182,255,0.22)';
+  ctx.strokeRect(padL, topY, iw, topH);
+
+  // Draw all major Lyman (nLo=1), Balmer (nLo=2), Paschen (nLo=3) lines
+  const seriesLines = [
+    [2, 1], [3, 1], [4, 1], [5, 1],
+    [3, 2], [4, 2], [5, 2], [6, 2],
+    [4, 3], [5, 3], [6, 3]
+  ];
+  for (const [nh, nl] of seriesLines) {
+    const tLine = CH5.spectralTransition(nh, nl, 1);
+    const x = Xwl(tLine.wavelengthNm);
+    const isSel = nh === state.nHi && nl === state.nLo;
+    ctx.strokeStyle = tLine.hex;
+    ctx.lineWidth = isSel ? 2.6 : 1.1;
+    ctx.globalAlpha = isSel ? 1.0 : 0.65;
+    ctx.beginPath();
+    ctx.moveTo(x, topY + (isSel ? 2 : 10));
+    ctx.lineTo(x, topY + topH - 2);
+    ctx.stroke();
+    if (isSel) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(x, topY + 2);
+      ctx.lineTo(x - 4, topY - 4);
+      ctx.lineTo(x + 4, topY - 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1.0;
+
+  ctx.font = '9.5px ui-monospace, monospace';
+  ctx.fillStyle = '#a3aecf';
+  ctx.textAlign = 'left';
+  ctx.fillText('Lyman(UV)', padL + 2, topY - 4);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd27a';
+  ctx.fillText('Balmer(可见)', (xVis0 + xVis1) * 0.5, topY - 4);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ff9c92';
+  ctx.fillText('Paschen(IR)', padL + iw - 2, topY - 4);
+
+  // Lower half: High-Resolution Zeeman Triplet Zoom Δν ∈ {-ν_L, 0, +ν_L}
+  const botY = 88, botH = 44;
+  ctx.strokeStyle = 'rgba(146,182,255,0.22)';
+  ctx.strokeRect(padL, botY, iw, botH);
+
+  const cx = padL + iw * 0.5;
+  const maxSpan = iw * 0.38;
+  const dNuMax = 5.0 * CH5.CONSTANTS.LARMOR_HZ_PER_T; // 5 Tesla full-scale
+
+  // Center unshifted ν0 reference line
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.setLineDash([2, 2]);
+  ctx.beginPath(); ctx.moveTo(cx, botY); ctx.lineTo(cx, botY + botH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  for (const dl of z.distinctLines) {
+    const x = cx + (dl.deltaFreqHz / dNuMax) * maxSpan;
+    const tintDm = state.B > 0.02 ? dl.deltaM : 0;
+    const col = branchTintColor(tr.wavelengthNm, tintDm);
+    const hex = '#' + col.getHexString();
+    ctx.strokeStyle = hex;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x, botY + 6);
+    ctx.lineTo(x, botY + botH - 4);
+    ctx.stroke();
+
+    ctx.fillStyle = '#eaf0ff';
+    ctx.textAlign = 'center';
+    const lbl = state.B > 0.02 ? `${dl.polarization}(×${dl.degeneracy})` : `ν₀(×${dl.degeneracy})`;
+    ctx.fillText(lbl, x, botY + botH + 11);
+  }
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#92b8c4';
+  const larmorGhz = z.larmorFreqHz / 1e9;
+  ctx.fillText(
+    state.B > 0.02
+      ? `正常塞曼 3 等距线 · Δν_L = ±${larmorGhz.toFixed(1)} GHz`
+      : 'B = 0 T · 无分裂单谱线',
+    padL + 2, botY - 4
+  );
+
+  // Branch degeneracy bar
+  if (state.B > 0.02 && z.distinctLines.length === 3) {
+    scope.setEnergyBars([
+      { label: 'σ⁻', value: z.distinctLines[0].degeneracy, color: '#ff857a', text: `σ⁻ (${z.distinctLines[0].degeneracy}支)` },
+      { label: 'π',  value: z.distinctLines[1].degeneracy, color: tr.hex,    text: `π (${z.distinctLines[1].degeneracy}支)` },
+      { label: 'σ⁺', value: z.distinctLines[2].degeneracy, color: '#7fe0ff', text: `σ⁺ (${z.distinctLines[2].degeneracy}支)` }
+    ], z.transitions.length);
+  } else {
+    scope.setEnergyBars([
+      { label: '简并单线', value: 1, color: tr.hex, text: `${tr.lineName} · ${tr.wavelengthNm.toFixed(1)} nm (${tr.band})` }
+    ], 1);
+  }
+}
+
+/* ---------- UI Sync ---------- */
+function syncAll() {
+  populateAllowedPairs();
+  rebuildTowerAndZeeman();
+
+  const z = state.zeeman;
+  const tr = z.baseTransition;
+  const eHi = CH5.hydrogenEnergyEv(state.nHi, 1);
+  const eLo = CH5.hydrogenEnergyEv(state.nLo, 1);
+  const larmorGhz = z.larmorFreqHz / 1e9;
+  const shiftUeV = z.zeemanShiftEv * 1e6;
+
+  $('valNHi').textContent = `${state.nHi} (${eHi.toFixed(2)} eV)`;
+  $('valNLo').textContent = `${state.nLo} (${eLo.toFixed(2)} eV)`;
+  $('valPair').textContent = state.B > 0.02 ? `${z.transitions.length} 支→${z.lineCount} 线` : `${z.transitions.length} 支→1 线`;
+  $('valB').textContent = `${state.B.toFixed(1)} T`;
+
+  const pairStr = `${state.nHi}${L_LETTER[state.lHi]}→${state.nLo}${L_LETTER[state.lLo]}`;
+  $('brandMeta').innerHTML = `<b>${tr.lineName}</b> (${pairStr}) · <b>${tr.wavelengthNm.toFixed(1)} nm</b> · B=<b>${state.B.toFixed(1)} T</b>`;
+  $('hudLine').textContent = `${tr.lineName} (${tr.seriesZh})`;
+  $('hudWl').textContent = `${tr.wavelengthNm.toFixed(2)} nm (${tr.band})`;
+  $('hudDe').textContent = `${tr.deltaEEv.toFixed(3)} eV`;
+  $('hudLarmor').textContent = `${larmorGhz.toFixed(2)} GHz`;
+  $('hudSplit').textContent = state.B > 0.02
+    ? `${z.lineCount} 条等距线 (合并 ${z.transitions.length} 支)`
+    : `1 条单谱线 (B=0)`;
+
+  if (state.B > 0.02) {
+    $('insight').innerHTML =
+      `<strong>${tr.lineName}（${pairStr}）正常塞曼分裂</strong>：上能级裂为 ${2 * state.lHi + 1} 支、下能级裂为 ${2 * state.lLo + 1} 支（间距 $\\mu_B B=${shiftUeV.toFixed(1)}\\,\\mu\\mathrm{eV}$），` +
+      `全部 <strong>${z.transitions.length}</strong> 条电偶极允许跃迁严格简并为 <strong>3 条等距谱线</strong>（$\\Delta\\nu=0,\\pm ${larmorGhz.toFixed(2)}\\,\\mathrm{GHz}$）。`;
+  } else {
+    $('insight').innerHTML =
+      `<strong>${tr.lineName}（${tr.seriesZh}，${tr.wavelengthNm.toFixed(1)} nm）</strong>：无外磁场时 $(2l+1)$ 磁子能级完全简并；调大外磁场 $B$ 点亮赫姆霍兹线圈即可观测正常塞曼三重线。`;
+  }
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([$('insight')]).catch(() => {});
+  }
+
+  scope.setMeta(`${tr.lineName} · ${tr.wavelengthNm.toFixed(1)} nm`);
+  drawScope();
+}
+
+function setLevels(nHi, nLo) {
+  state.nHi = Math.max(2, Math.min(6, Math.round(nHi)));
+  const slLo = $('slNLo');
+  slLo.max = String(state.nHi - 1);
+  state.nLo = Math.max(1, Math.min(state.nHi - 1, Math.round(nLo)));
+  $('slNHi').value = String(state.nHi);
+  slLo.value = String(state.nLo);
+  syncAll();
+}
+
+$('slNHi').addEventListener('input', (e) => setLevels(Number(e.target.value), state.nLo));
+$('slNLo').addEventListener('input', (e) => setLevels(state.nHi, Number(e.target.value)));
+$('selPair').addEventListener('change', (e) => {
+  const [lh, ll] = e.target.value.split(',').map(Number);
+  state.lHi = lh;
+  state.lLo = ll;
+  syncAll();
+});
+$('slB').addEventListener('input', (e) => {
+  state.B = Number(e.target.value);
+  syncAll();
+});
+
+$('btnEmit').addEventListener('click', () => spawnPhoton(0, 0));
+$('btnEmitTriplet').addEventListener('click', () => {
+  if (state.B > 0.02) {
+    spawnPhoton(-1, 0);
+    spawnPhoton(0, 0.14);
+    spawnPhoton(1, 0.28);
+  } else {
+    spawnPhoton(0, 0);
+  }
+});
+$('btnToggleB').addEventListener('click', () => {
+  state.B = state.B > 0.05 ? 0.0 : 2.5;
+  $('slB').value = String(state.B);
+  syncAll();
+});
+
+document.querySelectorAll('[data-line]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const [nh, nl] = btn.dataset.line.split(',').map(Number);
+    setLevels(nh, nl);
+    spawnPhoton(0, 0);
+  });
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    spawnPhoton(0, 0);
+  }
+});
+
+wireDockCollapse($('dockShell'), $('dockToggle'), $('btnEq'), $('eqPop'));
+$('btnEq').addEventListener('click', () => {
+  if (!$('eqPop').hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([$('eqPop')]).catch(() => {});
+  }
+});
+
+const camPresets = {
+  iso:   { pos: [1.0, 5.2, 13.0], target: [0.6, 2.35, 0] },
+  tower: { pos: [-1.6, 3.6, 7.8], target: [TOWER_X, 2.4, 0] },
+  split: { pos: [1.4, 3.3, 5.2], target: [TOWER_X, 3.0, 0] },
+  spec:  { pos: [1.2, 3.0, 6.2], target: [SCREEN_X - 0.5, 2.35, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), camPresets, engine);
+
+/* ---------- Render Loop ---------- */
+const _pIon = new THREE.Vector3(TOWER_X - 2.1, Y_ION, 0);
+const _pHero = new THREE.Vector3(TOWER_X, 5.38, 0);
+const _pCoil = new THREE.Vector3(TOWER_X - COIL_R - 0.55, 4.15, 0);
+const _pScreen = new THREE.Vector3(SCREEN_X, 4.55, 0);
+const _pLv = new THREE.Vector3();
+
+setLevels(3, 2);
+// Launch an initial welcome photon shortly after boot
+spawnPhoton(0, 0.25);
+
+engine.startLoop((dt, w, h) => {
+  state.time += dt;
+
+  // Electron orbital motion or downward transition leap
+  if (electronJump) {
+    electronJump.t += dt;
+    const u = Math.min(1, electronJump.t / electronJump.dur);
+    const ease = 1 - Math.pow(1 - u, 3);
+    const ey = electronJump.yFrom + (electronJump.yTo - electronJump.yFrom) * ease;
+    const er = electronJump.radFrom + (electronJump.radTo - electronJump.radFrom) * ease;
+    const ang = state.time * 3.8;
+    electronOrb.position.set(er * Math.cos(ang), ey, er * Math.sin(ang));
+    if (u >= 1) electronJump = null;
+  } else {
+    const hiNode = levelNodes[state.nHi - 1];
+    const ang = state.time * 2.2;
+    const r = hiNode.rad * 0.85;
+    electronOrb.position.set(r * Math.cos(ang), hiNode.y + 0.08, r * Math.sin(ang));
+  }
+
+  updatePhotons(dt);
+
+  // 3D Projected Labels
+  const z = state.zeeman;
+  const tr = z.baseTransition;
+  labels.update('ion', _pIon, camera, w, h, 'E = 0 eV (电离阈)', 'is-violet', true);
+  labels.update(
+    'hero', _pHero, camera, w, h,
+    `${tr.lineName} · ${tr.wavelengthNm.toFixed(1)} nm · ${tr.deltaEEv.toFixed(2)} eV`,
+    'is-hero', true
+  );
+  labels.update(
+    'coil', _pCoil, camera, w, h,
+    `B = ${state.B.toFixed(1)} T · Δν_L = ${(z.larmorFreqHz / 1e9).toFixed(1)} GHz`,
+    'is-gold', state.B > 0.02
+  );
+  labels.update(
+    'screen', _pScreen, camera, w, h,
+    state.B > 0.02 ? '光谱屏 · 正常塞曼 3 条等距线' : '光谱仪探测屏 (单线)',
+    'is-cyan', true
+  );
+
+  // Label active nHi, nLo and ground n=1 platforms
+  for (const n of [1, state.nLo, state.nHi]) {
+    const nd = levelNodes[n - 1];
+    const En = CH5.hydrogenEnergyEv(n, 1);
+    _pLv.set(TOWER_X - nd.rad - 0.38, nd.y, 0);
+    const cls = n === state.nHi ? 'is-cyan' : (n === state.nLo ? 'is-emerald' : '');
+    labels.update(`lv_${n}`, _pLv, camera, w, h, `n=${n} (${En.toFixed(2)} eV)`, cls, true);
+  }
+  for (let n = 1; n <= 6; n++) {
+    if (n !== 1 && n !== state.nLo && n !== state.nHi) labels.hide(`lv_${n}`);
+  }
+});
+
+/* ---------- ?selftest=1 Mathematical Verification ---------- */
+if (/[?&]selftest=1(?:&|$)/.test(location.search)) {
+  const e1 = CH5.hydrogenEnergyEv(1, 1);
+  const e2 = CH5.hydrogenEnergyEv(2, 1);
+  const e3 = CH5.hydrogenEnergyEv(3, 1);
+  const bohrOk = Math.abs(e1 + 13.605693122994) < 1e-9 &&
+                 Math.abs(e2 - e1 / 4) < 1e-10 &&
+                 Math.abs(e3 - e1 / 9) < 1e-10;
+
+  const lyA = CH5.spectralTransition(2, 1);
+  const hA = CH5.spectralTransition(3, 2);
+  const hB = CH5.spectralTransition(4, 2);
+  const paA = CH5.spectralTransition(4, 3);
+
+  const lyOk = lyA.series === 'Lyman' && lyA.band === 'UV' && Math.abs(lyA.wavelengthNm - 121.502) < 0.02;
+  const balmerOk = hA.series === 'Balmer' && hA.visible && Math.abs(hA.wavelengthNm - 656.112) < 0.03 &&
+                   hB.series === 'Balmer' && hB.visible && Math.abs(hB.wavelengthNm - 486.009) < 0.03;
+  const paOk = paA.series === 'Paschen' && paA.band === 'IR' && Math.abs(paA.wavelengthNm - 1874.606) < 0.08 &&
+               Math.abs(paA.wavenumberCmInv - 1e7 / paA.wavelengthNm) < 1e-9;
+
+  // Normal Zeeman universal equidistant triplet independent of orbital angular momentum l
+  const Btest = 2.5;
+  const expLarmor = (CH5.CONSTANTS.MU_B_J_T * Btest) / CH5.CONSTANTS.H_J_S;
+  const zCases = [[2, 1, 1, 0, 3], [3, 2, 2, 1, 9], [4, 3, 3, 2, 15]];
+  let tripletOk = true, spacingMaxErr = 0;
+  for (const [nh, lh, nl, ll, expN] of zCases) {
+    const z = CH5.normalZeemanSplitting(nh, lh, nl, ll, Btest);
+    if (!z.dipoleAllowed || z.transitions.length !== expN || z.lineCount !== 3) tripletOk = false;
+    const [lm, l0, lp] = z.distinctLines;
+    spacingMaxErr = Math.max(
+      spacingMaxErr,
+      Math.abs(lm.deltaFreqHz + expLarmor),
+      Math.abs(l0.deltaFreqHz),
+      Math.abs(lp.deltaFreqHz - expLarmor)
+    );
+  }
+
+  const zZero = CH5.normalZeemanSplitting(3, 2, 2, 1, 0);
+  const zForb = CH5.normalZeemanSplitting(3, 1, 2, 1, Btest);
+  const rulesOk = zZero.lineCount === 1 && !zForb.dipoleAllowed && zForb.transitions.length === 0;
+
+  renderSelfTestPanel($('selftestPanel'), [
+    { name: 'Bohr hydrogen energy levels E_n = −13.606 / n² eV', ok: bohrOk, detail: `E1=${e1.toFixed(4)}, E2=${e2.toFixed(4)}, E3=${e3.toFixed(4)} eV` },
+    { name: 'Lyman-α (2→1) UV wavelength ≈ 121.50 nm', ok: lyOk, detail: `λ=${lyA.wavelengthNm.toFixed(3)} nm (${lyA.band})` },
+    { name: 'Balmer-α (656.1 nm) & Balmer-β (486.0 nm) visible lines', ok: balmerOk, detail: `Hα=${hA.wavelengthNm.toFixed(2)} nm, Hβ=${hB.wavelengthNm.toFixed(2)} nm` },
+    { name: 'Paschen-α (4→3) IR wavelength & Rydberg ν̃ = 1/λ', ok: paOk, detail: `Paα=${paA.wavelengthNm.toFixed(2)} nm (${paA.band})` },
+    { name: 'Normal Zeeman strictly collapses to 3 lines for 2p→1s, 3d→2p, 4f→3d', ok: tripletOk, detail: '3, 9, 15 components -> all 3 distinct lines' },
+    { name: 'Equidistant Larmor spacing Δν = ±μ_B B / h', ok: spacingMaxErr < 1e-2, detail: `Δν_L=${(expLarmor / 1e9).toFixed(3)} GHz, err=${spacingMaxErr.toExponential(1)} Hz` },
+    { name: 'Zero-field single line (B=0) & dipole rule (Δl=0 forbidden)', ok: rulesOk, detail: `B=0 lines=${zZero.lineCount}, Δl=0 allowed=${zForb.dipoleAllowed}` }
+  ]);
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

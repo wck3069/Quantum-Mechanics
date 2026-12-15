@@ -7,9 +7,11 @@
 <meta name="description" content="将三维中心力场按球坐标分离为球谐函数角向解与含离心势垒的径向方程，精确求得氢原子能级、波函数、径向概率与轨道电流磁矩，并在电磁场最小耦合下导出正常塞曼效应。">
 <meta property="og:title" content="第五章 三维定态与中心力场 · 量子力学统一书稿">
 <meta property="og:description" content="将三维中心力场按球坐标分离为球谐函数角向解与含离心势垒的径向方程，精确求得氢原子能级、波函数、径向概率与轨道电流磁矩，并在电磁场最小耦合下导出正常塞曼效应。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#7ff0cf">
+<body class="ms-reader" data-qm-chap="05-central" style="--cacc:#7ff0cf">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../06-representation/manuscripts/book.html">下一章 · 表象 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 5 章交互门户</a><a href="../../../orbitals.html">3D 氢原子电子云</a><a href="../../../radial.html">径向波函数与 14 条自检</a><a href="../../../levels.html">氢原子能级与光谱</a>
+      <a href="../index.html">第 5 章交互门户</a><a href="../../../modules/15-spherical-harmonics/index.html">M15 角动量量子化与球谐函数</a><a href="../../../modules/16-hydrogen-orbitals-3d/index.html">M16 氢原子 3D 电子云与切片</a><a href="../../../modules/17-hydrogen-radial-well/index.html">M17 离心势、径向概率与球方势阱</a><a href="../../../modules/18-hydrogen-spectrum-zeeman/index.html">M18 氢原子光谱与正常塞曼效应</a>
     </div>
   </section>
 
@@ -145,6 +149,18 @@
   <div class="doc-eq">$$\hat{L}^2 Y_l^m = l(l+1)\hbar^2 Y_l^m,\qquad \hat{L}_z Y_l^m = m\hbar Y_l^m \qquad (l=0,1,2,\dots;\; m=-l,\dots,+l)$$</div>
   <p>在空间反演 $\mathbf{r}\to-\mathbf{r}$ 下具有确定的宇称：$Y_l^m(\pi-\theta,\varphi+\pi) = (-1)^l Y_l^m(\theta,\varphi)$。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M15" aria-label="配套 3D 交互实验 M15：角动量量子化与球谐函数">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M15</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M15 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">角动量量子化与球谐函数</div>
+      <p class="ms-demo-desc">实时重构 3D 球谐曲面 $|Y_l^m(\theta,\varphi)|$（支持实球谐双色与复相位旋流），同台绘制角动量空间量子化进动锥 $\sqrt{l(l+1)}\hbar$ 与 $m\hbar$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/15-spherical-harmonics/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-5-3">
@@ -168,6 +184,18 @@
   <p>考虑球对称方势阱：$r < a$ 时 $V=-V_0$，$r > a$ 时 $V=0$。对 $s$ 态（$l=0$），离心项消失，方程化为与一维有限深势阱<strong>奇宇称态</strong>（因要求 $u(0)=0$）完全相同的定态问题！</p>
 <div class="doc-eq">$$u(r) = \begin{cases} A\sin(kr), & r < a \\ B e^{-\kappa r}, & r > a \end{cases} \implies k\cot(ka) = -\kappa$$</div>
 <p>与一维势阱的深刻区别在于：一维对称势阱无论多浅总有束缚态，而<strong>三维球方势阱只有当势阱足够深宽 $V_0 a^2 > \dfrac{\pi^2\hbar^2}{8m}$ 时才存在束缚态</strong>（如氘核中质子–中子核力恰刚刚越过该阈值，仅有一个浅束缚基态）。</p>
+  <aside class="ms-demo" data-qm-demo="M17" aria-label="配套 3D 交互实验 M17：三维球方势阱与 s 态束缚临界">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M17</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M17 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">三维球方势阱与 s 态束缚临界</div>
+      <p class="ms-demo-desc">切换至三维球方势阱模式，调节势阱深度与半径直观检验 $s$ 态束缚临界条件 $V_0 a^2 &gt; \pi^2\hbar^2/(8m)$ 与径向波函数衰减。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/17-hydrogen-radial-well/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-5-5">
@@ -213,6 +241,18 @@
     <p>由此立得平均势能 $\langle V\rangle = -e^2\langle 1/r\rangle = -e^2/a_0 = 2E_1 = -27.2\,\mathrm{eV}$，平均动能 $\langle T\rangle = -E_1 = +13.6\,\mathrm{eV}$。</p>
   </div>
 </div>
+  <aside class="ms-demo" data-qm-demo="M17" aria-label="配套 3D 交互实验 M17：有效离心势、径向概率与球方势阱">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M17</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M17 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">有效离心势、径向概率与球方势阱</div>
+      <p class="ms-demo-desc">探索 3D 有效离心势漏斗 $V_{\mathrm{eff}}(r)$ 与同心径向概率壳层 $P_{nl}(r)=r^2|R_{nl}|^2$，实时核验最可几半径、径向节点与 14 条解析自检。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/17-hydrogen-radial-well/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-5-7">
@@ -229,6 +269,18 @@
   <li><strong>$d$ 态（$l=2$）：</strong>包含沿 $z$ 轴带腰环的 $d_{z^2}$（$m=0$）以及四瓣花瓣状的 $d_{xz},d_{yz},d_{xy},d_{x^2-y^2}$。</li>
 </ul>
 <p>量子力学彻底取代了玻尔的经典平面轨道，以三维空间连续分布的<strong>电子概率云 $|\psi_{nlm}|^2$</strong> 刻画原子结构。</p>
+  <aside class="ms-demo" data-qm-demo="M16" aria-label="配套 3D 交互实验 M16：氢原子 3D 电子云与轨道切片">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M16</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M16 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">氢原子 3D 电子云与轨道切片</div>
+      <p class="ms-demo-desc">漫游 $n\le 4$ 全解析 3D 体积电子云（1s–4f），实时开启 $xOz$ 或八分体剖面切割，清晰透视内部径向球节面与角向锥节面。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/16-hydrogen-orbitals-3d/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-5-8">
@@ -283,6 +335,18 @@
     结合电偶极跃迁选择定则 $\Delta m = 0,\pm 1$，原来一条光谱线在磁场中分裂为三条等间距谱线（正常塞曼三重线）。然而实验上对大多数原子（如钠黄线）却观测到更复杂的偶数条分裂——这宣告着必须引入<strong>电子自旋</strong>！
   </li>
 </ul>
+  <aside class="ms-demo" data-qm-demo="M18" aria-label="配套 3D 交互实验 M18：氢原子光谱与正常塞曼效应">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M18</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M18 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">氢原子光谱与正常塞曼效应</div>
+      <p class="ms-demo-desc">在 3D 发光能级阶梯点选跃迁发射真实谱线颜色光子，开启外磁场线圈实时观测 $\Delta E=m_l\mu_B B$ 正常塞曼三线分裂。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/18-hydrogen-spectrum-zeeman/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -307,6 +371,7 @@
     <span>量子力学统一书稿 · 第五章 三维定态与中心力场 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 5 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -328,5 +393,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

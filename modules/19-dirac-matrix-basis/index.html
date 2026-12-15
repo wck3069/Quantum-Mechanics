@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狄拉克符号与幺正表象变换 · M19 量子3D实验室</title>
+<meta name="description" content="3D 正交基架幺正旋转实验台：固定物理态矢 |ψ⟩ 空间不动，旋转青/紫/翠三正交基矢实时观测展开系数 c_n'=⟨n'|ψ⟩、算符矩阵 A'=U†AU 热力图及迹/期望/本征值严格不变性。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch6-representation-physics.js"></script>
+</head>
+<body data-qm-mx="M19" data-lab-theme="hilbert">
+<main class="stage">
+  <canvas id="gl" aria-label="狄拉克符号与幺正表象变换三维希尔伯特空间实验台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>WebGL 不可用，请启用硬件加速或更换现代浏览器以体验 3D 量子实验室。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>狄拉克符号与幺正表象变换</h1>
+      <span class="brand-meta">M19 · §6.1–§6.2 · <b>U†U = I</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      <strong>物理态矢 |ψ⟩ 在空间纹丝不动</strong>；旋转外围
+      <span class="c-cyan">|e₁'⟩</span> / <span class="c-violet">|e₂'⟩</span> / <span class="c-emerald">|e₃'⟩</span>
+      正交基架时，展开系数 c<sub>n</sub>'=⟨e<sub>n</sub>'|ψ⟩ 与矩阵元 A'=U†AU 协同改变，但迹、期望值与本征谱严格不变。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div class="eq-line">$$|e_k'\rangle = \sum_j U_{jk}|e_j\rangle, \quad U^\dagger U = UU^\dagger = I, \quad \sum_{k=1}^3 |e_k'\rangle\langle e_k'| = I$$</div>
+      <div class="eq-line">$$c_n' = \langle e_n'|\psi\rangle = (U^\dagger \mathbf{c})_n, \qquad A' = U^\dagger A U$$</div>
+      <div class="eq-line">$$\operatorname{Tr}(A') = \operatorname{Tr}(A), \quad \langle\psi'|A'|\psi'\rangle = \langle\psi|A|\psi\rangle, \quad \operatorname{spec}(A') = \operatorname{spec}(A)$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图工具">
+    <div class="seg" role="group" aria-label="视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">立体 (1)</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视 (2)</button>
+      <button type="button" data-cam="front" aria-pressed="false">正视 (3)</button>
+      <button type="button" data-cam="close" aria-pressed="false">投影特写 (4)</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式 (E)</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="表象变换控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slAlpha">欧拉角 α (绕 z 旋)</label>
+            <span class="ctrl-val" id="valAlpha">0°</span>
+          </div>
+          <input id="slAlpha" type="range" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slBeta">欧拉角 β (倾角)</label>
+            <span class="ctrl-val" id="valBeta">0°</span>
+          </div>
+          <input id="slBeta" type="range" min="0" max="180" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slGamma">欧拉角 γ (自旋)</label>
+            <span class="ctrl-val" id="valGamma">0°</span>
+          </div>
+          <input id="slGamma" type="range" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="selOp">厄米算符 Â</label>
+            <span class="ctrl-val" id="valOp">对称厄米</span>
+          </div>
+          <select id="selOp">
+            <option value="hermitian_real">实对称厄米算符 A（可精确对角化）</option>
+            <option value="hermitian_complex">复厄米算符 H（含虚部矩阵元）</option>
+            <option value="spin1_jz">自旋-1 角动量 J_z（谱 {-1, 0, +1}）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-active" id="btnBasisOrig">原表象 (I)</button>
+          <button type="button" class="lab-btn is-primary" id="btnBasisEig">本征表象 (对角化)</button>
+          <button type="button" class="lab-btn" id="btnBasisMix">均衡混合基</button>
+          <button type="button" class="lab-btn" id="btnAutoSpin">自动幺正旋转</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <label class="lab-check"><input type="checkbox" id="chkProj" checked> 投影垂线</label>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/06-representation/manuscripts/book.html">第6章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="hud" aria-label="表象不变量实时读数">
+    <span>‖U†U−I‖ <b id="hudUnit" class="is-emerald">0.00e+0</b></span>
+    <span>Tr(A') <b id="hudTrace" class="is-cyan">1.800</b></span>
+    <span>⟨A⟩ <b id="hudExp" class="is-gold">0.000</b></span>
+    <span>Δλ_max <b id="hudEigDiff" class="is-violet">0.00e+0</b></span>
+    <span>Σ|c_n'|² <b id="hudNorm" class="is-rose">1.000000</b></span>
+  </footer>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  createGlowSpriteTexture,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH6 = window.QM_CH6_PHYSICS;
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const INV_SQRT2 = Math.SQRT1_2;
+
+/* --------------------------------------------------------------------------
+ * 球基 {|+1>, |0>, |-1>} -> 笛卡尔基 {|e1>, |e2>, |e3>} 的恒定幺正变换矩阵 C
+ * 严格满足：C * D^{(1)}(α, β, γ) * C† === R_z(α) R_y(β) R_z(γ) ∈ SO(3) ⊂ U(3)
+ * -------------------------------------------------------------------------- */
+const C_SPH_TO_CART = [
+  [CH6.c(-INV_SQRT2, 0), CH6.c(0, 0), CH6.c(INV_SQRT2, 0)],
+  [CH6.c(0, -INV_SQRT2), CH6.c(0, 0), CH6.c(0, -INV_SQRT2)],
+  [CH6.c(0, 0),          CH6.c(1, 0), CH6.c(0, 0)]
+];
+const C_CART_TO_SPH = CH6.matDag(C_SPH_TO_CART);
+
+function buildCartesianBasisU(alphaRad, betaRad, gammaRad) {
+  const D1 = CH6.unitaryRotation3D(alphaRad, betaRad, gammaRad);
+  return CH6.matMul(CH6.matMul(C_SPH_TO_CART, D1), C_CART_TO_SPH);
+}
+
+/* 已知精确本征基的欧拉角 (36°, 48°, 24°) */
+const EIG_ANGLES = { alpha: 36, beta: 48, gamma: 24 };
+const R_EIG = buildCartesianBasisU(EIG_ANGLES.alpha * DEG, EIG_ANGLES.beta * DEG, EIG_ANGLES.gamma * DEG);
+const R_EIG_DAG = CH6.matDag(R_EIG);
+
+function makeDiag3(l1, l2, l3) {
+  return [
+    [CH6.c(l1, 0), CH6.c(0, 0), CH6.c(0, 0)],
+    [CH6.c(0, 0), CH6.c(l2, 0), CH6.c(0, 0)],
+    [CH6.c(0, 0), CH6.c(0, 0), CH6.c(l3, 0)]
+  ];
+}
+
+/* 三套精选 3×3 厄米算符（均在笛卡尔基中构造） */
+const JZ_CART = [
+  [CH6.c(0, 0), CH6.c(0, -1), CH6.c(0, 0)],
+  [CH6.c(0, 1), CH6.c(0, 0),  CH6.c(0, 0)],
+  [CH6.c(0, 0), CH6.c(0, 0),  CH6.c(0, 0)]
+];
+
+const OP_REAL_SYM = CH6.matMul(CH6.matMul(R_EIG, makeDiag3(2.4, 0.5, -1.1)), R_EIG_DAG);
+const OP_COMPLEX_HERM = (() => {
+  const base = CH6.matMul(CH6.matMul(R_EIG, makeDiag3(2.1, 0.3, -0.9)), R_EIG_DAG);
+  const out = base.map((row, i) => row.map((cell, j) => CH6.cAdd(cell, CH6.cMul(CH6.c(0.75, 0), JZ_CART[i][j]))));
+  return out;
+})();
+
+const OPERATORS = {
+  hermitian_real: {
+    name: '对称厄米',
+    label: '实对称厄米算符 A',
+    mat: OP_REAL_SYM,
+    eigAngles: EIG_ANGLES
+  },
+  hermitian_complex: {
+    name: '复厄米 H',
+    label: '复厄米算符 H (含虚部)',
+    mat: OP_COMPLEX_HERM,
+    eigAngles: EIG_ANGLES
+  },
+  spin1_jz: {
+    name: '自旋 J_z',
+    label: '自旋-1 角动量 J_z',
+    mat: JZ_CART,
+    eigAngles: { alpha: 0, beta: 0, gamma: 0 }
+  }
+};
+
+/* 空间绝对固定的物理态矢 |ψ⟩ (单位矢量，在原笛卡尔基中的分量固定) */
+const PSI_FIXED = CH6.normalizeKet([CH6.c(0.62, 0), CH6.c(0.46, 0), CH6.c(0.635, 0)]);
+
+/* 物理右手坐标系 (x, y, z: +z 向上) -> Three.js 场景坐标 (x, z, -y) */
+const CENTER_Y = 0.25;
+const SPHERE_R = 2.65;
+
+function physToScene(px, py, pz, scale = 1, out = new THREE.Vector3()) {
+  return out.set(px * scale, CENTER_Y + pz * scale, -py * scale);
+}
+
+function physDirToScene(px, py, pz, out = new THREE.Vector3()) {
+  return out.set(px, pz, -py);
+}
+
+/* --------------------------------------------------------------------------
+ * 5 条严格数学自检 (?selftest=1)
+ * -------------------------------------------------------------------------- */
+function runSelfTests() {
+  const panel = document.getElementById('selftestPanel');
+  const checks = [];
+
+  // 1. U(3) Wigner D^(1) & U(2) 幺正性检验
+  const D3 = CH6.unitaryRotation3D(0.83, 1.24, -0.67);
+  const U2 = CH6.unitaryRotation2D(1.15, -0.72, 2.08);
+  const ket2 = CH6.normalizeKet([CH6.c(0.6, -0.2), CH6.c(0.3, 0.7)]);
+  const res2 = CH6.transformRepresentation(CH6.matDag(U2), ket2, CH6.PAULI.x);
+  const Ucart = buildCartesianBasisU(0.83, 1.24, -0.67);
+  const res3 = CH6.transformRepresentation(CH6.matDag(Ucart), PSI_FIXED, OP_COMPLEX_HERM);
+  const maxUnitErr = Math.max(res2.unitarityErr, res3.unitarityErr,
+    CH6.transformRepresentation(CH6.matDag(D3), PSI_FIXED, OP_COMPLEX_HERM).unitarityErr);
+  checks.push({
+    name: '幺正性 ‖U†U - I‖_F < 1e-13 (U(2) & Wigner D^(1))',
+    ok: maxUnitErr < 1e-13,
+    detail: `maxErr=${maxUnitErr.toExponential(2)}`
+  });
+
+  // 2. 狄拉克完备性关系 Σ_k |e_k'⟩⟨e_k'| = I_3
+  let compErrSq = 0;
+  const sumP = [
+    [CH6.c(0, 0), CH6.c(0, 0), CH6.c(0, 0)],
+    [CH6.c(0, 0), CH6.c(0, 0), CH6.c(0, 0)],
+    [CH6.c(0, 0), CH6.c(0, 0), CH6.c(0, 0)]
+  ];
+  for (let col = 0; col < 3; col++) {
+    const ek = [D3[0][col], D3[1][col], D3[2][col]];
+    const Pk = CH6.outerProduct(ek, ek);
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        sumP[i][j] = CH6.cAdd(sumP[i][j], Pk[i][j]);
+      }
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      const target = i === j ? 1 : 0;
+      compErrSq += CH6.cAbs2(CH6.cSub(sumP[i][j], CH6.c(target, 0)));
+    }
+  }
+  const compErr = Math.sqrt(compErrSq);
+  checks.push({
+    name: '完备性关系 Σ|e_k\'⟩⟨e_k\'| = I_3 (< 1e-13)',
+    ok: compErr < 1e-13,
+    detail: `‖ΣP_k - I‖=${compErr.toExponential(2)}`
+  });
+
+  // 3. 迹与期望值严格不变（含复厄米算符）
+  const traceAndExpOk = res3.traceDiff < 1e-13 && res3.expDiff < 1e-13 && Math.abs(res3.expAfter.im) < 1e-13;
+  checks.push({
+    name: '迹与期望值不变 Tr(A\')=Tr(A), ⟨A\'⟩=⟨A⟩ (< 1e-13)',
+    ok: traceAndExpOk,
+    detail: `ΔTr=${res3.traceDiff.toExponential(2)}, Δ⟨A⟩=${res3.expDiff.toExponential(2)}`
+  });
+
+  // 4. 厄米本征谱不变 & 本征表象严格对角化
+  const resEig = CH6.transformRepresentation(CH6.matDag(R_EIG), PSI_FIXED, OP_REAL_SYM);
+  let maxOffDiag = 0;
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      if (i !== j) maxOffDiag = Math.max(maxOffDiag, CH6.cAbs(resEig.opPrime[i][j]));
+    }
+  }
+  checks.push({
+    name: '本征谱不变 & 本征表象对角化 (Δλ < 1e-12, 非对角 < 1e-13)',
+    ok: res3.maxEigDiff < 1e-12 && resEig.maxEigDiff < 1e-12 && maxOffDiag < 1e-13,
+    detail: `Δλ=${res3.maxEigDiff.toExponential(2)}, offDiag=${maxOffDiag.toExponential(2)}`
+  });
+
+  // 5. 狄拉克内积不变 ⟨φ'|ψ'⟩ = ⟨φ|ψ⟩ 与模长守恒 Σ|c_n'|² = 1
+  const phiTest = CH6.normalizeKet([CH6.c(-0.3, 0.5), CH6.c(0.4, -0.2), CH6.c(0.6, 0.25)]);
+  const ipBefore = CH6.innerProduct(phiTest, PSI_FIXED);
+  const ipAfter = CH6.innerProduct(CH6.matVec(CH6.matDag(Ucart), phiTest), res3.ketPrime);
+  const ipDiff = CH6.cAbs(CH6.cSub(ipBefore, ipAfter));
+  const probSum = res3.ketPrime.reduce((acc, z) => acc + CH6.cAbs2(z), 0);
+  checks.push({
+    name: '内积不变 ⟨φ\'|ψ\'⟩=⟨φ|ψ⟩ & Σ|c_n\'|² = 1 (< 1e-13)',
+    ok: ipDiff < 1e-13 && Math.abs(probSum - 1) < 1e-13,
+    detail: `Δ⟨φ|ψ⟩=${ipDiff.toExponential(2)}, Σ|c'|²=${probSum.toFixed(12)}`
+  });
+
+  return renderSelfTestPanel(panel, checks);
+}
+
+const IS_SELFTEST = new URLSearchParams(window.location.search).get('selftest') === '1';
+if (IS_SELFTEST) {
+  runSelfTests();
+}
+
+/* --------------------------------------------------------------------------
+ * 3D 场景构建
+ * -------------------------------------------------------------------------- */
+const canvas = document.getElementById('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'hilbert',
+  fov: 40,
+  cameraPos: [5.4, 3.8, 6.2],
+  cameraTarget: [0, CENTER_Y, 0],
+  minDistance: 4.0,
+  maxDistance: 22
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'hilbert', { radius: 6.2, floorY: -2.6 });
+
+const originVec = new THREE.Vector3(0, CENTER_Y, 0);
+
+// 1. 中心希尔伯特单位球（半透明微光壳 + 经纬网格线）
+const sphereGroup = new THREE.Group();
+sphereGroup.position.copy(originVec);
+scene.add(sphereGroup);
+
+const shellMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(SPHERE_R, 40, 28),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x8b7aff,
+    roughness: 0.18,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.075,
+    depthWrite: false,
+    side: THREE.FrontSide
+  })
+);
+sphereGroup.add(shellMesh);
+
+function addCircleRing(parent, radius, color, opacity, rotX = 0, rotY = 0) {
+  const pts = [];
+  const segs = 96;
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+  line.rotation.set(rotX, rotY, 0);
+  parent.add(line);
+  return line;
+}
+
+addCircleRing(sphereGroup, SPHERE_R, 0x9b8dff, 0.24, 0, 0);
+addCircleRing(sphereGroup, SPHERE_R, 0x9b8dff, 0.14, Math.PI / 2, 0);
+addCircleRing(sphereGroup, SPHERE_R, 0x9b8dff, 0.14, Math.PI / 2, Math.PI / 2);
+
+// 原点发光核
+const originHub = new THREE.Mesh(new THREE.SphereGeometry(0.10, 20, 16), materials.brushedAlum);
+originHub.position.copy(originVec);
+scene.add(originHub);
+
+// 2. 原始固定参考基架（微弱虚线，便于直观对比旋转量）
+const refDirs = [
+  physDirToScene(1, 0, 0),
+  physDirToScene(0, 1, 0),
+  physDirToScene(0, 0, 1)
+];
+refDirs.forEach((d) => {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    originVec.clone().addScaledVector(d, -SPHERE_R * 1.05),
+    originVec.clone().addScaledVector(d, SPHERE_R * 1.05)
+  ]);
+  const l = new THREE.Line(geo, new THREE.LineDashedMaterial({
+    color: 0x7c8db8, dashSize: 0.14, gapSize: 0.12, transparent: true, opacity: 0.26
+  }));
+  l.computeLineDistances();
+  scene.add(l);
+});
+
+// 3. 空间固定黄金态矢 |ψ⟩（绝对静止）
+const psiWorldDir = physDirToScene(PSI_FIXED[0].re, PSI_FIXED[1].re, PSI_FIXED[2].re).normalize();
+const psiTipWorld = originVec.clone().addScaledVector(psiWorldDir, SPHERE_R);
+
+const ketArrow = createVectorArrow3D({
+  color: 0xffd27a,
+  shaftRadius: 0.064,
+  headRadius: 0.16,
+  headLength: 0.38,
+  emissiveIntensity: 0.65
+});
+ketArrow.setVector(originVec, psiWorldDir.clone().multiplyScalar(SPHERE_R));
+scene.add(ketArrow.group);
+
+const ketGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: createGlowSpriteTexture('#fff2cc', 'rgba(255,210,122,0)'),
+  transparent: true,
+  opacity: 0.85,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+}));
+ketGlow.position.copy(psiTipWorld);
+ketGlow.scale.set(0.72, 0.72, 1);
+scene.add(ketGlow);
+
+// 固定锚环，视觉强化“态矢不动”
+const ketAnchorRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.20, 0.018, 12, 36),
+  materials.glowGold
+);
+ketAnchorRing.position.copy(psiTipWorld);
+ketAnchorRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), psiWorldDir);
+scene.add(ketAnchorRing);
+
+// 4. 可旋转正交基架 {|e1'⟩, |e2'⟩, |e3'⟩}（青/紫/翠三轴 + 负半轴 + 基底赤道环）
+const BASIS_COLORS = [0x7fe0ff, 0xb9a7ff, 0x6ef0c8];
+const BASIS_CSS = ['#7fe0ff', '#b9a7ff', '#6ef0c8'];
+const BASIS_CLS = ['is-cyan', 'is-violet', 'is-emerald'];
+
+const basisArrows = BASIS_COLORS.map((hex) => {
+  const arr = createVectorArrow3D({
+    color: hex,
+    shaftRadius: 0.042,
+    headRadius: 0.115,
+    headLength: 0.30,
+    emissiveIntensity: 0.50
+  });
+  scene.add(arr.group);
+  return arr;
+});
+
+// 负半轴细杆（当 c_n' < 0 时垂足落在负半轴上）
+const negAxisLines = BASIS_COLORS.map((hex) => {
+  const pos = new Float32Array(6);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.34 }));
+  scene.add(line);
+  return { line, pos, geo };
+});
+
+// 随基架旋转的 e1'-e2' 赤道半透明圆盘与光环
+const basisPlaneGroup = new THREE.Group();
+basisPlaneGroup.position.copy(originVec);
+scene.add(basisPlaneGroup);
+
+const basisEquatDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(SPHERE_R * 1.02, 64),
+  new THREE.MeshBasicMaterial({
+    color: 0xff9fc4, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false
+  })
+);
+basisEquatDisc.rotation.x = -Math.PI / 2;
+basisPlaneGroup.add(basisEquatDisc);
+
+const basisEquatRing = new THREE.Mesh(
+  new THREE.TorusGeometry(SPHERE_R * 1.02, 0.020, 12, 96),
+  new THREE.MeshBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.48 })
+);
+basisEquatRing.rotation.x = Math.PI / 2;
+basisPlaneGroup.add(basisEquatRing);
+
+// 可直接拖拽的 |e3'⟩ 端头球（拖拽即可旋转整个正交基架）
+const dragHandle = new THREE.Mesh(
+  new THREE.SphereGeometry(0.17, 20, 16),
+  materials.glowEmerald
+);
+scene.add(dragHandle);
+
+// 5. 垂线投影组（垂线 + 垂足珠 + 沿轴高亮分量段 + 直角符号）
+const projGroup = new THREE.Group();
+scene.add(projGroup);
+
+const projItems = BASIS_COLORS.map((hex) => {
+  const dropPos = new Float32Array(6);
+  const dropGeo = new THREE.BufferGeometry();
+  dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
+  const dropLine = new THREE.Line(dropGeo, new THREE.LineBasicMaterial({
+    color: hex, transparent: true, opacity: 0.88
+  }));
+  projGroup.add(dropLine);
+
+  const compMat = new THREE.MeshStandardMaterial({
+    color: hex, emissive: hex, emissiveIntensity: 0.72, roughness: 0.2, metalness: 0.1
+  });
+  const compSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 1, 12), compMat);
+  projGroup.add(compSeg);
+
+  const footSphere = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), compMat);
+  projGroup.add(footSphere);
+
+  // 小直角折线（3 点）
+  const cornerPos = new Float32Array(9);
+  const cornerGeo = new THREE.BufferGeometry();
+  cornerGeo.setAttribute('position', new THREE.BufferAttribute(cornerPos, 3));
+  const cornerLine = new THREE.Line(cornerGeo, new THREE.LineBasicMaterial({
+    color: 0xffd27a, transparent: true, opacity: 0.75
+  }));
+  projGroup.add(cornerLine);
+
+  return { dropPos, dropGeo, dropLine, compSeg, footSphere, cornerPos, cornerGeo, cornerLine };
+});
+
+/* --------------------------------------------------------------------------
+ * 状态、控件、2D 矩阵热力示波器与标注
+ * -------------------------------------------------------------------------- */
+const state = {
+  alphaDeg: 0,
+  betaDeg: 0,
+  gammaDeg: 0,
+  opKey: 'hermitian_real',
+  showProj: true,
+  autoSpin: false,
+  targetAngles: null
+};
+
+const slAlpha = document.getElementById('slAlpha');
+const slBeta = document.getElementById('slBeta');
+const slGamma = document.getElementById('slGamma');
+const valAlpha = document.getElementById('valAlpha');
+const valBeta = document.getElementById('valBeta');
+const valGamma = document.getElementById('valGamma');
+const selOp = document.getElementById('selOp');
+const valOp = document.getElementById('valOp');
+const chkProj = document.getElementById('chkProj');
+const btnBasisOrig = document.getElementById('btnBasisOrig');
+const btnBasisEig = document.getElementById('btnBasisEig');
+const btnBasisMix = document.getElementById('btnBasisMix');
+const btnAutoSpin = document.getElementById('btnAutoSpin');
+const btnReset = document.getElementById('btnReset');
+const insightBox = document.getElementById('insightBox');
+
+const hudUnit = document.getElementById('hudUnit');
+const hudTrace = document.getElementById('hudTrace');
+const hudExp = document.getElementById('hudExp');
+const hudEigDiff = document.getElementById('hudEigDiff');
+const hudNorm = document.getElementById('hudNorm');
+
+const labels = createLabelManager(document.getElementById('labelsLayer'));
+const scope = createMiniScope({
+  title: '算符矩阵热力对照  A → A\'=U†AU',
+  meta: '不变量校验',
+  width: 288,
+  height: 162,
+  buttonLabel: '矩阵 (G)'
+});
+
+// 相机预设
+const CAM_PRESETS = {
+  iso:   { pos: [5.4, 3.8, 6.2], target: [0, CENTER_Y, 0] },
+  top:   { pos: [0.01, 8.6, 0.6], target: [0, CENTER_Y, 0] },
+  front: { pos: [0.0, 0.8, 8.4], target: [0, CENTER_Y, 0] },
+  close: { pos: [3.2, 2.3, 3.6], target: [0.4, CENTER_Y + 0.5, -0.2] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+const eqBtn = document.getElementById('btnEq');
+const eqPop = document.getElementById('eqPop');
+wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), eqBtn, eqPop);
+eqBtn.addEventListener('click', () => {
+  if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([eqPop]).catch(() => {});
+  }
+});
+
+// 直接拖拽 |e3'⟩ 端头球控制 (α, β)
+const tmpDragDir = new THREE.Vector3();
+createDirectManipulator(engine, {
+  tipText: '可直接在 3D 球面拖拽翠绿 |e₃\'⟩ 端球旋转正交基架（黄金 |ψ⟩ 保持不动）',
+  targets: [{
+    mesh: dragHandle,
+    hint: '拖动旋转正交基架 |e₃\'⟩ → 实时观测投影 c_n\' 与 A\' 变化',
+    onDragStart: () => {
+      state.autoSpin = false;
+      state.targetAngles = null;
+      btnAutoSpin.classList.remove('is-active');
+    },
+    onDrag: (hitPt) => {
+      tmpDragDir.copy(hitPt).sub(originVec);
+      if (tmpDragDir.lengthSq() < 1e-4) return;
+      tmpDragDir.normalize();
+      // 场景 (sx, sy, sz) -> 物理 (px = sx, py = -sz, pz = sy)
+      const px = tmpDragDir.x;
+      const py = -tmpDragDir.z;
+      const pz = Math.max(-1, Math.min(1, tmpDragDir.y));
+      // 在 R_z(α) R_y(β) R_z(γ) 中，第 3 列 e3' = (cos α sin β, sin α sin β, cos β)
+      const beta = Math.acos(pz);
+      let alpha = state.alphaDeg * DEG;
+      if (Math.sin(beta) > 0.04) {
+        alpha = Math.atan2(py, px);
+      }
+      state.alphaDeg = Math.round(alpha * RAD);
+      state.betaDeg = Math.round(beta * RAD);
+      syncInputs();
+      updatePhysicsAndVisuals();
+    }
+  }]
+});
+
+/* --------------------------------------------------------------------------
+ * 2D 示波器绘制：A vs A' = U† A U 3×3 矩阵热力格 + 不变量校验条
+ * -------------------------------------------------------------------------- */
+function cellFillColor(z, maxAbs) {
+  const mag = CH6.cAbs(z);
+  const norm = Math.min(1, mag / Math.max(0.4, maxAbs));
+  const hasIm = Math.abs(z.im) > 0.02;
+  if (norm < 0.015) return 'rgba(18, 24, 48, 0.85)';
+  if (hasIm && Math.abs(z.im) > Math.abs(z.re) * 0.6) {
+    // 复虚主导：紫罗兰-玫瑰热色
+    const alpha = 0.22 + 0.68 * norm;
+    return z.im >= 0 ? `rgba(185, 167, 255, ${alpha.toFixed(2)})` : `rgba(255, 159, 196, ${alpha.toFixed(2)})`;
+  }
+  const alpha = 0.20 + 0.70 * norm;
+  return z.re >= 0 ? `rgba(255, 206, 112, ${alpha.toFixed(2)})` : `rgba(110, 218, 255, ${alpha.toFixed(2)})`;
+}
+
+function fmtCell(z) {
+  const ar = Math.abs(z.re), ai = Math.abs(z.im);
+  if (ar < 0.005 && ai < 0.005) return '0';
+  if (ai < 0.015) return z.re.toFixed(2);
+  if (ar < 0.015) return (z.im >= 0 ? '+' : '−') + ai.toFixed(1) + 'i';
+  return z.re.toFixed(1) + (z.im >= 0 ? '+' : '−') + ai.toFixed(1) + 'i';
+}
+
+function drawMatrixScope(opA, res) {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // 背景微格
+  ctx.fillStyle = 'rgba(6, 8, 22, 0.92)';
+  ctx.fillRect(0, 0, W, H);
+
+  const opP = res.opPrime;
+  let maxAbs = 1.0;
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      maxAbs = Math.max(maxAbs, CH6.cAbs(opA[i][j]), CH6.cAbs(opP[i][j]));
+    }
+  }
+
+  const cellW = 36;
+  const cellH = 26;
+  const gap = 2;
+  const gridW = cellW * 3 + gap * 2;
+  const leftX = 11;
+  const rightX = W - gridW - 11;
+  const topY = 23;
+
+  function drawGrid(mat, x0, title, accent) {
+    ctx.fillStyle = accent;
+    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(title, x0 + gridW * 0.5, topY - 7);
+
+    // 矩阵左右方括号
+    ctx.strokeStyle = 'rgba(180, 205, 255, 0.45)';
+    ctx.lineWidth = 1.4;
+    const gh = cellH * 3 + gap * 2;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 1, topY - 2); ctx.lineTo(x0 - 4, topY - 2);
+    ctx.lineTo(x0 - 4, topY + gh + 2); ctx.lineTo(x0 - 1, topY + gh + 2);
+    ctx.moveTo(x0 + gridW + 1, topY - 2); ctx.lineTo(x0 + gridW + 4, topY - 2);
+    ctx.lineTo(x0 + gridW + 4, topY + gh + 2); ctx.lineTo(x0 + gridW + 1, topY + gh + 2);
+    ctx.stroke();
+
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        const cx = x0 + j * (cellW + gap);
+        const cy = topY + i * (cellH + gap);
+        const z = mat[i][j];
+        ctx.fillStyle = cellFillColor(z, maxAbs);
+        ctx.fillRect(cx, cy, cellW, cellH);
+
+        ctx.strokeStyle = (i === j) ? 'rgba(255, 210, 122, 0.55)' : 'rgba(150, 180, 255, 0.16)';
+        ctx.lineWidth = (i === j) ? 1.2 : 0.7;
+        ctx.strokeRect(cx + 0.5, cy + 0.5, cellW - 1, cellH - 1);
+
+        const mag = CH6.cAbs(z);
+        ctx.fillStyle = mag > 0.01 ? '#f4f8ff' : 'rgba(148, 166, 206, 0.52)';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtCell(z), cx + cellW * 0.5, cy + cellH * 0.5 + 0.5);
+      }
+    }
+  }
+
+  drawGrid(opA, leftX, '原表象 A', '#9fb8e8');
+  drawGrid(opP, rightX, '新表象 A\'=U†AU', '#ff9fc4');
+
+  // 中间变换箭头
+  const midX = W * 0.5;
+  const midY = topY + (cellH * 3 + gap * 2) * 0.5;
+  ctx.fillStyle = '#ffd27a';
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('U†AU', midX, midY - 9);
+  ctx.fillStyle = '#7fe0ff';
+  ctx.font = '700 13px sans-serif';
+  ctx.fillText('→', midX, midY + 7);
+
+  // 底部严格不变量校验区
+  const footY = topY + cellH * 3 + gap * 2 + 12;
+  ctx.strokeStyle = 'rgba(150, 185, 255, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(8, footY - 4); ctx.lineTo(W - 8, footY - 4);
+  ctx.stroke();
+
+  const eigsStr = res.eigsAfter.map((v) => v.toFixed(2)).join(', ');
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = '600 10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#6ef0c8';
+  ctx.fillText(`✓ Tr=${res.traceAfter.re.toFixed(2)}  ⟨A⟩=${res.expAfter.re.toFixed(3)}`, 10, footY + 1);
+  ctx.fillStyle = '#d8ceff';
+  ctx.fillText(`谱 λ=[${eigsStr}]  Δλ=${res.maxEigDiff.toExponential(0)}`, 10, footY + 16);
+}
+
+/* --------------------------------------------------------------------------
+ * 核心同步：物理引擎 -> 3D 几何 / 垂线投影 / 示波器 / HUD
+ * -------------------------------------------------------------------------- */
+const tmpAxisDir = new THREE.Vector3();
+const tmpArrowVec = new THREE.Vector3();
+const tmpNegBasisY = new THREE.Vector3();
+const tmpFootPos = new THREE.Vector3();
+const tmpDropVec = new THREE.Vector3();
+const tmpAxisUnit = new THREE.Vector3();
+const tmpDropUnit = new THREE.Vector3();
+const tmpUp = new THREE.Vector3(0, 1, 0);
+const tmpQuat = new THREE.Quaternion();
+const tmpMat4 = new THREE.Matrix4();
+
+let cachedBasisWorld = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+let cachedKetPrime = [CH6.c(1, 0), CH6.c(0, 0), CH6.c(0, 0)];
+let cachedIsDiag = false;
+let lastResult = null;
+
+function syncInputs() {
+  slAlpha.value = String(Math.round(state.alphaDeg));
+  slBeta.value = String(Math.round(state.betaDeg));
+  slGamma.value = String(Math.round(state.gammaDeg));
+  valAlpha.textContent = `${Math.round(state.alphaDeg)}°`;
+  valBeta.textContent = `${Math.round(state.betaDeg)}°`;
+  valGamma.textContent = `${Math.round(state.gammaDeg)}°`;
+  valOp.textContent = OPERATORS[state.opKey].name;
+}
+
+function updatePhysicsAndVisuals() {
+  const aRad = state.alphaDeg * DEG;
+  const bRad = state.betaDeg * DEG;
+  const gRad = state.gammaDeg * DEG;
+
+  const U = buildCartesianBasisU(aRad, bRad, gRad);
+  const Udag = CH6.matDag(U);
+  const opMeta = OPERATORS[state.opKey];
+  const res = CH6.transformRepresentation(Udag, PSI_FIXED, opMeta.mat);
+  lastResult = res;
+  cachedKetPrime = res.ketPrime;
+
+  // 提取三个新正交基矢（U 的 3 列在 3D 场景中的方向）
+  for (let k = 0; k < 3; k++) {
+    const bx = U[0][k].re;
+    const by = U[1][k].re;
+    const bz = U[2][k].re;
+    physDirToScene(bx, by, bz, tmpAxisDir).normalize();
+    cachedBasisWorld[k].copy(tmpAxisDir);
+
+    // 正半轴箭头
+    tmpArrowVec.copy(tmpAxisDir).multiplyScalar(SPHERE_R * 1.12);
+    basisArrows[k].setVector(originVec, tmpArrowVec);
+
+    // 负半轴细杆
+    const nl = negAxisLines[k];
+    nl.pos[0] = originVec.x;
+    nl.pos[1] = originVec.y;
+    nl.pos[2] = originVec.z;
+    nl.pos[3] = originVec.x - tmpAxisDir.x * SPHERE_R * 1.02;
+    nl.pos[4] = originVec.y - tmpAxisDir.y * SPHERE_R * 1.02;
+    nl.pos[5] = originVec.z - tmpAxisDir.z * SPHERE_R * 1.02;
+    nl.geo.attributes.position.needsUpdate = true;
+
+    // 垂线投影 c_k' = ⟨e_k'|ψ⟩
+    const ck = res.ketPrime[k].re;
+    const projLen = ck * SPHERE_R;
+    tmpFootPos.copy(originVec).addScaledVector(tmpAxisDir, projLen);
+
+    const item = projItems[k];
+    // 垂线：从 |ψ⟩ 端头到垂足
+    item.dropPos[0] = psiTipWorld.x;
+    item.dropPos[1] = psiTipWorld.y;
+    item.dropPos[2] = psiTipWorld.z;
+    item.dropPos[3] = tmpFootPos.x;
+    item.dropPos[4] = tmpFootPos.y;
+    item.dropPos[5] = tmpFootPos.z;
+    item.dropGeo.attributes.position.needsUpdate = true;
+
+    // 垂足珠
+    item.footSphere.position.copy(tmpFootPos);
+
+    // 沿轴分量高亮段 (origin -> foot)
+    const absLen = Math.abs(projLen);
+    if (absLen > 0.03) {
+      item.compSeg.visible = true;
+      item.compSeg.position.copy(originVec).addScaledVector(tmpAxisDir, projLen * 0.5);
+      item.compSeg.scale.set(1, absLen, 1);
+      tmpAxisUnit.copy(tmpAxisDir).multiplyScalar(projLen >= 0 ? 1 : -1);
+      tmpQuat.setFromUnitVectors(tmpUp, tmpAxisUnit);
+      item.compSeg.quaternion.copy(tmpQuat);
+    } else {
+      item.compSeg.visible = false;
+    }
+
+    // 直角折线标志
+    tmpDropVec.copy(psiTipWorld).sub(tmpFootPos);
+    const dropLen = tmpDropVec.length();
+    if (dropLen > 0.22 && absLen > 0.18) {
+      const s = 0.16;
+      tmpDropUnit.copy(tmpDropVec).divideScalar(dropLen);
+      tmpAxisUnit.copy(tmpAxisDir).multiplyScalar(projLen >= 0 ? -1 : 1);
+      const p1x = tmpFootPos.x + tmpAxisUnit.x * s;
+      const p1y = tmpFootPos.y + tmpAxisUnit.y * s;
+      const p1z = tmpFootPos.z + tmpAxisUnit.z * s;
+      const p2x = p1x + tmpDropUnit.x * s;
+      const p2y = p1y + tmpDropUnit.y * s;
+      const p2z = p1z + tmpDropUnit.z * s;
+      const p3x = tmpFootPos.x + tmpDropUnit.x * s;
+      const p3y = tmpFootPos.y + tmpDropUnit.y * s;
+      const p3z = tmpFootPos.z + tmpDropUnit.z * s;
+      item.cornerPos[0] = p1x; item.cornerPos[1] = p1y; item.cornerPos[2] = p1z;
+      item.cornerPos[3] = p2x; item.cornerPos[4] = p2y; item.cornerPos[5] = p2z;
+      item.cornerPos[6] = p3x; item.cornerPos[7] = p3y; item.cornerPos[8] = p3z;
+      item.cornerGeo.attributes.position.needsUpdate = true;
+      item.cornerLine.visible = true;
+    } else {
+      item.cornerLine.visible = false;
+    }
+  }
+
+  projGroup.visible = state.showProj;
+
+  // 旋转 e1'-e2' 基平面盘（令局部 Y 轴对齐 |e3'⟩，局部 X 轴对齐 |e1'⟩）
+  tmpNegBasisY.copy(cachedBasisWorld[1]).negate();
+  tmpMat4.makeBasis(cachedBasisWorld[0], cachedBasisWorld[2], tmpNegBasisY);
+  basisPlaneGroup.quaternion.setFromRotationMatrix(tmpMat4);
+
+  // 更新可拖拽端球位置（位于 |e3'⟩ 末端）
+  dragHandle.position.copy(originVec).addScaledVector(cachedBasisWorld[2], SPHERE_R * 1.12);
+
+  // 检查是否已接近对角化
+  let maxOff = 0;
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      if (i !== j) maxOff = Math.max(maxOff, CH6.cAbs(res.opPrime[i][j]));
+    }
+  }
+  cachedIsDiag = maxOff < 0.03;
+
+  // 更新 2D 示波器与概率分布条
+  scope.setMeta(cachedIsDiag ? '★ 已对角化' : `α=${Math.round(state.alphaDeg)}° β=${Math.round(state.betaDeg)}°`);
+  drawMatrixScope(opMeta.mat, res);
+  const probs = res.ketPrime.map((z) => CH6.cAbs2(z));
+  scope.setEnergyBars([
+    { label: '|c₁\'|²', value: probs[0], color: BASIS_CSS[0], text: `|c₁'|² ${(probs[0] * 100).toFixed(1)}%` },
+    { label: '|c₂\'|²', value: probs[1], color: BASIS_CSS[1], text: `|c₂'|² ${(probs[1] * 100).toFixed(1)}%` },
+    { label: '|c₃\'|²', value: probs[2], color: BASIS_CSS[2], text: `|c₃'|² ${(probs[2] * 100).toFixed(1)}%` }
+  ], 1.0);
+
+  // 更新底部 HUD
+  hudUnit.textContent = res.unitarityErr.toExponential(1);
+  hudTrace.textContent = res.traceAfter.re.toFixed(3);
+  hudExp.textContent = res.expAfter.re.toFixed(4);
+  hudEigDiff.textContent = res.maxEigDiff.toExponential(1);
+  hudNorm.textContent = (probs[0] + probs[1] + probs[2]).toFixed(6);
+
+  // 更新按钮高亮态
+  const isOrig = Math.abs(state.alphaDeg) < 1 && Math.abs(state.betaDeg) < 1 && Math.abs(state.gammaDeg) < 1;
+  btnBasisOrig.classList.toggle('is-active', isOrig);
+  btnBasisEig.classList.toggle('is-active', cachedIsDiag);
+
+  if (cachedIsDiag) {
+    insightBox.innerHTML = `<strong>★ 本征表象达成！</strong> 新基矢与算符 Â 本征矢重合，非对角元归零，矩阵对角元直接显露本征值 <strong>[${res.eigsAfter.map((v) => v.toFixed(2)).join(', ')}]</strong>。`;
+  } else {
+    insightBox.innerHTML = `<strong>物理态矢 |ψ⟩ 在空间纹丝不动</strong>；旋转 <span class="c-cyan">|e₁'⟩</span>/<span class="c-violet">|e₂'⟩</span>/<span class="c-emerald">|e₃'⟩</span> 后，展开系数变为 (${res.ketPrime.map((z) => z.re.toFixed(2)).join(', ')})，但 Tr(A')=${res.traceAfter.re.toFixed(2)} 与 ⟨A⟩=${res.expAfter.re.toFixed(3)} 严格不变。`;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * UI 事件绑定
+ * -------------------------------------------------------------------------- */
+function cancelAuto() {
+  state.autoSpin = false;
+  state.targetAngles = null;
+  btnAutoSpin.classList.remove('is-active');
+}
+
+slAlpha.addEventListener('input', () => { cancelAuto(); state.alphaDeg = Number(slAlpha.value); syncInputs(); updatePhysicsAndVisuals(); });
+slBeta.addEventListener('input', () => { cancelAuto(); state.betaDeg = Number(slBeta.value); syncInputs(); updatePhysicsAndVisuals(); });
+slGamma.addEventListener('input', () => { cancelAuto(); state.gammaDeg = Number(slGamma.value); syncInputs(); updatePhysicsAndVisuals(); });
+selOp.addEventListener('change', () => { state.opKey = selOp.value; syncInputs(); updatePhysicsAndVisuals(); });
+chkProj.addEventListener('change', () => { state.showProj = chkProj.checked; projGroup.visible = state.showProj; });
+
+function goAngles(a, b, g) {
+  state.autoSpin = false;
+  btnAutoSpin.classList.remove('is-active');
+  state.targetAngles = { alpha: a, beta: b, gamma: g };
+}
+
+btnBasisOrig.addEventListener('click', () => goAngles(0, 0, 0));
+btnBasisEig.addEventListener('click', () => {
+  if (state.opKey !== 'hermitian_real') {
+    state.opKey = 'hermitian_real';
+    selOp.value = 'hermitian_real';
+  }
+  const e = OPERATORS.hermitian_real.eigAngles;
+  goAngles(e.alpha, e.beta, e.gamma);
+});
+btnBasisMix.addEventListener('click', () => goAngles(45, 55, 45));
+btnAutoSpin.addEventListener('click', () => {
+  state.targetAngles = null;
+  state.autoSpin = !state.autoSpin;
+  btnAutoSpin.classList.toggle('is-active', state.autoSpin);
+});
+btnReset.addEventListener('click', () => {
+  state.opKey = 'hermitian_real';
+  selOp.value = 'hermitian_real';
+  state.showProj = true;
+  chkProj.checked = true;
+  goAngles(0, 0, 0);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'e' || e.key === 'E') eqBtn.click();
+  else if (e.key === 'r' || e.key === 'R') btnReset.click();
+  else if (e.key === '1') document.querySelector('[data-cam="iso"]')?.click();
+  else if (e.key === '2') document.querySelector('[data-cam="top"]')?.click();
+  else if (e.key === '3') document.querySelector('[data-cam="front"]')?.click();
+  else if (e.key === '4') document.querySelector('[data-cam="close"]')?.click();
+});
+
+/* --------------------------------------------------------------------------
+ * 3D 标注投影 & 主渲染循环
+ * -------------------------------------------------------------------------- */
+const lblPos = new THREE.Vector3();
+let animClock = 0;
+
+syncInputs();
+updatePhysicsAndVisuals();
+
+engine.startLoop((dt, w, h) => {
+  animClock += dt;
+  let dirty = false;
+
+  if (state.autoSpin) {
+    state.alphaDeg = ((state.alphaDeg + dt * 28 + 180) % 360) - 180;
+    state.betaDeg = 48 + 34 * Math.sin(animClock * 0.72);
+    state.gammaDeg = ((state.gammaDeg + dt * 19 + 180) % 360) - 180;
+    dirty = true;
+  } else if (state.targetAngles) {
+    const k = 1 - Math.exp(-8.5 * dt);
+    const da = state.targetAngles.alpha - state.alphaDeg;
+    const db = state.targetAngles.beta - state.betaDeg;
+    const dg = state.targetAngles.gamma - state.gammaDeg;
+    if (Math.hypot(da, db, dg) < 0.15) {
+      state.alphaDeg = state.targetAngles.alpha;
+      state.betaDeg = state.targetAngles.beta;
+      state.gammaDeg = state.targetAngles.gamma;
+      state.targetAngles = null;
+    } else {
+      state.alphaDeg += da * k;
+      state.betaDeg += db * k;
+      state.gammaDeg += dg * k;
+    }
+    dirty = true;
+  }
+
+  if (dirty) {
+    syncInputs();
+    updatePhysicsAndVisuals();
+  }
+
+  // 固定态矢轻微呼吸光晕
+  const pulse = 0.68 + 0.08 * Math.sin(animClock * 3.0);
+  ketGlow.scale.set(pulse, pulse, 1);
+
+  // 更新 3D DOM 标注
+  lblPos.copy(psiTipWorld).addScaledVector(psiWorldDir, 0.28);
+  labels.update('ket', lblPos, camera, w, h, '|ψ⟩ (空间不动)', 'is-gold', true);
+
+  const axisNames = ['|e₁\'⟩', '|e₂\'⟩', '|e₃\'⟩'];
+  for (let k = 0; k < 3; k++) {
+    const ck = cachedKetPrime[k].re;
+    lblPos.copy(originVec).addScaledVector(cachedBasisWorld[k], SPHERE_R * 1.24);
+    labels.update(
+      `e${k}`, lblPos, camera, w, h,
+      `${axisNames[k]}  c${k + 1}'=${ck >= 0 ? '+' : ''}${ck.toFixed(2)}`,
+      BASIS_CLS[k], true
+    );
+  }
+
+  lblPos.set(0, CENTER_Y + SPHERE_R + 0.62, 0);
+  labels.update('diagHero', lblPos, camera, w, h, '★ 本征表象：A\' 严格对角化', 'is-hero', cachedIsDiag);
+});
+</script>
+<script defer src="../../assets/qm-seq.js"></script>
+<script defer src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

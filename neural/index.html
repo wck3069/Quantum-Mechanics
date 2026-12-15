@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨章知识星云 · 量子力学交互讲义</title>
+<meta name="description" content="量子力学跨章知识星云网络图：串联 8 章主节点、27 个 3D 实验室、28 个核心书稿概念与 47 条跨章脉络，支持星轨拓扑与力导向星云双布局、实时检索与本地公式渲染。">
+<meta name="theme-color" content="#030612">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="alternate icon" href="../favicon.ico">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-qm-page="neural">
+<canvas id="net" role="img" aria-label="量子力学跨章知识星云网络图。可使用右上角列表按钮以结构化文字浏览全部章节、实验与跨章关联。"></canvas>
+
+<header class="bar" id="bar">
+  <a class="home" href="../index.html" title="回到量子力学首页星图">← 星图</a>
+  <div class="brand">
+    <b>量子知识星云</b>
+    <span id="stats">8 章 · 27 实验 · 47 脉络</span>
+  </div>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="搜索模块、概念、章节、公式或标签（按 / 聚焦）" autocomplete="off" aria-label="搜索量子知识星云" aria-controls="qres">
+    <button id="qClear" class="search-clear" type="button" aria-label="清空搜索" hidden>✕</button>
+    <ul id="qres" role="listbox" hidden></ul>
+  </div>
+  <div class="layout-seg" role="group" aria-label="图谱布局切换">
+    <button id="btnLayoutOrbit" type="button" data-layout="orbit" aria-pressed="true" title="八章黄金星轨拓扑布局">星轨拓扑</button>
+    <button id="btnLayoutForce" type="button" data-layout="force" aria-pressed="false" title="物理力导向星云布局">力导向星云</button>
+  </div>
+  <div class="tools">
+    <button id="btnConcepts" type="button" aria-pressed="true" title="显示或隐藏核心书稿概念卫星节点">概念</button>
+    <button id="btnFit" type="button" title="适配全图视野（F）">适配</button>
+    <button id="btnList" type="button" aria-pressed="false" title="切换到列表视图（L）">列表</button>
+    <a class="home home-gold" href="../manuscript/index.html" title="打开量子力学统一书稿门户">书稿</a>
+  </div>
+</header>
+
+<nav class="chips" id="chips" aria-label="按章节筛选"></nav>
+
+<section class="legend" id="legend" aria-label="脉络图层控制">
+  <div class="legend-hd">
+    <h3>星云图层</h3>
+    <button id="btnResetView" type="button" class="mini-btn" title="清除筛选并重置位置">重置</button>
+  </div>
+  <div id="legendItems"></div>
+  <p class="hint">单击节点打开摘要抽屉 · 拖动画布平移 · 滚轮缩放 · 拖动节点固定 · 双击解除固定</p>
+</section>
+
+<div class="zoom-ctl" id="zoomCtl" aria-label="缩放控制">
+  <button id="btnZoomIn" type="button" title="放大（+）" aria-label="放大">+</button>
+  <button id="btnZoomOut" type="button" title="缩小（-）" aria-label="缩小">−</button>
+  <button id="btnZoomFit" type="button" title="适配视图（F）" aria-label="适配视图">◎</button>
+</div>
+
+<div id="tip" role="tooltip" hidden></div>
+
+<aside id="panel" aria-hidden="true" aria-labelledby="pTitle">
+  <button class="close" id="pClose" type="button" aria-label="关闭详情面板">✕</button>
+  <div class="p-scroll" id="pScroll">
+    <div class="p-kicker" id="pKicker"></div>
+    <h2 id="pTitle"></h2>
+    <div id="pBody"></div>
+  </div>
+</aside>
+
+<section id="listView" hidden aria-label="量子力学知识星云列表视图">
+  <div class="lv-inner" id="lvInner"></div>
+</section>
+
+<div id="notice" role="status" aria-live="polite" hidden></div>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'local' },
+  startup: { typeset: false }
+};
+</script>
+<script defer src="../assets/mathjax/tex-svg.js"></script>
+<script src="./data.js"></script>
+<script src="./chunk.js"></script>
+<script src="./graph.js"></script>
+<script defer src="../assets/qm-ai-panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>外电场谐振子与基态二级修正 · 量子力学 3D 实验室</title>
+  <meta name="description" content="3D 带电谐振子斯塔克效应实验室：对比原始抛物势谷与外电场倾斜平移后的新势谷，悬停三维波带与感生电偶极箭头，直观验证基态二级能量修正恒负性。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: { fontCache: 'none' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch7-perturbation-physics.js"></script>
+</head>
+<body data-qm-mx="M23" data-lab-theme="well">
+  <div class="stage">
+    <canvas id="gl" aria-label="外电场中带电一维谐振子三维势阱与波函数实验室"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>
+      当前环境未能初始化 WebGL 三维渲染上下文，请启用硬件加速或在现代浏览器中打开本实验。
+    </div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>外电场谐振子与基态二级修正</h1>
+        <span class="brand-meta"><b>M23</b> · §7.2–§7.3 · 带电谐振子与二级恒负原理</span>
+      </div>
+      <p class="insight" id="insightBox">
+        线性微扰 <i>H'</i> = −<i>q</i>ℰ<i>x</i> 将抛物势谷平移至 <strong><i>x</i><sub>0</sub> = <i>q</i>ℰ/(<i>mω</i><sup>2</sup>)</strong> 且谷底严格下沉 <strong>Δ<i>E</i><sup>(2)</sup> &lt; 0</strong>；由于偶宇称，一级修正恒为零。
+      </p>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$V(x)=\frac{1}{2}m\omega^2 x^2 - q\mathcal{E}x = \frac{1}{2}m\omega^2(x-x_0)^2 - \frac{q^2\mathcal{E}^2}{2m\omega^2},\qquad x_0=\frac{q\mathcal{E}}{m\omega^2}$$</div>
+        <div>$$E_n^{(1)}=\langle n|-q\mathcal{E}\hat{x}|n\rangle=0,\qquad E_n^{(2)}=\sum_{m\neq n}\frac{|H'_{mn}|^2}{E_n^{(0)}-E_m^{(0)}}=-\frac{q^2\mathcal{E}^2}{2m\omega^2}=\Delta E_{\text{exact}}$$</div>
+        <div>$$\text{基态恒负原理：}\;E_0^{(0)}&lt;E_m^{(0)}\;(\forall m&gt;0)\;\Longrightarrow\;E_0^{(2)}=\sum_{m&gt;0}\frac{|H'_{m0}|^2}{E_0^{(0)}-E_m^{(0)}}\le 0$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" id="stageTools">
+      <div class="seg" role="group" aria-label="视角预设">
+        <button type="button" data-cam="iso" aria-pressed="true">势谷立体</button>
+        <button type="button" data-cam="front" aria-pressed="false">势能正视</button>
+        <button type="button" data-cam="valley" aria-pressed="false">谷底特写</button>
+        <button type="button" data-cam="top" aria-pressed="false">俯视平移</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="外电场谐振子控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slField">外电场强度 ℰ</label>
+              <span class="ctrl-val" id="valField">+1.20</span>
+            </div>
+            <input id="slField" type="range" min="-2.2" max="2.2" step="0.05" value="1.2">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slOmega">谐振子频率 ω</label>
+              <span class="ctrl-val" id="valOmega">1.00</span>
+            </div>
+            <input id="slOmega" type="range" min="0.7" max="1.6" step="0.05" value="1.0">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slN">量子数 n</label>
+              <span class="ctrl-val" id="valN">n = 0 (基态)</span>
+            </div>
+            <input id="slN" type="range" min="0" max="4" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slDim">Fock 矩阵截断维数 N</label>
+              <span class="ctrl-val" id="valDim">28</span>
+            </div>
+            <input id="slDim" type="range" min="6" max="36" step="2" value="28">
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" id="btnGround">基态 n=0</button>
+            <button type="button" class="lab-btn" id="btnExcited">激发态 n=2</button>
+            <button type="button" class="lab-btn" id="btnFlipE">反向电场 −ℰ</button>
+            <button type="button" class="lab-btn" id="btnZeroE">零场对照</button>
+            <select id="selWaveMode" aria-label="波函数显示模式" style="padding:4px 8px;border-radius:7px;border:1px solid var(--lab-line);background:rgba(14,22,44,0.95);color:var(--lab-ink);font-size:11.5px;">
+              <option value="helix" selected>3D 复相位螺旋</option>
+              <option value="real">实波函数 ψₙ(x−x₀)</option>
+              <option value="prob">概率密度 |ψₙ|²</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <label class="lab-check"><input type="checkbox" id="chkGhost" checked> 原态参考波</label>
+            <label class="lab-check"><input type="checkbox" id="chkPert1"> 一级微扰波叠加</label>
+            <a class="lab-doc-link" href="../../chapters/07-perturbation/manuscripts/book.html">第7章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>ℰ<b class="is-gold" id="hudE">+1.20</b></span>
+      <span>谷底 x₀<b id="hudX0">+1.200</b></span>
+      <span>Eₙ⁽¹⁾<b class="is-violet" id="hudE1">0.000</b></span>
+      <span>Eₙ⁽²⁾<b class="is-coral" id="hudE2">−0.720</b></span>
+      <span>精确总能 Eₙ<b class="is-emerald" id="hudEtot">−0.220</b></span>
+      <span>感生偶极 p<b class="is-gold" id="hudDip">+1.200</b></span>
+      <span>矩阵偏差<b id="hudErr">0.0e+0</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createWaveRibbon3D,
+      createVectorArrow3D,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      createGlowSpriteTexture,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const CH7 = window.QM_CH7_PHYSICS;
+    const isSelfTest = new URLSearchParams(window.location.search).get('selftest') === '1';
+
+    function runMathSelfTests() {
+      const checks = [];
+
+      // 1. Parity forces 1st-order shift E_n^(1) = 0 for all levels n=0..4
+      const osc = CH7.starkOscillator(1.2, 4, 1, 1, 1, 1, 28);
+      const maxE1 = Math.max(...osc.levels.map((lv) => Math.abs(lv.e1)));
+      checks.push({
+        name: '宇称对称导致所有能级一级微扰 Eₙ⁽¹⁾ ≡ 0',
+        ok: maxE1 === 0 && osc.energyShiftPert1 === 0,
+        detail: `max|Eₙ⁽¹⁾|=${maxE1}`
+      });
+
+      // 2. Ground-state 2nd-order shift strictly non-positive (oscillator + general non-degenerate matrix)
+      const genE0 = [0.5, 1.8, 3.3, 5.1];
+      const genH = [
+        [0.1, 0.45, -0.25, 0.15],
+        [0.45, -0.2, 0.3, -0.1],
+        [-0.25, 0.3, 0.0, 0.2],
+        [0.15, -0.1, 0.2, 0.05]
+      ];
+      const genGround = CH7.nonDegeneratePerturbation(genE0, genH, 0);
+      const okGroundNeg =
+        osc.levels[0].e2 < 0 &&
+        Math.abs(osc.levels[0].e2 + 0.72) < 1e-13 &&
+        genGround.isGroundState === true &&
+        genGround.groundStateE2NonPositive === true &&
+        genGround.e2 < 0;
+      checks.push({
+        name: '基态二级能量修正严格恒负定理检验',
+        ok: okGroundNeg,
+        detail: `谐振子 E₀⁽²⁾=${osc.levels[0].e2.toFixed(4)}, 一般矩阵 E₀⁽²⁾=${genGround.e2.toFixed(4)}`
+      });
+
+      // 3. 2nd-order perturbation matches exact square-completion solution for all n=0..4 (higher orders = 0)
+      const maxPertErr = Math.max(...osc.levels.map((lv) => lv.perturbationError));
+      checks.push({
+        name: '二级微扰与配方法精确解完全重合（高阶项全零）',
+        ok: maxPertErr < 1e-12,
+        detail: `max|Eₙ⁽⁰⁺¹⁺²⁾ − E_exact|=${maxPertErr.toExponential(2)}`
+      });
+
+      // 4. Truncated Fock-matrix diagonalization converges to exact eigenvalues
+      checks.push({
+        name: '有限维 Fock 矩阵对角化与精确解高精度收敛',
+        ok: osc.maxNumericalError < 1e-10,
+        detail: `dim=${osc.truncationDim}, max|E_num − E_exact|=${osc.maxNumericalError.toExponential(2)}`
+      });
+
+      // 5. Valley shift x0, polarizability α, and potential minimum consistency
+      const oscW = CH7.starkOscillator(1.5, 3, 1, 1, 1.25, 1, 30);
+      const vAtMin = CH7.starkOscillatorPotential(oscW.x0, 1.5, 1, 1, 1.25);
+      const expectedX0 = 1.5 / (1.25 * 1.25);
+      const expectedShift = -0.5 * expectedX0 * 1.5;
+      const okMin =
+        Math.abs(oscW.x0 - expectedX0) < 1e-13 &&
+        Math.abs(oscW.inducedDipole - oscW.polarizability * 1.5) < 1e-13 &&
+        Math.abs(vAtMin.vTotal - expectedShift) < 1e-13 &&
+        Math.abs(oscW.energyShiftExact - expectedShift) < 1e-13;
+      checks.push({
+        name: '势谷平移 x₀、极化率 α 与谷底能量下沉一致性',
+        ok: okMin,
+        detail: `x₀=${oscW.x0.toFixed(4)}, V(x₀)=${vAtMin.vTotal.toFixed(4)}, ΔE=${oscW.energyShiftExact.toFixed(4)}`
+      });
+
+      return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+
+    if (isSelfTest) {
+      runMathSelfTests();
+    }
+
+    // ---- Exact 1D Harmonic Oscillator Eigenfunction ψ_n(x - x0) ----
+    const FACT = [1, 1, 2, 6, 24, 120, 720, 5040];
+    function hoEigenfunction(n, x, x0, omega) {
+      const xOsc = Math.sqrt(1 / omega); // hbar = 1, m = 1
+      const xi = (x - x0) / xOsc;
+      let hPrev = 1;
+      let hCurr = 2 * xi;
+      let hVal = n === 0 ? hPrev : n === 1 ? hCurr : 0;
+      if (n >= 2) {
+        for (let k = 1; k < n; k++) {
+          const hNext = 2 * xi * hCurr - 2 * k * hPrev;
+          hPrev = hCurr;
+          hCurr = hNext;
+        }
+        hVal = hCurr;
+      }
+      const norm = 1 / Math.sqrt(Math.pow(2, n) * FACT[n] * Math.sqrt(Math.PI) * xOsc);
+      return norm * hVal * Math.exp(-0.5 * xi * xi);
+    }
+
+    // ---- DOM & State ----
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const stageTools = document.getElementById('stageTools');
+    const dockShell = document.getElementById('dockShell');
+    const dockToggle = document.getElementById('dockToggle');
+    const btnEq = document.getElementById('btnEq');
+    const eqPop = document.getElementById('eqPop');
+    const insightBox = document.getElementById('insightBox');
+
+    const slField = document.getElementById('slField');
+    const slOmega = document.getElementById('slOmega');
+    const slN = document.getElementById('slN');
+    const slDim = document.getElementById('slDim');
+    const valField = document.getElementById('valField');
+    const valOmega = document.getElementById('valOmega');
+    const valN = document.getElementById('valN');
+    const valDim = document.getElementById('valDim');
+
+    const btnGround = document.getElementById('btnGround');
+    const btnExcited = document.getElementById('btnExcited');
+    const btnFlipE = document.getElementById('btnFlipE');
+    const btnZeroE = document.getElementById('btnZeroE');
+    const selWaveMode = document.getElementById('selWaveMode');
+    const chkGhost = document.getElementById('chkGhost');
+    const chkPert1 = document.getElementById('chkPert1');
+
+    const hudE = document.getElementById('hudE');
+    const hudX0 = document.getElementById('hudX0');
+    const hudE1 = document.getElementById('hudE1');
+    const hudE2 = document.getElementById('hudE2');
+    const hudEtot = document.getElementById('hudEtot');
+    const hudDip = document.getElementById('hudDip');
+    const hudErr = document.getElementById('hudErr');
+
+    const state = {
+      fieldE: 1.2,
+      omega: 1.0,
+      n: 0,
+      truncDim: 28,
+      waveMode: 'helix',
+      showGhost: true,
+      showPert1: false,
+      time: 0
+    };
+
+    // 3D World Mapping
+    const X_MIN = -4.6;
+    const X_MAX = 4.6;
+    const SCALE_X = 1.26;
+    const SCALE_Y = 0.78;
+    const TROUGH_Z = 2.05;
+    const FLOOR_Y = -2.65;
+    const V_CAP = 6.2;
+
+    const toX = (x) => x * SCALE_X;
+    const toY = (e) => e * SCALE_Y;
+
+    function fmtSigned(x, digits = 3) {
+      const v = Math.abs(x) < 1e-10 ? 0 : x;
+      return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
+    }
+
+    // ---- 3D Engine Setup ----
+    const CAMERA_PRESETS = {
+      iso: { pos: [1.4, 5.0, 12.6], target: [0.5, 0.9, 0] },
+      front: { pos: [0.3, 1.5, 13.8], target: [0.3, 1.1, 0] },
+      valley: { pos: [3.6, 1.6, 6.8], target: [0.9, -0.25, 0] },
+      top: { pos: [0.3, 13.8, 2.4], target: [0.3, 0, 0] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'well',
+      cameraPos: CAMERA_PRESETS.iso.pos,
+      cameraTarget: CAMERA_PRESETS.iso.target,
+      minDistance: 4.2,
+      maxDistance: 28.0
+    });
+    const { scene, camera, materials } = engine;
+
+    createQuantumStage(engine, 'well', { width: 14.4, depth: 8.2, floorY: FLOOR_Y });
+
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      stageEl: document.querySelector('.stage'),
+      toolsEl: stageTools,
+      title: '能级移位 ΔE(ℰ) · 微扰 vs 矩阵对角化',
+      meta: 'Eₙ⁽¹⁾ = 0',
+      width: 292,
+      height: 148
+    });
+
+    wireDockCollapse(dockShell, dockToggle, btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    // ---- Twin 3D Parabolic Potential Valleys ----
+    const VALLEY_SEG_X = 96;
+    const VALLEY_SEG_Z = 10;
+
+    function createValleyTrough(opts) {
+      const verts = (VALLEY_SEG_X + 1) * (VALLEY_SEG_Z + 1);
+      const pos = new Float32Array(verts * 3);
+      const col = new Float32Array(verts * 3);
+      const indices = [];
+      for (let iz = 0; iz < VALLEY_SEG_Z; iz++) {
+        for (let ix = 0; ix < VALLEY_SEG_X; ix++) {
+          const a = iz * (VALLEY_SEG_X + 1) + ix;
+          const b = a + 1;
+          const c = a + (VALLEY_SEG_X + 1);
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setIndex(indices);
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: opts.roughness ?? 0.34,
+        metalness: opts.metalness ?? 0.14,
+        transparent: true,
+        opacity: opts.opacity ?? 0.36,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+
+      // Front & Back rim curves
+      const rimFrontGeo = new THREE.BufferGeometry();
+      const rimBackGeo = new THREE.BufferGeometry();
+      const rimFrontPos = new Float32Array((VALLEY_SEG_X + 1) * 3);
+      const rimBackPos = new Float32Array((VALLEY_SEG_X + 1) * 3);
+      rimFrontGeo.setAttribute('position', new THREE.BufferAttribute(rimFrontPos, 3));
+      rimBackGeo.setAttribute('position', new THREE.BufferAttribute(rimBackPos, 3));
+
+      const rimMat = opts.dashed
+        ? new THREE.LineDashedMaterial({ color: opts.rimColor, dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: opts.rimOpacity ?? 0.65 })
+        : new THREE.LineBasicMaterial({ color: opts.rimColor, transparent: true, opacity: opts.rimOpacity ?? 0.95 });
+
+      const rimFront = new THREE.Line(rimFrontGeo, rimMat);
+      const rimBack = new THREE.Line(rimBackGeo, rimMat);
+
+      const group = new THREE.Group();
+      group.add(mesh, rimFront, rimBack);
+
+      const cLow = new THREE.Color(opts.lowColor);
+      const cHigh = new THREE.Color(opts.highColor);
+      const cTmp = new THREE.Color();
+
+      function updateShape(evalV, minV) {
+        let p = 0;
+        for (let iz = 0; iz <= VALLEY_SEG_Z; iz++) {
+          const z = -TROUGH_Z + (2 * TROUGH_Z * iz) / VALLEY_SEG_Z;
+          for (let ix = 0; ix <= VALLEY_SEG_X; ix++) {
+            const x = X_MIN + ((X_MAX - X_MIN) * ix) / VALLEY_SEG_X;
+            const rawV = evalV(x);
+            const clampedV = Math.min(V_CAP, rawV);
+            const wx = toX(x);
+            const wy = toY(clampedV);
+            pos[p] = wx;
+            pos[p + 1] = wy;
+            pos[p + 2] = z;
+
+            const t = Math.min(1, Math.max(0, (clampedV - minV) / 4.5));
+            cTmp.copy(cLow).lerp(cHigh, t);
+            col[p] = cTmp.r;
+            col[p + 1] = cTmp.g;
+            col[p + 2] = cTmp.b;
+            p += 3;
+
+            if (iz === VALLEY_SEG_Z) {
+              rimFrontPos[ix * 3] = wx;
+              rimFrontPos[ix * 3 + 1] = wy;
+              rimFrontPos[ix * 3 + 2] = TROUGH_Z;
+            }
+            if (iz === 0) {
+              rimBackPos[ix * 3] = wx;
+              rimBackPos[ix * 3 + 1] = wy;
+              rimBackPos[ix * 3 + 2] = -TROUGH_Z;
+            }
+          }
+        }
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.color.needsUpdate = true;
+        geo.computeVertexNormals();
+        rimFrontGeo.attributes.position.needsUpdate = true;
+        rimBackGeo.attributes.position.needsUpdate = true;
+        if (opts.dashed) {
+          rimFront.computeLineDistances();
+          rimBack.computeLineDistances();
+        }
+      }
+
+      return { group, updateShape };
+    }
+
+    // 1. Unperturbed translucent parabolic reference valley (violet dashed)
+    const valleyV0 = createValleyTrough({
+      lowColor: 0x8f77e8,
+      highColor: 0x4f4394,
+      opacity: 0.16,
+      rimColor: 0xb79bff,
+      rimOpacity: 0.62,
+      dashed: true
+    });
+    scene.add(valleyV0.group);
+
+    // 2. Tilted & shifted luminous total potential valley (cyan-gold highlight)
+    const valleyVtot = createValleyTrough({
+      lowColor: 0xffc86b,
+      highColor: 0x44c7ff,
+      opacity: 0.40,
+      rimColor: 0x7fe0ff,
+      rimOpacity: 0.96,
+      dashed: false
+    });
+    scene.add(valleyVtot.group);
+
+    // Reference coordinate axes (E = 0 baseline & x = 0 centerline)
+    const refMat = new THREE.LineDashedMaterial({ color: 0x94a8d8, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.36 });
+    const axisX0 = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(toX(X_MIN), 0, 0), new THREE.Vector3(toX(X_MAX), 0, 0)]),
+      refMat
+    );
+    axisX0.computeLineDistances();
+    const axisE0 = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, FLOOR_Y, 0), new THREE.Vector3(0, toY(V_CAP), 0)]),
+      refMat
+    );
+    axisE0.computeLineDistances();
+    scene.add(axisX0, axisE0);
+
+    // Flanking Electric Field Electrode Plates (X = ±6.35)
+    const plateGeo = new THREE.BoxGeometry(0.18, 5.4, TROUGH_Z * 2 + 0.5);
+    const plateMatLeft = new THREE.MeshStandardMaterial({
+      color: 0xd96b63, emissive: 0x992820, emissiveIntensity: 0.38,
+      roughness: 0.32, metalness: 0.62, transparent: true, opacity: 0.52
+    });
+    const plateMatRight = new THREE.MeshStandardMaterial({
+      color: 0x4db8e8, emissive: 0x1a6899, emissiveIntensity: 0.38,
+      roughness: 0.32, metalness: 0.62, transparent: true, opacity: 0.52
+    });
+    const plateLeft = new THREE.Mesh(plateGeo, plateMatLeft);
+    const plateRight = new THREE.Mesh(plateGeo, plateMatRight);
+    plateLeft.position.set(toX(X_MIN) - 0.55, 1.2, 0);
+    plateRight.position.set(toX(X_MAX) + 0.55, 1.2, 0);
+    scene.add(plateLeft, plateRight);
+
+    // Floating uniform horizontal electric field arrows
+    const fieldArrows = [];
+    for (let i = 0; i < 3; i++) {
+      const a = createVectorArrow3D({ color: 0xffc77a, shaftRadius: 0.026, emissiveIntensity: 0.50 });
+      scene.add(a.group);
+      fieldArrows.push(a);
+    }
+
+    // Horizontal shift bar x0 & vertical sinking arrow ΔE^(2) < 0
+    const shiftArrow = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.036, emissiveIntensity: 0.60 });
+    const sinkArrow = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.040, emissiveIntensity: 0.72 });
+    const dipoleArrow = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.048, emissiveIntensity: 0.78 });
+    scene.add(shiftArrow.group, sinkArrow.group, dipoleArrow.group);
+
+    // Original valley minimum marker at (0, 0) & draggable shifted valley minimum orb at (x0, ΔE^(2))
+    const origMinDot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), materials.glowViolet);
+    origMinDot.position.set(0, 0, 0);
+    scene.add(origMinDot);
+
+    const newMinGroup = new THREE.Group();
+    const newMinCore = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), materials.glowGold);
+    const newMinHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('#ffffff', 'rgba(255,210,122,0)'),
+      color: 0xffd27a, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    newMinHalo.scale.set(1.25, 1.25, 1.25);
+    const newMinRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.016, 10, 42),
+      new THREE.MeshBasicMaterial({ color: 0xffe4a3, transparent: true, opacity: 0.80 })
+    );
+    newMinRing.rotation.x = Math.PI / 2;
+    newMinGroup.add(newMinCore, newMinHalo, newMinRing);
+    scene.add(newMinGroup);
+
+    // Energy level ladder lines (unperturbed dashed + shifted luminous)
+    const LEVEL_COUNT = 5;
+    const origLevelLines = [];
+    const newLevelLines = [];
+    for (let lv = 0; lv < LEVEL_COUNT; lv++) {
+      const g0 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const l0 = new THREE.Line(g0, new THREE.LineDashedMaterial({
+        color: 0xb79bff, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.34
+      }));
+      scene.add(l0);
+      origLevelLines.push(l0);
+
+      const g1 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const l1 = new THREE.Line(g1, new THREE.LineBasicMaterial({
+        color: 0x7fe0ff, transparent: true, opacity: 0.45
+      }));
+      scene.add(l1);
+      newLevelLines.push(l1);
+    }
+
+    // Classical turning point beads on the active shifted energy level
+    const tpLeft = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), materials.glowCyan);
+    const tpRight = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), materials.glowCyan);
+    scene.add(tpLeft, tpRight);
+
+    // 3D Wavefunction Ribbons: shifted exact eigenstate, unperturbed ghost, and 1st-order perturbation state
+    const WAVE_PTS = 160;
+    const waveExact = createWaveRibbon3D(WAVE_PTS, { lineOpacity: 0.98, curtainOpacity: 0.38 });
+    scene.add(waveExact.group);
+
+    const ghostGeo = new THREE.BufferGeometry();
+    const ghostPos = new Float32Array(WAVE_PTS * 3);
+    ghostGeo.setAttribute('position', new THREE.BufferAttribute(ghostPos, 3));
+    const ghostLine = new THREE.Line(
+      ghostGeo,
+      new THREE.LineDashedMaterial({ color: 0xb79bff, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.65 })
+    );
+    scene.add(ghostLine);
+
+    const pert1Geo = new THREE.BufferGeometry();
+    const pert1Pos = new Float32Array(WAVE_PTS * 3);
+    pert1Geo.setAttribute('position', new THREE.BufferAttribute(pert1Pos, 3));
+    const pert1Line = new THREE.Line(
+      pert1Geo,
+      new THREE.LineBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.90 })
+    );
+    scene.add(pert1Line);
+
+    const waveXPhys = new Float32Array(WAVE_PTS);
+    const waveXWorld = new Float32Array(WAVE_PTS);
+    const waveRe = new Float32Array(WAVE_PTS);
+    const waveIm = new Float32Array(WAVE_PTS);
+    const wavePsi0 = new Float32Array(WAVE_PTS);
+    for (let i = 0; i < WAVE_PTS; i++) {
+      const xp = X_MIN + ((X_MAX - X_MIN) * i) / (WAVE_PTS - 1);
+      waveXPhys[i] = xp;
+      waveXWorld[i] = toX(xp);
+    }
+
+    // ---- Direct 3D Dragging of Valley Equilibrium Orb ----
+    createDirectManipulator(engine, {
+      tipText: '可直接水平拖拽金色势谷谷底球调节平移 x₀ 与外电场 ℰ',
+      getTargets: () => [
+        {
+          mesh: newMinCore,
+          hint: '左右拖拽谷底球调节外电场 ℰ 与平移 x₀',
+          planeNormal: new THREE.Vector3(0, 0, 1),
+          planeOrigin: new THREE.Vector3(0, 0, 0),
+          onDrag: (pt) => {
+            const x0New = pt.x / SCALE_X;
+            const eNew = Math.max(-2.2, Math.min(2.2, x0New * state.omega * state.omega));
+            state.fieldE = Math.round(eNew * 20) / 20;
+            slField.value = state.fieldE.toFixed(2);
+            updatePhysicsAndScene();
+          }
+        }
+      ]
+    });
+
+    // ---- 2D Mini-Scope: ΔE(ℰ) Exact vs 1st vs 2nd Perturbation vs Truncated Diagonalization ----
+    function drawScope(res) {
+      if (!scope.isOpen()) return;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 36, padR = 12, padT = 14, padB = 22;
+      const gw = W - padL - padR;
+      const gh = H - padT - padB;
+      const eSpan = 2.2;
+      const maxDrop = Math.max(1.2, (0.5 * eSpan * eSpan) / (state.omega * state.omega) * 1.15);
+      const yTop = 0.35;
+      const yBot = -maxDrop;
+
+      const px = (ef) => padL + ((ef + eSpan) / (2 * eSpan)) * gw;
+      const py = (de) => padT + ((yTop - de) / (yTop - yBot)) * gh;
+
+      // Grid & axes
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, py(0)); ctx.lineTo(padL + gw, py(0));
+      ctx.moveTo(px(0), padT); ctx.lineTo(px(0), padT + gh);
+      ctx.stroke();
+
+      // 1st-order perturbation ΔE^(1) = 0 (violet dashed)
+      ctx.strokeStyle = '#b9a7ff';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, py(0)); ctx.lineTo(padL + gw, py(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Exact parabola ΔE_exact = -E^2 / (2 ω^2) (thick cyan)
+      ctx.strokeStyle = '#62e6ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const ef = -eSpan + (2 * eSpan * i) / 80;
+        const de = -0.5 * ef * ef / (state.omega * state.omega);
+        const x = px(ef), y = py(de);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 2nd-order perturbation ΔE^(2) (gold dashed right on top — exact coincidence!)
+      ctx.strokeStyle = '#ffd27a';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const ef = -eSpan + (2 * eSpan * i) / 80;
+        const de = -0.5 * ef * ef / (state.omega * state.omega);
+        const x = px(ef), y = py(de);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Truncated Fock-matrix diagonalization sample points (coral diamonds)
+      const sampleFields = [-2.0, -1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5, 2.0];
+      ctx.fillStyle = '#ff857a';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 0.9;
+      for (const sf of sampleFields) {
+        const sRes = CH7.starkOscillator(sf, state.n, 1, 1, state.omega, 1, state.truncDim);
+        const lv = sRes.levels[state.n];
+        const dNum = lv.eNumerical - lv.e0;
+        const sx = px(sf);
+        const sy = Math.max(padT + 2, Math.min(padT + gh - 2, py(dNum)));
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 3.4);
+        ctx.lineTo(sx + 3.4, sy);
+        ctx.lineTo(sx, sy + 3.4);
+        ctx.lineTo(sx - 3.4, sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Live vertical cursor & highlighted marker
+      const curLv = res.levels[state.n];
+      const cx = px(state.fieldE);
+      const cyExact = py(curLv.e2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + gh);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cyExact, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd27a';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Axis ticks & compact legend
+      ctx.fillStyle = '#9bb0d8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('0.0', padL - 4, py(0) + 3);
+      ctx.fillText(yBot.toFixed(1), padL - 4, padT + gh);
+      ctx.textAlign = 'center';
+      ctx.fillText('−2.2', px(-2.2) + 8, H - 5);
+      ctx.fillText('ℰ = 0', px(0), H - 5);
+      ctx.fillText('+2.2', px(2.2) - 8, H - 5);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#62e6ff';
+      ctx.fillText('青:精确', padL + 3, padT + gh - 16);
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillText('金虚:二级', padL + 44, padT + gh - 16);
+      ctx.fillStyle = '#ff9d94';
+      ctx.fillText(`菱:N=${state.truncDim}`, padL + 95, padT + gh - 16);
+    }
+
+    // ---- Master Physics & Scene Synchronizer ----
+    let latestOsc = null;
+    let latestLevel = null;
+
+    function updatePhysicsAndScene() {
+      const res = CH7.starkOscillator(state.fieldE, 4, 1, 1, state.omega, 1, state.truncDim);
+      latestOsc = res;
+      const lv = res.levels[state.n];
+      latestLevel = lv;
+
+      // Update valley shapes
+      valleyV0.updateShape((x) => 0.5 * state.omega * state.omega * x * x, 0);
+      valleyVtot.updateShape(
+        (x) => CH7.starkOscillatorPotential(x, state.fieldE, 1, 1, state.omega).vTotal,
+        res.energyShiftExact
+      );
+
+      // Update electrode polarity glow & electric field lines
+      const absE = Math.abs(state.fieldE);
+      const posE = state.fieldE >= 0;
+      const glowInt = Math.min(0.85, 0.12 + absE * 0.34);
+      plateMatLeft.color.setHex(absE < 0.02 ? 0x62708f : posE ? 0xff7c72 : 0x56c8ff);
+      plateMatLeft.emissive.setHex(absE < 0.02 ? 0x1a2033 : posE ? 0xc4362d : 0x1a74a8);
+      plateMatLeft.emissiveIntensity = glowInt;
+      plateMatRight.color.setHex(absE < 0.02 ? 0x62708f : posE ? 0x56c8ff : 0xff7c72);
+      plateMatRight.emissive.setHex(absE < 0.02 ? 0x1a2033 : posE ? 0x1a74a8 : 0xc4362d);
+      plateMatRight.emissiveIntensity = glowInt;
+
+      const arrowLen = absE * 0.95;
+      const eDir = state.fieldE >= 0 ? 1 : -1;
+      const arrowYs = [3.6, 2.3, 1.0];
+      fieldArrows.forEach((arr, idx) => {
+        const yPos = arrowYs[idx];
+        const xStart = -eDir * arrowLen * 0.5;
+        arr.setVector(new THREE.Vector3(xStart, yPos, -TROUGH_Z - 0.45), new THREE.Vector3(eDir * arrowLen, 0, 0));
+      });
+
+      // Update valley shift & sinking indicators
+      const x0W = toX(res.x0);
+      const deW = toY(res.energyShiftExact);
+      newMinGroup.position.set(x0W, deW, 0);
+
+      shiftArrow.setVector(new THREE.Vector3(0, 0, 0), new THREE.Vector3(x0W, 0, 0));
+      sinkArrow.setVector(new THREE.Vector3(x0W, 0, 0), new THREE.Vector3(0, deW, 0));
+      // Induced electric dipole arrow p = q x0 anchored cleanly near shifted minimum
+      dipoleArrow.setVector(
+        new THREE.Vector3(x0W, deW - 0.58, 0.95),
+        new THREE.Vector3(res.inducedDipole * 0.85, 0, 0)
+      );
+
+      // Update energy level rungs & turning points
+      for (let k = 0; k < LEVEL_COUNT; k++) {
+        const lk = res.levels[k];
+        const turnR = Math.sqrt((2 * (k + 0.5)) / state.omega); // sqrt(2 E_k^(0) / (m ω^2))
+        const y0 = toY(lk.e0);
+        const y1 = toY(lk.eExact);
+
+        const p0 = origLevelLines[k].geometry.attributes.position;
+        p0.setXYZ(0, toX(Math.max(X_MIN, -turnR)), y0, -TROUGH_Z * 0.72);
+        p0.setXYZ(1, toX(Math.min(X_MAX, turnR)), y0, -TROUGH_Z * 0.72);
+        p0.needsUpdate = true;
+        origLevelLines[k].computeLineDistances();
+        origLevelLines[k].material.opacity = k === state.n ? 0.72 : 0.22;
+
+        const p1 = newLevelLines[k].geometry.attributes.position;
+        p1.setXYZ(0, toX(Math.max(X_MIN, res.x0 - turnR)), y1, 0);
+        p1.setXYZ(1, toX(Math.min(X_MAX, res.x0 + turnR)), y1, 0);
+        p1.needsUpdate = true;
+        newLevelLines[k].material.color.setHex(k === state.n ? 0xffd27a : 0x7fe0ff);
+        newLevelLines[k].material.opacity = k === state.n ? 0.95 : 0.30;
+
+        if (k === state.n) {
+          tpLeft.position.set(toX(Math.max(X_MIN, res.x0 - turnR)), y1, 0);
+          tpRight.position.set(toX(Math.min(X_MAX, res.x0 + turnR)), y1, 0);
+        }
+      }
+
+      // Compute exact spatial wavefunctions (unperturbed & shifted & 1st-order perturbed)
+      const yBaseNew = toY(lv.eExact);
+      const yBaseOld = toY(lv.e0);
+      const ampScale = 1.32;
+      const cPrev = state.n > 0 ? lv.psi1Coeffs[state.n - 1] : 0;
+      const cNext = lv.psi1Coeffs[state.n + 1] || 0;
+      const invNorm1 = 1 / Math.sqrt(1 + cPrev * cPrev + cNext * cNext);
+
+      for (let i = 0; i < WAVE_PTS; i++) {
+        const xp = waveXPhys[i];
+        const psiShift = hoEigenfunction(state.n, xp, res.x0, state.omega);
+        const psiOrig = hoEigenfunction(state.n, xp, 0, state.omega);
+        wavePsi0[i] = psiShift;
+
+        const gVal = state.waveMode === 'prob' ? psiOrig * psiOrig * 1.45 : psiOrig;
+        ghostPos[i * 3] = waveXWorld[i];
+        ghostPos[i * 3 + 1] = yBaseOld + gVal * ampScale;
+        ghostPos[i * 3 + 2] = -0.35;
+
+        let psiP1 = psiOrig;
+        if (state.n > 0) psiP1 += cPrev * hoEigenfunction(state.n - 1, xp, 0, state.omega);
+        psiP1 += cNext * hoEigenfunction(state.n + 1, xp, 0, state.omega);
+        psiP1 *= invNorm1;
+        const pVal = state.waveMode === 'prob' ? psiP1 * psiP1 * 1.45 : psiP1;
+        pert1Pos[i * 3] = waveXWorld[i];
+        pert1Pos[i * 3 + 1] = yBaseNew + pVal * ampScale;
+        pert1Pos[i * 3 + 2] = 0.25;
+      }
+      ghostGeo.attributes.position.needsUpdate = true;
+      ghostLine.computeLineDistances();
+      ghostLine.visible = state.showGhost;
+
+      pert1Geo.attributes.position.needsUpdate = true;
+      pert1Line.visible = state.showPert1;
+
+      // Update UI labels & HUD
+      valField.textContent = fmtSigned(state.fieldE, 2);
+      valOmega.textContent = state.omega.toFixed(2);
+      valN.textContent = `n = ${state.n}${state.n === 0 ? ' (基态)' : ''}`;
+      valDim.textContent = String(state.truncDim);
+
+      hudE.textContent = fmtSigned(state.fieldE, 2);
+      hudX0.textContent = fmtSigned(res.x0, 3);
+      hudE1.textContent = '0.000';
+      hudE2.textContent = fmtSigned(lv.e2, 3);
+      hudEtot.textContent = fmtSigned(lv.eExact, 3);
+      hudDip.textContent = fmtSigned(res.inducedDipole, 3);
+      hudErr.textContent = lv.numericalError.toExponential(1);
+      hudErr.className = lv.numericalError < 1e-6 ? 'is-emerald' : 'is-coral';
+
+      // Energy breakdown bars explaining WHY ground-state E0^(2) is strictly negative!
+      const unitDrop = Math.abs(res.energyShiftExact);
+      const downPushMag = (state.n + 1) * unitDrop; // |n> -> |n+1> (E_n < E_{n+1} -> negative shift!)
+      const upPushMag = state.n * unitDrop;         // |n> -> |n-1> (E_n > E_{n-1} -> positive shift!)
+      const sumMag = Math.max(1e-6, downPushMag + upPushMag);
+      scope.setMeta(`ΔE⁽²⁾=${fmtSigned(lv.e2, 3)}`);
+      if (unitDrop < 1e-6) {
+        scope.setEnergyBars([
+          { label: '零场', value: 1, color: '#8f9dc4', text: 'ℰ = 0，无二阶极化移位' }
+        ], 1);
+      } else {
+        scope.setEnergyBars([
+          {
+            label: 'n→n+1 下压',
+            value: downPushMag,
+            color: '#ff857a',
+            text: `↑虚跃迁 |${state.n + 1}⟩ 下压 ${fmtSigned(-downPushMag, 3)}`
+          },
+          {
+            label: 'n→n−1 上顶',
+            value: upPushMag,
+            color: '#6ef0c8',
+            text: state.n === 0 ? '↓无更低态 (0.000 ⇒ 恒负!)' : `↓虚跃迁 |${state.n - 1}⟩ 上顶 +${upPushMag.toFixed(3)}`
+          }
+        ], sumMag);
+      }
+
+      // Dynamic physical insight
+      if (Math.abs(state.fieldE) < 0.02) {
+        insightBox.innerHTML =
+          '当前处于<strong>零场对照</strong>：新旧抛物势谷完全重合，<i>x</i><sub>0</sub> = 0，能量移位 Δ<i>E</i> = 0。拖动电场滑块或金色谷底球观察势阱倾斜与下沉！';
+      } else if (state.n === 0) {
+        insightBox.innerHTML =
+          `<strong>基态二级修正恒负原理</strong>：基态 |0⟩ 下方不存在更低能级，只能与更高态 |1⟩ 耦合（分母 <i>E</i><sub>0</sub>−<i>E</i><sub>1</sub> &lt; 0），因此能量严格下沉 <span class="c-coral">${fmtSigned(lv.e2, 3)}</span>，势谷平移 <span class="c-emerald">${fmtSigned(res.x0, 2)}</span>。`;
+      } else {
+        insightBox.innerHTML =
+          `激发态 |${state.n}⟩ 同时受 |${state.n + 1}⟩ 下压（${fmtSigned(-downPushMag, 3)}）与 |${state.n - 1}⟩ 上顶（+${upPushMag.toFixed(3)}），净偏移恰好仍为 <strong>${fmtSigned(lv.e2, 3)}</strong>，与所有能级保持等间距 ℏω！`;
+      }
+
+      drawScope(res);
+    }
+
+    function updateWaveRibbon(phaseRad) {
+      if (!latestLevel) return;
+      const yBase = toY(latestLevel.eExact);
+      const c = Math.cos(phaseRad);
+      const s = Math.sin(phaseRad);
+      for (let i = 0; i < WAVE_PTS; i++) {
+        const amp = wavePsi0[i];
+        waveRe[i] = amp * c;
+        waveIm[i] = amp * s;
+      }
+      if (state.waveMode === 'helix') {
+        waveExact.update(waveXWorld, waveRe, waveIm, { mode: 'helix', yBase, zBase: 0, ampScale: 1.25 });
+      } else if (state.waveMode === 'prob') {
+        waveExact.update(waveXWorld, wavePsi0, null, { mode: 'prob', yBase, zBase: 0, ampScale: 1.9, color: 0x62e6ff });
+      } else {
+        waveExact.update(waveXWorld, wavePsi0, null, { mode: 'real', yBase, zBase: 0, ampScale: 1.32, color: 0xffd27a });
+      }
+    }
+
+    // ---- Wire UI Events ----
+    slField.addEventListener('input', () => {
+      state.fieldE = parseFloat(slField.value);
+      updatePhysicsAndScene();
+    });
+    slOmega.addEventListener('input', () => {
+      state.omega = parseFloat(slOmega.value);
+      updatePhysicsAndScene();
+    });
+    slN.addEventListener('input', () => {
+      state.n = parseInt(slN.value, 10);
+      updatePhysicsAndScene();
+    });
+    slDim.addEventListener('input', () => {
+      state.truncDim = parseInt(slDim.value, 10);
+      updatePhysicsAndScene();
+    });
+    selWaveMode.addEventListener('change', () => {
+      state.waveMode = selWaveMode.value;
+      updatePhysicsAndScene();
+    });
+    chkGhost.addEventListener('change', () => {
+      state.showGhost = chkGhost.checked;
+      updatePhysicsAndScene();
+    });
+    chkPert1.addEventListener('change', () => {
+      state.showPert1 = chkPert1.checked;
+      updatePhysicsAndScene();
+    });
+    btnGround.addEventListener('click', () => {
+      state.n = 0;
+      slN.value = '0';
+      if (Math.abs(state.fieldE) < 0.2) { state.fieldE = 1.2; slField.value = '1.20'; }
+      updatePhysicsAndScene();
+    });
+    btnExcited.addEventListener('click', () => {
+      state.n = 2;
+      slN.value = '2';
+      updatePhysicsAndScene();
+    });
+    btnFlipE.addEventListener('click', () => {
+      state.fieldE = Math.abs(state.fieldE) < 0.02 ? -1.2 : -state.fieldE;
+      slField.value = state.fieldE.toFixed(2);
+      updatePhysicsAndScene();
+    });
+    btnZeroE.addEventListener('click', () => {
+      state.fieldE = 0;
+      slField.value = '0';
+      updatePhysicsAndScene();
+    });
+
+    // ---- 3D Labels & Animation Loop ----
+    const vLblOrig = new THREE.Vector3(-2.6, toY(2.8), -TROUGH_Z);
+    const vLblNew = new THREE.Vector3();
+    const vLblShift = new THREE.Vector3();
+    const vLblSink = new THREE.Vector3();
+    const vLblDip = new THREE.Vector3();
+    const vLblWave = new THREE.Vector3();
+
+    updatePhysicsAndScene();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      state.time += dt;
+      const phase = -latestLevel.eExact * state.time * 2.2;
+      updateWaveRibbon(phase);
+      newMinRing.rotation.z = state.time * 1.2;
+
+      const x0W = toX(latestOsc.x0);
+      const deW = toY(latestOsc.energyShiftExact);
+      const hasE = Math.abs(state.fieldE) > 0.08;
+
+      vLblNew.set(x0W + 2.2, toY(2.6), TROUGH_Z * 0.9);
+      vLblShift.set(x0W * 0.5, 0.28, 0.1);
+      vLblSink.set(x0W + (state.fieldE >= 0 ? 0.55 : -0.55), deW * 0.5, 0.1);
+      vLblDip.set(x0W + latestOsc.inducedDipole * 0.45, deW - 0.92, 0.95);
+      vLblWave.set(x0W, toY(latestLevel.eExact) + 1.28, 0);
+
+      labels.update('v0', vLblOrig, camera, viewW, viewH, '原势谷 V₀(x)=½mω²x²', 'is-violet', true);
+      labels.update('vtot', vLblNew, camera, viewW, viewH, '新势谷 V(x)=V₀−qℰx', 'is-cyan', hasE);
+      labels.update('x0', vLblShift, camera, viewW, viewH, `平移 x₀=${fmtSigned(latestOsc.x0, 2)}`, 'is-emerald', hasE);
+      labels.update('de2', vLblSink, camera, viewW, viewH, `下沉 ΔE⁽²⁾=${fmtSigned(latestOsc.energyShiftExact, 2)} < 0`, 'is-hero', hasE);
+      labels.update('dip', vLblDip, camera, viewW, viewH, `感生偶极 p=${fmtSigned(latestOsc.inducedDipole, 2)}`, 'is-gold', hasE);
+      labels.update('wave', vLblWave, camera, viewW, viewH, `ψ_${state.n}(x−x₀) · E=${fmtSigned(latestLevel.eExact, 2)}`, 'is-gold', true);
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

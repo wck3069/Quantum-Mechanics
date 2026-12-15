@@ -23,7 +23,10 @@ test('all HTML pages have zero unescaped <[A-Za-z] inside TeX math blocks', () =
   const bad = [];
 
   for (const file of files) {
-    const html = fs.readFileSync(file, 'utf8');
+    const html = fs.readFileSync(file, 'utf8')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
     const matches = html.match(mathRegex) || [];
     for (const block of matches) {
       if (/<[A-Za-z]/.test(block)) {

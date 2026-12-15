@@ -4,12 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>第1章 量子力学的诞生 · 量子力学交互讲义</title>
-<meta name="description" content="量子力学第1章交互讲义（P1–P77）：经典物理学的困难、黑体辐射、光电效应、康普顿散射、玻尔原子模型与德布罗意物质波。">
+<meta name="description" content="第1章 量子力学的诞生（P1–P77）：从经典物理学的三大危机出发，沿普朗克能量子、光电效应、康普顿散射、玻尔定态跃迁到德布罗意物质波，亲手复现旧量子论的四大关键实验。">
 <meta property="og:title" content="第1章 量子力学的诞生 · 量子力学交互讲义">
-<meta property="og:description" content="量子力学第1章交互讲义（P1–P77）：黑体辐射、光电效应、康普顿散射、玻尔原子模型与德布罗意物质波实时交互实验与完整讲义。">
-<link rel="stylesheet" href="../../assets/qm.css?v=20261212">
+<meta property="og:description" content="第1章 量子力学的诞生（P1–P77）：从经典物理学的三大危机出发，沿普朗克能量子、光电效应、康普顿散射、玻尔定态跃迁到德布罗意物质波，亲手复现旧量子论的四大关键实验。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm.css?v=20261215">
+<script>
+(function () {
+  var legacyMap = {"#lab-blackbody": "../../modules/01-blackbody-radiation/index.html", "#lab-photoelectric": "../../modules/02-photoelectric-effect/index.html", "#lab-compton": "../../modules/03-compton-scattering/index.html", "#lab-debroglie": "../../modules/04-bohr-debroglie/index.html"};
+  function redirectLegacyHash() {
+    var h = (window.location.hash || '').toLowerCase();
+    if (h && legacyMap[h]) {
+      window.location.replace(legacyMap[h]);
+    }
+  }
+  redirectLegacyHash();
+  window.addEventListener('hashchange', redirectLegacyHash);
+})();
+</script>
 </head>
-<body>
+<body data-qm-chap="01-birth">
 <canvas id="qmBg" aria-hidden="true"></canvas>
 <header class="topbar">
   <a class="monogram" href="../../index.html" aria-label="返回星图首页">
@@ -28,8 +43,9 @@
     <a href="../../index.html">✦ 星图</a>
     <a class="hot" href="manuscripts/book.html">本章书稿</a>
     <a href="../../manuscript/index.html">书稿门户</a>
+    <a href="../../neural/index.html">知识星云</a>
     <a href="../../lectures/book.html">全书连读</a>
-    <a href="../../orbitals.html">电子云</a>
+    <a href="../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
     <a href="../../theory.html">公式表</a>
   </div>
 </header>
@@ -39,29 +55,21 @@
     <div class="kicker">CHAPTER 01 · BIRTH OF QUANTUM MECHANICS</div>
     <div class="gnum">01 <span class="gtotal">/ 08</span></div>
     <h1>量子力学的诞生</h1>
-    <p class="lead">从十九世纪末经典物理学的错觉与三大危机出发，沿着普朗克能量子、爱因斯坦光量子、玻尔定态跃迁与德布罗意物质波的历史脉络，亲手复现旧量子论的四大关键实验。</p>
-    <div class="meta-line">
-      <b>2026 秋季 · 授课 王健</b>
-      <span class="meta-sep">·</span>
-      <span>对应课件 P1–P77</span>
-      <span class="meta-sep">·</span>
-      <span>§1.1–§1.4 四个交互实验 + 完整原文讲义</span>
-    </div>
+    <p class="lead">从十九世纪末经典物理学的三大危机出发，沿着普朗克能量子、爱因斯坦光量子、康普顿散射、玻尔定态跃迁与德布罗意物质波的历史脉络，在 3D 实验室中亲手复现旧量子论的四大关键实验。</p>
+    <div class="meta-line"><b>2026 秋季 · 授课 王健</b><span class="meta-sep">·</span><span>课件 P1–P77</span><span class="meta-sep">·</span><span>4 个 Three.js 3D 实验室</span></div>
     <div class="chapter-hero-actions" style="--accent:#ffd27a">
       <a class="btn" href="manuscripts/book.html">阅读本章书稿 →</a>
-      <a class="btn ghost" href="#lab-blackbody">页内交互实验 ↓</a>
+      <a class="btn ghost" href="#labs">进入 3D 实验画廊 ↓</a>
     </div>
   </div>
   <aside class="chapter-side">
-    <div class="row"><b>4</b>讲课堂讲义</div>
-    <div class="row"><b>77</b>页课件</div>
-    <div class="row"><b>4</b>个交互实验</div>
+    <div class="row"><b>4</b>讲课堂讲义</div><div class="row"><b>77</b>页课件</div><div class="row"><b>4</b>个 3D 实验室</div>
   </aside>
 </section>
 
 <nav class="chapter-nav" aria-label="章节切换" style="--cacc:#ffd27a">
   <a href="../../index.html">✦ 星图</a>
-  <a class="active" href="index.html">01 诞生</a>
+  <a href="index.html" class="active">01 诞生</a>
   <a href="../02-wavefunction/index.html">02 波函数</a>
   <a href="../03-1d/index.html">03 一维定态</a>
   <a href="../04-operators/index.html">04 力学量</a>
@@ -70,1152 +78,135 @@
   <a href="../07-perturbation/index.html">07 近似</a>
   <a href="../08-spin/index.html">08 自旋</a>
 </nav>
-
-<main class="chapter-body">
-  <section class="section" id="lab-overview" style="margin-top:0">
-    <h2><span class="num">MODULES &amp; LABS · 本章实验与书稿导览</span>四个旧量子论关键实验</h2>
-    <div class="grid">
-      <article class="card" style="--accent:#ffd27a">
-        <div class="k">LAB 01 · §1.2 · P23–P29</div>
+<main class="chapter-body" style="--cacc:#ffd27a">
+  <section class="section" id="labs" style="margin-top:0">
+    <h2><span class="num">3D INTERACTIVE LABS · M1–M4</span>本章 4 个 3D 物理实验室</h2>
+    <p>每个实验均在独立的三维物理舞台中运行，配备实时参数控制、示波器读数、解析自检与书稿直达；返回本章时会自动高亮定位刚浏览的实验室。</p>
+    <div class="lab-grid-3d cols-4">
+      <article class="card lab-card-3d" id="mod-M1" data-mx="M1" data-theme="optics" style="--accent:#ffd27a">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M1</span>
+          <span class="lab-theme-tag">3D LAB · optics</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§1.2 黑体辐射 · 课件 P23–P29</div>
         <h3>黑体辐射与紫外灾难</h3>
-        <p>调节黑体温度 T，实时比对普朗克能量子公式、维恩短波近似与瑞利–金斯紫外发散曲线。</p>
-        <div class="actions"><a class="btn" href="#lab-blackbody">进入实验 ↓</a></div>
+        <p>3D 黑体空腔谐振光场与色温实时渲染，对比普朗克能量子分布、瑞利–金斯经典发散与维恩高频近似，检验维恩位移与斯特藩–玻尔兹曼四次方律。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">黑体辐射</span><span class="lab-tag-pill">普朗克公式</span><span class="lab-tag-pill">紫外灾难</span><span class="lab-tag-pill">维恩位移</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/01-blackbody-radiation/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/01-birth/manuscripts/book.html">对应书稿</a>
+        </div>
       </article>
-      <article class="card" style="--accent:#7fe0ff">
-        <div class="k">LAB 02 · §1.2 · P30–P47</div>
-        <h3>光电效应与密立根电势</h3>
-        <p>切换阴极金属并调节波长与反向电势，观测红限截止、瞬时发射与密立根直线对 h 的测定。</p>
-        <div class="actions"><a class="btn" href="#lab-photoelectric">进入实验 ↓</a></div>
+      <article class="card lab-card-3d" id="mod-M2" data-mx="M2" data-theme="optics" style="--accent:#ffd27a">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M2</span>
+          <span class="lab-theme-tag">3D LAB · optics</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§1.2 光量子假说 · 课件 P30–P47</div>
+        <h3>光电效应与密立根遏止电势</h3>
+        <p>3D 真空光电管实验台，调节单色光波长、光强、金属阴极逸出功与反向遏止电压，实时观察电子 3D 抛物折返与密立根 $V_s$–$\nu$ 线性关系。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">光电效应</span><span class="lab-tag-pill">光量子</span><span class="lab-tag-pill">逸出功</span><span class="lab-tag-pill">遏止电势</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/02-photoelectric-effect/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/01-birth/manuscripts/book.html">对应书稿</a>
+        </div>
       </article>
-      <article class="card" style="--accent:#b79bff">
-        <div class="k">LAB 03 · §1.2 · P48–P53</div>
+      <article class="card lab-card-3d" id="mod-M3" data-mx="M3" data-theme="optics" style="--accent:#ffd27a">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M3</span>
+          <span class="lab-theme-tag">3D LAB · optics</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§1.2 康普顿效应 · 课件 P48–P53</div>
         <h3>康普顿散射与光子动量</h3>
-        <p>拖动散射角 θ，验证 Δλ = 2λ_c sin²(θ/2) 与光量子弹性碰撞的动量能量守恒。</p>
-        <div class="actions"><a class="btn" href="#lab-compton">进入实验 ↓</a></div>
+        <p>3D X 射线散射靶台，直接拖拽散射角 $\theta$ 观察散射光子波长红移 $\Delta\lambda=\lambda_C(1-\cos\theta)$、反冲电子 3D 动量矢量闭环与双峰散射谱。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">康普顿散射</span><span class="lab-tag-pill">光子动量</span><span class="lab-tag-pill">相对论碰撞</span><span class="lab-tag-pill">双峰谱</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/03-compton-scattering/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/01-birth/manuscripts/book.html">对应书稿</a>
+        </div>
       </article>
-      <article class="card" style="--accent:#7ff0cf">
-        <div class="k">LAB 04 · §1.3–§1.4 · P60–P77</div>
+      <article class="card lab-card-3d" id="mod-M4" data-mx="M4" data-theme="atomic" style="--accent:#ffd27a">
+        <div class="lab-card-top">
+          <span class="lab-mx-badge">M4</span>
+          <span class="lab-theme-tag">3D LAB · atomic</span>
+          <span class="lab-ret-badge" aria-hidden="true">刚刚实验</span>
+        </div>
+        <div class="lab-card-src">§1.3–§1.4 玻尔与德布罗意 · 课件 P54–P77</div>
         <h3>玻尔定态与德布罗意驻波</h3>
-        <p>检验 2πr = nλ 闭合驻波量子化条件：整数波长形成稳定本征圆周，非整数发生相消干涉。</p>
-        <div class="actions"><a class="btn" href="#lab-debroglie">进入实验 ↓</a></div>
+        <p>3D 原子圆周物质波闭环实验：连续调节非整数波数直观见证相消干涉与整数 $n$ 驻波闭合，同步演示定态跃迁辐射与物质波相速/群速关系。</p>
+        <div class="lab-tag-pills"><span class="lab-tag-pill">玻尔模型</span><span class="lab-tag-pill">德布罗意波</span><span class="lab-tag-pill">圆周驻波</span><span class="lab-tag-pill">相速与群速</span></div>
+        <div class="actions">
+          <a class="btn" href="../../modules/04-bohr-debroglie/index.html">进入 3D 实验室 →</a>
+          <a class="btn ghost" href="../../chapters/01-birth/manuscripts/book.html">对应书稿</a>
+        </div>
       </article>
     </div>
   </section>
-
-  <!-- 交互实验 1：黑体辐射 -->
-  <section class="section" id="lab-blackbody">
-    <h2><span class="num">LAB 01 · §1.2 BLACKBODY RADIATION (P23–P29, P44)</span>黑体辐射与紫外灾难</h2>
-    <p>调节黑体绝对温度 T，对比普朗克公式、维恩近似（高频符合、低频偏离）与瑞利-金斯公式（低频符合、短波发散导致“紫外灾难”）。移动鼠标或点击画布可读取任意波长处的能量密度。</p>
-    <div class="lab-split">
-      <div class="lab-stage">
-        <div class="lab-stage-head">
-          <h3>单色辐射能量密度按波长分布 M<sub>λ</sub>(λ, T)</h3>
-          <span class="lab-stage-sub" id="bbReadLine">鼠标移入画布可读取各理论值</span>
-        </div>
-        <div class="lab-canvas-wrap">
-          <canvas id="bbCanvas" aria-label="黑体辐射普朗克、维恩与瑞利-金斯曲线对比"></canvas>
-        </div>
-        <div class="lab-readout">
-          <div class="lab-stat"><span class="lbl">峰值波长 λ_max</span><span class="num hi" id="bbPeakLam">580 nm</span></div>
-          <div class="lab-stat"><span class="lbl">峰值能量子 hν_max</span><span class="num" id="bbPeakEv">2.14 eV</span></div>
-          <div class="lab-stat"><span class="lbl">0.4 μm 处瑞利/普朗克比</span><span class="num warn" id="bbUvRatio">14.2 ×</span></div>
-          <div class="lab-stat"><span class="lbl">辐射主波段</span><span class="num ok" id="bbBand">可见光区</span></div>
-        </div>
-      </div>
-
-      <div class="lab-deck">
-        <div>
-          <h3>参数与理论曲线切换</h3>
-          <p>普朗克假定物质与辐射间的能量交换以分立的能量子 E<sub>ν</sub> = hν 进行，从而在高频区抑制了振动模式的均分能量。</p>
-          <div class="field">
-            <div class="row"><label for="bbTemp">黑体绝对温度 T</label><span class="val" id="bbTempVal">5000 K</span></div>
-            <input type="range" id="bbTemp" min="2200" max="7500" step="100" value="5000">
-          </div>
-          <div class="seg-bar" role="group" aria-label="理论曲线显隐">
-            <button type="button" class="active" id="togPlanck" aria-pressed="true">普朗克 + 实验点</button>
-            <button type="button" class="active" id="togWien" aria-pressed="true">维恩公式</button>
-            <button type="button" class="active" id="togRJ" aria-pressed="true">瑞利-金斯</button>
-          </div>
-          <div class="eq" style="font-size:12px;margin:10px 0">
-            普朗克：ρ<sub>ν</sub>dν = (8πhν³/c³) · [1 / (e<sup>hν/kT</sup> − 1)] dν<br>
-            <span class="dim">维恩 (hν ≫ kT)：ρ<sub>ν</sub>dν = c₁ν³ exp(−c₂ν/T) dν</span><br>
-            <span class="dim">瑞利-金斯 (hν ≪ kT)：ρ<sub>ν</sub>dν = (8πν²/c³) kT dν</span>
-          </div>
-        </div>
-        <div class="btns">
-          <button type="button" id="bbPreset3000">白炽灯 3000 K</button>
-          <button type="button" id="bbPreset5800">太阳表面 5800 K</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 交互实验 2：光电效应与密立根实验 -->
-  <section class="section" id="lab-photoelectric">
-    <h2><span class="num">LAB 02 · §1.2 PHOTOELECTRIC EFFECT (P30–P47)</span>光电效应与密立根减速电势实验</h2>
-    <p>选择阴极金属材料，调节入射光波长 λ、光强 I 与收集极反向电势差 −V。观察红限截止特征、瞬时发射（~3×10⁻⁹ s）以及密立根直线斜率对普朗克常数 h 的测定。</p>
-    <div class="lab-split">
-      <div class="lab-stage">
-        <div class="lab-stage-head">
-          <h3>光电管粒子仿真与密立根 V<sub>s</sub>–ν 关系图</h3>
-          <span class="lab-stage-sub" id="peStateBadge">● 有光电流到达收集极</span>
-        </div>
-        <div class="lab-canvas-wrap">
-          <canvas id="peCanvas" aria-label="光电效应电子逸出与密立根遏止电压曲线"></canvas>
-        </div>
-        <div class="lab-readout">
-          <div class="lab-stat"><span class="lbl">光子能量 hν</span><span class="num hi" id="pePhotonE">3.10 eV</span></div>
-          <div class="lab-stat"><span class="lbl">最大初动能 E_kin</span><span class="num" id="peEkin">0.82 eV</span></div>
-          <div class="lab-stat"><span class="lbl">遏止电压 V_s</span><span class="num" id="peVs">0.82 V</span></div>
-          <div class="lab-stat"><span class="lbl">经典波动积累等待</span><span class="num warn" id="peClassicWait">~115 天 (10⁻⁶ W/m²)</span></div>
-        </div>
-      </div>
-
-      <div class="lab-deck">
-        <div>
-          <h3>实验台控制</h3>
-          <div class="field">
-            <div class="row"><label for="peMetal">光阴极金属（脱出功 W₀）</label><span class="val" id="peW0Val">W₀ = 2.28 eV</span></div>
-            <select id="peMetal">
-              <option value="2.28" selected>金属钠 Na（W₀ = 2.28 eV · 红限 544 nm）</option>
-              <option value="2.29">金属钾 K（W₀ = 2.29 eV · 红限 541 nm）</option>
-              <option value="3.20">金属钙 Ca（W₀ = 3.20 eV · 红限 388 nm）</option>
-              <option value="4.31">金属锌 Zn（W₀ = 4.31 eV · 红限 288 nm）</option>
-            </select>
-          </div>
-          <div class="field">
-            <div class="row"><label for="peLambda">入射单色光波长 λ</label><span class="val" id="peLambdaVal">400 nm (7.50×10¹⁴ Hz)</span></div>
-            <input type="range" id="peLambda" min="200" max="680" step="5" value="400">
-          </div>
-          <div class="field">
-            <div class="row"><label for="peIntensity">入射光强度 I（决定光子数目）</label><span class="val" id="peIntVal">65%</span></div>
-            <input type="range" id="peIntensity" min="10" max="100" step="5" value="65">
-          </div>
-          <div class="field">
-            <div class="row"><label for="peVolt">反向减速电势差 V（eV &gt; E_kin 时截止）</label><span class="val" id="peVoltVal">0.30 V</span></div>
-            <input type="range" id="peVolt" min="0" max="3.5" step="0.05" value="0.30">
-          </div>
-          <div class="eq" style="font-size:12px;margin:8px 0 0">
-            E<sub>kin</sub> = ½mv<sub>m</sub>² = hν − W₀<br>
-            <span class="dim">当 eV &gt; E<sub>kin</sub> 时没有电子能到达收集极</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 交互实验 3：康普顿散射 -->
-  <section class="section" id="lab-compton">
-    <h2><span class="num">LAB 03 · §1.2 COMPTON SCATTERING (P48–P53)</span>康普顿散射：光量子动量守恒</h2>
-    <p>高频 X 射线与轻元素中近似静止的自由电子碰撞。调节探测器散射角 θ，观察反冲电子动量方向以及散射波长增量 Δλ = λ' − λ = λ<sub>C</sub>(1 − cosθ)。</p>
-    <div class="lab-split">
-      <div class="lab-stage">
-        <div class="lab-stage-head">
-          <h3>光子-电子弹性碰撞矢量图与双峰散射谱</h3>
-          <span class="lab-stage-sub" id="cpSummary">λ_C = h/(m_e c) = 2.426 pm</span>
-        </div>
-        <div class="lab-canvas-wrap">
-          <canvas id="comptonCanvas" aria-label="康普顿散射角度、反冲电子与波长偏移模拟"></canvas>
-        </div>
-        <div class="lab-readout">
-          <div class="lab-stat"><span class="lbl">散射波长 λ'</span><span class="num hi" id="cpLamOut">73.53 pm</span></div>
-          <div class="lab-stat"><span class="lbl">波长偏移 Δλ</span><span class="num" id="cpDeltaLam">+2.43 pm</span></div>
-          <div class="lab-stat"><span class="lbl">散射光子能量</span><span class="num" id="cpEOut">16.86 keV</span></div>
-          <div class="lab-stat"><span class="lbl">反冲电子动能</span><span class="num ok" id="cpEe">0.58 keV</span></div>
-        </div>
-      </div>
-
-      <div class="lab-deck">
-        <div>
-          <h3>散射几何参数</h3>
-          <p>经典电动力学预言受迫振荡散射波长不变（λ' = λ₀）；光量子论由能量与动量守恒精确导出随散射角增大的波长红移。</p>
-          <div class="field">
-            <div class="row"><label for="cpTheta">散射角 θ</label><span class="val" id="cpThetaVal">90°</span></div>
-            <input type="range" id="cpTheta" min="0" max="180" step="2" value="90">
-          </div>
-          <div class="field">
-            <div class="row"><label for="cpLam0">入射 X 射线波长 λ₀</label><span class="val" id="cpLam0Val">71.1 pm (Mo Kα)</span></div>
-            <input type="range" id="cpLam0" min="20" max="120" step="0.5" value="71.1">
-          </div>
-          <div class="eq" style="font-size:12px;margin:10px 0">
-            λ' − λ = A(1 − cosθ)，A = h / (m<sub>e</sub>c) = 2.426 pm<br>
-            <span class="dim">P = E/c = h/λ = ħk，A 正比于 h 表明这是纯量子效应</span>
-          </div>
-        </div>
-        <div class="btns">
-          <button type="button" id="cpAngle45">θ = 45°</button>
-          <button type="button" id="cpAngle90">θ = 90°</button>
-          <button type="button" id="cpAngle135">θ = 135°</button>
-          <button type="button" id="cpAngle180">背散射 180°</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 交互实验 4：玻尔轨道与德布罗意物质波驻波 -->
-  <section class="section" id="lab-debroglie">
-    <h2><span class="num">LAB 04 · §1.3–§1.4 BOHR ORBITS &amp; MATTER WAVES (P54–P77)</span>玻尔量子化条件与德布罗意物质波</h2>
-    <p>为什么角动量必须满足 J = mvr = nh/(2π)？从德布罗意物质波 λ = h/p 来看，只有当圆周长 2πr 恰好容纳整数个波长（2πr = nλ）时，波才能首尾同相闭合形成稳定驻波；非整数倍将因多圈相消干涉而无法稳定存在。</p>
-    <div class="lab-split">
-      <div class="lab-stage">
-        <div class="lab-stage-head">
-          <h3>环形物质波驻波闭合检验与相速度/群速度</h3>
-          <span class="lab-stage-sub" id="dbStateText">● 驻波闭合定态 (n = 3)</span>
-        </div>
-        <div class="lab-canvas-wrap">
-          <canvas id="bohrWaveCanvas" aria-label="玻尔轨道上的德布罗意物质波驻波与相消干涉演示"></canvas>
-        </div>
-        <div class="lab-readout">
-          <div class="lab-stat"><span class="lbl">轨道半径 r</span><span class="num hi" id="dbRadius">4.77 Å (9.00 a₀)</span></div>
-          <div class="lab-stat"><span class="lbl">定态能量 E_n</span><span class="num" id="dbEnergy">−1.51 eV</span></div>
-          <div class="lab-stat"><span class="lbl">加速电子波长 (100V)</span><span class="num" id="dbElecLam">0.123 nm</span></div>
-          <div class="lab-stat"><span class="lbl">60g 子弹 (1000m/s)</span><span class="num" id="dbBulletLam">1.10×10⁻³⁵ cm</span></div>
-        </div>
-      </div>
-
-      <div class="lab-deck">
-        <div>
-          <h3>波数与加速电压调节</h3>
-          <div class="field">
-            <div class="row"><label for="dbN">圆周容纳波长数 2πr / λ（试调非整数观察相消）</label><span class="val" id="dbNVal">3.00</span></div>
-            <input type="range" id="dbN" min="1" max="6" step="0.05" value="3">
-          </div>
-          <div class="field">
-            <div class="row"><label for="dbVolt">电子束加速电压 V（Davisson-Germer 实验）</label><span class="val" id="dbVoltVal">54 V → λ = 0.167 nm</span></div>
-            <input type="range" id="dbVolt" min="10" max="500" step="1" value="54">
-          </div>
-          <div class="eq" style="font-size:12px;margin:10px 0">
-            J = mvr = nh/(2π) ⇔ 2πr = n(h/mv) = nλ<br>
-            λ = h/√(2meV) ≈ 1.225 / √V nm<br>
-            <span class="dim">相速度 v<sub>D</sub> = E/p（可超光速） · 群速度 v<sub>G</sub> = dE/dp = pc²/E = v</span>
-          </div>
-        </div>
-        <div class="btns">
-          <button type="button" id="dbSnapInt">吸附到最近整数定态 n</button>
-          <button type="button" id="dbMismatch">试看非整数 n = 3.35 相消</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 完整课件原文讲义 P1–P77 -->
-    <section class="section" id="decks">
-    <h2><span class="num">UNIFIED MANUSCRIPT</span>本章精装书稿与课件原文</h2>
-    <p>推荐阅读按教材体例重构的<a href="manuscripts/book.html">《第 1 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-1">单页全书连读版</a>。</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 1 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">返回书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-1">单页全书定位</a></div>
-    <div class="deck-list"><a class="deck-row" href="../../lectures/book.html#lec-2026-08-31"><span class="deck-date">2026-08-31</span><span class="deck-title">第 1 章开篇：量子力学的地位与经典物理的困难</span><span class="deck-pages">29 页 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-09-02"><span class="deck-date">2026-09-02</span><span class="deck-title">普朗克能量子、光电效应与康普顿散射</span><span class="deck-pages">12 页 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-09-07"><span class="deck-date">2026-09-07</span><span class="deck-title">原子结构的玻尔理论</span><span class="deck-pages">5 页 · 连读全书</span></a><a class="deck-row" href="../../lectures/book.html#lec-2026-09-09"><span class="deck-date">2026-09-09</span><span class="deck-title">玻尔–索末菲模型、对应原理及其局限</span><span class="deck-pages">23 页 · 连读全书</span></a></div>
-  </section>
-
-<section class="section" id="lecture-notes">
-    <h2><span class="num">COMPLETE LECTURE TRANSCRIPT · SLIDES P1–P77</span>第1章 完整课件讲义与思考题</h2>
-    <p>按章节完整收录王健老师课件第 1–77 页原文、核心公式与课堂思考题。支持按小节筛选或输入关键词实时检索。</p>
-
-    <div class="notes-toolbar">
-      <div class="seg-bar" id="c1FilterBar" style="margin-bottom:0" role="group" aria-label="章节筛选">
-        <button type="button" class="active" data-sec="all">全部 (P1–P77)</button>
-        <button type="button" data-sec="s11">§1.1 经典物理的困难</button>
-        <button type="button" data-sec="s12a">§1.2 黑体辐射</button>
-        <button type="button" data-sec="s12b">§1.2 光电与康普顿</button>
-        <button type="button" data-sec="s13">§1.3 玻尔理论</button>
-        <button type="button" data-sec="s14">§1.4 物质波</button>
-      </div>
-      <input type="search" class="notes-search" id="c1Search" placeholder="搜索讲义关键词（如：以太、密立根、索末菲、群速度）" aria-label="搜索第1章讲义">
-    </div>
-
-    <div class="slide-list" id="c1SlideList">
-      <!-- 绪论与 §1.1 -->
-      <details class="slide-group" data-sec="s11" open>
-        <summary>
-          <span>绪论与 §1.1 经典物理学的成就、错觉及困难</span>
-          <span class="s-meta">P1 – P22</span>
-        </summary>
-        <div class="slide-group-body">
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P1–P4</span><span class="slide-title">量子力学的地位与旧量子论的过渡性质</span></div>
-            <p>量子力学是描述微观粒子运动规律的理论，是深入了解物质的结构及其各种特性的基础。<strong>量子力学和相对论</strong>是现代物理学的两大支柱，它们导致了物理学在观念和思想上的彻底变革。近代物理学的许多分支（光谱理论、原子分子结构及其化学理论、原子核结构理论、激光原理、凝聚态物理、材料科学等）基本理论几乎都依据量子力学的原理。</p>
-            <p>十九世纪末二十世纪初，物理学从宏观深入到微观世界，许多新实验用经典理论无法解释。量子力学是在许多实验事实和<strong>旧量子论——普朗克、爱因斯坦、玻尔量子论</strong>的基础上建立起来的。旧量子论在经典理论基础上加进一些假设，未能从本质上揭露微观世界的客观规律，体系上带有明显矛盾与局限性；但其缺陷说明了彻底变革的必要性，其成功部分也为建立量子力学提供了线索。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P5–P12</span><span class="slide-title">经典物理学的总图像：物质的微粒说与辐射的波动说</span></div>
-            <ul>
-              <li><strong>总图像（P6–P7）：</strong>宇宙中主要存在两类客体——物质和辐射（主要指电磁辐射，包括光）。物质由遵从牛顿力学的完全可定域微粒构成，任一时刻状态由位置和速度（或动量）共 6 个动力学变量确定；辐射遵从麦克斯韦电磁定律，动力学变量是空间每一点的电场和磁场分量（无穷多个），不能分割成保持空间定域的微粒，在干涉和衍射现象中表现出明显波动特性。</li>
-              <li><strong>关于物质的微粒说（P8–P10）：</strong>从天体与宏观固体力学扩展到微观尺度并证实化学原子假说。面对巨大自由度系统的动力学演化，统计力学（气体分子运动论、统计热力学）应运而生，定性并在几率计算限度内定量证实了物质微粒说基础。</li>
-              <li><strong>关于辐射的波动说（P11–P12）：</strong>十九世纪上半叶菲涅耳将托马斯·杨干涉原理（1801）与惠更斯原理（1678）结合提出菲涅耳-惠更斯原理，完满解释光的衍射，将包括几何光学在内的已知光学现象建立在波动学说之上。麦克斯韦建立电磁方程组：</li>
-            </ul>
-            <div class="eq">
-              ∇ · E⃗ = ρ,　∇ × E⃗ = −∂B⃗/∂t,　∇ · B⃗ = 0,　∇ × B⃗ = ∂E⃗/∂t + J⃗
-            </div>
-            <p>预言了电磁波的存在（后为赫兹发现无线电波所证实），把光波当作特定类型的电磁波，完成了光学和电磁学的统一。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P13–P14</span><span class="slide-title">经典物理学造成的错觉</span></div>
-            <p>十九世纪末经典物理学的巨大成就使人们认为所有物理现象都能在普遍的物质与辐射理论中解释，把失败归咎于求解的数学困难而不怪罪基本方程的形式。原本对立的<strong>粒子和波</strong>两种概念、牛顿力学和波动力学的描述方法被普适化与绝对化（非此即彼）；<strong>Laplace 决定论</strong>也被绝对化为因果论的唯一形式——用 Einstein 的话来说就是：“上帝是不玩掷骰子的”。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P15–P20</span><span class="slide-title">以太假说、迈克耳逊—莫雷实验与狭义相对论的出现</span></div>
-            <p>声波、振动弦和液面波均由物质介质按质点组力学规律传播，经典物理学家也企图赋予电磁波一种传播介质——“以太”物质流体。然而揭示以太本性的实验均告失败，1887 年<strong>迈克耳逊—莫雷实验</strong>测量光相对于地球传播速度随方向的变化得到否定结果。洛伦兹曾提出光速不变与洛伦兹变换的解释，1905 年爱因斯坦对时空概念作批判性分析，摒弃绝对时间概念，在狭义相对论框架内解决了这一佯谬。</p>
-            <p>牛顿力学只是粒子速度与光速 c 相比可忽略时的近似；尽管如此，狭义相对论原理并没有从根本上动摇经典物理学说和经典程序。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P21–P22</span><span class="slide-title">20 世纪初经典物理学的三大困难</span></div>
-            <p>随着实验技术发展，经典物理在解释新现象时遇到不可克服的矛盾，主要集中在三个方面：<strong>a. 黑体辐射</strong>；<strong>b. 光电效应</strong>；<strong>c. 原子的光谱线系和原子结构</strong>。实验中总结出的精确经验规律几乎都无法用经典理论说明，甚至根本违背经典物理理论。</p>
-          </div>
-        </div>
-      </details>
-
-      <!-- §1.2 黑体辐射 -->
-      <details class="slide-group" data-sec="s12a" open>
-        <summary>
-          <span>§1.2 光的波粒二象性（一）：黑体辐射与普朗克假设</span>
-          <span class="s-meta">P23 – P29, P44</span>
-        </summary>
-        <div class="slide-group-body">
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P23–P24</span><span class="slide-title">什么是黑体辐射与实验规律</span></div>
-            <p>历史上量子理论首先在黑体辐射问题上突破。能全部吸收投射在它上面的外来辐射而无反射的物体称为绝对黑体（简称黑体），空腔可看作黑体。实验得出的平衡时辐射能量密度按波长分布曲线，其形状和位置<strong>只与黑体的绝对温度 T 有关</strong>，而与空腔的形状及组成的物质无关。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P25–P26</span><span class="slide-title">经典物理学的解释：维恩公式与瑞利-金斯公式</span></div>
-            <ul>
-              <li><strong>a. 维恩公式（1896 年提出，1911 年获诺奖）：</strong>由热力学讨论得出 ρ<sub>ν</sub>dν = ν³f(ν/T)dν，再作特殊假设得 ρ<sub>ν</sub>dν = c₁ν³ exp(−c₂ν/T)dν。在高频（短波）与实验符合，低频不符。</li>
-              <li><strong>b. 瑞利-金斯公式（1900、1905 年）：</strong>由经典电动力学导出单位体积空腔在 ν 到 ν+dν 内的独立振动方式数目为 (8πν²/c³)dν，结合经典统计能量均分定理（每振动方式平均能量 kT，k = 1.38×10⁻²³ J/K），得 ρ<sub>ν</sub>dν = (8πν²/c³)kT dν。在低频符合，高频发散不符（紫外灾难）。</li>
-            </ul>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P27–P29, P44</span><span class="slide-title">普朗克能量子假设（1900）与光子气推导</span></div>
-            <p>1900 年普朗克抛弃物质与辐射连续交换能量的经典规律，假定能量交换以分立、不可再分的<strong>能量子 E<sub>ν</sub> = hν</strong> 进行（普朗克常数 h = 6.62559×10⁻³⁴ 焦耳·秒，具有作用量“能量×时间”或“动量×长度”的量纲），导出全波段与实验高度符合的黑体辐射公式（1918 年获诺奖）：</p>
-            <div class="eq">
-              ρ<sub>ν</sub> dν = (8πhν³ / c³) · [1 / (e<sup>hν/kT</sup> − 1)] dν
-            </div>
-            <p>刚发表时物理学家几乎一致认为那不过是侥幸成功的“数学把戏”。后来从光量子观点将辐射场看成光子气（P44），利用玻色-爱因斯坦分布 ρ<sub>ν</sub>dν = (g / Vh³) · [hν / (e<sup>hν/kT</sup> − 1)] · 4πVp²dp 结合普朗克-爱因斯坦公式，可直接导出普朗克公式。</p>
-          </div>
-        </div>
-      </details>
-
-      <!-- §1.2 光电效应与康普顿效应 -->
-      <details class="slide-group" data-sec="s12b">
-        <summary>
-          <span>§1.2 光的波粒二象性（二）：光电效应、密立根实验与康普顿散射</span>
-          <span class="s-meta">P30 – P53</span>
-        </summary>
-        <div class="slide-group-body">
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P30–P36</span><span class="slide-title">光电效应三大实验特征与经典波动理论的失败</span></div>
-            <p>光的波动理论成功说明了光的传播，却无法解释光的发射和吸收。光电效应实验具有三大特征：</p>
-            <ul>
-              <li>1. <strong>存在截止频率（红限）：</strong>只有当光的频率大于一定值时才有光电子发射；低于该值时无论光强多大、照射时间多长都无光电子产生。</li>
-              <li>2. <strong>动能仅决于频率：</strong>光电子能量只与光的频率有关而与光强无关；光强只影响光电子数目。</li>
-              <li>3. <strong>瞬时发射：</strong>频率足够高时，无论光多么微弱，光电子几乎立刻（~3×10⁻⁹ 秒）射出。</li>
-            </ul>
-            <p>按经典电磁波理论，能量在金属中连续积累：强度为 10⁻⁶ W/m² 的光照射金属钠，需约 10⁷ 秒（~115 天）才能积累足够脱逸能量，与瞬时发射严重矛盾。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P37–P43</span><span class="slide-title">爱因斯坦光量子论（1905）与密立根实验验证（1916）</span></div>
-            <p>1905 年爱因斯坦提出光辐射本身是一束能量为 hν、速度为 c 的粒子（光子）：</p>
-            <div class="eq">
-              E = hν = ħω,　P = E/c = hν/c = h/λ,　P⃗ = (h/λ)n⃗ = ħk⃗<br>
-              E<sub>kin</sub> = ½mv<sub>m</sub>² = hν − W₀　<span class="dim">（ħ = h/2π = 1.0545×10⁻³⁴ 焦耳·秒，W₀ 为脱出功）</span>
-            </div>
-            <p>R.A. 密立根（Phys. Rev. 7, 355 (1916)）在收集极与光阴极间加反向减速电势差 −V，当 eV &gt; E<sub>kin</sub> 时光电流截止，精确验证了爱因斯坦光电方程并测出与黑体辐射完全一致的普朗克常数 h。</p>
-            <div class="think-box">
-              <strong>进一步思考（P45–P47）：</strong><br>
-              1. 核心关键问题是否存在 E/ν = X₂（与光强、频率及材料都无关的普适常数）？经典物理中不可能用基本常数给出 X₂。<br>
-              2. 量子观点中电子是否吸收光子取决于光子能量是否大于逸出功，这是否要求电子预先探测即将作用的光子能量？<br>
-              3. 光子是电磁场的“粒子化”，场是没有“物质”形态的能量存在方式，光子究竟是什么样的客观实体？
-            </div>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P48–P53</span><span class="slide-title">康普顿散射进一步证实光的粒子性与小结</span></div>
-            <p>轻元素中电子束缚能与初速度相对高频 X 射线能量可忽略，散射可视为光子与静止自由电子的弹性碰撞。经典电动力学受迫振荡预言散射波长不变；而光量子碰撞能量与动量守恒给出：</p>
-            <div class="eq">
-              λ' − λ = A(1 − cosθ)　<span class="dim">（反冲电子带走能量使 X 射线频率变小、波长随散射角 θ 增加而增大；A ∝ h）</span>
-            </div>
-            <p><strong>小结（P52–P53）：</strong>光既局域存在又有波长。单光子能量 E<sub>photon</sub> = hc/λ = 1240/λ(nm) eV = [1986/λ(nm)]×10⁻¹⁹ J；电磁场能量密度 ρ = ε₀E² = B²/μ₀。100 瓦灯泡一秒辐射 100 J 黄光（600 nm），约含 3×10²⁰ 个光子。思考：<em>一个光子能否分裂成两个？</em></p>
-          </div>
-        </div>
-      </details>
-
-      <!-- §1.3 玻尔理论 -->
-      <details class="slide-group" data-sec="s13">
-        <summary>
-          <span>§1.3 原子结构的玻尔理论及其局限性</span>
-          <span class="s-meta">P54 – P67</span>
-        </summary>
-        <div class="slide-group-body">
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P54–P59</span><span class="slide-title">原子尺度、卢瑟福核式模型的困难与氢光谱经验规律</span></div>
-            <p>1 cm³ 液体或固体约含 N<sub>A</sub> 个原子，原子尺度约 (1/N<sub>A</sub>)<sup>1/3</sup> ~ 10⁻⁸ cm。1897 年 J.J. Thomson 发现电子；1910 年卢瑟福根据 α 粒子散射提出原子核模型，但按经典电动力学，绕核电子不断辐射损失能量，将在 ~10⁻⁹ s 内落入原子核，且辐射频率连续，无法解释原子稳定性与分立光谱。</p>
-            <div class="eq">
-              Balmer (1885)：λ<sub>n</sub> = 3646 × n² / (n² − 4) Å<br>
-              Rydberg (1890) &amp; Ritz (1908)：1/λ = R<sub>H</sub> (1/n² − 1/m²),　R<sub>H</sub> = 109677.581 cm⁻¹
-            </div>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P60–P64</span><span class="slide-title">玻尔原子模型（1913）、弗兰克-赫兹实验与索末菲推广</span></div>
-            <p>1913 年 N. 玻尔结合库仑运动方程 mv²/r = e²/r² 与角动量量子化条件 J = mvr = nh/(2π)，给出定态轨道半径（若无 ħ，仅靠 e, m, c 只能组合出经典电子半径 e²/mc² = 2.8×10⁻¹³ cm）：</p>
-            <div class="eq">
-              r = n²ħ² / (me²) = n² × 0.53 × 10⁻⁸ cm,　ν = |E<sub>n</sub> − E<sub>m</sub>| / h<br>
-              索末菲推广 (1916)：∮ p dq = nh
-            </div>
-            <p>玻尔假设定态不辐射，跃迁时才吸收或发射光子。该理论成功解释氢光谱并预言了紫外区的赖曼线系（1914 年被观测证实）；原子能量分立性也在 1914 年被弗兰克-赫兹非弹性碰撞实验直接证实（1925 年诺奖）。索末菲将其推广到多维椭圆轨道以解释接近简并的光谱。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P65–P67</span><span class="slide-title">玻尔量子理论的局限性</span></div>
-            <ul>
-              <li>无法解释氦原子等复杂原子光谱及反常塞曼效应；无法计算谱线强度；对非束缚态碰撞现象无能为力；n = 0 时电子轨道在哪里？</li>
-              <li><strong>原理性矛盾：</strong>经典轨道（位置与动量同时确定且连续变化）与量子化水火不容。</li>
-              <li><strong>量子跃迁中的“先验智慧”：</strong>处在定态中的电子如何预先知道所有可能能级并测量入射光子频率是否恰好等于能级差？</li>
-              <li>爱因斯坦评价：“这里面一定有更深的原因，我不相信推算出里德伯常数的数值纯属偶然。”这些困难推动了新量子力学的建立。</li>
-            </ul>
-          </div>
-        </div>
-      </details>
-
-      <!-- §1.4 物质波 -->
-      <details class="slide-group" data-sec="s14">
-        <summary>
-          <span>§1.4 微粒的波粒二象性：德布罗意物质波</span>
-          <span class="s-meta">P68 – P77</span>
-        </summary>
-        <div class="slide-group-body">
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P68–P72</span><span class="slide-title">德布罗意公式（1924）与电子、中子衍射实验验证</span></div>
-            <p>1924 年德布罗意在巴黎大学博士论文中类比光子提出实物粒子（特别是电子）也具有波粒二象性：</p>
-            <div class="eq">
-              E = hν = ħω,　P = h/λ = ħk<br>
-              λ = h / √(2mE) = h / √(2meV) ≈ 1.225 / √V nm
-            </div>
-            <p>对于有质量粒子上述两式独立。1927 年 Davisson 和 Germer 在镍单晶表面电子束散射中观测到与 X 光相似的衍射现象；随后薄云母片、多晶金属膜电子衍射以及中子束通过金属钠（Na）、质子、原子、分子衍射均被证实，表明波动性是物质粒子普遍具有的（1929 年德布罗意获诺奖）。</p>
-          </div>
-
-          <div class="slide-item">
-            <div class="slide-head"><span class="slide-no">P73–P77</span><span class="slide-title">关于物质波尺度的讨论、相速度与群速度</span></div>
-            <p>当物质波波长远小于运动空间尺度时，波动性不显现（例如 60 克、1000 米/秒的子弹，λ ~ 10⁻³⁵ 厘米，不可能观察到衍射，经典力学完全适用）；但在原子世界（~0.1 nm），电子波长与原子尺度相当，经典力学失效，必须使用薛定谔在 1926 年建立的波动力学。</p>
-            <div class="eq">
-              相速度：v<sub>D</sub> = νλ = (E/h)×(h/P) = E/p　<span class="dim">（若 E 为总能量则超光速；若 E 为动能则 v<sub>D</sub> = p/(2m) ≠ v）</span><br>
-              群速度：v<sub>G</sub> = dE/dp = pc²/E = v　<span class="dim">（代表粒子真实运动速度）</span>
-            </div>
-            <div class="think-box">
-              <strong>承上启下的核心问题（P77）：</strong>德布罗意给出了自由粒子的波的信息，那么处于势场 V(r) 中的粒子的波是什么形式？一般状态下的波动方程是怎样的？→ 引出<strong>第2章 波函数与波动方程</strong>。
-            </div>
-          </div>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2><span class="num">NEXT CHAPTER</span>继续学习</h2>
-    <div class="chapter-nav-cards">
-      <article class="clean-card">
-        <div>
-          <div class="kicker">CHAPTER 02 · P78–P132</div>
-          <h3>第2章 波函数与波动方程</h3>
-          <p>进入单电子双缝干涉、路径探测与海森堡测不准原理、玻恩统计解释、Hilbert 空间态叠加原理与薛定谔方程推导。</p>
-        </div>
-        <div class="actions"><a class="btn" href="../02-wavefunction/index.html">前往第2章交互讲义</a></div>
+  <section class="section" id="concepts">
+    <h2><span class="num">CORE IDEAS · 本章主线</span>核心概念与公式脉络</h2>
+    <p>十九世纪末，经典力学与麦克斯韦电动力学似乎已经完备，却在热辐射、光电发射、X 射线散射与原子稳定性问题上接连失效。本章追溯量子概念的诞生：普朗克引入分立能量子 $\varepsilon=h\nu$ 消除黑体辐射紫外灾难；爱因斯坦提出光量子假说解释光电效应红限与密立根遏止电势；康普顿散射以相对论动量守恒证实光子动量 $p=h/\lambda$；玻尔定态跃迁与德布罗意圆周驻波条件 $2\pi r=n\lambda$ 揭示微观客体的波粒二象性，叩开波动力学的大门。</p>
+    <div class="concept-grid">
+      <article class="concept">
+        <div class="k2">1.1 · BLACKBODY</div>
+        <h3>黑体辐射与普朗克能量子</h3>
+        <p>经典能量均分定理给出的瑞利–金斯公式在短波区发散（紫外灾难）。普朗克假定空腔振子只能以分立能量子 $\varepsilon=h\nu$ 交换能量，在高频区指数抑制高能模式，与全波段实验谱严丝合缝，并导出维恩位移与斯特藩–玻尔兹曼 $T^4$ 定律。</p>
+        <div class="eq">$$M_\lambda(\lambda,T)=\frac{2\pi hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda k_BT)}-1},\qquad \lambda_{\max}T=b\approx 2.898\times10^{-3}\,\mathrm{m\cdot K}$$</div>
       </article>
-      <article class="clean-card">
-        <div>
-          <div class="kicker">HYDROGEN SPECTRUM</div>
-          <h3>氢原子能级与光谱专题</h3>
-          <p>结合 §1.3 玻尔能级跃迁公式，交互查看 Lyman、Balmer、Paschen 谱系波长与可见光谱线。</p>
-        </div>
-        <div class="actions"><a class="btn ghost" href="../../levels.html">打开能级与光谱</a></div>
+      <article class="concept">
+        <div class="k2">1.2 · PHOTOELECTRIC</div>
+        <h3>光电效应与密立根遏止电势</h3>
+        <p>入射光强只改变光电流大小，能否逸出电子取决于频率是否超过金属红限 $\nu_0=W_0/h$，且发射几乎瞬时发生。爱因斯坦光量子方程与密立根遏止电势实验从直线斜率精密测定了普朗克常数 $h$。</p>
+        <div class="eq">$$E_{k,\max}=\frac12 mv_m^2=eV_s=h\nu-W_0,\qquad \nu_0=\frac{W_0}{h}$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">1.3 · COMPTON</div>
+        <h3>康普顿散射与光子动量</h3>
+        <p>X 射线经轻元素自由电子散射后出现波长变长的新谱峰，波长增量只依赖散射角而与靶材无关。将光子视为具有能量 $h\nu$ 与动量 $p=h/\lambda$ 的相对论粒子，由能量和动量守恒精确导出康普顿红移公式。</p>
+        <div class="eq">$$\Delta\lambda=\lambda'-\lambda=\lambda_C(1-\cos\theta),\qquad \lambda_C=\frac{h}{m_ec}\approx 2.426\,\mathrm{pm}$$</div>
+      </article>
+      <article class="concept">
+        <div class="k2">1.4 · BOHR &amp; DE BROGLIE</div>
+        <h3>玻尔定态与德布罗意物质波</h3>
+        <p>玻尔以定态假设、角动量量子化 $L=n\hbar$ 与频率条件 $\hbar\omega=E_m-E_n$ 解释了氢原子分立光谱。德布罗意进一步提出实物粒子满足 $\lambda=h/p$：只有当轨道周长容纳整数个波长 $2\pi r=n\lambda$ 时才形成首尾同相的稳定驻波，且物质波群速度严格等于粒子速度。</p>
+        <div class="eq">$$p=\frac{h}{\lambda}=\hbar k,\qquad 2\pi r=n\lambda\iff L=n\hbar,\qquad v_g=\frac{dE}{dp}=v$$</div>
       </article>
     </div>
   </section>
-
+  <section class="section" id="decks">
+    <h2><span class="num">UNIFIED MANUSCRIPT &amp; 24 LECTURES</span>本章统一书稿与课件原文</h2>
+    <p>推荐直接阅读按教材体例重构的<a href="manuscripts/book.html">《第 1 章统一书稿》</a>（含本章导读、定义定理框、物理图像与例题推导），或按授课日期定位至<a href="../../lectures/book.html#ch-1">全书连读版</a>与<a href="../../neural/index.html">知识星云</a>。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px"><a class="btn" href="manuscripts/book.html">阅读第 1 章精装书稿 →</a><a class="btn ghost" href="../../manuscript/index.html">书稿门户</a><a class="btn ghost" href="../../lectures/book.html#ch-1">单页全书定位</a><a class="btn ghost" href="../../neural/index.html">在知识星云查看</a></div>
+    <div class="deck-list">
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-08-31"><span class="deck-date">2026-08-31</span><span class="deck-title">第 1 章开篇：量子力学的地位与经典物理的困难</span><span class="deck-pages">29 页 · P1–P29 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-09-02"><span class="deck-date">2026-09-02</span><span class="deck-title">普朗克能量子、光电效应与康普顿散射</span><span class="deck-pages">12 页 · P30–P53 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-09-07"><span class="deck-date">2026-09-07</span><span class="deck-title">原子结构的玻尔理论</span><span class="deck-pages">5 页 · P54–P62 · 连读全书</span></a>
+      <a class="deck-row" href="../../lectures/book.html#lec-2026-09-09"><span class="deck-date">2026-09-09</span><span class="deck-title">玻尔–索末菲模型、德布罗意物质波与波函数统计解释</span><span class="deck-pages">23 页 · P63–P105 · 连读全书</span></a>
+    </div>
+  </section>
+  <section class="section" id="questions">
+    <h2><span class="num">CHECK YOURSELF</span>思考题</h2>
+    <ol class="q-list">
+      <li>瑞利–金斯公式在哪个波段发散？普朗克能量子假设是如何通过单模平均能量 $\bar{\varepsilon}=h\nu/(e^{h\nu/k_BT}-1)$ 消除紫外灾难的？</li>
+      <li>光电效应的哪三条实验事实无法用经典电磁波解释？密立根如何由 $V_s$–$\nu$ 直线同时测得普朗克常数 $h$ 与阴极逸出功 $W_0$？</li>
+      <li>为什么康普顿散射在可见光区几乎观测不到，而在 X 射线波段显著？散射谱中为何同时存在未变波长的原峰与红移峰？</li>
+      <li>德布罗意物质波的相速度 $v_p=E/p$ 可大于光速 $c$，这是否违背狭义相对论？说明群速度 $v_g=dE/dp$ 与粒子经典速度的关系。</li>
+    </ol>
+  </section>
   <div class="chapter-foot">
-    <a href="../../index.html">← 星图</a>
+    <a href="../../index.html">← 星图首页</a>
     <a href="../../index.html">✦ 返回星图</a>
     <a href="../02-wavefunction/index.html">02 波函数 →</a>
   </div>
 </main>
-
-<footer class="site-footer">
-  <div class="inner">
-    <div>量子力学 · 第1章 量子力学的诞生（P1–P77） · 2026 秋季 · 授课 王健</div>
-    <div><a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a> · <a href="../02-wavefunction/index.html">第2章·波函数</a> · <a href="../../orbitals.html">电子云</a> · <a href="../../levels.html">能级与光谱</a> · <a href="../../theory.html">公式表</a></div>
-  </div>
-</footer>
-
-<script src="../../assets/quantum.js"></script>
-<script>
-'use strict';
-(function () {
-  var QM = window.QM;
-  var $ = function (id) { return document.getElementById(id); };
-
-  /* ==================== LAB 1: 黑体辐射 ==================== */
-  var showPlanck = true, showWien = true, showRJ = true;
-  var bbHoverLam = null;
-
-  /* 归一化相对辐射出射度 M_lambda(lam_um, T) */
-  function planckM(lamUm, T) {
-    /* c2 = hc/k = 14387.77 um*K */
-    var x = 14387.77 / (lamUm * T);
-    if (x > 80) return 0;
-    return 1 / (Math.pow(lamUm, 5) * (Math.exp(x) - 1));
-  }
-  function wienM(lamUm, T) {
-    var x = 14387.77 / (lamUm * T);
-    if (x > 80) return 0;
-    return 1 / (Math.pow(lamUm, 5) * Math.exp(x));
-  }
-  function rjM(lamUm, T) {
-    var x = 14387.77 / (lamUm * T);
-    return 1 / (Math.pow(lamUm, 5) * x);
-  }
-
-  function drawBlackbody() {
-    var canvas = $('bbCanvas');
-    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
-    var T = parseFloat($('bbTemp').value);
-    $('bbTempVal').textContent = T + ' K';
-
-    var lamMaxUm = 2897.8 / T;
-    var peakM = planckM(lamMaxUm, T);
-    var yTop = peakM * 1.25;
-    var lamMin = 0.12, lamHi = 4.5;
-
-    var padL = 48, padR = 18, padT = 18, padB = 30;
-    var iw = Math.max(40, w - padL - padR), ih = Math.max(40, h - padT - padB);
-    function X(lam) { return padL + (lam - lamMin) / (lamHi - lamMin) * iw; }
-    function Y(val) { return padT + ih - Math.min(1.08, val / yTop) * ih; }
-
-    g.clearRect(0, 0, w, h);
-
-    /* 可见光波段 0.38 - 0.75 um 背景带 */
-    var xVis1 = X(0.38), xVis2 = X(0.75);
-    var grad = g.createLinearGradient(xVis1, 0, xVis2, 0);
-    grad.addColorStop(0, 'rgba(130,80,255,0.16)');
-    grad.addColorStop(0.3, 'rgba(70,190,255,0.16)');
-    grad.addColorStop(0.55, 'rgba(90,235,140,0.15)');
-    grad.addColorStop(0.8, 'rgba(255,210,90,0.16)');
-    grad.addColorStop(1, 'rgba(255,95,95,0.16)');
-    g.fillStyle = grad;
-    g.fillRect(xVis1, padT, Math.max(2, xVis2 - xVis1), ih);
-
-    /* 网格与坐标轴 */
-    g.strokeStyle = 'rgba(150,170,255,0.16)';
-    g.lineWidth = 1;
-    for (var kw = 1; kw <= 4; kw++) {
-      var xTick = X(kw);
-      g.beginPath(); g.moveTo(xTick, padT); g.lineTo(xTick, padT + ih); g.stroke();
-      g.fillStyle = 'rgba(160,175,215,0.78)';
-      g.font = '11px ui-monospace,monospace';
-      g.textAlign = 'center';
-      g.fillText(kw + '.0', xTick, padT + ih + 16);
-    }
-    g.strokeStyle = 'rgba(180,198,255,0.32)';
-    g.beginPath();
-    g.moveTo(padL, padT); g.lineTo(padL, padT + ih); g.lineTo(padL + iw, padT + ih);
-    g.stroke();
-
-    g.fillStyle = 'rgba(160,175,215,0.78)';
-    g.font = '11px ui-monospace,monospace';
-    g.textAlign = 'right';
-    g.fillText('λ (μm)', padL + iw, padT + ih + 26);
-    g.textAlign = 'left';
-    g.fillText('M_λ (相对强度)', padL + 6, padT + 12);
-
-    var steps = 260, i, lam, xv, yv;
-
-    /* 瑞利-金斯曲线 */
-    if (showRJ) {
-      g.save();
-      g.beginPath();
-      g.rect(padL, padT, iw, ih);
-      g.clip();
-      g.strokeStyle = '#ff8a8a';
-      g.lineWidth = 1.8;
-      g.setLineDash([6, 4]);
-      g.beginPath();
-      var started = false;
-      for (i = 0; i <= steps; i++) {
-        lam = lamMin + (lamHi - lamMin) * i / steps;
-        yv = Y(rjM(lam, T));
-        xv = X(lam);
-        if (!started) { g.moveTo(xv, yv); started = true; } else { g.lineTo(xv, yv); }
-      }
-      g.stroke();
-      g.setLineDash([]);
-      g.fillStyle = '#ff8a8a';
-      g.font = '11px ui-sans-serif,sans-serif';
-      var rjLabelLam = Math.min(3.4, Math.max(0.55, lamMaxUm * 1.45));
-      g.fillText('瑞利-金斯 (紫外灾难)', Math.min(padL + iw - 125, X(rjLabelLam) + 6), Math.max(padT + 18, Y(rjM(rjLabelLam, T))));
-      g.restore();
-    }
-
-    /* 维恩曲线 */
-    if (showWien) {
-      g.strokeStyle = '#7ff0cf';
-      g.lineWidth = 1.7;
-      g.beginPath();
-      for (i = 0; i <= steps; i++) {
-        lam = lamMin + (lamHi - lamMin) * i / steps;
-        xv = X(lam); yv = Y(wienM(lam, T));
-        if (i === 0) g.moveTo(xv, yv); else g.lineTo(xv, yv);
-      }
-      g.stroke();
-    }
-
-    /* 普朗克曲线 + 实验采样点 */
-    if (showPlanck) {
-      g.strokeStyle = '#6fe3ff';
-      g.lineWidth = 2.4;
-      g.beginPath();
-      for (i = 0; i <= steps; i++) {
-        lam = lamMin + (lamHi - lamMin) * i / steps;
-        xv = X(lam); yv = Y(planckM(lam, T));
-        if (i === 0) g.moveTo(xv, yv); else g.lineTo(xv, yv);
-      }
-      g.stroke();
-
-      /* 实验数据圆点 */
-      g.fillStyle = '#ffd27a';
-      for (i = 1; i <= 14; i++) {
-        lam = 0.25 + i * 0.28;
-        if (lam > lamHi) break;
-        g.beginPath();
-        g.arc(X(lam), Y(planckM(lam, T)), 2.8, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-
-    /* 峰值虚线 */
-    if (lamMaxUm >= lamMin && lamMaxUm <= lamHi) {
-      var xp = X(lamMaxUm), yp = Y(peakM);
-      g.strokeStyle = 'rgba(255,210,122,0.5)';
-      g.setLineDash([3, 3]);
-      g.beginPath(); g.moveTo(xp, yp); g.lineTo(xp, padT + ih); g.stroke();
-      g.setLineDash([]);
-    }
-
-    /* 悬停读数标尺 */
-    if (bbHoverLam !== null && bbHoverLam >= lamMin && bbHoverLam <= lamHi) {
-      var hx = X(bbHoverLam);
-      g.strokeStyle = 'rgba(255,255,255,0.35)';
-      g.beginPath(); g.moveTo(hx, padT); g.lineTo(hx, padT + ih); g.stroke();
-      var pVal = planckM(bbHoverLam, T) / peakM;
-      var wVal = wienM(bbHoverLam, T) / peakM;
-      var rVal = rjM(bbHoverLam, T) / peakM;
-      $('bbReadLine').textContent = 'λ=' + bbHoverLam.toFixed(2) + 'μm · 普朗克 ' + pVal.toFixed(2) + ' · 维恩 ' + wVal.toFixed(2) + ' · 瑞利 ' + (rVal > 99 ? '>99' : rVal.toFixed(2));
-    }
-
-    /* 底部统计面板 */
-    var peakNm = Math.round(lamMaxUm * 1000);
-    $('bbPeakLam').textContent = peakNm + ' nm (' + lamMaxUm.toFixed(2) + ' μm)';
-    $('bbPeakEv').textContent = (1240 / peakNm).toFixed(2) + ' eV';
-    var ratio04 = rjM(0.4, T) / Math.max(1e-12, planckM(0.4, T));
-    $('bbUvRatio').textContent = (ratio04 > 999 ? '>999' : ratio04.toFixed(1)) + ' ×';
-    $('bbBand').textContent = peakNm < 380 ? '紫外区为主' : (peakNm <= 750 ? '可见光区峰值' : '红外区为主');
-  }
-
-  $('bbTemp').addEventListener('input', drawBlackbody);
-  $('bbPreset3000').addEventListener('click', function () { $('bbTemp').value = '3000'; drawBlackbody(); });
-  $('bbPreset5800').addEventListener('click', function () { $('bbTemp').value = '5800'; drawBlackbody(); });
-
-  function bindToggle(id, getter, setter) {
-    $(id).addEventListener('click', function () {
-      var next = !getter();
-      setter(next);
-      $(id).classList.toggle('active', next);
-      $(id).setAttribute('aria-pressed', next ? 'true' : 'false');
-      drawBlackbody();
-    });
-  }
-  bindToggle('togPlanck', function () { return showPlanck; }, function (v) { showPlanck = v; });
-  bindToggle('togWien', function () { return showWien; }, function (v) { showWien = v; });
-  bindToggle('togRJ', function () { return showRJ; }, function (v) { showRJ = v; });
-
-  $('bbCanvas').addEventListener('pointermove', function (e) {
-    var rect = $('bbCanvas').getBoundingClientRect();
-    var padL = 48, padR = 18;
-    var iw = Math.max(40, rect.width - padL - padR);
-    var u = (e.clientX - rect.left - padL) / iw;
-    if (u >= 0 && u <= 1) {
-      bbHoverLam = 0.12 + u * (4.5 - 0.12);
-      drawBlackbody();
-    }
-  });
-
-  /* ==================== LAB 2: 光电效应 ==================== */
-  var peTick = 0;
-  var photons = [], electrons = [];
-  for (var pi = 0; pi < 18; pi++) {
-    photons.push({ u: Math.random(), lane: (pi % 5) / 4 });
-  }
-  for (var ei = 0; ei < 14; ei++) {
-    electrons.push({ u: Math.random(), lane: (ei % 5) / 4 });
-  }
-
-  function waveColor(nm) {
-    if (nm < 380) return '#b79bff';
-    if (nm < 450) return '#7c8cff';
-    if (nm < 500) return '#6fe3ff';
-    if (nm < 560) return '#7fe3a0';
-    if (nm < 605) return '#ffd27a';
-    return '#ff8a8a';
-  }
-
-  function drawPhotoelectric() {
-    var canvas = $('peCanvas');
-    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
-    var W0 = parseFloat($('peMetal').value);
-    var lam = parseFloat($('peLambda').value);
-    var inten = parseFloat($('peIntensity').value);
-    var V = parseFloat($('peVolt').value);
-
-    var hv = 1240 / lam;
-    var nu14 = 2.9979 * 1000 / lam; /* 10^14 Hz */
-    var ekin = hv - W0;
-    var vs = Math.max(0, ekin);
-
-    $('peW0Val').textContent = 'W₀ = ' + W0.toFixed(2) + ' eV';
-    $('peLambdaVal').textContent = lam + ' nm (' + nu14.toFixed(2) + '×10¹⁴ Hz)';
-    $('peIntVal').textContent = inten + '%';
-    $('peVoltVal').textContent = V.toFixed(2) + ' V';
-
-    $('pePhotonE').textContent = hv.toFixed(2) + ' eV';
-    $('peEkin').textContent = ekin > 0 ? ekin.toFixed(2) + ' eV' : '0.00 eV (未逸出)';
-    $('peVs').textContent = ekin > 0 ? vs.toFixed(2) + ' V' : '无光电子';
-
-    var badge = $('peStateBadge');
-    if (ekin <= 0) {
-      badge.textContent = '✕ 频率低于红限：无光电子产生';
-      badge.style.color = '#ff8a8a';
-    } else if (V > ekin) {
-      badge.textContent = '▲ 反向电势 eV > E_kin：电子中途折返截止';
-      badge.style.color = '#ffd27a';
-    } else {
-      badge.textContent = '● 瞬时发射 (~3×10⁻⁹ s)：光电流畅通';
-      badge.style.color = '#7fe3a0';
-    }
-
-    g.clearRect(0, 0, w, h);
-    var splitX = Math.floor(w * 0.52);
-
-    /* 左半区：光电管示意 */
-    var cX = 36, aX = splitX - 28, topY = 42, botY = h - 38;
-    var midH = botY - topY;
-
-    /* 阴极板与收集极 */
-    g.fillStyle = '#6fe3ff';
-    g.fillRect(cX - 5, topY, 6, midH);
-    g.fillStyle = 'rgba(185,194,228,0.65)';
-    g.fillRect(aX, topY + 12, 5, midH - 24);
-
-    g.font = '11px ui-sans-serif,sans-serif';
-    g.fillStyle = '#eef1ff';
-    g.textAlign = 'left';
-    g.fillText('光阴极 (W₀=' + W0.toFixed(2) + 'eV)', cX - 8, topY - 10);
-    g.textAlign = 'right';
-    g.fillStyle = '#ffd27a';
-    g.fillText('收集极 (−' + V.toFixed(2) + 'V)', aX + 6, topY - 10);
-
-    /* 入射光子束 */
-    var pColor = waveColor(lam);
-    var activePhotons = Math.max(3, Math.round(photons.length * inten / 100));
-    for (var i = 0; i < activePhotons; i++) {
-      var p = photons[i];
-      var prog = (p.u + peTick * 0.014) % 1;
-      var sy = topY + 18 + p.lane * (midH - 36);
-      var px = cX + 95 * (1 - prog);
-      var py = sy - 52 * (1 - prog);
-      g.fillStyle = pColor;
-      g.beginPath(); g.arc(px, py, 3, 0, Math.PI * 2); g.fill();
-    }
-
-    /* 光电子运动 */
-    if (ekin > 0) {
-      var activeElec = Math.max(2, Math.round(electrons.length * inten / 100));
-      var reach = V <= ekin;
-      var maxTurn = reach ? 1.0 : Math.max(0.18, ekin / Math.max(0.01, V));
-      for (var j = 0; j < activeElec; j++) {
-        var el = electrons[j];
-        var t = (el.u + peTick * 0.016) % 1;
-        var uPos = reach ? t : (t < 0.5 ? (t * 2) * maxTurn : (2 - t * 2) * maxTurn);
-        var ex = cX + 4 + uPos * (aX - cX - 8);
-        var ey = topY + 20 + el.lane * (midH - 40);
-        g.fillStyle = reach ? '#7fe3a0' : '#ffd27a';
-        g.beginPath(); g.arc(ex, ey, 3.3, 0, Math.PI * 2); g.fill();
-      }
-    } else {
-      g.fillStyle = 'rgba(255,138,138,0.85)';
-      g.textAlign = 'center';
-      g.fillText('hν < W₀，无论光强多大均无电子脱出', (cX + aX) / 2, (topY + botY) / 2);
-    }
-
-    /* 右半区：密立根 Vs - nu 直线 */
-    var gx0 = splitX + 38, gx1 = w - 18, gy0 = 32, gy1 = h - 36;
-    var gw = Math.max(40, gx1 - gx0), gh = Math.max(40, gy1 - gy0);
-    var nuMin = 4.0, nuMax = 15.0; /* 10^14 Hz */
-    var vMax = 4.0;
-    function GX(n14) { return gx0 + (n14 - nuMin) / (nuMax - nuMin) * gw; }
-    function GY(vVal) { return gy1 - Math.max(0, Math.min(1, vVal / vMax)) * gh; }
-
-    g.strokeStyle = 'rgba(180,198,255,0.3)';
-    g.lineWidth = 1;
-    g.beginPath(); g.moveTo(gx0, gy0); g.lineTo(gx0, gy1); g.lineTo(gx1, gy1); g.stroke();
-
-    g.fillStyle = 'rgba(165,180,220,0.8)';
-    g.font = '11px ui-monospace,monospace';
-    g.textAlign = 'left';
-    g.fillText('V_s (V) · 密立根直线斜率 h/e', gx0 + 4, gy0 + 10);
-    g.textAlign = 'right';
-    g.fillText('ν (10¹⁴ Hz)', gx1, gy1 + 22);
-
-    /* 红限频率 nu0 */
-    var nu0 = W0 / 0.41357; /* h = 0.41357 eV / (10^14 Hz) */
-    g.strokeStyle = '#6fe3ff';
-    g.lineWidth = 2;
-    g.beginPath();
-    var startNu = Math.max(nuMin, nu0);
-    g.moveTo(GX(startNu), GY(Math.max(0, 0.41357 * startNu - W0)));
-    g.lineTo(GX(nuMax), GY(0.41357 * nuMax - W0));
-    g.stroke();
-
-    /* 当前工作点 (nu14, V) 与 (nu14, Vs) */
-    if (nu14 >= nuMin && nu14 <= nuMax) {
-      var cxPt = GX(nu14);
-      g.fillStyle = '#6fe3ff';
-      g.beginPath(); g.arc(cxPt, GY(vs), 4, 0, Math.PI * 2); g.fill();
-      g.fillStyle = V > ekin ? '#ff8a8a' : '#ffd27a';
-      g.beginPath(); g.arc(cxPt, GY(V), 4, 0, Math.PI * 2); g.fill();
-    }
-
-    for (var nk = 5; nk <= 15; nk += 5) {
-      g.fillStyle = 'rgba(165,180,220,0.75)';
-      g.textAlign = 'center';
-      g.fillText(String(nk), GX(nk), gy1 + 14);
-    }
-  }
-
-  ['peMetal', 'peLambda', 'peIntensity', 'peVolt'].forEach(function (id) {
-    $(id).addEventListener('input', drawPhotoelectric);
-    $(id).addEventListener('change', drawPhotoelectric);
-  });
-
-  /* ==================== LAB 3: 康普顿散射 ==================== */
-  function drawWaveRay(g, x1, y1, x2, y2, lamVis, color) {
-    var dx = x2 - x1, dy = y2 - y1;
-    var len = Math.sqrt(dx * dx + dy * dy);
-    if (len < 4) return;
-    var ux = dx / len, uy = dy / len;
-    var nx = -uy, ny = ux;
-    g.strokeStyle = color;
-    g.lineWidth = 2;
-    g.beginPath();
-    var steps = 80;
-    for (var i = 0; i <= steps; i++) {
-      var s = len * i / steps;
-      var amp = 6 * Math.sin((s / lamVis) * Math.PI * 2);
-      var px = x1 + ux * s + nx * amp;
-      var py = y1 + uy * s + ny * amp;
-      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-    }
-    g.stroke();
-  }
-
-  function drawCompton() {
-    var canvas = $('comptonCanvas');
-    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
-    var thetaDeg = parseFloat($('cpTheta').value);
-    var lam0 = parseFloat($('cpLam0').value); /* pm */
-    var lamC = 2.4263; /* pm */
-    var rad = thetaDeg * Math.PI / 180;
-    var dLam = lamC * (1 - Math.cos(rad));
-    var lamOut = lam0 + dLam;
-
-    /* hc = 1239.84 keV * pm */
-    var eIn = 1239.84 / lam0;
-    var eOut = 1239.84 / lamOut;
-    var eElec = Math.max(0, eIn - eOut);
-
-    $('cpThetaVal').textContent = thetaDeg + '°';
-    $('cpLam0Val').textContent = lam0.toFixed(1) + ' pm';
-    $('cpLamOut').textContent = lamOut.toFixed(2) + ' pm';
-    $('cpDeltaLam').textContent = '+' + dLam.toFixed(2) + ' pm';
-    $('cpEOut').textContent = eOut.toFixed(2) + ' keV';
-    $('cpEe').textContent = eElec.toFixed(2) + ' keV';
-
-    g.clearRect(0, 0, w, h);
-    var split = Math.floor(w * 0.56);
-    var ox = Math.floor(split * 0.46), oy = Math.floor(h * 0.52);
-    var rayR = Math.min(ox - 24, oy - 34, 115);
-
-    /* 基准散射轴 */
-    g.strokeStyle = 'rgba(160,180,230,0.28)';
-    g.setLineDash([4, 4]);
-    g.beginPath(); g.moveTo(20, oy); g.lineTo(split - 14, oy); g.stroke();
-    g.setLineDash([]);
-
-    /* 入射光子波与散射光子波 */
-    drawWaveRay(g, ox - rayR, oy, ox - 8, oy, 14, '#6fe3ff');
-    var sx = ox + rayR * Math.cos(-rad), sy = oy + rayR * Math.sin(-rad);
-    var stretch = 14 * Math.min(1.65, lamOut / lam0);
-    drawWaveRay(g, ox + 6 * Math.cos(-rad), oy + 6 * Math.sin(-rad), sx, sy, stretch, '#ff9fc4');
-
-    /* 反冲电子动量方向 */
-    var px = (1 / lam0) - (1 / lamOut) * Math.cos(rad);
-    var py = (1 / lamOut) * Math.sin(rad);
-    var phi = Math.atan2(py, px);
-    if (thetaDeg > 0) {
-      var eLen = rayR * Math.min(0.95, 0.3 + eElec / Math.max(0.5, eIn) * 2.4);
-      var ex = ox + eLen * Math.cos(phi), ey = oy + eLen * Math.sin(phi);
-      g.strokeStyle = '#7fe3a0';
-      g.lineWidth = 2.2;
-      g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke();
-      g.fillStyle = '#7fe3a0';
-      g.beginPath(); g.arc(ex, ey, 4.2, 0, Math.PI * 2); g.fill();
-      g.font = '11px ui-monospace,monospace';
-      g.textAlign = 'left';
-      g.fillText('反冲电子 p_e', Math.min(split - 82, ex + 6), Math.min(h - 14, ey + 12));
-    }
-
-    /* 靶电子靶心 */
-    g.fillStyle = '#ffd27a';
-    g.beginPath(); g.arc(ox, oy, 5, 0, Math.PI * 2); g.fill();
-    g.font = '11px ui-monospace,monospace';
-    g.fillStyle = '#6fe3ff';
-    g.textAlign = 'left';
-    g.fillText('入射 λ₀', 20, oy - 14);
-    g.fillStyle = '#ff9fc4';
-    g.fillText('散射 λ\' (θ=' + thetaDeg + '°)', Math.max(18, Math.min(split - 115, sx - 30)), Math.max(20, sy - 10));
-
-    /* 右侧：散射谱双峰 I(lambda) */
-    var rx0 = split + 22, rx1 = w - 18, ry0 = 34, ry1 = h - 34;
-    var rw = Math.max(40, rx1 - rx0), rh = Math.max(40, ry1 - ry0);
-    g.strokeStyle = 'rgba(180,198,255,0.3)';
-    g.lineWidth = 1;
-    g.beginPath(); g.moveTo(rx0, ry0); g.lineTo(rx0, ry1); g.lineTo(rx1, ry1); g.stroke();
-
-    var lLo = lam0 - 2.0, lHi = lam0 + 6.8;
-    function LX(lVal) { return rx0 + (lVal - lLo) / (lHi - lLo) * rw; }
-    g.strokeStyle = '#6fe3ff';
-    g.lineWidth = 2;
-    g.beginPath();
-    for (var k = 0; k <= 160; k++) {
-      var lv = lLo + (lHi - lLo) * k / 160;
-      var g1 = 0.55 * Math.exp(-Math.pow((lv - lam0) / 0.28, 2));
-      var g2 = 0.92 * Math.exp(-Math.pow((lv - lamOut) / 0.32, 2));
-      var yy = ry1 - Math.min(1, g1 + g2) * (rh - 18);
-      if (k === 0) g.moveTo(LX(lv), yy); else g.lineTo(LX(lv), yy);
-    }
-    g.stroke();
-
-    g.font = '11px ui-monospace,monospace';
-    g.fillStyle = '#6fe3ff'; g.textAlign = 'center';
-    g.fillText('λ₀', LX(lam0), ry1 + 15);
-    if (dLam > 0.35) {
-      g.fillStyle = '#ff9fc4';
-      g.fillText('λ\'', LX(lamOut), ry1 + 15);
-    }
-    g.fillStyle = 'rgba(165,180,220,0.8)';
-    g.textAlign = 'left';
-    g.fillText('探测器散射谱双峰', rx0 + 6, ry0 + 12);
-  }
-
-  $('cpTheta').addEventListener('input', drawCompton);
-  $('cpLam0').addEventListener('input', drawCompton);
-  $('cpAngle45').addEventListener('click', function () { $('cpTheta').value = '45'; drawCompton(); });
-  $('cpAngle90').addEventListener('click', function () { $('cpTheta').value = '90'; drawCompton(); });
-  $('cpAngle135').addEventListener('click', function () { $('cpTheta').value = '135'; drawCompton(); });
-  $('cpAngle180').addEventListener('click', function () { $('cpTheta').value = '180'; drawCompton(); });
-
-  /* ==================== LAB 4: 玻尔轨道与德布罗意驻波 ==================== */
-  var dbPhase = 0;
-  function drawBohrWave() {
-    var canvas = $('bohrWaveCanvas');
-    var fit = QM.fitCanvas(canvas), g = fit.g, w = fit.w, h = fit.h;
-    var nVal = parseFloat($('dbN').value);
-    var V = parseFloat($('dbVolt').value);
-    $('dbNVal').textContent = nVal.toFixed(2);
-    var lamV = 1.225 / Math.sqrt(V);
-    $('dbVoltVal').textContent = V + ' V → λ = ' + lamV.toFixed(3) + ' nm';
-    $('dbElecLam').textContent = lamV.toFixed(3) + ' nm';
-
-    var nNear = Math.round(nVal);
-    var isInt = Math.abs(nVal - nNear) < 0.015;
-    var rAng = nVal * nVal * 0.53;
-    $('dbRadius').textContent = rAng.toFixed(2) + ' Å (' + (nVal * nVal).toFixed(2) + ' a₀)';
-    $('dbEnergy').textContent = isInt ? (( -13.6 / (nNear * nNear) ).toFixed(2).replace('-', '−') + ' eV') : '非定态（相消）';
-
-    var st = $('dbStateText');
-    if (isInt) {
-      st.textContent = '● 2πr = ' + nNear + 'λ 驻波首尾同相闭合（定态 n = ' + nNear + '）';
-      st.style.color = '#7fe3a0';
-    } else {
-      st.textContent = '▲ 2πr = ' + nVal.toFixed(2) + 'λ 相位失配，多圈叠加相消';
-      st.style.color = '#ff8a8a';
-    }
-
-    g.clearRect(0, 0, w, h);
-    var cx = Math.floor(w * 0.34), cy = Math.floor(h * 0.52);
-    var baseR = Math.min(cx - 32, cy - 30, 96) * (0.48 + 0.52 * (nVal / 6));
-    var amp = Math.min(18, baseR * 0.24);
-
-    /* 参考圆轨道 */
-    g.strokeStyle = 'rgba(160,180,235,0.28)';
-    g.setLineDash([4, 4]);
-    g.lineWidth = 1.2;
-    g.beginPath(); g.arc(cx, cy, baseR, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]);
-
-    /* 原子核 */
-    g.fillStyle = '#ffd27a';
-    g.beginPath(); g.arc(cx, cy, 5, 0, Math.PI * 2); g.fill();
-
-    /* 绘制绕行 3 圈的物质波，展示整数闭合 vs 非整数相消 */
-    var turns = isInt ? 1 : 3;
-    var totalSteps = 240 * turns;
-    g.strokeStyle = isInt ? '#6fe3ff' : 'rgba(255,138,138,0.78)';
-    g.lineWidth = isInt ? 2.4 : 1.5;
-    g.beginPath();
-    for (var i = 0; i <= totalSteps; i++) {
-      var ang = (Math.PI * 2 * turns) * (i / totalSteps);
-      var rMod = baseR + amp * Math.sin(nVal * ang) * Math.cos(dbPhase);
-      var px = cx + rMod * Math.cos(ang);
-      var py = cy + rMod * Math.sin(ang);
-      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-    }
-    g.stroke();
-
-    /* 右侧：物质波波包群速度 v_G vs 相速度 v_D 示意 */
-    var wx0 = Math.floor(w * 0.62), wx1 = w - 20;
-    var wyMid = Math.floor(h * 0.52);
-    var ww = Math.max(40, wx1 - wx0);
-
-    g.fillStyle = 'rgba(175,190,230,0.85)';
-    g.font = '11px ui-monospace,monospace';
-    g.textAlign = 'left';
-    g.fillText('物质波包：包络以群速度 v_G = v 推进', wx0, 32);
-
-    /* 波包中心周期运动 */
-    var envCenter = ((dbPhase * 0.22) % 1 + 1) % 1;
-    var xc = wx0 + (0.18 + 0.64 * envCenter) * ww;
-    var sig = ww * 0.16;
-
-    /* 高频载波（相速度更快）与高斯包络 */
-    g.strokeStyle = 'rgba(255,210,122,0.55)';
-    g.setLineDash([3, 3]);
-    g.lineWidth = 1.3;
-    g.beginPath();
-    for (var k = 0; k <= 140; k++) {
-      var xk = wx0 + ww * k / 140;
-      var env = 46 * Math.exp(-Math.pow((xk - xc) / sig, 2));
-      if (k === 0) g.moveTo(xk, wyMid - env); else g.lineTo(xk, wyMid - env);
-    }
-    g.stroke();
-    g.setLineDash([]);
-
-    g.strokeStyle = '#b79bff';
-    g.lineWidth = 1.9;
-    g.beginPath();
-    for (var m = 0; m <= 180; m++) {
-      var xm = wx0 + ww * m / 180;
-      var env2 = 46 * Math.exp(-Math.pow((xm - xc) / sig, 2));
-      var carrier = Math.cos(0.28 * (xm - wx0) - dbPhase * 2.2);
-      var ym = wyMid - env2 * carrier;
-      if (m === 0) g.moveTo(xm, ym); else g.lineTo(xm, ym);
-    }
-    g.stroke();
-
-    g.fillStyle = '#ffd27a';
-    g.fillText('虚线包络：群速度 v_G = dE/dp = v', wx0, h - 34);
-    g.fillStyle = '#b79bff';
-    g.fillText('实线载波：相速度 v_D = E/p', wx0, h - 16);
-  }
-
-  $('dbN').addEventListener('input', drawBohrWave);
-  $('dbVolt').addEventListener('input', drawBohrWave);
-  $('dbSnapInt').addEventListener('click', function () {
-    $('dbN').value = String(Math.max(1, Math.min(6, Math.round(parseFloat($('dbN').value)))));
-    drawBohrWave();
-  });
-  $('dbMismatch').addEventListener('click', function () {
-    $('dbN').value = '3.35';
-    drawBohrWave();
-  });
-
-  /* ==================== 讲义筛选与搜索 ==================== */
-  var currentSec = 'all';
-  function filterNotes() {
-    var q = ($('c1Search').value || '').trim().toLowerCase();
-    var groups = document.querySelectorAll('#c1SlideList .slide-group');
-    for (var i = 0; i < groups.length; i++) {
-      var grp = groups[i];
-      var secMatch = (currentSec === 'all') || (grp.getAttribute('data-sec') === currentSec);
-      if (!secMatch) {
-        grp.hidden = true;
-        continue;
-      }
-      var items = grp.querySelectorAll('.slide-item');
-      var anyVisible = false;
-      for (var j = 0; j < items.length; j++) {
-        var txt = (items[j].textContent || '').toLowerCase();
-        var ok = !q || txt.indexOf(q) !== -1;
-        items[j].hidden = !ok;
-        if (ok) anyVisible = true;
-      }
-      grp.hidden = !anyVisible;
-      if (q && anyVisible) grp.open = true;
-    }
-  }
-
-  var filterBtns = document.querySelectorAll('#c1FilterBar button');
-  for (var bi = 0; bi < filterBtns.length; bi++) {
-    (function (btn) {
-      btn.addEventListener('click', function () {
-        currentSec = btn.getAttribute('data-sec');
-        for (var k = 0; k < filterBtns.length; k++) filterBtns[k].classList.remove('active');
-        btn.classList.add('active');
-        filterNotes();
-      });
-    })(filterBtns[bi]);
-  }
-  $('c1Search').addEventListener('input', filterNotes);
-
-  /* ==================== 动画循环与窗口自适应 ==================== */
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function tick() {
-    if (!document.hidden && !reduceMotion) {
-      peTick += 1;
-      dbPhase += 0.045;
-      drawPhotoelectric();
-      drawBohrWave();
-    }
-    requestAnimationFrame(tick);
-  }
-
-  window.addEventListener('resize', function () {
-    drawBlackbody();
-    drawPhotoelectric();
-    drawCompton();
-    drawBohrWave();
-  });
-
-  drawBlackbody();
-  drawPhotoelectric();
-  drawCompton();
-  drawBohrWave();
-  requestAnimationFrame(tick);
-})();
-</script>
-<script defer src="../../assets/pdf-viewer.js"></script>
-<script src="../../assets/qm-bg.js?v=20261212" defer></script>
-<script src="../../assets/qm.js?v=20261212" defer></script>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../../neural/index.html">知识星云</a> · <a href="../../manuscript/index.html">书稿门户</a> · <a href="../../lectures/index.html">讲义库</a> · <a href="../../index.html">星图</a></span></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/home-perf.js?v=20261215"></script>
+<script defer src="../../assets/qm-bg.js?v=20261215"></script>
+<script defer src="../../assets/qm.js?v=20261215"></script>
+<script defer src="../../assets/qm-ai-panel.js?v=20261215"></script>
 </body>
 </html>

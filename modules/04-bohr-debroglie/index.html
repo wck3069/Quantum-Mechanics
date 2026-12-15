@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M4 玻尔定态与德布罗意驻波 · 量子力学 3D 实验室</title>
+  <meta name="description" content="交互式 3D 氢原子玻尔量子化轨道、连续波数德布罗意驻波闭合与尾首相消干涉、真实颜色巴尔末/赖曼跃迁光子发射及相速群速示波器。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch1-birth-physics.js"></script>
+</head>
+<body data-qm-mx="M4" data-lab-theme="atomic">
+  <div class="stage">
+    <canvas id="gl" aria-label="玻尔定态与德布罗意驻波 3D 实验室场景"></canvas>
+    <div class="labels-layer" id="labelsLayer"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL，请启用硬件加速。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>M4 · 玻尔定态与德布罗意驻波</h1>
+        <span class="brand-meta">n = <b id="metaN">3.00</b> · E<sub>n</sub> = <b id="metaE">-1.51 eV</b></span>
+      </div>
+      <div class="insight" id="insightBox">
+        德布罗意把玻尔的角动量量子化解释为<strong>圆周驻波闭合条件</strong>：2π<i>r</i> = <i>n</i>λ<sub>dB</sub>。拖动波数滑块或 3D 轨道手柄偏离整数时，物质波绕行一周后发生<span class="c-coral">尾首相消干涉</span>；靠近整数则自动锁入<span class="c-emerald">稳定青光驻波</span>。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div class="eq-line">德布罗意波长与驻波闭合：$\lambda_{\text{dB}} = \dfrac{h}{p},\quad 2\pi r_n = n \lambda_{\text{dB}} \iff L = m_e v r = n\hbar$</div>
+        <div class="eq-line">类氢玻尔轨道与能级：$r_n = \dfrac{n^2}{Z} a_0,\quad E_n = -\dfrac{Z^2}{n^2} \cdot 13.606\,\text{eV}$</div>
+        <div class="eq-line">能级辐射跃迁：$h\nu = \dfrac{hc}{\lambda} = E_{n_{\text{hi}}} - E_{n_{\text{lo}}}$（赖曼 $n_{\text{lo}}=1$、巴尔末 $n_{\text{lo}}=2$）</div>
+        <div class="eq-line">相对论物质波相速与群速：$v_g = \beta c &lt; c,\quad v_p = \dfrac{E}{p} = \dfrac{c}{\beta} &gt; c,\quad v_p v_g = c^2$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与视图工具">
+      <div class="seg">
+        <button type="button" data-cam="overview" aria-pressed="true">全览</button>
+        <button type="button" data-cam="top" aria-pressed="false">正俯视驻波</button>
+        <button type="button" data-cam="seam" aria-pressed="false">闭合缝隙</button>
+        <button type="button" data-cam="side" aria-pressed="false">赤道侧视</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slN">连续波数 n<sub>real</sub>（可拖 3D 手柄）</label>
+              <span class="ctrl-val" id="valN">3.00 · 稳定驻波</span>
+            </div>
+            <input id="slN" type="range" min="1.00" max="6.00" step="0.02" value="3.00">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="selZ">原子核电荷 Z</label>
+              <span class="ctrl-val" id="valZ">H (Z = 1)</span>
+            </div>
+            <select id="selZ">
+              <option value="1" selected>氢原子 H (Z = 1)</option>
+              <option value="2">类氢氦离子 He⁺ (Z = 2)</option>
+              <option value="3">类氢锂离子 Li²⁺ (Z = 3)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slLogV">电子加速电压 V<sub>acc</sub>（相速/群速）</label>
+              <span class="ctrl-val" id="valVacc">10.0 kV</span>
+            </div>
+            <input id="slLogV" type="range" min="0" max="1000" step="1" value="600">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="chkSnap">整数定态自动捕捉</label>
+              <span class="ctrl-val" id="valClosure">失配度 0.0%</span>
+            </div>
+            <label class="lab-check">
+              <input id="chkSnap" type="checkbox" checked>
+              <span>靠近整数 n 自动锁入驻波</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" data-trans="3-2">跃迁 Hα (3→2 红)</button>
+            <button type="button" class="lab-btn" data-trans="4-2">跃迁 Hβ (4→2 青)</button>
+            <button type="button" class="lab-btn" data-trans="5-2">跃迁 Hγ (5→2 蓝紫)</button>
+            <button type="button" class="lab-btn" data-trans="2-1">跃迁 Lyα (2→1 紫外)</button>
+            <button type="button" class="lab-btn" id="btnNonInt">非整数相消 (n=3.5)</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="lab-btn" id="btnPlay">暂停</button>
+            <button type="button" class="lab-btn" id="btnReset">复位</button>
+            <a class="lab-doc-link" href="../../chapters/01-birth/manuscripts/book.html">第1章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>轨道半径 r<sub>n</sub> <b class="is-emerald" id="hudR">0.476 nm</b></span>
+      <span>德布罗意波长 λ<sub>dB</sub> <b id="hudLamDb">0.997 nm</b></span>
+      <span>2πr/λ<sub>dB</sub> <b class="is-gold" id="hudRatio">3.00</b></span>
+      <span>跃迁光子 <b class="is-rose" id="hudPhoton">待发射</b></span>
+      <span>v<sub>p</sub>·v<sub>g</sub>/c² <b class="is-emerald" id="hudVpVg">1.0000</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      wavelengthToColor,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const PHY = window.QM_CH1_PHYSICS;
+    const canvas = document.getElementById('gl');
+
+    const CAMERA_PRESETS = {
+      overview: { pos: [0.0, 7.6, 11.4],  target: [0, 0.0, 0] },
+      top:      { pos: [0.0, 14.5, 0.01], target: [0, 0.0, 0] },
+      seam:     { pos: [5.4, 2.5, 4.2],   target: [3.0, 0.0, 0] },
+      side:     { pos: [0.0, 2.2, 11.8],  target: [0, 0.0, 0] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'atomic',
+      cameraPos: CAMERA_PRESETS.overview.pos,
+      cameraTarget: CAMERA_PRESETS.overview.target,
+      fov: 42
+    });
+    const { scene, camera, materials, isSoftwareGl } = engine;
+
+    createQuantumStage(engine, 'atomic', { radius: 6.9, floorY: 0 });
+
+    // Monotonic visual mapping for n ∈ [1, 6] so all 6 Bohr shells are legible in 3D space
+    function orbitRadiusVis(n) {
+      return 1.15 + 0.88 * Math.pow(Math.max(0, n - 1), 1.12);
+    }
+    function visRadiusToN(r) {
+      const clamped = Math.max(1.15, Math.min(orbitRadiusVis(6), r));
+      const u = (clamped - 1.15) / 0.88;
+      return 1 + Math.pow(Math.max(0, u), 1 / 1.12);
+    }
+
+    // Log-scale accelerating voltage V_acc ∈ [10 V, 1e6 V]
+    function sliderToVacc(s) {
+      return 10 * Math.pow(1e5, Math.min(1, Math.max(0, s / 1000)));
+    }
+    function vAccToSlider(v) {
+      const clamped = Math.max(10, Math.min(1e6, v));
+      return Math.round((Math.log10(clamped / 10) / 5) * 1000);
+    }
+
+    const state = {
+      nReal: 3.00,
+      Z: 1,
+      vAcc: 10000,
+      snapToInt: true,
+      playing: true,
+      phase: 0,
+      orbitAngle: 0,
+      transitionAnim: null, // { fromN, toN, t, dur, tr }
+      emittedPhotons: [],
+      lastTransText: '待发射'
+    };
+
+    /* ==================== 1. Glowing Atomic Nucleus & Quantized Bohr Orbit Rings ==================== */
+    const nucleusGroup = new THREE.Group();
+    scene.add(nucleusGroup);
+
+    const nucCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xffd27a,
+      emissive: 0xff9b3d,
+      emissiveIntensity: 1.4,
+      roughness: 0.22,
+      metalness: 0.15
+    });
+    const nucCore = new THREE.Mesh(new THREE.SphereGeometry(0.32, 28, 22), nucCoreMat);
+    nucleusGroup.add(nucCore);
+
+    // Extra nucleons visible when Z > 1
+    const subNucleons = [];
+    const nucOffsets = [
+      [0.16, 0.10, 0.08], [-0.15, -0.09, 0.12], [0.06, -0.14, -0.14],
+      [-0.14, 0.12, -0.10], [0.12, -0.04, 0.15], [-0.08, 0.15, 0.11]
+    ];
+    for (let i = 0; i < nucOffsets.length; i++) {
+      const mat = i % 2 === 0 ? materials.glowCoral : materials.glowCyan;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), mat);
+      m.position.set(nucOffsets[i][0], nucOffsets[i][1], nucOffsets[i][2]);
+      m.visible = false;
+      nucleusGroup.add(m);
+      subNucleons.push(m);
+    }
+
+    const nucHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: materials.glowTex,
+      color: 0xffd27a,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    nucHalo.scale.set(2.0, 2.0, 1);
+    nucleusGroup.add(nucHalo);
+
+    const nucLight = new THREE.PointLight(0xffcf88, 3.2, 16, 1.4);
+    nucleusGroup.add(nucLight);
+
+    // Six suspended Bohr orbit rings (n = 1..6)
+    const bohrRings = [];
+    for (let n = 1; n <= 6; n++) {
+      const r = orbitRadiusVis(n);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x7ff0cf,
+        transparent: true,
+        opacity: 0.20
+      });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.018, 10, 96), ringMat);
+      ring.rotation.x = Math.PI / 2;
+      scene.add(ring);
+      bohrRings.push({ n, r, ring, mat: ringMat });
+    }
+
+    /* ==================== 2. 3D Circular de Broglie Matter Wave & Seam Mismatch Indicator ==================== */
+    const WAVE_PTS = isSoftwareGl ? 180 : 260;
+    const thetaArr = new Array(WAVE_PTS);
+    const thetaArr2 = new Array(WAVE_PTS);
+    for (let i = 0; i < WAVE_PTS; i++) {
+      const th = (i / (WAVE_PTS - 1)) * Math.PI * 2;
+      thetaArr[i] = th;
+      thetaArr2[i] = th + Math.PI * 2;
+    }
+
+    // Primary lap (0..2π) 3D wave curve + glowing translucent ribbon
+    const w1Pos = new Float32Array(WAVE_PTS * 3);
+    const w1Geo = new THREE.BufferGeometry();
+    w1Geo.setAttribute('position', new THREE.BufferAttribute(w1Pos, 3));
+    const w1Mat = new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.98 });
+    const w1Line = new THREE.Line(w1Geo, w1Mat);
+    scene.add(w1Line);
+
+    const ribPos = new Float32Array(WAVE_PTS * 2 * 3);
+    const ribIdx = [];
+    for (let i = 0; i < WAVE_PTS - 1; i++) {
+      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+      ribIdx.push(a, b, c, b, d, c);
+    }
+    const ribGeo = new THREE.BufferGeometry();
+    ribGeo.setAttribute('position', new THREE.BufferAttribute(ribPos, 3));
+    ribGeo.setIndex(ribIdx);
+    const ribMat = new THREE.MeshBasicMaterial({
+      color: 0x6ef0c8, transparent: true, opacity: 0.28,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const ribMesh = new THREE.Mesh(ribGeo, ribMat);
+    scene.add(ribMesh);
+
+    // Second-lap ghost wave (2π..4π) visible when non-integer to show phase-slip & destructive interference!
+    const w2Pos = new Float32Array(WAVE_PTS * 3);
+    const w2Geo = new THREE.BufferGeometry();
+    w2Geo.setAttribute('position', new THREE.BufferAttribute(w2Pos, 3));
+    const w2Mat = new THREE.LineBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.0 });
+    const w2Line = new THREE.Line(w2Geo, w2Mat);
+    scene.add(w2Line);
+
+    // Phase-mismatch gap bar at the seam θ = 0 ≡ 2π
+    const seamPos = new Float32Array(6);
+    const seamGeo = new THREE.BufferGeometry();
+    seamGeo.setAttribute('position', new THREE.BufferAttribute(seamPos, 3));
+    const seamLine = new THREE.Line(seamGeo, new THREE.LineBasicMaterial({ color: 0xff4b4b }));
+    scene.add(seamLine);
+
+    const seamBeacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.13, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff5a5a, transparent: true, opacity: 0.85 })
+    );
+    seamBeacon.visible = false;
+    scene.add(seamBeacon);
+
+    // Standing-wave node beads (up to 12 nodes for n = 6)
+    const MAX_NODES = 12;
+    const nodeGeo = new THREE.SphereGeometry(0.068, 12, 10);
+    const nodeMat = new THREE.MeshBasicMaterial({ color: 0xd9fff2 });
+    const nodeMesh = new THREE.InstancedMesh(nodeGeo, nodeMat, MAX_NODES);
+    nodeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(nodeMesh);
+    const dummy = new THREE.Object3D();
+
+    // Orbiting electron marker on the active shell
+    const electronOrb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), materials.glowCyan);
+    const electronHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: materials.glowTex, color: 0x7fe0ff, transparent: true, opacity: 0.78,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    electronHalo.scale.set(0.82, 0.82, 1);
+    electronOrb.add(electronHalo);
+    scene.add(electronOrb);
+
+    /* ==================== 3. Direct 3D Draggable Orbit/Wavenumber Handle ==================== */
+    const handleGroup = new THREE.Group();
+    scene.add(handleGroup);
+    const handleRingMat = new THREE.MeshStandardMaterial({
+      color: 0x7ff0cf, emissive: 0x22c89a, emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.35
+    });
+    const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 12, 28), handleRingMat);
+    handleRing.rotation.x = Math.PI / 2;
+    const handleCore = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), materials.brass);
+    const handleHit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.62, 10, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    handleGroup.add(handleRing, handleCore, handleHit);
+
+    function applyNValue(rawN) {
+      let val = Math.max(1.0, Math.min(6.0, rawN));
+      if (state.snapToInt) {
+        const nearest = Math.round(val);
+        if (Math.abs(val - nearest) < 0.08) val = nearest;
+      }
+      state.nReal = Math.round(val * 50) / 50;
+      slN.value = state.nReal.toFixed(2);
+      syncPhysicsUI();
+    }
+
+    createDirectManipulator(engine, {
+      tipText: '径向拖动轨道上的青色 3D 手柄环，连续扫过整数驻波与非整数相消态',
+      targets: [
+        {
+          mesh: handleGroup,
+          hint: '向内/向外拖动改变连续波数 n_real (1.00 ~ 6.00)',
+          planeNormal: new THREE.Vector3(0, 1, 0),
+          planeOrigin: new THREE.Vector3(0, 0, 0),
+          onDrag: (hitPt) => {
+            state.transitionAnim = null;
+            const r = Math.hypot(hitPt.x, hitPt.z);
+            applyNValue(visRadiusToN(r));
+          }
+        }
+      ]
+    });
+
+    /* ==================== 4. Emitted Real-Color Transition Photons ==================== */
+    const PHOTON_WAVE_PTS = 40;
+    function spawnTransitionPhoton(nHi, nLo) {
+      const tr = PHY.bohrTransition(nHi, nLo, state.Z);
+      const col = wavelengthToColor(tr.wavelengthNm, new THREE.Color());
+      const startR = orbitRadiusVis(nLo);
+
+      const group = new THREE.Group();
+      const posArr = new Float32Array(PHOTON_WAVE_PTS * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      const mat = new THREE.LineBasicMaterial({ color: col.clone(), transparent: true, opacity: 1.0 });
+      const waveLine = new THREE.Line(geo, mat);
+
+      const head = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: materials.glowTex, color: col.clone(), transparent: true, opacity: 1.0,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      head.scale.set(0.95, 0.95, 1);
+
+      const flashRingMat = new THREE.MeshBasicMaterial({
+        color: col.clone(), transparent: true, opacity: 0.78, side: THREE.DoubleSide
+      });
+      const flashRing = new THREE.Mesh(new THREE.TorusGeometry(startR, 0.04, 8, 64), flashRingMat);
+      flashRing.rotation.x = Math.PI / 2;
+
+      group.add(waveLine, head);
+      scene.add(group, flashRing);
+
+      // Emit at a pleasant forward-right azimuth so the user always sees it flying out clearly
+      const angle = -0.35 + (Math.random() - 0.5) * 0.45;
+      state.emittedPhotons.push({
+        group, waveLine, geo, posArr, mat, head, flashRing, flashRingMat,
+        tr, col, angle, r: startR, age: 0, maxAge: 2.8, startR
+      });
+
+      state.transitionAnim = {
+        fromN: nHi, toN: nLo, t: 0, dur: 0.62, tr
+      };
+      state.lastTransText = `${tr.seriesZh} ${nHi}→${nLo} · ${tr.wavelengthNm.toFixed(1)} nm (${tr.deltaEEv.toFixed(2)} eV)`;
+      hudPhoton.textContent = `${tr.wavelengthNm.toFixed(1)} nm (${tr.seriesZh})`;
+      hudPhoton.style.color = '#' + col.getHexString();
+    }
+
+    function updateEmittedPhotons(dt, viewW, viewH) {
+      let newest = null;
+      for (let i = state.emittedPhotons.length - 1; i >= 0; i--) {
+        const ph = state.emittedPhotons[i];
+        if (state.playing) ph.age += dt;
+        const life = ph.age / ph.maxAge;
+        if (life >= 1) {
+          scene.remove(ph.group, ph.flashRing);
+          ph.geo.dispose();
+          ph.mat.dispose();
+          ph.head.material.dispose();
+          ph.flashRing.geometry.dispose();
+          ph.flashRingMat.dispose();
+          state.emittedPhotons.splice(i, 1);
+          continue;
+        }
+        newest = ph;
+        const dist = ph.startR + ph.age * 3.4;
+        const dx = Math.cos(ph.angle);
+        const dz = Math.sin(ph.angle);
+        const px = -dz;
+        const pz = dx;
+        const packetLen = 1.65;
+        // Shorter wavelengths wiggle tighter
+        const kVis = Math.max(8, Math.min(26, 7500 / Math.max(100, ph.tr.wavelengthNm)));
+
+        for (let j = 0; j < PHOTON_WAVE_PTS; j++) {
+          const u = j / (PHOTON_WAVE_PTS - 1);
+          const s = dist - (1 - u) * packetLen;
+          const env = Math.sin(u * Math.PI);
+          const w = 0.24 * env * Math.sin(kVis * u - ph.age * 18);
+          ph.posArr[j * 3]     = dx * s + px * w * 0.45;
+          ph.posArr[j * 3 + 1] = w;
+          ph.posArr[j * 3 + 2] = dz * s + pz * w * 0.45;
+        }
+        ph.geo.attributes.position.needsUpdate = true;
+        ph.head.position.set(dx * dist, 0, dz * dist);
+        const alpha = 1 - Math.pow(life, 2.2);
+        ph.mat.opacity = alpha;
+        ph.head.material.opacity = alpha;
+
+        // Expanding shell ring pulse
+        const ringScale = 1 + life * 1.4;
+        ph.flashRing.scale.set(ringScale, ringScale, 1);
+        ph.flashRingMat.opacity = Math.max(0, 0.65 * (1 - life * 2.2));
+      }
+
+      if (newest) {
+        lblPhoton.copy(newest.head.position);
+        lblPhoton.y += 0.65;
+        labels.update('ph', lblPhoton, camera, viewW, viewH,
+          `跃迁光子 ${newest.tr.nHi}→${newest.tr.nLo} · ${newest.tr.wavelengthNm.toFixed(1)} nm`, 'is-hero', true);
+      } else {
+        labels.hide('ph');
+      }
+    }
+
+    /* ==================== 5. Labels & 2D Phase-Closure + Velocity Scope ==================== */
+    const labels = createLabelManager(document.getElementById('labelsLayer'));
+    const scope = createMiniScope({
+      title: '圆周展开闭合曲线 & 相速/群速',
+      meta: '2πr = nλ_dB',
+      width: 286,
+      height: 152
+    });
+
+    /* ==================== 6. UI Wiring & Scope Renderer ==================== */
+    const slN = document.getElementById('slN');
+    const selZ = document.getElementById('selZ');
+    const slLogV = document.getElementById('slLogV');
+    const chkSnap = document.getElementById('chkSnap');
+    const valN = document.getElementById('valN');
+    const valZ = document.getElementById('valZ');
+    const valVacc = document.getElementById('valVacc');
+    const valClosure = document.getElementById('valClosure');
+    const metaN = document.getElementById('metaN');
+    const metaE = document.getElementById('metaE');
+    const hudR = document.getElementById('hudR');
+    const hudLamDb = document.getElementById('hudLamDb');
+    const hudRatio = document.getElementById('hudRatio');
+    const hudPhoton = document.getElementById('hudPhoton');
+    const hudVpVg = document.getElementById('hudVpVg');
+    const insightBox = document.getElementById('insightBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+    const btnNonInt = document.getElementById('btnNonInt');
+    const transBtns = Array.from(document.querySelectorAll('[data-trans]'));
+
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    function drawPhaseAndVelocityScope(sw, mv) {
+      if (!scope.isOpen()) return;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#040813';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top 62%: Unwrapped circular wave ψ(θ) over [0, 2π] + 2nd lap ψ(θ + 2π)
+      const padL = 22, padR = 10, topT = 14, topH = 74;
+      const pw = W - padL - padR;
+      const midY = topT + topH * 0.5;
+      const ampY = topH * 0.36;
+
+      ctx.strokeStyle = 'rgba(127, 240, 207, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY); ctx.lineTo(W - padR, midY);
+      ctx.moveTo(padL, topT); ctx.lineTo(padL, topT + topH);
+      ctx.moveTo(W - padR, topT); ctx.lineTo(W - padR, topT + topH);
+      ctx.stroke();
+
+      const M = 110;
+      const cosP = Math.cos(state.phase * 2.4);
+      const isOk = sw.closureMismatch < 0.03;
+
+      // Second-lap ghost wave ψ(θ + 2π)
+      if (!isOk) {
+        ctx.strokeStyle = 'rgba(255, 133, 122, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2.5]);
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const th = (i / M) * Math.PI * 2;
+          const x = padL + (i / M) * pw;
+          const y = midY - Math.sin(state.nReal * (th + Math.PI * 2)) * cosP * ampY;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // First-lap primary wave ψ(θ)
+      ctx.strokeStyle = isOk ? '#6ef0c8' : '#ff9a85';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i <= M; i++) {
+        const th = (i / M) * Math.PI * 2;
+        const x = padL + (i / M) * pw;
+        const y = midY - Math.sin(state.nReal * th) * cosP * ampY;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Highlight seam endpoints at θ=0 and θ=2π
+      const yEnd = midY - Math.sin(state.nReal * Math.PI * 2) * cosP * ampY;
+      ctx.fillStyle = isOk ? '#6ef0c8' : '#ff5a5a';
+      ctx.beginPath(); ctx.arc(padL, midY, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W - padR, yEnd, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#9db2d9';
+      ctx.font = '9.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('0', padL + 2, topT + topH - 2);
+      ctx.textAlign = 'right';
+      ctx.fillText('2π', W - padR - 2, topT + topH - 2);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = isOk ? '#6ef0c8' : '#ff857a';
+      ctx.fillText(isOk ? `✓ 相位闭合 n=${sw.nearestN}` : `✗ 尾首相消 Δφ=${(sw.phaseGapRad * 180 / Math.PI).toFixed(0)}°`, padL + 2, 10);
+
+      // Divider
+      const sepY = topT + topH + 6;
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.22)';
+      ctx.beginPath(); ctx.moveTo(8, sepY); ctx.lineTo(W - 8, sepY); ctx.stroke();
+
+      // Bottom 36%: Relativistic v_g vs v_p bar comparison against speed of light c
+      const bY = sepY + 13;
+      const barX = 48, barW = W - 112;
+      const cX = barX + barW * 0.5; // midpoint represents speed of light c (log scale: 0.01c .. c .. 100c)
+      const mapSpeedX = (vOverC) => {
+        const lg = Math.max(-2.1, Math.min(2.1, Math.log10(Math.max(1e-4, vOverC))));
+        return barX + ((lg + 2.1) / 4.2) * barW;
+      };
+
+      const vgC = mv.vGroup / PHY.CONST.c;
+      const vpC = mv.vPhase / PHY.CONST.c;
+      const vgNrC = mv.nonRelativistic.vPhase / PHY.CONST.c;
+
+      // Speed of light c vertical reference line
+      ctx.strokeStyle = 'rgba(255, 210, 122, 0.65)';
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath(); ctx.moveTo(cX, sepY + 4); ctx.lineTo(cX, H - 6); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffd27a';
+      ctx.textAlign = 'center';
+      ctx.fillText('c', cX, H - 2);
+
+      // Bar 1: Group velocity vg (< c)
+      const xVg = mapSpeedX(vgC);
+      ctx.fillStyle = '#9db2d9';
+      ctx.textAlign = 'left';
+      ctx.fillText('群速 vg', 8, bY + 6);
+      ctx.fillStyle = 'rgba(110, 240, 200, 0.22)';
+      ctx.fillRect(barX, bY - 2, barW, 8);
+      ctx.fillStyle = '#6ef0c8';
+      ctx.fillRect(barX, bY - 2, Math.max(2, xVg - barX), 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${vgC.toFixed(3)}c`, W - 6, bY + 6);
+
+      // Bar 2: Relativistic Phase velocity vp (> c) & NR vp = vg/2 dot
+      const bY2 = bY + 17;
+      const xVp = mapSpeedX(vpC);
+      const xVpNr = mapSpeedX(vgNrC);
+      ctx.fillStyle = '#9db2d9';
+      ctx.textAlign = 'left';
+      ctx.fillText('相速 vp', 8, bY2 + 6);
+      ctx.fillStyle = 'rgba(185, 167, 255, 0.20)';
+      ctx.fillRect(barX, bY2 - 2, barW, 8);
+      ctx.fillStyle = '#b9a7ff';
+      ctx.fillRect(barX, bY2 - 2, Math.max(2, xVp - barX), 8);
+      // Small cyan tick showing non-relativistic vp = vg/2
+      ctx.fillStyle = '#7fe0ff';
+      ctx.fillRect(xVpNr - 1.5, bY2 - 3, 3, 10);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#d8ceff';
+      ctx.fillText(vpC > 99 ? `${vpC.toExponential(1)}c` : `${vpC.toFixed(2)}c`, W - 6, bY2 + 6);
+
+      // Bottom identity caption
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7fe0ff';
+      ctx.fillText(`vp·vg/c²=${mv.productOverC2.toFixed(4)}`, 8, H - 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#9db2d9';
+      ctx.fillText(`λ=${mv.lambdaNm < 0.01 ? mv.lambdaNm.toExponential(1) : mv.lambdaNm.toFixed(3)}nm`, W - 6, H - 2);
+    }
+
+    function fmtVoltage(v) {
+      if (v >= 1e6) return `${(v / 1e6).toFixed(2)} MV`;
+      if (v >= 1e3) return `${(v / 1e3).toFixed(1)} kV`;
+      return `${v.toFixed(0)} V`;
+    }
+
+    function syncPhysicsUI() {
+      const orb = PHY.bohrOrbit(state.nReal, state.Z);
+      const sw = PHY.deBroglieStandingWave(state.nReal, thetaArr, 0);
+      const mv = PHY.matterWaveVelocities(state.vAcc);
+      const isOk = sw.closureMismatch < 0.03;
+
+      const zNames = { 1: 'H (Z = 1)', 2: 'He⁺ (Z = 2)', 3: 'Li²⁺ (Z = 3)' };
+      valN.textContent = isOk ? `${state.nReal.toFixed(2)} · 稳定驻波` : `${state.nReal.toFixed(2)} · 相消干涉！`;
+      valZ.textContent = zNames[state.Z];
+      valVacc.textContent = fmtVoltage(state.vAcc);
+      valClosure.textContent = `失配度 ${(sw.closureMismatch * 100).toFixed(1)}%`;
+
+      metaN.textContent = state.nReal.toFixed(2);
+      metaE.textContent = `${orb.energyEv.toFixed(2)} eV`;
+      hudR.textContent = `${orb.rNm.toFixed(3)} nm`;
+      hudLamDb.textContent = `${orb.deBroglieNm.toFixed(3)} nm`;
+      hudRatio.textContent = `${orb.circumOverLambda.toFixed(2)}`;
+      hudVpVg.textContent = `${mv.productOverC2.toFixed(4)}`;
+
+      // Update nucleus visual for Z = 1, 2, 3
+      const nucScale = 0.92 + 0.16 * state.Z;
+      nucCore.scale.set(nucScale, nucScale, nucScale);
+      for (let i = 0; i < subNucleons.length; i++) {
+        subNucleons[i].visible = i < (state.Z - 1) * 3;
+      }
+
+      // Highlight matching quantized Bohr ring
+      for (const br of bohrRings) {
+        const active = isOk && br.n === sw.nearestN;
+        br.mat.opacity = active ? 0.52 : 0.15;
+        br.mat.color.setHex(active ? 0x6ef0c8 : 0x5ca4b8);
+      }
+
+      // Position draggable 3D handle at (R_vis, 0, 0)
+      const rVis = orbitRadiusVis(state.nReal);
+      handleGroup.position.set(rVis, 0, 0);
+      handleRingMat.color.setHex(isOk ? 0x6ef0c8 : 0xff857a);
+      handleRingMat.emissive.setHex(isOk ? 0x1ec894 : 0xd9483b);
+
+      // Update scope meta & closure bars
+      scope.setMeta(`n=${state.nReal.toFixed(2)} · V=${fmtVoltage(state.vAcc)}`);
+      const closedFrac = Math.max(0, 1 - sw.closureMismatch);
+      scope.setEnergyBars([
+        { label: 'closed', value: closedFrac, color: '#6ef0c8', text: `驻波闭合 ${(closedFrac * 100).toFixed(0)}%` },
+        { label: 'cancel', value: sw.closureMismatch, color: '#ff857a', text: `相消失配 ${(sw.closureMismatch * 100).toFixed(0)}%` }
+      ], 1.0);
+
+      // Dynamic physical insight
+      if (isOk) {
+        insightBox.innerHTML = `<span class="c-emerald">玻尔允许定态 (n = ${sw.nearestN}, Z = ${state.Z})</span>：轨道周长恰好容纳 <strong>${sw.nearestN} 个完整德布罗意波长</strong>（2π<i>r</i>/λ<sub>dB</sub> = ${sw.nearestN}），形成稳定无辐射驻波，能级 <i>E</i><sub>${sw.nearestN}</sub> = <strong>${orb.energyEv.toFixed(2)} eV</strong>。`;
+      } else {
+        insightBox.innerHTML = `<span class="c-coral">非整数波数相消干涉 (n = ${state.nReal.toFixed(2)})</span>：绕行一周后相位缺口达 <strong>${(sw.phaseGapRad * 180 / Math.PI).toFixed(0)}°</strong>，红闪处波幅无法首尾闭合，物质波自我抵消，故该轨道在自然界中被禁戒！`;
+      }
+
+      drawPhaseAndVelocityScope(sw, mv);
+    }
+
+    slN.addEventListener('input', () => {
+      state.transitionAnim = null;
+      applyNValue(Number(slN.value));
+    });
+    selZ.addEventListener('change', () => {
+      state.Z = Number(selZ.value);
+      syncPhysicsUI();
+    });
+    slLogV.addEventListener('input', () => {
+      state.vAcc = sliderToVacc(Number(slLogV.value));
+      syncPhysicsUI();
+    });
+    chkSnap.addEventListener('change', () => {
+      state.snapToInt = chkSnap.checked;
+      if (state.snapToInt) applyNValue(state.nReal);
+      else syncPhysicsUI();
+    });
+
+    transBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [hiStr, loStr] = btn.dataset.trans.split('-');
+        const nHi = Number(hiStr), nLo = Number(loStr);
+        transBtns.forEach((b) => b.classList.toggle('is-primary', b === btn));
+        spawnTransitionPhoton(nHi, nLo);
+      });
+    });
+
+    btnNonInt.addEventListener('click', () => {
+      state.transitionAnim = null;
+      state.nReal = 3.50;
+      slN.value = '3.50';
+      syncPhysicsUI();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? '暂停' : '继续';
+    });
+    btnReset.addEventListener('click', () => {
+      state.nReal = 3.00;
+      state.Z = 1;
+      state.vAcc = 10000;
+      state.snapToInt = true;
+      state.playing = true;
+      state.transitionAnim = null;
+      slN.value = '3.00';
+      selZ.value = '1';
+      slLogV.value = String(vAccToSlider(10000));
+      chkSnap.checked = true;
+      btnPlay.textContent = '暂停';
+      hudPhoton.textContent = '待发射';
+      hudPhoton.style.color = '';
+      engine.setCameraPreset(CAMERA_PRESETS.overview.pos, CAMERA_PRESETS.overview.target);
+      syncPhysicsUI();
+    });
+
+    /* ==================== 7. Animation Loop ==================== */
+    const lblNuc = new THREE.Vector3(0, 0.78, 0);
+    const lblHandle = new THREE.Vector3();
+    const lblSeam = new THREE.Vector3();
+    const lblPhoton = new THREE.Vector3();
+    const cCyan = new THREE.Color(0x6ef0c8);
+    const cCoral = new THREE.Color(0xff5e57);
+    const cMix = new THREE.Color();
+
+    function updateMatterWave3D() {
+      const rVis = orbitRadiusVis(state.nReal);
+      const sw = PHY.deBroglieStandingWave(state.nReal, thetaArr, state.phase * 2.4);
+      const sw2 = PHY.deBroglieStandingWave(state.nReal, thetaArr2, state.phase * 2.4);
+      const isOk = sw.closureMismatch < 0.03;
+
+      // Color smoothly locks to luminous cyan-emerald on stationary orbits, flashes coral when mismatched
+      const flash = isOk ? 0 : (0.55 + 0.45 * Math.sin(state.phase * 11));
+      cMix.copy(cCyan).lerp(cCoral, isOk ? 0 : (0.45 + 0.55 * sw.closureMismatch * flash));
+      w1Mat.color.copy(cMix);
+      ribMat.color.copy(cMix);
+      ribMat.opacity = isOk ? 0.30 : (0.12 + 0.16 * flash);
+      w2Mat.opacity = isOk ? 0.0 : (0.35 + 0.45 * sw.closureMismatch);
+
+      // Wave displacement both vertically (Y) and radially so wave is vivid from top & oblique views
+      const ampRad = 0.24 + 0.025 * state.nReal;
+      const ampY = 0.36;
+
+      for (let i = 0; i < WAVE_PTS; i++) {
+        const th = thetaArr[i];
+        const ct = Math.cos(th);
+        const st = Math.sin(th);
+        const a1 = sw.amplitudes[i];
+        const a2 = sw2.amplitudes[i];
+
+        const bx = rVis * ct;
+        const bz = rVis * st;
+        const rx = (rVis + ampRad * a1) * ct;
+        const ry = ampY * a1;
+        const rz = (rVis + ampRad * a1) * st;
+
+        w1Pos[i * 3] = rx;
+        w1Pos[i * 3 + 1] = ry;
+        w1Pos[i * 3 + 2] = rz;
+
+        const bi = i * 6;
+        ribPos[bi] = bx;     ribPos[bi + 1] = 0;  ribPos[bi + 2] = bz;
+        ribPos[bi + 3] = rx; ribPos[bi + 4] = ry; ribPos[bi + 5] = rz;
+
+        w2Pos[i * 3] = (rVis + ampRad * a2) * ct;
+        w2Pos[i * 3 + 1] = ampY * a2;
+        w2Pos[i * 3 + 2] = (rVis + ampRad * a2) * st;
+      }
+      w1Geo.attributes.position.needsUpdate = true;
+      ribGeo.attributes.position.needsUpdate = true;
+      w2Geo.attributes.position.needsUpdate = true;
+
+      // Seam gap bar at θ = 0 ≡ 2π
+      const aStart = sw.amplitudes[0];
+      const aEnd = sw.amplitudes[WAVE_PTS - 1];
+      if (!isOk) {
+        seamLine.visible = true;
+        seamBeacon.visible = true;
+        seamPos[0] = rVis + ampRad * aStart; seamPos[1] = ampY * aStart; seamPos[2] = 0;
+        seamPos[3] = rVis + ampRad * aEnd;   seamPos[4] = ampY * aEnd;   seamPos[5] = 0;
+        seamGeo.attributes.position.needsUpdate = true;
+        seamBeacon.position.set(rVis + ampRad * 0.5 * (aStart + aEnd), ampY * 0.5 * (aStart + aEnd), 0);
+        const sPop = 0.75 + 0.45 * Math.abs(Math.sin(state.phase * 10));
+        seamBeacon.scale.set(sPop, sPop, sPop);
+      } else {
+        seamLine.visible = false;
+        seamBeacon.visible = false;
+      }
+
+      // Stationary node beads (2n nodes when resonant)
+      const nInt = sw.nearestN;
+      const totalNodes = isOk ? Math.min(MAX_NODES, 2 * nInt) : 0;
+      for (let k = 0; k < MAX_NODES; k++) {
+        if (k < totalNodes) {
+          const th = (k * Math.PI) / nInt;
+          dummy.position.set(rVis * Math.cos(th), 0, rVis * Math.sin(th));
+          dummy.scale.set(1, 1, 1);
+        } else {
+          dummy.position.set(0, -99, 0);
+          dummy.scale.set(0.001, 0.001, 0.001);
+        }
+        dummy.updateMatrix();
+        nodeMesh.setMatrixAt(k, dummy.matrix);
+      }
+      nodeMesh.instanceMatrix.needsUpdate = true;
+
+      // Orbiting electron marker (angular speed scales visually like 1/n^1.3)
+      electronOrb.position.set(rVis * Math.cos(state.orbitAngle), 0, rVis * Math.sin(state.orbitAngle));
+      return sw;
+    }
+
+    slLogV.value = String(vAccToSlider(state.vAcc));
+    syncPhysicsUI();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      if (state.playing) {
+        state.phase += dt;
+        state.orbitAngle += (dt * 2.4) / Math.pow(state.nReal, 1.15);
+
+        // Smoothly animate radius drop during a radiative level transition
+        if (state.transitionAnim) {
+          const ta = state.transitionAnim;
+          ta.t += dt;
+          const u = Math.min(1, ta.t / ta.dur);
+          const ease = 1 - Math.pow(1 - u, 3);
+          state.nReal = ta.fromN + (ta.toN - ta.fromN) * ease;
+          slN.value = state.nReal.toFixed(2);
+          if (u >= 1) {
+            state.nReal = ta.toN;
+            slN.value = state.nReal.toFixed(2);
+            state.transitionAnim = null;
+          }
+          syncPhysicsUI();
+        }
+      }
+
+      const sw = updateMatterWave3D();
+      const mv = PHY.matterWaveVelocities(state.vAcc);
+      drawPhaseAndVelocityScope(sw, mv);
+      updateEmittedPhotons(dt, viewW, viewH);
+
+      const rVis = orbitRadiusVis(state.nReal);
+      const isOk = sw.closureMismatch < 0.03;
+      const zLabel = state.Z === 1 ? '质子核 (+e)' : `原子核 (+${state.Z}e)`;
+      labels.update('nuc', lblNuc, camera, viewW, viewH, zLabel, 'is-gold');
+
+      lblHandle.set(rVis, 0.72, 0);
+      labels.update('hdl', lblHandle, camera, viewW, viewH,
+        isOk ? `定态驻波 n = ${sw.nearestN}` : `相消缺口 n = ${state.nReal.toFixed(2)}`,
+        isOk ? 'is-emerald' : 'is-coral');
+
+      if (!isOk) {
+        lblSeam.set(rVis + 0.35, -0.75, 0);
+        labels.update('seam', lblSeam, camera, viewW, viewH,
+          `首尾失配 Δφ = ${(sw.phaseGapRad * 180 / Math.PI).toFixed(0)}°`, 'is-coral', true);
+      } else {
+        labels.hide('seam');
+      }
+    });
+
+    /* ==================== 8. Strict Self-Test (?selftest=1) ==================== */
+    if (new URLSearchParams(location.search).get('selftest') === '1') {
+      const checks = [];
+
+      let maxQuantErr = 0, maxVirialErr = 0;
+      for (let n = 1; n <= 5; n++) {
+        const orb = PHY.bohrOrbit(n, 1);
+        maxQuantErr = Math.max(maxQuantErr, Math.abs(orb.circumOverLambda - n));
+        const kinEv = (0.5 * PHY.CONST.me * orb.velocityMs * orb.velocityMs) / PHY.CONST.e;
+        maxVirialErr = Math.max(maxVirialErr, Math.abs(-orb.energyEv - kinEv) / kinEv);
+      }
+      checks.push({
+        name: '玻尔量化 2πr_n = nλ_dB 与维里定理 E_n = -K_n (n=1..5)',
+        ok: maxQuantErr < 1e-12 && maxVirialErr < 1e-12,
+        detail: `maxQuantErr=${maxQuantErr.toExponential(1)}, maxVirialErr=${maxVirialErr.toExponential(1)}`
+      });
+
+      const ha = PHY.bohrTransition(3, 2, 1);
+      const lya = PHY.bohrTransition(2, 1, 1);
+      const haErr = Math.abs(ha.wavelengthNm - 656.112) / 656.112;
+      const lyErr = Math.abs(lya.wavelengthNm - 121.502) / 121.502;
+      checks.push({
+        name: '氢原子巴尔末 Hα (656.1 nm) 与赖曼 Lyα (121.5 nm)',
+        ok: ha.series === 'Balmer' && lya.series === 'Lyman' && haErr < 1e-3 && lyErr < 1e-3,
+        detail: `Hα=${ha.wavelengthNm.toFixed(2)} nm, Lyα=${lya.wavelengthNm.toFixed(2)} nm`
+      });
+
+      const swInt = PHY.deBroglieStandingWave(3, thetaArr, 0.4);
+      const swHalf = PHY.deBroglieStandingWave(3.5, thetaArr, 0.0);
+      checks.push({
+        name: '德布罗意驻波整数零失配与半整数最大相消',
+        ok: swInt.closureMismatch === 0 && swInt.isStationary && Math.abs(swHalf.closureMismatch - 1) < 1e-14 && !swHalf.isStationary,
+        detail: `n=3 mismatch=${swInt.closureMismatch}, n=3.5 mismatch=${swHalf.closureMismatch.toFixed(6)}`
+      });
+
+      let maxRelProdErr = 0;
+      let orderOk = true;
+      for (const V of [10, 1e4, 1e6]) {
+        const mv = PHY.matterWaveVelocities(V);
+        maxRelProdErr = Math.max(maxRelProdErr, Math.abs(mv.productOverC2 - 1));
+        if (!(mv.vGroup < PHY.CONST.c && mv.vPhase > PHY.CONST.c)) orderOk = false;
+      }
+      checks.push({
+        name: '相对论物质波相速×群速恒等式 v_p·v_g = c² 且 v_g < c < v_p',
+        ok: orderOk && maxRelProdErr < 1e-12,
+        detail: `maxErr=${maxRelProdErr.toExponential(2)}`
+      });
+
+      const mvNR = PHY.matterWaveVelocities(100);
+      const nrErr = Math.abs(mvNR.nonRelativistic.vPhase - 0.5 * mvNR.nonRelativistic.vGroup) / mvNR.nonRelativistic.vGroup;
+      const heHa = PHY.bohrTransition(3, 2, 2);
+      const zScaleErr = Math.abs(heHa.deltaEEv - 4 * ha.deltaEEv) / heHa.deltaEEv;
+      checks.push({
+        name: '非相对论色散 v_p = v_g/2 与类氢 Z² 能级标度',
+        ok: nrErr < 1e-14 && zScaleErr < 1e-13,
+        detail: `NR err=${nrErr.toExponential(1)}, He⁺/H ΔE=${(heHa.deltaEEv / ha.deltaEEv).toFixed(6)}`
+      });
+
+      renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+  </script>
+  <script defer src="../../assets/qm-seq.js"></script>
+  <script defer src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

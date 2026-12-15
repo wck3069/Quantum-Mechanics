@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M14 埃伦费斯特定理与守恒量 · 量子力学 3D 实验室</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch4-operators-physics.js"></script>
+</head>
+<body data-qm-mx="M14" data-qm-chap="04-operators" data-lab-theme="well">
+  <main class="stage">
+    <canvas id="gl"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未启用 WebGL，无法渲染三维埃伦费斯特定理势阱实验室。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>埃伦费斯特定理与守恒量</h1>
+        <div class="brand-meta"><b>M14</b> · §4.7 · 量子波包期望 vs 经典质点</div>
+      </div>
+      <div class="insight" id="insightBox">
+        同台对比 <span class="c-cyan">量子期望 $\langle\hat x\rangle(t)$</span> 与 <strong>经典质点 $x_{\mathrm{cl}}(t)$</strong>：在谐振子势 ($\lambda=0$) 中严格重合；开启非谐四次势 ($\lambda>0$) 后波包扩散导致 $\langle-V'(x)\rangle\neq -V'(\langle x\rangle)$，但埃伦费斯特等式与能量守恒仍精确成立。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$\frac{\mathrm{d}\langle\hat x\rangle}{\mathrm{d}t} = \frac{\langle\hat p\rangle}{m},\qquad \frac{\mathrm{d}\langle\hat p\rangle}{\mathrm{d}t} = \left\langle -\frac{\partial V}{\partial x}\right\rangle,\qquad V(x)=\tfrac{1}{2}m\omega^2 x^2+\lambda x^4$$</div>
+        <div>$$[\hat H,\hat H]=0 \implies \frac{\mathrm{d}\langle\hat H\rangle}{\mathrm{d}t}=0;\qquad \lambda&gt;0\text{ 时 }\langle x^3\rangle = \langle x\rangle^3 + 3\langle x\rangle(\Delta x)^2 + \cdots \neq \langle x\rangle^3$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与工具">
+      <div class="seg" role="group" aria-label="相机视角">
+        <button type="button" data-cam="iso" aria-pressed="true">全景 3D</button>
+        <button type="button" data-cam="front" aria-pressed="false">势阱正视</button>
+        <button type="button" data-cam="top" aria-pressed="false">轨迹俯视</button>
+        <button type="button" data-cam="close" aria-pressed="false">波包特写</button>
+      </div>
+      <div class="seg">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="实验控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngLambda">非谐系数 λ (x⁴ 项)</label>
+              <span class="ctrl-val" id="valLambda">0.25 (非谐势)</span>
+            </div>
+            <input type="range" id="rngLambda" min="0" max="0.35" step="0.01" value="0.25">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngX0">初始位置 x₀</label>
+              <span class="ctrl-val" id="valX0">+1.50</span>
+            </div>
+            <input type="range" id="rngX0" min="-2.2" max="2.2" step="0.1" value="1.5">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngSigma">初始波包宽度 σ₀</label>
+              <span class="ctrl-val" id="valSigma">0.71</span>
+            </div>
+            <input type="range" id="rngSigma" min="0.45" max="1.20" step="0.01" value="0.71">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngTime">演化时间 t</label>
+              <span class="ctrl-val" id="valTime">0.00 / 7.20</span>
+            </div>
+            <input type="range" id="rngTime" min="0" max="1000" step="1" value="0">
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" id="btnPlay">暂停</button>
+            <button type="button" class="lab-btn" id="btnHarmonic">谐振子势 (λ=0)</button>
+            <button type="button" class="lab-btn is-active" id="btnAnharmonic">非谐四次势 (λ=0.25)</button>
+            <button type="button" class="lab-btn" id="btnReplay">重播</button>
+            <label class="lab-check"><input type="checkbox" id="chkHelix" checked> 复螺旋波带</label>
+          </div>
+          <a class="lab-doc-link" href="../../chapters/04-operators/manuscripts/book.html">第4章书稿 →</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>⟨x̂⟩<b id="hudExpX" class="is-cyan">+1.500</b></span>
+      <span>x_cl<b id="hudClX" class="is-gold">+1.500</b></span>
+      <span>偏离 |⟨x̂⟩-x_cl|<b id="hudDev" class="is-coral">0.000</b></span>
+      <span>埃伦费斯特残差<b id="hudEhr" class="is-emerald">0.0e+0</b></span>
+      <span>能量漂移 Δ⟨Ĥ⟩<b id="hudEDrift" class="is-violet">0.0e+0</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine, createQuantumStage, createWaveRibbon3D,
+      createVectorArrow3D, createLabelManager, createMiniScope,
+      createGlowSpriteTexture, wireDockCollapse, wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const P = window.QM_CH4_PHYSICS;
+    if (!P) throw new Error('QM_CH4_PHYSICS not loaded');
+
+    /* ---------- DOM References ---------- */
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const insightBox = document.getElementById('insightBox');
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    const selftestPanel = document.getElementById('selftestPanel');
+
+    const rngLambda = document.getElementById('rngLambda');
+    const rngX0 = document.getElementById('rngX0');
+    const rngSigma = document.getElementById('rngSigma');
+    const rngTime = document.getElementById('rngTime');
+    const valLambda = document.getElementById('valLambda');
+    const valX0 = document.getElementById('valX0');
+    const valSigma = document.getElementById('valSigma');
+    const valTime = document.getElementById('valTime');
+
+    const btnPlay = document.getElementById('btnPlay');
+    const btnHarmonic = document.getElementById('btnHarmonic');
+    const btnAnharmonic = document.getElementById('btnAnharmonic');
+    const btnReplay = document.getElementById('btnReplay');
+    const chkHelix = document.getElementById('chkHelix');
+
+    const hudExpX = document.getElementById('hudExpX');
+    const hudClX = document.getElementById('hudClX');
+    const hudDev = document.getElementById('hudDev');
+    const hudEhr = document.getElementById('hudEhr');
+    const hudEDrift = document.getElementById('hudEDrift');
+
+    /* ---------- Physics Constants ---------- */
+    const M = 1.0, HBAR = 1.0, OMEGA = 1.0;
+    const X_VIS_MAX = 5.2;
+    const X_SCALE = 1.14; // maps [-5.2, 5.2] -> [-5.93, 5.93]
+    const POT_Y0 = 0.24;
+    const POT_SCALE = 0.36;
+    const POT_CAP = 4.65;
+
+    function potentialAt(x, lambda) {
+      const x2 = x * x;
+      return 0.5 * M * OMEGA * OMEGA * x2 + lambda * x2 * x2;
+    }
+    function forceAt(x, lambda) {
+      return -M * OMEGA * OMEGA * x - 4 * lambda * x * x * x;
+    }
+    function potY(V) {
+      return POT_Y0 + Math.min(POT_CAP, Math.max(0, V) * POT_SCALE);
+    }
+
+    /* ---------- Self-Test Suite (?selftest=1) ---------- */
+    function runSelfTests() {
+      const checks = [];
+
+      const simH = P.evolveEhrenfest1D({
+        m: 1.0, hbar: 1.0, omega: 1.0, lambda: 0,
+        x0: 1.6, p0: 0, xMax: 8.5, N: 513, dt: 0.006, steps: 700
+      });
+      // 1. Harmonic unitarity & energy conservation
+      checks.push({
+        name: '谐振子幺正归一化与能量守恒 (λ=0)',
+        ok: simH.normDrift < 1e-11 && simH.energyDrift < 1e-11,
+        detail: `normDrift=${simH.normDrift.toExponential(2)}, energyDrift=${simH.energyDrift.toExponential(2)}`
+      });
+      // 2. Harmonic exact classical correspondence & Ehrenfest identity
+      checks.push({
+        name: '谐振子量子期望与经典轨道严格重合 (λ=0)',
+        ok: simH.classicalDeviationMax < 1e-2 && simH.ehrenfestXErr < 2e-3 && simH.ehrenfestPErr < 3e-3,
+        detail: `max|⟨x⟩-x_cl|=${simH.classicalDeviationMax.toExponential(2)}, ehrX=${simH.ehrenfestXErr.toExponential(1)}, ehrP=${simH.ehrenfestPErr.toExponential(1)}`
+      });
+
+      const simA = P.evolveEhrenfest1D({
+        m: 1.0, hbar: 1.0, omega: 1.0, lambda: 0.25,
+        x0: 1.5, p0: 0, xMax: 7.0, N: 601, dt: 0.004, steps: 800
+      });
+      // 3. Anharmonic unitarity & energy conservation
+      checks.push({
+        name: '非谐四次势幺正性与能量严格守恒 (λ=0.25)',
+        ok: simA.normDrift < 1e-11 && simA.energyDrift < 1e-11,
+        detail: `normDrift=${simA.normDrift.toExponential(2)}, energyDrift=${simA.energyDrift.toExponential(2)}`
+      });
+      // 4. Anharmonic Ehrenfest theorem still strictly holds
+      checks.push({
+        name: '非谐四次势埃伦费斯特定理依然成立 (d⟨p⟩/dt = ⟨-V′⟩)',
+        ok: simA.ehrenfestXErr < 3e-3 && simA.ehrenfestPErr < 2e-2,
+        detail: `ehrX=${simA.ehrenfestXErr.toExponential(2)}, ehrP=${simA.ehrenfestPErr.toExponential(2)}`
+      });
+      // 5. Anharmonic quantum centroid clearly diverges from classical trajectory
+      checks.push({
+        name: '非谐势波包扩散导致 ⟨x⟩(t) 显著偏离经典 x_cl(t)',
+        ok: simA.classicalDeviationMax > 0.45,
+        detail: `max|⟨x⟩-x_cl|=${simA.classicalDeviationMax.toFixed(4)} (> 0.45)`
+      });
+
+      return renderSelfTestPanel(selftestPanel, checks);
+    }
+
+    if (new URLSearchParams(location.search).get('selftest') === '1') {
+      runSelfTests();
+    }
+
+    /* ---------- Application State ---------- */
+    const state = {
+      lambda: 0.25,
+      x0: 1.5,
+      sigma: 0.71,
+      playing: true,
+      showHelix: true,
+      playT: 0,
+      speed: 1.0
+    };
+
+    /* ---------- 3D Engine & Stage ---------- */
+    const engine = createLabEngine(canvas, {
+      theme: 'well',
+      cameraPos: [0.6, 5.6, 12.6],
+      cameraTarget: [0, 1.55, 0.35],
+      fov: 42,
+      minDistance: 4.5,
+      maxDistance: 28
+    });
+    const { scene, camera, materials } = engine;
+    createQuantumStage(engine, 'well', { width: 14.0, depth: 8.2, floorY: 0 });
+
+    /* ---------- 3D Translucent Glass Potential Well Trough ---------- */
+    const TROUGH_NX = 141;
+    const TROUGH_Z0 = -1.75;
+    const TROUGH_Z1 = 1.25;
+    const troughPos = new Float32Array(TROUGH_NX * 2 * 3);
+    const troughIdx = [];
+    for (let i = 0; i < TROUGH_NX - 1; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      troughIdx.push(a, b, c, b, d, c);
+    }
+    const troughGeo = new THREE.BufferGeometry();
+    troughGeo.setAttribute('position', new THREE.BufferAttribute(troughPos, 3));
+    troughGeo.setIndex(troughIdx);
+    const troughMesh = new THREE.Mesh(troughGeo, materials.glassViolet);
+    scene.add(troughMesh);
+
+    // Front & back glowing potential rim curves + harmonic parabola reference curve
+    const frontRimPos = new Float32Array(TROUGH_NX * 3);
+    const backRimPos = new Float32Array(TROUGH_NX * 3);
+    const harmRefPos = new Float32Array(TROUGH_NX * 3);
+    const frontRimGeo = new THREE.BufferGeometry();
+    const backRimGeo = new THREE.BufferGeometry();
+    const harmRefGeo = new THREE.BufferGeometry();
+    frontRimGeo.setAttribute('position', new THREE.BufferAttribute(frontRimPos, 3));
+    backRimGeo.setAttribute('position', new THREE.BufferAttribute(backRimPos, 3));
+    harmRefGeo.setAttribute('position', new THREE.BufferAttribute(harmRefPos, 3));
+
+    scene.add(
+      new THREE.Line(frontRimGeo, new THREE.LineBasicMaterial({ color: 0xc2adff, transparent: true, opacity: 0.92 })),
+      new THREE.Line(backRimGeo, new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.50 }))
+    );
+    const harmRefLine = new THREE.Line(
+      harmRefGeo,
+      new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.30 })
+    );
+    scene.add(harmRefLine);
+
+    // Energy conservation horizontal line inside trough
+    const energyLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4, 1, 0), new THREE.Vector3(4, 1, 0)]);
+    const energyLine = new THREE.Line(
+      energyLineGeo,
+      new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.58 })
+    );
+    scene.add(energyLine);
+
+    function updatePotentialTrough(lambda, expH0) {
+      for (let i = 0; i < TROUGH_NX; i++) {
+        const x = -X_VIS_MAX + (2 * X_VIS_MAX * i) / (TROUGH_NX - 1);
+        const wx = x * X_SCALE;
+        const wy = potY(potentialAt(x, lambda));
+        const wyHarm = potY(potentialAt(x, 0));
+
+        const bi = i * 6;
+        troughPos[bi] = wx; troughPos[bi + 1] = wy; troughPos[bi + 2] = TROUGH_Z0;
+        troughPos[bi + 3] = wx; troughPos[bi + 4] = wy; troughPos[bi + 5] = TROUGH_Z1;
+
+        frontRimPos[i * 3] = wx; frontRimPos[i * 3 + 1] = wy; frontRimPos[i * 3 + 2] = TROUGH_Z1;
+        backRimPos[i * 3] = wx; backRimPos[i * 3 + 1] = wy; backRimPos[i * 3 + 2] = TROUGH_Z0;
+        harmRefPos[i * 3] = wx; harmRefPos[i * 3 + 1] = wyHarm; harmRefPos[i * 3 + 2] = TROUGH_Z1 + 0.02;
+      }
+      troughGeo.attributes.position.needsUpdate = true;
+      troughGeo.computeVertexNormals();
+      frontRimGeo.attributes.position.needsUpdate = true;
+      backRimGeo.attributes.position.needsUpdate = true;
+      harmRefGeo.attributes.position.needsUpdate = true;
+      harmRefLine.visible = lambda > 0.005;
+
+      // Turning point span of <H>
+      const yE = potY(expH0);
+      let xTurn = X_VIS_MAX;
+      for (let s = 0; s <= 200; s++) {
+        const xt = (X_VIS_MAX * s) / 200;
+        if (potentialAt(xt, lambda) >= expH0) { xTurn = xt; break; }
+      }
+      const eArr = energyLineGeo.attributes.position.array;
+      eArr[0] = -xTurn * X_SCALE; eArr[1] = yE; eArr[2] = -0.25;
+      eArr[3] = xTurn * X_SCALE; eArr[4] = yE; eArr[5] = -0.25;
+      energyLineGeo.attributes.position.needsUpdate = true;
+    }
+
+    /* ---------- Quantum Wavepacket 3D Ribbons ---------- */
+    const VIS_N = 181;
+    const probRibbon = createWaveRibbon3D(VIS_N, { lineOpacity: 0.96, curtainOpacity: 0.40 });
+    const helixRibbon = createWaveRibbon3D(VIS_N, { lineOpacity: 0.96, curtainOpacity: 0.28 });
+    scene.add(probRibbon.group, helixRibbon.group);
+
+    /* ---------- Dual Glowing Orbs: Quantum <x>(t) vs Classical x_cl(t) ---------- */
+    function makeParticleOrb(mat, glowInner, glowOuter, radius = 0.20) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 20), mat);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture(glowInner, glowOuter),
+        transparent: true, opacity: 0.88, depthWrite: false
+      }));
+      sp.scale.set(radius * 5.2, radius * 5.2, 1);
+      m.add(sp);
+      scene.add(m);
+      return m;
+    }
+    const qmOrb = makeParticleOrb(materials.glowCyan, '#b8f4ff', 'rgba(127,224,255,0)', 0.21);
+    const clOrb = makeParticleOrb(materials.glowGold, '#fff0be', 'rgba(255,210,122,0)', 0.19);
+
+    // Uncertainty +-Delta x horizontal caliper bar around <x>(t)
+    const spreadGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const spreadBar = new THREE.Line(
+      spreadGeo,
+      new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.85 })
+    );
+    scene.add(spreadBar);
+
+    // Vertical beacon dropping from <x>(t) orb to wavepacket floor
+    const beaconGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const beaconLine = new THREE.Line(
+      beaconGeo,
+      new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.48 })
+    );
+    scene.add(beaconLine);
+
+    // Coral separation bridge connecting quantum <x> and classical x_cl when they diverge
+    const bridgeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const bridgeLine = new THREE.Line(
+      bridgeGeo,
+      new THREE.LineBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.95 })
+    );
+    scene.add(bridgeLine);
+
+    // Force comparison arrows: <-V'(x)> (cyan) vs -V'(<x>) (coral)
+    const arrowExpF = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.032, emissiveIntensity: 0.65 });
+    const arrowClF = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.026, emissiveIntensity: 0.65 });
+    scene.add(arrowExpF.group, arrowClF.group);
+
+    /* ---------- 3D Space-Time Trajectory Tracks on Front Apron ---------- */
+    const MAX_TRACE = 320;
+    const TRACE_Z0 = 1.65;
+    const TRACE_Z1 = 3.75;
+    const TRACE_Y = 0.07;
+
+    const qmTracePos = new Float32Array(MAX_TRACE * 3);
+    const clTracePos = new Float32Array(MAX_TRACE * 3);
+    const qmTraceGeo = new THREE.BufferGeometry();
+    const clTraceGeo = new THREE.BufferGeometry();
+    qmTraceGeo.setAttribute('position', new THREE.BufferAttribute(qmTracePos, 3));
+    clTraceGeo.setAttribute('position', new THREE.BufferAttribute(clTracePos, 3));
+    const qmTraceLine = new THREE.Line(qmTraceGeo, new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.96 }));
+    const clTraceLine = new THREE.Line(clTraceGeo, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.96 }));
+    scene.add(qmTraceLine, clTraceLine);
+
+    // Shaded deviation ribbon between <x>(t) and x_cl(t) on the front apron
+    const devRibPos = new Float32Array(MAX_TRACE * 2 * 3);
+    const devRibIdx = [];
+    for (let i = 0; i < MAX_TRACE - 1; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      devRibIdx.push(a, b, c, b, d, c);
+    }
+    const devRibGeo = new THREE.BufferGeometry();
+    devRibGeo.setAttribute('position', new THREE.BufferAttribute(devRibPos, 3));
+    devRibGeo.setIndex(devRibIdx);
+    const devRibMesh = new THREE.Mesh(
+      devRibGeo,
+      new THREE.MeshBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
+    );
+    scene.add(devRibMesh);
+
+    /* ---------- Labels & Mini Scope ---------- */
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      title: '⟨x⟩(t) vs x_cl(t) 与埃伦费斯特验证',
+      meta: 'ΔE ≈ 0',
+      width: 286,
+      height: 142,
+      onOpen: () => drawScope()
+    });
+
+    /* ---------- Simulation Cache & Subsampling ---------- */
+    let sim = null;
+    let visIndices = [];
+    let visXsWorld = new Float32Array(VIS_N);
+    let interpRe = new Float32Array(VIS_N);
+    let interpIm = new Float32Array(VIS_N);
+    let tEnd = 7.2;
+    let curTimeIdx = 0;
+
+    function runSimulation() {
+      const isHarm = state.lambda < 0.005;
+      const xMax = isHarm ? 8.2 : 7.0;
+      const N = 513;
+      const dt = isHarm ? 0.005 : 0.0045;
+      const steps = 1600;
+      const snapshotEvery = 8;
+
+      sim = P.evolveEhrenfest1D({
+        m: M,
+        hbar: HBAR,
+        omega: OMEGA,
+        lambda: state.lambda,
+        x0: state.x0,
+        p0: 0,
+        sigma: state.sigma,
+        xMax,
+        N,
+        dt,
+        steps,
+        recordEvery: 1,
+        storeSnapshots: true,
+        snapshotEvery
+      });
+      tEnd = sim.times[sim.times.length - 1];
+
+      // Build VIS_N sample indices spanning [-X_VIS_MAX, +X_VIS_MAX]
+      visIndices = new Array(VIS_N);
+      const grid = sim.xGrid;
+      const dxGrid = grid[1] - grid[0];
+      for (let i = 0; i < VIS_N; i++) {
+        const xv = -X_VIS_MAX + (2 * X_VIS_MAX * i) / (VIS_N - 1);
+        const gi = Math.max(0, Math.min(N - 1, Math.round((xv - grid[0]) / dxGrid)));
+        visIndices[i] = gi;
+        visXsWorld[i] = grid[gi] * X_SCALE;
+      }
+
+      // Pre-fill full 3D space-time apron track positions (drawn progressively via setDrawRange)
+      const Mlen = sim.times.length;
+      for (let k = 0; k < MAX_TRACE; k++) {
+        const ti = Math.min(Mlen - 1, Math.round((k / (MAX_TRACE - 1)) * (Mlen - 1)));
+        const z = TRACE_Z0 + (k / (MAX_TRACE - 1)) * (TRACE_Z1 - TRACE_Z0);
+        const qx = sim.expX[ti] * X_SCALE;
+        const cx = sim.classicalX[ti] * X_SCALE;
+
+        qmTracePos[k * 3] = qx; qmTracePos[k * 3 + 1] = TRACE_Y; qmTracePos[k * 3 + 2] = z;
+        clTracePos[k * 3] = cx; clTracePos[k * 3 + 1] = TRACE_Y + 0.012; clTracePos[k * 3 + 2] = z;
+
+        const bi = k * 6;
+        devRibPos[bi] = qx; devRibPos[bi + 1] = TRACE_Y - 0.01; devRibPos[bi + 2] = z;
+        devRibPos[bi + 3] = cx; devRibPos[bi + 4] = TRACE_Y - 0.01; devRibPos[bi + 5] = z;
+      }
+      qmTraceGeo.attributes.position.needsUpdate = true;
+      clTraceGeo.attributes.position.needsUpdate = true;
+      devRibGeo.attributes.position.needsUpdate = true;
+
+      updatePotentialTrough(state.lambda, sim.expH[0]);
+      state.playT = 0;
+      rngTime.value = '0';
+      applyFrameAtTime(0);
+    }
+
+    const _posQmOrb = new THREE.Vector3();
+    const _posClOrb = new THREE.Vector3();
+    const _posMidDev = new THREE.Vector3();
+    const _posEnergyLbl = new THREE.Vector3();
+    const _fVecQ = new THREE.Vector3();
+    const _fVecC = new THREE.Vector3();
+    const _fOrgQ = new THREE.Vector3();
+    const _fOrgC = new THREE.Vector3();
+    let curExpV = 0;
+
+    function applyFrameAtTime(t) {
+      if (!sim) return;
+      const frac = Math.max(0, Math.min(1, t / Math.max(1e-6, tEnd)));
+      const Mlen = sim.times.length;
+      const ti = Math.min(Mlen - 1, Math.round(frac * (Mlen - 1)));
+      curTimeIdx = ti;
+
+      // Interpolate quantum wavefunction snapshot
+      const snaps = sim.snapshots;
+      const fSnap = frac * (snaps.length - 1);
+      const k0 = Math.floor(fSnap);
+      const k1 = Math.min(snaps.length - 1, k0 + 1);
+      const w1 = fSnap - k0;
+      const w0 = 1 - w1;
+      const s0 = snaps[k0], s1 = snaps[k1];
+
+      for (let i = 0; i < VIS_N; i++) {
+        const gi = visIndices[i];
+        const re = w0 * s0.re[gi] + w1 * s1.re[gi];
+        const im = w0 * s0.im[gi] + w1 * s1.im[gi];
+        interpRe[i] = re;
+        interpIm[i] = im;
+      }
+
+      // Compute instantaneous <V>(t) from snapshot probability for kinetic/potential energy bar
+      const dxGrid = sim.xGrid[1] - sim.xGrid[0];
+      let vExpect = 0;
+      for (let j = 0; j < sim.xGrid.length; j += 2) {
+        const pDens = w0 * s0.prob[j] + w1 * s1.prob[j];
+        vExpect += potentialAt(sim.xGrid[j], state.lambda) * pDens * (dxGrid * 2);
+      }
+      curExpV = Math.min(sim.expH[ti], Math.max(0, vExpect));
+
+      // Update wave ribbons inside trough (mode:'prob' plots re^2 + im^2 colored by arg(psi))
+      probRibbon.update(visXsWorld, interpRe, interpIm, {
+        mode: 'prob', yBase: POT_Y0, zBase: -0.35, ampScale: 2.55
+      });
+      helixRibbon.group.visible = state.showHelix;
+      if (state.showHelix) {
+        const yHelix = Math.max(1.25, Math.min(3.45, potY(sim.expH[ti])));
+        helixRibbon.update(visXsWorld, interpRe, interpIm, {
+          mode: 'helix', yBase: yHelix, zBase: -0.35, ampScale: 0.92
+        });
+      }
+
+      // Update quantum <x>(t) and classical x_cl(t) glowing spheres
+      const ex = sim.expX[ti];
+      const cx = sim.classicalX[ti];
+      const dX = sim.deltaX[ti];
+      const yQ = potY(potentialAt(ex, state.lambda));
+      const yC = potY(potentialAt(cx, state.lambda));
+
+      _posQmOrb.set(ex * X_SCALE, yQ + 0.14, 0.58);
+      _posClOrb.set(cx * X_SCALE, yC + 0.14, 0.98);
+      qmOrb.position.copy(_posQmOrb);
+      clOrb.position.copy(_posClOrb);
+
+      // Uncertainty caliper bar +-Delta x
+      const spArr = spreadGeo.attributes.position.array;
+      spArr[0] = (ex - dX) * X_SCALE; spArr[1] = yQ + 0.14; spArr[2] = 0.58;
+      spArr[3] = (ex + dX) * X_SCALE; spArr[4] = yQ + 0.14; spArr[5] = 0.58;
+      spreadGeo.attributes.position.needsUpdate = true;
+
+      // Drop beacon
+      const bcArr = beaconGeo.attributes.position.array;
+      bcArr[0] = ex * X_SCALE; bcArr[1] = POT_Y0; bcArr[2] = -0.35;
+      bcArr[3] = ex * X_SCALE; bcArr[4] = yQ + 0.14; bcArr[5] = 0.58;
+      beaconGeo.attributes.position.needsUpdate = true;
+
+      // Separation bridge between <x> and x_cl
+      const dev = Math.abs(ex - cx);
+      bridgeLine.visible = dev > 0.035;
+      if (bridgeLine.visible) {
+        const brArr = bridgeGeo.attributes.position.array;
+        brArr[0] = _posQmOrb.x; brArr[1] = _posQmOrb.y; brArr[2] = _posQmOrb.z;
+        brArr[3] = _posClOrb.x; brArr[4] = _posClOrb.y; brArr[5] = _posClOrb.z;
+        bridgeGeo.attributes.position.needsUpdate = true;
+      }
+      _posMidDev.copy(_posQmOrb).lerp(_posClOrb, 0.5).add(new THREE.Vector3(0, 0.42, 0));
+      _posEnergyLbl.set(-X_VIS_MAX * 0.65 * X_SCALE, potY(sim.expH[ti]) + 0.18, -0.25);
+
+      // Force comparison arrows: <-V'(x)> vs -V'(<x>)
+      const fExp = sim.expForce[ti];
+      const fAtMean = forceAt(ex, state.lambda);
+      const fScale = 0.24;
+      _fVecQ.set(Math.max(-2.4, Math.min(2.4, fExp * fScale)), 0, 0);
+      _fVecC.set(Math.max(-2.4, Math.min(2.4, fAtMean * fScale)), 0, 0);
+      _fOrgQ.set(_posQmOrb.x, _posQmOrb.y + 0.34, _posQmOrb.z);
+      _fOrgC.set(_posQmOrb.x, _posQmOrb.y + 0.50, _posQmOrb.z);
+      arrowExpF.setVector(_fOrgQ, _fVecQ);
+      arrowClF.setVector(_fOrgC, _fVecC);
+
+      // Reveal space-time trace up to current time
+      const traceCount = Math.max(2, Math.min(MAX_TRACE, Math.round(frac * (MAX_TRACE - 1)) + 1));
+      qmTraceGeo.setDrawRange(0, traceCount);
+      clTraceGeo.setDrawRange(0, traceCount);
+      devRibGeo.setDrawRange(0, Math.max(0, (traceCount - 1) * 6));
+
+      updateUI(ti);
+      drawScope();
+    }
+
+    function updateUI(ti) {
+      const ex = sim.expX[ti];
+      const cx = sim.classicalX[ti];
+      const dev = Math.abs(ex - cx);
+      const instEhrErr = Math.hypot(
+        sim.dxDt[ti] - sim.expP[ti] / M,
+        sim.dpDt[ti] - sim.expForce[ti]
+      );
+      const eH = sim.expH[ti];
+      const eT = Math.max(0, eH - curExpV);
+
+      valLambda.textContent = state.lambda < 0.005 ? '0.00 (谐振子)' : `${state.lambda.toFixed(2)} (非谐势)`;
+      valX0.textContent = `${state.x0 >= 0 ? '+' : ''}${state.x0.toFixed(2)}`;
+      valSigma.textContent = state.sigma.toFixed(2);
+      valTime.textContent = `${sim.times[ti].toFixed(2)} / ${tEnd.toFixed(2)}`;
+
+      hudExpX.textContent = `${ex >= 0 ? '+' : ''}${ex.toFixed(3)}`;
+      hudClX.textContent = `${cx >= 0 ? '+' : ''}${cx.toFixed(3)}`;
+      hudDev.textContent = dev.toFixed(4);
+      hudEhr.textContent = instEhrErr.toExponential(1);
+      hudEDrift.textContent = sim.energyDrift.toExponential(1);
+
+      if (state.lambda < 0.005) {
+        insightBox.innerHTML =
+          `谐振子势 (λ = 0)：二次势导数线性，⟨-V'(x)⟩ ≡ -V'(⟨x⟩)，` +
+          `<span class="c-cyan">量子期望 ⟨x̂⟩(t)</span> 与 <strong>经典轨道 x_cl(t)</strong> 严格重合` +
+          `（最大偏差仅 <span class="c-emerald">${sim.classicalDeviationMax.toExponential(1)}</span>）。`;
+      } else {
+        const fDiff = Math.abs(sim.expForce[ti] - forceAt(ex, state.lambda));
+        insightBox.innerHTML =
+          `非谐四次势 (λ = ${state.lambda.toFixed(2)})：波包展宽 Δx = ${sim.deltaX[ti].toFixed(2)} 导致 |⟨-V'⟩ - (-V'(⟨x⟩))| = <span class="c-coral">${fDiff.toFixed(2)}</span>，` +
+          `<span class="c-cyan">⟨x̂⟩</span> 逐渐偏离 <strong>x_cl</strong>，但埃伦费斯特导数残差仅 <span class="c-emerald">${sim.ehrenfestPErr.toExponential(1)}</span> 且能量严格守恒。`;
+      }
+
+      scope.setMeta(`ΔE=${sim.energyDrift.toExponential(0)} · ΔN=${sim.normDrift.toExponential(0)}`);
+      scope.setEnergyBars([
+        { label: '⟨T⟩', value: eT, color: '#7fe0ff', text: `⟨T⟩ ${eT.toFixed(2)}` },
+        { label: '⟨V⟩', value: curExpV, color: '#b9a7ff', text: `⟨V⟩ ${curExpV.toFixed(2)}` }
+      ], Math.max(1e-4, eH));
+    }
+
+    function drawScope() {
+      if (!sim || !scope.isOpen()) return;
+      const { ctx, width: W, height: H } = scope;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 8, padR = 8;
+      const plotW = W - padL - padR;
+      const splitY = 82;
+      const Mlen = sim.times.length;
+      const step = Math.max(1, Math.floor(Mlen / 140));
+
+      // Top panel: <x>(t) vs x_cl(t)
+      const topMid = 44;
+      const xAmp = Math.max(2.0, Math.abs(state.x0) + 0.55);
+      const mapT = (idx) => padL + (idx / (Mlen - 1)) * plotW;
+      const mapX = (val) => topMid - (val / xAmp) * 30;
+
+      ctx.strokeStyle = 'rgba(146,182,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, topMid); ctx.lineTo(W - padR, topMid);
+      ctx.moveTo(padL, splitY); ctx.lineTo(W - padR, splitY);
+      ctx.stroke();
+
+      ctx.font = '600 10px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = '#7fe0ff';
+      ctx.fillText('⟨x⟩(t)', padL + 2, 12);
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillText('x_cl(t)', padL + 48, 12);
+      ctx.fillStyle = '#ff9c92';
+      ctx.fillText(`偏离 ${Math.abs(sim.expX[curTimeIdx] - sim.classicalX[curTimeIdx]).toFixed(2)}`, W - 72, 12);
+
+      // Classical x_cl(t) gold curve
+      ctx.beginPath();
+      for (let i = 0; i < Mlen; i += step) {
+        const px = mapT(i), py = mapX(sim.classicalX[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#ffd27a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Quantum <x>(t) cyan curve
+      ctx.beginPath();
+      for (let i = 0; i < Mlen; i += step) {
+        const px = mapT(i), py = mapX(sim.expX[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#7fe0ff';
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+
+      // Bottom panel: Ehrenfest d<p>/dt (emerald) vs <-V'(x)> (white dashed)
+      const botMid = 114;
+      let fMax = 1.2;
+      for (let i = 0; i < Mlen; i += step) {
+        fMax = Math.max(fMax, Math.abs(sim.expForce[i]), Math.abs(sim.dpDt[i]));
+      }
+      const mapF = (val) => botMid - (val / (fMax * 1.12)) * 22;
+
+      ctx.fillStyle = '#6ef0c8';
+      ctx.fillText('d⟨p⟩/dt', padL + 2, splitY + 11);
+      ctx.fillStyle = '#e6eeff';
+      ctx.fillText('≡ ⟨-V′(x)⟩', padL + 50, splitY + 11);
+      ctx.fillStyle = '#9db2da';
+      ctx.fillText(`残差 ${sim.ehrenfestPErr.toExponential(1)}`, W - 82, splitY + 11);
+
+      ctx.strokeStyle = 'rgba(146,182,255,0.14)';
+      ctx.beginPath();
+      ctx.moveTo(padL, botMid); ctx.lineTo(W - padR, botMid);
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let i = 0; i < Mlen; i += step) {
+        const px = mapT(i), py = mapF(sim.dpDt[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#6ef0c8';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < Mlen; i += step) {
+        const px = mapT(i), py = mapF(sim.expForce[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Live vertical playhead cursor
+      const curX = mapT(curTimeIdx);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(curX, 14);
+      ctx.lineTo(curX, H - 4);
+      ctx.stroke();
+    }
+
+    /* ---------- UI Wiring ---------- */
+    wireDockCollapse(
+      document.getElementById('dockShell'),
+      document.getElementById('dockToggle'),
+      btnEq,
+      eqPop
+    );
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+
+    const CAM_PRESETS = {
+      iso: { pos: [0.6, 5.6, 12.6], target: [0, 1.55, 0.35] },
+      front: { pos: [0.0, 2.2, 12.2], target: [0, 1.75, 0.0] },
+      top: { pos: [0.0, 13.8, 1.6], target: [0, 0.1, 1.2] },
+      close: { pos: [3.2, 3.6, 6.2], target: [0, 1.45, 0.35] }
+    };
+    wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+    function syncModeButtons() {
+      btnHarmonic.classList.toggle('is-active', state.lambda < 0.005);
+      btnAnharmonic.classList.toggle('is-active', state.lambda >= 0.005);
+    }
+
+    rngLambda.addEventListener('input', () => {
+      state.lambda = Number(rngLambda.value);
+      syncModeButtons();
+      runSimulation();
+    });
+    rngX0.addEventListener('input', () => {
+      state.x0 = Number(rngX0.value);
+      runSimulation();
+    });
+    rngSigma.addEventListener('input', () => {
+      state.sigma = Number(rngSigma.value);
+      runSimulation();
+    });
+    rngTime.addEventListener('input', () => {
+      state.playing = false;
+      btnPlay.textContent = '播放';
+      btnPlay.classList.remove('is-primary');
+      state.playT = (Number(rngTime.value) / 1000) * tEnd;
+      applyFrameAtTime(state.playT);
+    });
+
+    btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? '暂停' : '播放';
+      btnPlay.classList.toggle('is-primary', state.playing);
+    });
+    btnHarmonic.addEventListener('click', () => {
+      state.lambda = 0;
+      rngLambda.value = '0';
+      syncModeButtons();
+      runSimulation();
+    });
+    btnAnharmonic.addEventListener('click', () => {
+      state.lambda = 0.25;
+      rngLambda.value = '0.25';
+      syncModeButtons();
+      runSimulation();
+    });
+    btnReplay.addEventListener('click', () => {
+      state.playT = 0;
+      state.playing = true;
+      btnPlay.textContent = '暂停';
+      btnPlay.classList.add('is-primary');
+      rngTime.value = '0';
+      applyFrameAtTime(0);
+    });
+    chkHelix.addEventListener('change', () => {
+      state.showHelix = chkHelix.checked;
+      applyFrameAtTime(state.playT);
+    });
+
+    /* ---------- Initial Compute & Playback Loop ---------- */
+    syncModeButtons();
+    runSimulation();
+
+    engine.startLoop((dt, w, h) => {
+      if (state.playing && sim) {
+        state.playT += dt * state.speed;
+        if (state.playT > tEnd) state.playT = 0;
+        rngTime.value = String(Math.round((state.playT / tEnd) * 1000));
+        applyFrameAtTime(state.playT);
+      }
+      if (!sim) return;
+      const dev = Math.abs(sim.expX[curTimeIdx] - sim.classicalX[curTimeIdx]);
+      labels.update('qm', _posQmOrb, camera, w, h, `⟨x̂⟩ = ${sim.expX[curTimeIdx].toFixed(2)}`, 'is-cyan', true);
+      labels.update('cl', _posClOrb, camera, w, h, `x_cl = ${sim.classicalX[curTimeIdx].toFixed(2)}`, 'is-gold', true);
+      if (state.lambda < 0.005) {
+        labels.update('dev', _posMidDev, camera, w, h, '谐振子：⟨x̂⟩ ≡ x_cl 严格重合 ✓', 'is-hero', true);
+      } else if (dev > 0.12) {
+        labels.update('dev', _posMidDev, camera, w, h, `量子偏离 |⟨x̂⟩-x_cl| = ${dev.toFixed(2)}`, 'is-coral', true);
+      } else {
+        labels.hide('dev');
+      }
+      labels.update('eng', _posEnergyLbl, camera, w, h, `⟨Ĥ⟩ = ${sim.expH[curTimeIdx].toFixed(2)} 守恒`, 'is-emerald', true);
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

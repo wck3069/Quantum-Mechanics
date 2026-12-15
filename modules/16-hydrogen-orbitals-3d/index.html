@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>氢原子 3D 电子云与轨道切片 · M16 · 量子力学 3D 实验室</title>
+<meta name="description" content="使用 Three.js 体积粒子电子云渲染 n=1..4 全部 30 个解析氢原子轨道（1s–4f），支持完整/经向半剖/八分体实时剖切、径向节点球壳与角向节面叠加，以及同步径向概率分布示波器。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch5-central-physics.js"></script>
+</head>
+<body data-qm-mx="M16" data-lab-theme="atomic">
+<main class="stage">
+  <canvas id="gl" aria-label="氢原子三维电子云、轨道剖面与节点球壳交互舞台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器不支持 WebGL，无法渲染三维量子实验室，请启用硬件加速或更换现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>M16 · 氢原子 3D 电子云与轨道切片</h1>
+      <span class="brand-meta" id="brandMeta">3p<sub>z</sub> · E=−1.51 eV · 总节点 2</span>
+    </div>
+    <div class="insight" id="insight">
+      解析采样 $|\psi_{nlm}(\mathbf{r})|^2$：青色与珊瑚色区分波函数正负相位。切换<strong>经向半剖</strong>或<strong>八分体剖切</strong>，可直视内部径向节点球壳与符号翻转。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div>$$\psi_{nlm}(r,\theta,\varphi) = R_{nl}(r)\,Y_{l,m}(\theta,\varphi),\qquad E_n = -\frac{13.606\,Z^2}{n^2}\,\mathrm{eV}$$</div>
+      <div>$$P_{nl}(r) = r^2 |R_{nl}(r)|^2,\qquad N_{\text{径向}} = n - l - 1,\quad N_{\text{角向}} = l,\quad N_{\text{总}} = n - 1$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="三维视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">全景</button>
+      <button type="button" data-cam="front" aria-pressed="false">正面 xOz</button>
+      <button type="button" data-cam="top" aria-pressed="false">极轴俯视</button>
+      <button type="button" data-cam="cut" aria-pressed="false">剖面特写</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="氢原子轨道参数控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slN">主量子数 n</label><span class="ctrl-val" id="valN">3</span></div>
+          <input id="slN" type="range" min="1" max="4" step="1" value="3">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slL">角量子数 l</label><span class="ctrl-val" id="valL">1 (p)</span></div>
+          <input id="slL" type="range" min="0" max="2" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slM">磁量子数 m</label><span class="ctrl-val" id="valM">0</span></div>
+          <input id="slM" type="range" min="-1" max="1" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slCount">粒子采样数</label><span class="ctrl-val" id="valCount">5500</span></div>
+          <input id="slCount" type="range" min="4500" max="7500" step="500" value="5500">
+        </div>
+      </div>
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" data-slice="none">完整电子云</button>
+          <button type="button" class="lab-btn" data-slice="xoz">xOz 经向半剖</button>
+          <button type="button" class="lab-btn" data-slice="octant">八分体剖切</button>
+          <button type="button" class="lab-btn is-active" id="btnBasis">基矢：实轨道</button>
+          <label class="lab-check"><input type="checkbox" id="chkRadNodes" checked>径向节点球壳</label>
+          <label class="lab-check"><input type="checkbox" id="chkAngNodes">角向节面</label>
+          <label class="lab-check"><input type="checkbox" id="chkAutoRot" checked>缓旋</label>
+          <button type="button" class="lab-btn" data-orb="1,0,0">1s</button>
+          <button type="button" class="lab-btn" data-orb="2,0,0">2s</button>
+          <button type="button" class="lab-btn" data-orb="3,1,0">3p<sub>z</sub></button>
+          <button type="button" class="lab-btn" data-orb="3,2,0">3d<sub>z²</sub></button>
+          <button type="button" class="lab-btn" data-orb="4,2,1">4d<sub>xz</sub></button>
+          <button type="button" class="lab-btn" data-orb="4,3,0">4f<sub>z³</sub></button>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/05-central/manuscripts/book.html">第5章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hud" aria-live="polite">
+    <span>轨道 <b id="hudOrb" class="is-emerald">3pz</b></span>
+    <span>能量 E<sub>n</sub> <b id="hudE" class="is-gold">−1.512 eV</b></span>
+    <span>径向节点 <b id="hudNR" class="is-violet">1</b></span>
+    <span>角向节面 <b id="hudNA" class="is-coral">1</b></span>
+    <span>⟨r⟩ <b id="hudRmean">12.50 a₀</b></span>
+    <span>可见粒子 <b id="hudPts">5500</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createOrbitalCloud3D,
+  createGlowSpriteTexture,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH5 = window.QM_CH5_PHYSICS;
+const $ = (id) => document.getElementById(id);
+const L_LETTERS = ['s', 'p', 'd', 'f'];
+
+const canvas = $('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'atomic',
+  cameraPos: [7.8, 4.8, 8.6],
+  cameraTarget: [0, 0, 0],
+  fov: 40,
+  minDistance: 2.8,
+  maxDistance: 26
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'atomic', { radius: 6.2, floorY: 0, showFloor: true });
+
+const labels = createLabelManager($('labelsLayer'));
+const scope = createMiniScope({
+  stageEl: document.querySelector('.stage'),
+  toolsEl: $('stageTools'),
+  title: '径向概率分布 Pₙₗ(r) = r²|Rₙₗ(r)|²',
+  meta: 'E₃ = −1.51 eV',
+  width: 288,
+  height: 142
+});
+
+/* ---------- State ---------- */
+const state = {
+  n: 3,
+  l: 1,
+  m: 0,
+  Z: 1,
+  count: 5500,
+  basis: 'real', // 'real' | 'complex'
+  sliceMode: 'none', // 'none' | 'xoz' | 'octant'
+  showRadNodes: true,
+  showAngNodes: false,
+  autoRot: true,
+  seed: 20261215,
+  worldScale: 0.2,
+  rawCloud: null,
+  scaledSamples: [],
+  exp: null,
+  visiblePts: 0
+};
+
+/* ---------- Atom Container (rotates gently if autoRot enabled) ---------- */
+const atomGroup = new THREE.Group();
+scene.add(atomGroup);
+
+// Glowing proton nucleus
+const nucleusMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), materials.glowGold);
+const nucleusHalo = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: createGlowSpriteTexture('#fff2cc', 'rgba(255,204,102,0)'),
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+nucleusHalo.scale.setScalar(0.75);
+atomGroup.add(nucleusMesh, nucleusHalo);
+
+// Coordinate axes (y = physical quantization polar axis z)
+function mkLine(a, b, col, op = 0.45) {
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op }));
+}
+atomGroup.add(mkLine([0, -4.1, 0], [0, 4.1, 0], 0x7ff0cf, 0.56));
+atomGroup.add(mkLine([-4.1, 0, 0], [4.1, 0, 0], 0x7fe0ff, 0.28));
+atomGroup.add(mkLine([0, 0, -4.1], [0, 0, 4.1], 0xb9a7ff, 0.28));
+
+// Volumetric Electron Cloud via qm-lab3d createOrbitalCloud3D
+const MAX_CLOUD_PTS = 8000;
+const cloud = createOrbitalCloud3D(MAX_CLOUD_PTS, {
+  size: 0.19,
+  opacity: 0.86,
+  posColor: 0x5be8ff,
+  negColor: 0xff7da8
+});
+atomGroup.add(cloud.points);
+
+// Dynamic overlay groups
+const radNodeGroup = new THREE.Group();
+const angNodeGroup = new THREE.Group();
+const sliceGuideGroup = new THREE.Group();
+atomGroup.add(radNodeGroup, angNodeGroup, sliceGuideGroup);
+
+function clearGroup(grp) {
+  while (grp.children.length) {
+    const ch = grp.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+}
+
+/* ---------- Cutaway Radial Node Spherical Shells ---------- */
+function buildRadialNodeShells() {
+  clearGroup(radNodeGroup);
+  radNodeGroup.visible = state.showRadNodes;
+  if (!state.exp || !state.exp.radialNodeRadii.length) return;
+
+  const radii = state.exp.radialNodeRadii;
+  const shellMat = new THREE.MeshStandardMaterial({
+    color: 0xb9a7ff,
+    emissive: 0x7a5cf0,
+    emissiveIntensity: 0.42,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    roughness: 0.22
+  });
+  const rimMat = new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.72 });
+
+  for (let i = 0; i < radii.length; i++) {
+    const rw = radii[i] * state.worldScale;
+    if (rw < 0.08 || rw > 5.8) continue;
+
+    if (state.sliceMode === 'xoz') {
+      // Three.js SphereGeometry: z = r sin(phi) sin(theta) <= 0 for phi in [PI, 2*PI]
+      const hemi = new THREE.Mesh(
+        new THREE.SphereGeometry(rw, 40, 26, Math.PI, Math.PI, 0, Math.PI),
+        shellMat.clone()
+      );
+      radNodeGroup.add(hemi);
+      // Highlight cut meridian ring on z = 0 plane
+      const pts = [];
+      for (let k = 0; k <= 72; k++) {
+        const a = (Math.PI * 2 * k) / 72;
+        pts.push(new THREE.Vector3(rw * Math.cos(a), rw * Math.sin(a), 0));
+      }
+      radNodeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), rimMat.clone()));
+    } else if (state.sliceMode === 'octant') {
+      // Skip positive octant (x>0, y>0, z>0) => upper hemisphere skips phi in (PI/2, PI)
+      const lowerHemi = new THREE.Mesh(
+        new THREE.SphereGeometry(rw, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+        shellMat.clone()
+      );
+      const upperThreeQuarters = new THREE.Mesh(
+        new THREE.SphereGeometry(rw, 36, 16, Math.PI, Math.PI * 1.5, 0, Math.PI / 2),
+        shellMat.clone()
+      );
+      radNodeGroup.add(lowerHemi, upperThreeQuarters);
+      // Quarter-arc cut highlights on x=0, y=0, z=0 positive octant boundaries
+      const arcs = [
+        (t) => new THREE.Vector3(rw * Math.cos(t), rw * Math.sin(t), 0),
+        (t) => new THREE.Vector3(0, rw * Math.sin(t), rw * Math.cos(t)),
+        (t) => new THREE.Vector3(rw * Math.cos(t), 0, rw * Math.sin(t))
+      ];
+      for (const fn of arcs) {
+        const pts = [];
+        for (let k = 0; k <= 32; k++) pts.push(fn((Math.PI * 0.5 * k) / 32));
+        radNodeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), rimMat.clone()));
+      }
+    } else {
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(rw, 40, 26), shellMat.clone());
+      radNodeGroup.add(sphere);
+      const eq = new THREE.Mesh(
+        new THREE.TorusGeometry(rw, 0.014, 8, 72),
+        new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.62 })
+      );
+      eq.rotation.x = Math.PI / 2;
+      radNodeGroup.add(eq);
+    }
+  }
+}
+
+/* ---------- Exact Angular Nodal Surfaces (l total = (l-|m|) polar + |m| azimuthal) ---------- */
+function findAssocLegendreRoots(l, mAbs) {
+  const count = l - mAbs;
+  if (count <= 0) return [];
+  const roots = [];
+  const steps = 400;
+  let prevU = -0.9999;
+  let prevV = CH5.assocLegendre(l, mAbs, prevU);
+  for (let i = 1; i <= steps; i++) {
+    const u = -0.9999 + (1.9998 * i) / steps;
+    const v = CH5.assocLegendre(l, mAbs, u);
+    if (prevV === 0 || prevV * v < 0) {
+      let a = prevU, b = u, fa = prevV;
+      for (let it = 0; it < 48; it++) {
+        const mid = 0.5 * (a + b);
+        const fm = CH5.assocLegendre(l, mAbs, mid);
+        if (Math.abs(fm) < 1e-13) { a = b = mid; break; }
+        if (fa * fm <= 0) b = mid; else { a = mid; fa = fm; }
+      }
+      roots.push(0.5 * (a + b));
+      if (roots.length === count) break;
+    }
+    prevU = u;
+    prevV = v;
+  }
+  return roots;
+}
+
+function buildAngularNodeSurfaces() {
+  clearGroup(angNodeGroup);
+  angNodeGroup.visible = state.showAngNodes;
+  const { l, m } = state;
+  if (l === 0) return;
+
+  const R = 3.55;
+  const angMat = new THREE.MeshBasicMaterial({
+    color: 0x6ef0c8,
+    transparent: true,
+    opacity: 0.13,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.42 });
+
+  // 1. Polar nodal surfaces from zeros of P_l^{|m|}(cos θ)
+  const cosRoots = findAssocLegendreRoots(l, Math.abs(m));
+  for (const u of cosRoots) {
+    if (Math.abs(u) < 1e-4) {
+      // Equatorial nodal plane y = 0
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 64), angMat.clone());
+      disc.rotation.x = -Math.PI / 2;
+      angNodeGroup.add(disc);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(R, 0.012, 8, 72),
+        new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.48 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      angNodeGroup.add(ring);
+    } else {
+      // Polar nodal cone cos(θ) = u
+      const sinT = Math.sqrt(Math.max(0, 1 - u * u));
+      const coneR = R * sinT;
+      const coneH = R * Math.abs(u);
+      const cylGeo = new THREE.CylinderGeometry(
+        u > 0 ? coneR : 0.001,
+        u > 0 ? 0.001 : coneR,
+        coneH, 56, 1, true
+      );
+      cylGeo.translate(0, (u > 0 ? 0.5 : -0.5) * coneH, 0);
+      angNodeGroup.add(new THREE.Mesh(cylGeo, angMat.clone()));
+    }
+  }
+
+  // 2. Azimuthal nodal meridian planes (|m| planes through y-axis, real basis only)
+  // Right-handed mapping: phys phi -> world (cos phi, 0, -sin phi) => rotation.y = +phiK
+  const mAbs = Math.abs(m);
+  if (state.basis === 'real') {
+    for (let k = 0; k < mAbs; k++) {
+      const phiK = m > 0 ? ((k + 0.5) * Math.PI) / mAbs : (k * Math.PI) / mAbs;
+      const plane = new THREE.Mesh(new THREE.CircleGeometry(R, 48), angMat.clone());
+      plane.rotation.y = phiK;
+      angNodeGroup.add(plane);
+
+      const pts = [];
+      for (let s = 0; s <= 64; s++) {
+        const a = (Math.PI * 2 * s) / 64;
+        pts.push(new THREE.Vector3(R * Math.cos(a) * Math.cos(phiK), R * Math.sin(a), -R * Math.cos(a) * Math.sin(phiK)));
+      }
+      angNodeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), edgeMat.clone()));
+    }
+  }
+}
+
+/* ---------- Cutaway Slice Frame Guides ---------- */
+function buildSliceGuides() {
+  clearGroup(sliceGuideGroup);
+  const R = 3.85;
+  const mat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.32 });
+  if (state.sliceMode === 'xoz') {
+    const pts = [
+      new THREE.Vector3(-R, -R, 0), new THREE.Vector3(R, -R, 0),
+      new THREE.Vector3(R, R, 0),   new THREE.Vector3(-R, R, 0),
+      new THREE.Vector3(-R, -R, 0)
+    ];
+    sliceGuideGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+  } else if (state.sliceMode === 'octant') {
+    const mkQuad = (a, b) => new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(...a),
+        new THREE.Vector3(a[0] + b[0], a[1] + b[1], a[2] + b[2]),
+        new THREE.Vector3(...b), new THREE.Vector3(0, 0, 0)
+      ]),
+      mat.clone()
+    );
+    sliceGuideGroup.add(mkQuad([R, 0, 0], [0, R, 0]));
+    sliceGuideGroup.add(mkQuad([0, R, 0], [0, 0, R]));
+    sliceGuideGroup.add(mkQuad([R, 0, 0], [0, 0, R]));
+  }
+}
+
+/* ---------- Resample & Apply Slice ---------- */
+function rebuildCloud() {
+  const { n, l, m, Z, count, seed, basis } = state;
+  const isComplex = basis === 'complex';
+  state.rawCloud = CH5.sampleOrbitalCloud(n, l, m, count, seed, { Z, normalize: false, complex: isComplex });
+  state.exp = CH5.hydrogenExpectations(n, l, Z);
+  state.worldScale = 3.45 / state.rawCloud.rNorm;
+
+  const pts = state.rawCloud.points;
+  const scaled = new Array(pts.length);
+  const sc = state.worldScale;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    scaled[i] = {
+      x: p.x * sc,
+      y: p.y * sc,
+      z: p.z * sc,
+      sign: p.sign,
+      bright: p.bright,
+      phase: isComplex ? p.phase : undefined
+    };
+  }
+  state.scaledSamples = scaled;
+  applySliceAndOverlays();
+}
+
+function applySliceAndOverlays() {
+  state.visiblePts = cloud.setSamples(state.scaledSamples, state.sliceMode);
+  buildRadialNodeShells();
+  buildAngularNodeSurfaces();
+  buildSliceGuides();
+  syncReadouts();
+  drawScope();
+}
+
+/* ---------- 2D Mini Scope: Radial Probability Density P_{nl}(r) & Energy E_n ---------- */
+function drawScope() {
+  if (!scope.isOpen() || !state.exp) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+  const { n, l, Z, exp } = state;
+
+  const padL = 28, padR = 12, padT = 18, padB = 22;
+  const iw = W - padL - padR;
+  const ih = H - padT - padB;
+  const rMax = Math.max(8, (2.7 * n * n + 5) / Z);
+
+  const N = 220;
+  const ps = new Float64Array(N + 1);
+  let pMax = 1e-9;
+  for (let i = 0; i <= N; i++) {
+    const r = (rMax * i) / N;
+    const p = CH5.radialProbDensity(n, l, r, Z);
+    ps[i] = p;
+    if (p > pMax) pMax = p;
+  }
+  const X = (r) => padL + (r / rMax) * iw;
+  const Y = (p) => padT + ih * (1 - p / (pMax * 1.12));
+
+  // Axes
+  ctx.strokeStyle = 'rgba(146,182,255,0.24)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, padT + ih);
+  ctx.lineTo(padL + iw, padT + ih);
+  ctx.stroke();
+
+  // Filled probability curve P_{nl}(r)
+  ctx.beginPath();
+  ctx.moveTo(X(0), Y(0));
+  for (let i = 0; i <= N; i++) {
+    ctx.lineTo(X((rMax * i) / N), Y(ps[i]));
+  }
+  ctx.lineTo(X(rMax), Y(0));
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + ih);
+  grad.addColorStop(0, 'rgba(91,232,255,0.42)');
+  grad.addColorStop(1, 'rgba(91,232,255,0.03)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.strokeStyle = '#62e8ff';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const x = X((rMax * i) / N);
+    const y = Y(ps[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Most probable radius r_mp (gold dashed)
+  if (exp.rMostProb <= rMax) {
+    const xMp = X(exp.rMostProb);
+    ctx.strokeStyle = 'rgba(255,210,122,0.85)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xMp, padT);
+    ctx.lineTo(xMp, padT + ih);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffd27a';
+    ctx.font = '9.5px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`r_mp=${exp.rMostProb.toFixed(1)}`, Math.min(W - 32, Math.max(padL + 24, xMp)), padT - 4);
+  }
+
+  // Mean radius <r> (emerald dashed)
+  if (exp.rMean <= rMax) {
+    const xM = X(exp.rMean);
+    ctx.strokeStyle = 'rgba(110,240,200,0.82)';
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xM, padT + 8);
+    ctx.lineTo(xM, padT + ih);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Radial node markers (hollow violet circles on axis)
+  for (const rn of exp.radialNodeRadii) {
+    if (rn > rMax) continue;
+    ctx.beginPath();
+    ctx.arc(X(rn), Y(0), 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#070f1c';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Axis tick labels
+  ctx.fillStyle = '#92b8c4';
+  ctx.font = '9.5px ui-monospace, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('P(r)', 3, padT + 6);
+  ctx.textAlign = 'center';
+  ctx.fillText('0', padL, H - 6);
+  ctx.fillText(`${(rMax * 0.5).toFixed(0)}`, padL + iw * 0.5, H - 6);
+  ctx.fillText(`${rMax.toFixed(0)} a₀`, padL + iw - 10, H - 6);
+
+  // Node budget bar
+  const nRad = n - l - 1;
+  const nAng = l;
+  const nTot = n - 1;
+  if (nTot === 0) {
+    scope.setEnergyBars([
+      { label: '无节点基态', value: 1, color: '#6ef0c8', text: '1s 基态 · 0 节点 (球对称无节面)' }
+    ], 1);
+  } else {
+    scope.setEnergyBars([
+      { label: '径向节点', value: nRad, color: '#b9a7ff', text: `径向节球 ${nRad}` },
+      { label: '角向节面', value: nAng, color: '#ff857a', text: `角向节面 ${nAng} (共 ${nTot})` }
+    ], nTot);
+  }
+}
+
+/* ---------- UI Sync ---------- */
+function syncReadouts() {
+  const { n, l, m, Z, exp, basis } = state;
+  const isComplex = basis === 'complex';
+  const signM = m > 0 ? `+${m}` : String(m);
+  const label = isComplex ? `|${n},${l},${signM}⟩` : CH5.orbitalLabel(n, l, m);
+  const En = CH5.hydrogenEnergyEv(n, Z);
+  const nRad = n - l - 1;
+  const nAng = l;
+
+  $('valN').textContent = String(n);
+  $('valL').textContent = `${l} (${L_LETTERS[l]})`;
+  $('valM').textContent = signM;
+  $('valCount').textContent = String(state.count);
+  $('btnBasis').textContent = isComplex ? '基矢：复态 |n,l,m⟩' : '基矢：实轨道';
+
+  $('brandMeta').innerHTML = `<b>${label}</b> · E<sub>${n}</sub>=<b>${En.toFixed(2)} eV</b> · 节面 <b>${nRad}+${nAng}=${n - 1}</b>`;
+  $('hudOrb').textContent = label;
+  $('hudE').textContent = `${En.toFixed(3)} eV`;
+  $('hudNR').textContent = `${nRad} 个`;
+  $('hudNA').textContent = `${nAng} 个`;
+  $('hudRmean').textContent = `${exp.rMean.toFixed(2)} a₀`;
+  $('hudPts').textContent = String(state.visiblePts);
+
+  const nodeRadiiTxt = exp.radialNodeRadii.length
+    ? `径向节球位于 $r = ${exp.radialNodeRadii.map((x) => x.toFixed(2)).join(',\\;')} a_0$`
+    : '无径向节点球壳（圆轨道型单主峰）';
+  const sliceTxt = state.sliceMode === 'none' ? '完整 3D 点云' : (state.sliceMode === 'xoz' ? 'xOz 经向半剖' : '八分体剖切');
+  const basisNote = isComplex
+    ? `复本征态 $\\hat{L}_z|\\psi\\rangle=${signM}\\hbar|\\psi\\rangle$（绕 $z$ 轴对称，色相编码相位 $e^{i(${signM})\\varphi}$）`
+    : (m !== 0 ? `实轨道为 $m=\\pm${Math.abs(m)}$ 线性组合（非 $\\hat{L}_z$ 本征态），青/粉区分正负号` : '实轨道与 $m=0$ 复态一致');
+  $('insight').innerHTML =
+    `<strong>${label}</strong>（${sliceTxt} · ${basisNote}）：${nodeRadiiTxt}，总节面 $n-1=${n - 1}$。` +
+    `最可几半径 $r_{\\mathrm{mp}}=${exp.rMostProb.toFixed(2)}\\,a_0$，期望 $\\langle r\\rangle=${exp.rMean.toFixed(2)}\\,a_0$。`;
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([$('insight')]).catch(() => {});
+  }
+  scope.setMeta(`E_${n} = ${En.toFixed(2)} eV`);
+
+  document.querySelectorAll('[data-slice]').forEach((b) => {
+    b.classList.toggle('is-primary', b.dataset.slice === state.sliceMode);
+  });
+}
+
+function setOrbital(n, l, m) {
+  state.n = Math.max(1, Math.min(4, Math.round(n)));
+  const slL = $('slL');
+  slL.max = String(state.n - 1);
+  state.l = Math.max(0, Math.min(state.n - 1, Math.round(l)));
+
+  const slM = $('slM');
+  slM.min = String(-state.l);
+  slM.max = String(state.l);
+  state.m = Math.max(-state.l, Math.min(state.l, Math.round(m)));
+
+  $('slN').value = String(state.n);
+  slL.value = String(state.l);
+  slM.value = String(state.m);
+  rebuildCloud();
+}
+
+$('slN').addEventListener('input', (e) => setOrbital(Number(e.target.value), state.l, state.m));
+$('slL').addEventListener('input', (e) => setOrbital(state.n, Number(e.target.value), state.m));
+$('slM').addEventListener('input', (e) => setOrbital(state.n, state.l, Number(e.target.value)));
+$('slCount').addEventListener('input', (e) => {
+  state.count = Number(e.target.value);
+  rebuildCloud();
+});
+
+document.querySelectorAll('[data-slice]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.sliceMode = btn.dataset.slice;
+    applySliceAndOverlays();
+  });
+});
+$('btnBasis').addEventListener('click', () => {
+  state.basis = state.basis === 'real' ? 'complex' : 'real';
+  rebuildCloud();
+});
+$('chkRadNodes').addEventListener('change', (e) => {
+  state.showRadNodes = e.target.checked;
+  radNodeGroup.visible = state.showRadNodes;
+});
+$('chkAngNodes').addEventListener('change', (e) => {
+  state.showAngNodes = e.target.checked;
+  angNodeGroup.visible = state.showAngNodes;
+});
+$('chkAutoRot').addEventListener('change', (e) => {
+  state.autoRot = e.target.checked;
+});
+document.querySelectorAll('[data-orb]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const [pn, pl, pm] = btn.dataset.orb.split(',').map(Number);
+    setOrbital(pn, pl, pm);
+  });
+});
+
+wireDockCollapse($('dockShell'), $('dockToggle'), $('btnEq'), $('eqPop'));
+$('btnEq').addEventListener('click', () => {
+  if (!$('eqPop').hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([$('eqPop')]).catch(() => {});
+  }
+});
+
+const camPresets = {
+  iso:   { pos: [7.8, 4.8, 8.6], target: [0, 0, 0] },
+  front: { pos: [0.0, 0.3, 10.6], target: [0, 0, 0] },
+  top:   { pos: [0.01, 10.8, 0.01], target: [0, 0, 0] },
+  cut:   { pos: [4.6, 2.8, 6.6], target: [0, 0, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), camPresets, engine);
+
+/* ---------- Animation Loop ---------- */
+const _nucPos = new THREE.Vector3(0, -0.32, 0);
+const _zTopPos = new THREE.Vector3(0, 4.35, 0);
+const _nodeLblPos = new THREE.Vector3();
+const _orbLblPos = new THREE.Vector3(2.9, 2.55, 0);
+
+setOrbital(3, 1, 0);
+
+engine.startLoop((dt, w, h) => {
+  if (state.autoRot && state.sliceMode === 'none') {
+    atomGroup.rotation.y += dt * 0.24;
+  } else if (state.sliceMode !== 'none') {
+    // Gently align cutaway face toward viewer for crisp cross-section inspection
+    atomGroup.rotation.y += (0 - atomGroup.rotation.y) * Math.min(1, dt * 4.5);
+  }
+
+  labels.update('nuc', _nucPos, camera, w, h, '原子核 +e', 'is-gold', true);
+  labels.update('zAxis', _zTopPos, camera, w, h, 'z (量子化轴)', 'is-emerald', true);
+  const orbLabelTxt = state.basis === 'complex'
+    ? `|${state.n},${state.l},${state.m > 0 ? '+' : ''}${state.m}⟩ · 色相=arg(ψ)`
+    : `${CH5.orbitalLabel(state.n, state.l, state.m)} · 青(+ψ) / 粉(−ψ)`;
+  labels.update(
+    'orbTag', _orbLblPos, camera, w, h,
+    orbLabelTxt,
+    'is-cyan', true
+  );
+
+  const hasNode = state.showRadNodes && state.exp && state.exp.radialNodeRadii.length > 0;
+  if (hasNode) {
+    const r0 = state.exp.radialNodeRadii[0];
+    _nodeLblPos.set(r0 * state.worldScale, 0.32, 0).applyQuaternion(atomGroup.quaternion);
+    labels.update('radNode', _nodeLblPos, camera, w, h, `径向节球 r₁=${r0.toFixed(2)} a₀`, 'is-violet', true);
+  } else {
+    labels.hide('radNode');
+  }
+});
+
+/* ---------- ?selftest=1 Mathematical Verification ---------- */
+if (/[?&]selftest=1(?:&|$)/.test(location.search)) {
+  function radialInt(fn, rMax, nEven = 1600) {
+    const b = Math.sqrt(rMax);
+    const h = b / nEven;
+    let s = 0;
+    for (let i = 1; i < nEven; i++) {
+      const t = i * h;
+      s += (i % 2 === 1 ? 4 : 2) * (2 * t * fn(t * t));
+    }
+    s += 2 * b * fn(rMax);
+    return (s * h) / 3;
+  }
+
+  let maxNormErr = 0;
+  let allNodesOk = true;
+  for (let n = 1; n <= 4; n++) {
+    for (let l = 0; l < n; l++) {
+      const norm = radialInt((r) => CH5.radialProbDensity(n, l, r, 1), 130, 1600);
+      maxNormErr = Math.max(maxNormErr, Math.abs(norm - 1));
+      const e = CH5.hydrogenExpectations(n, l, 1);
+      if (e.radialNodeRadii.length !== n - l - 1 || e.radialNodes + l !== n - 1) allNodesOk = false;
+    }
+  }
+
+  const c2s = CH5.sampleOrbitalCloud(2, 0, 0, 1000, 2026);
+  let c2sSignOk = true, rSum = 0;
+  for (const p of c2s.points) {
+    const r = Math.hypot(p.x, p.y, p.z);
+    rSum += r;
+    if (r < 1.99 && p.sign !== 1) c2sSignOk = false;
+    if (r > 2.01 && p.sign !== -1) c2sSignOk = false;
+  }
+  const c2sMean = rSum / c2s.points.length;
+
+  const psi2pzEq = CH5.psi3D(2, 1, 0, 1.4, 0, 0.9, 1);
+  const c2pz = CH5.sampleOrbitalCloud(2, 1, 0, 800, 2026);
+  const c2pzSignOk = c2pz.points.every((p) => (p.y > 1e-5 ? p.sign === 1 : (p.y < -1e-5 ? p.sign === -1 : true)));
+
+  const c4f = CH5.sampleOrbitalCloud(4, 3, 0, 600, 2026);
+  const c4fSignOk = c4f.points.every((p) => {
+    const v = CH5.psi3D(4, 3, 0, p.x, p.y, p.z, 1);
+    return Math.abs(v) < 1e-10 || p.sign === (v > 0 ? 1 : -1);
+  });
+
+  // Verify createOrbitalCloud3D slicing counts on a probe cloud
+  const probe = createOrbitalCloud3D(1200);
+  const nFull = probe.setSamples(c2s.points, 'none');
+  const nXoz = probe.setSamples(c2s.points, 'xoz');
+  const nOct = probe.setSamples(c2s.points, 'octant');
+  const sliceOk = nFull === 1000 && nXoz > 420 && nXoz < 580 && nOct > 800 && nOct < 930;
+
+  renderSelfTestPanel($('selftestPanel'), [
+    { name: 'All 10 states (1s–4f) radial normalization ∫P_{nl}dr = 1', ok: maxNormErr < 1e-6, detail: `maxErr=${maxNormErr.toExponential(2)}` },
+    { name: 'Node sum identity (n−l−1) + l = n−1 across n=1..4', ok: allNodesOk, detail: '10/10 states match exact root count' },
+    { name: '2s spherical node sign flip at r=2a₀ & ⟨r⟩≈6a₀', ok: c2sSignOk && Math.abs(c2sMean - 6) < 0.35, detail: `signOk=${c2sSignOk}, r̄=${c2sMean.toFixed(2)}a₀` },
+    { name: '2p_z equatorial angular node y=0 & sign parity', ok: Math.abs(psi2pzEq) < 1e-15 && c2pzSignOk, detail: `ψ(1.4,0,0.9)=${psi2pzEq.toExponential(1)}` },
+    { name: '4f_z³ (4,3,0) sampleOrbitalCloud matches exact psi3D', ok: c4fSignOk && c4f.angularNodes === 3, detail: `label=${CH5.orbitalLabel(4, 3, 0)}` },
+    { name: 'createOrbitalCloud3D slicing (full / xOz / octant)', ok: sliceOk, detail: `full=${nFull}, xOz=${nXoz}, octant=${nOct}` }
+  ]);
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

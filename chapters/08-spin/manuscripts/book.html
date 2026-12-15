@@ -7,9 +7,11 @@
 <meta name="description" content="由斯特恩–盖拉赫实验与碱金属双线引出电子内禀自旋，建立二分量旋量与泡利矩阵代数、g = 2 内禀磁矩、Clebsch–Gordan 角动量耦合、自旋–轨道相互作用与反常塞曼效应。">
 <meta property="og:title" content="第八章 电子自旋与角动量耦合 · 量子力学统一书稿">
 <meta property="og:description" content="由斯特恩–盖拉赫实验与碱金属双线引出电子内禀自旋，建立二分量旋量与泡利矩阵代数、g = 2 内禀磁矩、Clebsch–Gordan 角动量耦合、自旋–轨道相互作用与反常塞曼效应。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#e6c98c">
+<body class="ms-reader" data-qm-chap="08-spin" style="--cacc:#e6c98c">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../../lectures/web/exercises-schrodinger.html">专题习题 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 8 章交互门户</a><a href="../../../modules/spin/index.html">自旋测量与 Bloch 球</a><a href="../../../levels.html">氢原子能级光谱</a>
+      <a href="../index.html">第 8 章交互门户</a><a href="../../../modules/25-stern-gerlach-bloch/index.html">M25 斯特恩–盖拉赫与 Bloch 球</a><a href="../../../modules/26-spin-orbit-cg/index.html">M26 角动量耦合与 CG 系数</a><a href="../../../modules/27-anomalous-zeeman/index.html">M27 自旋磁矩与反常塞曼效应</a>
     </div>
   </section>
 
@@ -143,6 +147,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 自旋不是“带电小球的经典自转”</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>如果把电子看作半径为经典电子半径的带电小球，要产生 $\hbar/2$ 的自旋角动量，其表面赤道线速度将超过光速百倍，直接违背狭义相对论。电子自旋是与时空洛伦兹对称性（狄拉克方程）紧密相连的<strong>内禀量子自由度</strong>，二分量旋量在空间旋转 $2\pi$ 后反号，需旋转 $4\pi$ 才复原。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M25" aria-label="配套 3D 交互实验 M25：斯特恩–盖拉赫与 Bloch 球">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M25</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M25 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">斯特恩–盖拉赫与 Bloch 球</div>
+      <p class="ms-demo-desc">操作 3D 级联斯特恩–盖拉赫分束台（Z / Z→X / Z→X→Z）联动可拖拽 Bloch 球与拉莫尔进动，直观演示投影坍缩概率 $\cos^2(\theta/2)$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/25-stern-gerlach-bloch/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-8-3">
@@ -199,6 +215,18 @@
     <p>在 $M=0$ 二维子空间中取与 $|1,0\rangle$ 正交的归一化态，即得反对称单重态 $|0,0\rangle = \dfrac{1}{\sqrt{2}}(|\uparrow\downarrow\rangle - |\downarrow\uparrow\rangle)$。</p>
   </div>
 </div>
+  <aside class="ms-demo" data-qm-demo="M26" aria-label="配套 3D 交互实验 M26：角动量耦合与 Clebsch–Gordan 系数">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M26</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M26 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">角动量耦合与 Clebsch–Gordan 系数</div>
+      <p class="ms-demo-desc">在 3D 角动量矢量耦合锥中观察 $\mathbf{L}$ 与 $\mathbf{S}$ 绕总角动量 $\mathbf{J}$ 同步进动，切换 $\frac12\otimes\frac12$ 与 $1\otimes\frac12$ 读取精确 CG 展开权重。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/26-spin-orbit-cg/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-8-6">
@@ -250,6 +278,18 @@
 <p>它在上述耦合表象下天然对角！能级一级修正直接由 $\mathbf{L}\cdot\mathbf{S}$ 的本征值给出：</p>
 <div class="doc-eq">$$\Delta E_{SO} = \frac{\hbar^2}{2}\langle\xi(r)\rangle_{nl}\times\begin{cases} l, & j = l + \tfrac{1}{2} \\ -(l+1), & j = l - \tfrac{1}{2} \end{cases}$$</div>
 <p><strong>钠黄双线的解释：</strong>钠原子 $3s$ 基态（$l=0, j=\frac{1}{2}$，记作 $3^2S_{1/2}$）不分裂；第一激发态 $3p$（$l=1$）因旋–轨耦合分裂为 $3^2P_{3/2}$（能量略高）与 $3^2P_{1/2}$（能量略低）两条精细能级。它们跃迁回 $3^2S_{1/2}$ 即产生著名的钠黄双线 $D_2$（$589.0\,\mathrm{nm}$）与 $D_1$（$589.6\,\mathrm{nm}$），劈裂间距 $\Delta\lambda\approx 0.6\,\mathrm{nm}$。</p>
+  <aside class="ms-demo" data-qm-demo="M26" aria-label="配套 3D 交互实验 M26：自旋–轨道耦合与钠黄双线精细结构">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M26</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M26 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">自旋–轨道耦合与钠黄双线精细结构</div>
+      <p class="ms-demo-desc">在 3D 旋–轨耦合实验室中切换精细结构视图，观察 $3p_{3/2}$ 与 $3p_{1/2}$ 劈裂机制及钠原子 $D_1 / D_2$ 黄色双线光谱。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/26-spin-orbit-cg/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-8-10">
@@ -267,6 +307,18 @@
   <div class="doc-eq">$$\Delta E_Z = g_J\,\mu_B B\,m_j,\qquad g_J = 1 + \frac{j(j+1) + s(s+1) - l(l+1)}{2j(j+1)}$$</div>
   <p>因电子自旋 $g_s=2\neq g_l=1$，不同 $(l,j)$ 支能级的 $g_J$ 各不相同，跃迁谱线分裂成多于三条的对称线组。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M27" aria-label="配套 3D 交互实验 M27：电子自旋磁矩与反常塞曼效应">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M27</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M27 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">电子自旋磁矩与反常塞曼效应</div>
+      <p class="ms-demo-desc">在 3D 磁矩进动与光谱分裂仪中透视 $g_s=2$ 导致总磁矩不共线于 $\mathbf{J}$ 的几何本质，调节磁场连续观察弱场反常塞曼到强场帕邢–巴克过渡。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/27-anomalous-zeeman/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -291,6 +343,7 @@
     <span>量子力学统一书稿 · 第八章 电子自旋与角动量耦合 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 8 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -312,5 +365,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

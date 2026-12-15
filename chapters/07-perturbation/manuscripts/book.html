@@ -7,9 +7,11 @@
 <meta name="description" content="系统建立非简并定态微扰的一级、二级修正理论，证明基态二级修正恒负性并计算极化率与平面转子；进而发展简并微扰久期方程，完整求解氢原子 n = 2 的线性 Stark 效应。">
 <meta property="og:title" content="第七章 定态问题的常用近似方法 · 量子力学统一书稿">
 <meta property="og:description" content="系统建立非简并定态微扰的一级、二级修正理论，证明基态二级修正恒负性并计算极化率与平面转子；进而发展简并微扰久期方程，完整求解氢原子 n = 2 的线性 Stark 效应。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#ffb56b">
+<body class="ms-reader" data-qm-chap="07-perturbation" style="--cacc:#ffb56b">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../08-spin/manuscripts/book.html">下一章 · 自旋 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 7 章交互门户</a><a href="../../../modules/perturbation/index.html">两能级能级排斥实验</a><a href="../../../levels.html">氢原子能级与光谱</a>
+      <a href="../index.html">第 7 章交互门户</a><a href="../../../modules/22-two-level-avoided/index.html">M22 两能级微扰与避免交叉</a><a href="../../../modules/23-nondegenerate-stark-osc/index.html">M23 外电场谐振子与二级修正</a><a href="../../../modules/24-hydrogen-stark-degenerate/index.html">M24 简并微扰与氢原子斯塔克效应</a>
     </div>
   </section>
 
@@ -142,6 +146,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 能级为什么会“相互排斥”？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>观察二级能量修正分母 $E_k^{(0)} - E_m^{(0)}$：所有比 $E_k^{(0)}$ 更高的能级都贡献负修正（把 $E_k$ 往下压），所有比 $E_k^{(0)}$ 更低的能级都贡献正修正（把 $E_k$ 往上推）。因此任意非零耦合 $W_{mk}$ 都会使相邻两条能级相互推开——这就是<strong>能级排斥（避免交叉）</strong>。基态下方没有任何能级，故基态二级能量修正必恒小于等于零。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M22" aria-label="配套 3D 交互实验 M22：两能级微扰与避免交叉">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M22</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M22 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">两能级微扰与避免交叉</div>
+      <p class="ms-demo-desc">扫过失谐 $\Delta$ 与耦合强度 $V$ 漫游 3D 绝热能量曲面，对比精确对角化与二级微扰曲线，在共振点直击能级排斥与 $50/50$ 态杂化。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/22-two-level-avoided/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-7-3">
@@ -159,6 +175,18 @@
 </ul>
 <p><strong>算例 2：外电场中的平面转子（$\hat{H}_0 = -\frac{\hbar^2}{2I}\frac{\mathrm{d}^2}{\mathrm{d}\varphi^2}$，$\hat{H}' = -p_0\mathcal{E}\cos\varphi$）：</strong></p>
 <p>零级本征态 $\psi_m^{(0)}=\frac{1}{\sqrt{2\pi}}e^{im\varphi}$，$E_m^{(0)}=\frac{m^2\hbar^2}{2I}$。利用 $\cos\varphi=\frac{1}{2}(e^{i\varphi}+e^{-i\varphi})$，仅 $\Delta m = \pm 1$ 有非零矩阵元 $-\frac{1}{2}p_0\mathcal{E}$。对非简并基态 $m=0$，$E_0^{(1)}=0$，二级能量修正为 $E_0^{(2)} = -\frac{I p_0^2\mathcal{E}^2}{\hbar^2}$（极化率 $\alpha = \frac{2I p_0^2}{\hbar^2}$）；而对 $|m|\ge 1$ 的二重简并激发态（$\pm m$），二级微扰在 $m=\pm 1$ 处还会通过中间态 $m=0$ 解除简并。</p>
+  <aside class="ms-demo" data-qm-demo="M23" aria-label="配套 3D 交互实验 M23：外电场谐振子与基态二级修正">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M23</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M23 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">外电场谐振子与基态二级修正</div>
+      <p class="ms-demo-desc">在 3D 倾斜抛物势阱中施加外电场 $-q\mathcal{E}x$，直观观察势谷平移、能量严格下沉 $\Delta E^{(2)}=-q^2\mathcal{E}^2/(2m\omega^2) &lt; 0$ 与精确解逐阶对照。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/23-nondegenerate-stark-osc/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-7-4">
@@ -207,6 +235,18 @@
     <p>仅 $\psi_{200}$（偶宇称，$m=0$）与 $\psi_{210}$（奇宇称，$m=0$）之间存在非零矩阵元 $W_{12} = -3e\mathcal{E}a_0$；解 $2\times 2$ 久期方程立得裂距 $\Delta E = \pm 3e\mathcal{E}a_0$，对应的好零级态 $\frac{1}{\sqrt{2}}(\psi_{200}\mp\psi_{210})$ 电子云发生极化偏移，形成大小 $3ea_0$ 的永久电偶极矩。</p>
   </div>
 </div>
+  <aside class="ms-demo" data-qm-demo="M24" aria-label="配套 3D 交互实验 M24：简并微扰与氢原子斯塔克效应">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M24</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M24 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">简并微扰与氢原子斯塔克效应</div>
+      <p class="ms-demo-desc">进入氢原子 $n=2$ 四重简并 3D 轨道杂化室，对角化久期矩阵并亲眼见证 $|2s\rangle\pm|2p_0\rangle$ 产生永久电偶极极化与 $\pm 3ea_0\mathcal{E}$ 线性分裂。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/24-hydrogen-stark-degenerate/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -231,6 +271,7 @@
     <span>量子力学统一书稿 · 第七章 定态问题的常用近似方法 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 7 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -252,5 +293,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>
