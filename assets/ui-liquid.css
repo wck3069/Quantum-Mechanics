@@ -320,7 +320,7 @@ html body.home-page .home-hero .eyebrow {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.18em;
-  color: #f3bd68;
+  color: #7fe0ff;
 }
 html body.home-page .home-hero h1 {
   margin: 6px 0 2px;
@@ -329,10 +329,11 @@ html body.home-page .home-hero h1 {
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.015em;
-  background: linear-gradient(96deg, #ffd27a 4%, #d6e7c8 48%, #7fe0ff 96%);
+  background: linear-gradient(104deg, #e8fbff 0%, #78e5ff 46%, #b79bff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(111, 227, 255, 0.24));
 }
 html body.home-page .home-hero .hero-subtitle {
   margin: 4px 0 0;
@@ -340,7 +341,7 @@ html body.home-page .home-hero .hero-subtitle {
   font-size: clamp(18px, 1.55vw, 22px);
   font-weight: 600;
   letter-spacing: 0.08em;
-  background: linear-gradient(94deg, #ffd88e 0%, #9ee6ff 100%);
+  background: linear-gradient(94deg, #9ef2ff 0%, #c8b8ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

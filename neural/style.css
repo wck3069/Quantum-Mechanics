@@ -4,8 +4,8 @@
 :root {
   --void: #030612;
   --void-deep: #02040c;
-  --glass: rgba(8, 14, 30, 0.80);
-  --panel: rgba(7, 13, 28, 0.92);
+  --glass: rgba(7, 13, 28, 0.94);
+  --panel: rgba(7, 13, 28, 0.95);
   --surface-subtle: rgba(148, 184, 248, 0.06);
   --surface-hover: rgba(148, 184, 248, 0.13);
   --line: rgba(148, 184, 248, 0.15);
@@ -77,9 +77,7 @@ canvas#net.hovering { cursor: pointer; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(2, 5, 16, 0.48);
+  box-shadow: inset 0 1px 0 rgba(168, 224, 255, 0.08), 0 14px 36px rgba(2, 5, 16, 0.56);
 }
 
 .home {
@@ -185,7 +183,6 @@ canvas#net.hovering { cursor: pointer; }
   border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
   box-shadow: 0 22px 54px rgba(2, 5, 16, 0.72);
-  backdrop-filter: blur(18px);
 }
 #qres li {
   padding: 8px 10px;
@@ -311,8 +308,6 @@ canvas#net.hovering { cursor: pointer; }
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
   font-size: 12.5px;
   color: var(--text-2);
@@ -364,8 +359,6 @@ canvas#net.hovering { cursor: pointer; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(2, 5, 16, 0.42);
 }
 .legend-hd {
@@ -437,8 +430,6 @@ canvas#net.hovering { cursor: pointer; }
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition: right 0.34s var(--ease), bottom 0.34s var(--ease);
 }
 .zoom-ctl button {
@@ -474,7 +465,6 @@ canvas#net.hovering { cursor: pointer; }
   font-size: 12.5px;
   line-height: 1.55;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.60);
-  backdrop-filter: blur(12px);
 }
 #tip b { display: block; font-size: 13.5px; margin-bottom: 2px; color: var(--text); }
 #tip .k { display: inline-block; color: var(--solar); font-family: var(--font-mono); font-size: 11.5px; margin-bottom: 3px; }
@@ -491,8 +481,6 @@ canvas#net.hovering { cursor: pointer; }
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--panel);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(2, 5, 16, 0.72);
   transform: translateX(calc(100% + 28px));
   transition: transform 0.34s var(--ease);
@@ -767,7 +755,6 @@ mjx-container svg { max-width: 100%; height: auto; }
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--panel);
-  backdrop-filter: blur(18px);
 }
 .lv-inner {
   max-width: 1120px;

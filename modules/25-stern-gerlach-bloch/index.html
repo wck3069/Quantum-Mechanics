@@ -318,14 +318,19 @@ const sgRail = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.12, 0.42), materials.
 sgRail.position.set(-3.4, 0.06, 0);
 sgBench.add(sgRail);
 
-/* Detector Screen at x = -0.35 */
+/* Detector Screen at x = -0.35 (anodized aluminum frame + deep optical phosphor glass plate) */
 const screenGroup = new THREE.Group();
 screenGroup.position.set(-0.35, BEAM_Y, 0);
-const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.55, 2.35), materials.brass);
+const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.55, 2.35), materials.darkSteel);
 screenGroup.add(screenFrame);
+const screenRim = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(0.15, 2.56, 2.36)),
+  new THREE.LineBasicMaterial({ color: 0x6fe3ff, transparent: true, opacity: 0.42 })
+);
+screenGroup.add(screenRim);
 const screenPlate = new THREE.Mesh(
   new THREE.BoxGeometry(0.16, 2.32, 2.12),
-  new THREE.MeshStandardMaterial({ color: 0x0c1324, roughness: 0.38, metalness: 0.25 })
+  new THREE.MeshStandardMaterial({ color: 0x050e1f, emissive: 0x071b30, emissiveIntensity: 0.35, roughness: 0.14, metalness: 0.22 })
 );
 screenGroup.add(screenPlate);
 const screenStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, BEAM_Y - 1.15, 0.28), materials.darkSteel);

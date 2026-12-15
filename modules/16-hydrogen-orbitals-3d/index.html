@@ -191,7 +191,7 @@ const nucleusHalo = new THREE.Sprite(
     depthWrite: false
   })
 );
-nucleusHalo.scale.setScalar(0.75);
+nucleusHalo.scale.setScalar(1.25);
 atomGroup.add(nucleusMesh, nucleusHalo);
 
 // Coordinate axes (y = physical quantization polar axis z)
@@ -206,10 +206,12 @@ atomGroup.add(mkLine([0, 0, -4.1], [0, 0, 4.1], 0xb9a7ff, 0.28));
 // Volumetric Electron Cloud via qm-lab3d createOrbitalCloud3D
 const MAX_CLOUD_PTS = 8000;
 const cloud = createOrbitalCloud3D(MAX_CLOUD_PTS, {
-  size: 0.19,
-  opacity: 0.86,
-  posColor: 0x5be8ff,
-  negColor: 0xff7da8
+  size: 0.14,
+  opacity: 0.56,
+  mistOpacity: 0.068,
+  colorGain: 0.62,
+  posColor: 0x4fd8ff,
+  negColor: 0xffae5c
 });
 atomGroup.add(cloud.points);
 
@@ -607,7 +609,7 @@ function syncReadouts() {
   const sliceTxt = state.sliceMode === 'none' ? '完整 3D 点云' : (state.sliceMode === 'xoz' ? 'xOz 经向半剖' : '八分体剖切');
   const basisNote = isComplex
     ? `复本征态 $\\hat{L}_z|\\psi\\rangle=${signM}\\hbar|\\psi\\rangle$（绕 $z$ 轴对称，色相编码相位 $e^{i(${signM})\\varphi}$）`
-    : (m !== 0 ? `实轨道为 $m=\\pm${Math.abs(m)}$ 线性组合（非 $\\hat{L}_z$ 本征态），青/粉区分正负号` : '实轨道与 $m=0$ 复态一致');
+    : (m !== 0 ? `实轨道为 $m=\\pm${Math.abs(m)}$ 线性组合（非 $\\hat{L}_z$ 本征态），青/琥珀区分正负号` : '实轨道与 $m=0$ 复态一致');
   $('insight').innerHTML =
     `<strong>${label}</strong>（${sliceTxt} · ${basisNote}）：${nodeRadiiTxt}，总节面 $n-1=${n - 1}$。` +
     `最可几半径 $r_{\\mathrm{mp}}=${exp.rMostProb.toFixed(2)}\\,a_0$，期望 $\\langle r\\rangle=${exp.rMean.toFixed(2)}\\,a_0$。`;
@@ -709,7 +711,7 @@ engine.startLoop((dt, w, h) => {
   labels.update('zAxis', _zTopPos, camera, w, h, 'z (量子化轴)', 'is-emerald', true);
   const orbLabelTxt = state.basis === 'complex'
     ? `|${state.n},${state.l},${state.m > 0 ? '+' : ''}${state.m}⟩ · 色相=arg(ψ)`
-    : `${CH5.orbitalLabel(state.n, state.l, state.m)} · 青(+ψ) / 粉(−ψ)`;
+    : `${CH5.orbitalLabel(state.n, state.l, state.m)} · 青(+ψ) / 琥珀(−ψ)`;
   labels.update(
     'orbTag', _orbLblPos, camera, w, h,
     orbLabelTxt,

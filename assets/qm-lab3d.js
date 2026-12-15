@@ -5,7 +5,77 @@
    ============================================================================ */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/**
+ * Custom "Optical Darkroom" PMREM Environment (replaces flat grey RoomEnvironment).
+ * Zero per-frame cost (baked once at init): crisp cyan left laser lightstrip + warm-white
+ * overhead softbox + subtle violet rim over pitch black -> museum-grade specular highlights.
+ */
+function createQuantumDarkroomEnv(renderer) {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x02040a);
+
+  const addStrip = (w, h, color, intensity, pos, lookAt = [0, 0, 0]) => {
+    const c = new THREE.Color(color).multiplyScalar(intensity);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })
+    );
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    envScene.add(mesh);
+  };
+
+  // Overhead warm-white optical softbox strip
+  addStrip(14, 2.8, 0xfff4e2, 5.2, [0, 10, 1.5]);
+  // Left coherent cyan laser strip
+  addStrip(10, 2.4, 0x5ce1ff, 3.8, [-10, 4.5, 3]);
+  // Back-right delicate violet rim strip
+  addStrip(9, 2.0, 0xb79bff, 2.4, [9, 5.5, -8]);
+  // Subtle emerald floor bounce
+  addStrip(12, 12, 0x0b1f2e, 0.7, [0, -8, 0]);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(envScene, 0.035).texture;
+  pmrem.dispose();
+  return envTex;
+}
+
+/**
+ * Vertical deep-space optical sky gradient texture (gives infinite horizon depth).
+ */
+function createQuantumSkyTexture(topHex, horizonHex, bottomHex) {
+  const cv = document.createElement('canvas');
+  cv.width = 16;
+  cv.height = 512;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, topHex);
+  g.addColorStop(0.46, horizonHex);
+  g.addColorStop(0.60, horizonHex);
+  g.addColorStop(1.00, bottomHex);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 512);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createRadialAlphaFadeTexture(size = 256) {
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+  const c = size / 2;
+  const g = ctx.createRadialGradient(c, c, c * 0.14, c, c, c * 0.96);
+  g.addColorStop(0.0, '#ffffff');
+  g.addColorStop(0.45, '#b8b8b8');
+  g.addColorStop(0.74, '#242424');
+  g.addColorStop(1.0, '#000000');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(cv);
+}
 
 export function detectSoftwareGl() {
   try {
@@ -193,36 +263,51 @@ export function createLabMaterials(renderer, isSoftwareGl) {
   const brushed = createBrushedMetalTexture(256);
   const std = (p) => new THREE.MeshStandardMaterial(p);
   const phys = (p) => isSoftwareGl ? new THREE.MeshStandardMaterial({
-    color: p.color, roughness: p.roughness ?? 0.22, metalness: p.metalness ?? 0.1,
-    transparent: Boolean(p.transparent), opacity: p.opacity ?? 0.34, side: p.side ?? THREE.FrontSide
+    color: p.color,
+    emissive: p.attenuationColor ?? p.color,
+    emissiveIntensity: 0.14,
+    roughness: p.roughness ?? 0.14,
+    metalness: p.metalness ?? 0.08,
+    transparent: true,
+    opacity: p.swOpacity ?? 0.20,
+    side: p.side ?? THREE.FrontSide,
+    depthWrite: false
   }) : new THREE.MeshPhysicalMaterial(p);
 
   return {
-    darkSteel: std({ color: 0x1e2840, roughness: 0.42, metalness: 0.78, bumpMap: brushed, bumpScale: 0.015 }),
-    brushedAlum: std({ color: 0x8ea2c4, roughness: 0.32, metalness: 0.84, bumpMap: brushed, bumpScale: 0.012 }),
-    brass: std({ color: 0xd9a857, roughness: 0.28, metalness: 0.88, bumpMap: brushed, bumpScale: 0.012 }),
-    copper: std({ color: 0xc9744d, roughness: 0.30, metalness: 0.85, bumpMap: brushed, bumpScale: 0.012 }),
-    obsidian: std({ color: 0x111728, roughness: 0.56, metalness: 0.32 }),
+    darkSteel: std({ color: 0x161f33, roughness: 0.36, metalness: 0.84, bumpMap: brushed, bumpScale: 0.014, envMapIntensity: 0.95 }),
+    brushedAlum: std({ color: 0x8ea4c8, roughness: 0.28, metalness: 0.88, bumpMap: brushed, bumpScale: 0.012, envMapIntensity: 1.0 }),
+    brass: phys({ color: 0xd9a857, roughness: 0.26, metalness: 0.94, clearcoat: 0.28, clearcoatRoughness: 0.38, bumpMap: brushed, bumpScale: 0.011, swOpacity: 1.0 }),
+    copper: std({ color: 0xc9744d, roughness: 0.28, metalness: 0.88, bumpMap: brushed, bumpScale: 0.012 }),
+    obsidian: isSoftwareGl
+      ? std({ color: 0x0b1020, roughness: 0.24, metalness: 0.38 })
+      : new THREE.MeshPhysicalMaterial({ color: 0x0b1020, roughness: 0.18, metalness: 0.28, clearcoat: 1.0, clearcoatRoughness: 0.14 }),
     glassCyan: phys({
-      color: 0x67d8ff, roughness: 0.10, metalness: 0.05, transmission: 0.55,
-      transparent: true, opacity: 0.26, ior: 1.45, thickness: 0.4, side: THREE.DoubleSide
+      color: 0x72e0ff, roughness: 0.06, metalness: 0.02, transmission: 0.88,
+      transparent: true, opacity: 1.0, swOpacity: 0.22, ior: 1.48, thickness: 1.1,
+      attenuationColor: new THREE.Color(0x4fd8ff), attenuationDistance: 2.6,
+      iridescence: 0.55, iridescenceIOR: 1.32, side: THREE.DoubleSide
     }),
     glassViolet: phys({
-      color: 0xb79bff, roughness: 0.12, metalness: 0.05, transmission: 0.48,
-      transparent: true, opacity: 0.28, ior: 1.45, thickness: 0.4, side: THREE.DoubleSide
+      color: 0xb79bff, roughness: 0.06, metalness: 0.02, transmission: 0.90,
+      transparent: true, opacity: 1.0, swOpacity: 0.19, ior: 1.48, thickness: 1.2,
+      attenuationColor: new THREE.Color(0xb79bff), attenuationDistance: 2.4,
+      iridescence: 0.65, iridescenceIOR: 1.32, side: THREE.DoubleSide
     }),
     glassGold: phys({
-      color: 0xffd27a, roughness: 0.15, metalness: 0.08, transmission: 0.45,
-      transparent: true, opacity: 0.26, side: THREE.DoubleSide
+      color: 0xffd27a, roughness: 0.09, metalness: 0.04, transmission: 0.84,
+      transparent: true, opacity: 1.0, swOpacity: 0.22, ior: 1.46, thickness: 0.9,
+      attenuationColor: new THREE.Color(0xffc966), attenuationDistance: 2.6,
+      iridescence: 0.45, iridescenceIOR: 1.30, side: THREE.DoubleSide
     }),
-    glowCyan: std({ color: 0x7fe0ff, emissive: 0x26b7e8, emissiveIntensity: 0.75, roughness: 0.24, metalness: 0.12 }),
-    glowGold: std({ color: 0xffd27a, emissive: 0xd99b26, emissiveIntensity: 0.72, roughness: 0.26, metalness: 0.18 }),
-    glowCoral: std({ color: 0xff857a, emissive: 0xd6483e, emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.12 }),
-    glowEmerald: std({ color: 0x6ef0c8, emissive: 0x22b88a, emissiveIntensity: 0.72, roughness: 0.24, metalness: 0.12 }),
-    glowViolet: std({ color: 0xb9a7ff, emissive: 0x7a5cf0, emissiveIntensity: 0.72, roughness: 0.24, metalness: 0.14 }),
-    glowRose: std({ color: 0xff9fc4, emissive: 0xd94884, emissiveIntensity: 0.72, roughness: 0.24, metalness: 0.14 }),
-    magnetNorth: std({ color: 0xd64f4f, roughness: 0.36, metalness: 0.48 }),
-    magnetSouth: std({ color: 0x3b7ad9, roughness: 0.36, metalness: 0.48 }),
+    glowCyan: std({ color: 0x7fe0ff, emissive: 0x35c8fa, emissiveIntensity: 1.42, roughness: 0.20, metalness: 0.10 }),
+    glowGold: std({ color: 0xffd27a, emissive: 0xeba428, emissiveIntensity: 1.38, roughness: 0.22, metalness: 0.16 }),
+    glowCoral: std({ color: 0xff857a, emissive: 0xe64d42, emissiveIntensity: 1.40, roughness: 0.22, metalness: 0.10 }),
+    glowEmerald: std({ color: 0x6ef0c8, emissive: 0x26cf9b, emissiveIntensity: 1.38, roughness: 0.20, metalness: 0.10 }),
+    glowViolet: std({ color: 0xb9a7ff, emissive: 0x8665ff, emissiveIntensity: 1.38, roughness: 0.20, metalness: 0.12 }),
+    glowRose: std({ color: 0xff9fc4, emissive: 0xe84d8d, emissiveIntensity: 1.38, roughness: 0.20, metalness: 0.12 }),
+    magnetNorth: std({ color: 0x82242c, roughness: 0.26, metalness: 0.78, bumpMap: brushed, bumpScale: 0.01 }),
+    magnetSouth: std({ color: 0x1e4282, roughness: 0.26, metalness: 0.78, bumpMap: brushed, bumpScale: 0.01 }),
     glowTex: createGlowSpriteTexture('#ffffff', 'rgba(127,224,255,0)')
   };
 }
@@ -245,7 +330,9 @@ export function createStarfield(count = 360, radiusMin = 28, radiusMax = 68) {
     pos[i * 3 + 1] = r * u;
     pos[i * 3 + 2] = r * s * Math.sin(phi);
     const c = palette[i % palette.length];
-    const br = 0.55 + 0.45 * rand();
+    // 3-tier star luminosity distribution (mostly subtle background dust + occasional bright beacons)
+    const roll = rand();
+    const br = roll > 0.90 ? 1.0 : (roll > 0.55 ? 0.62 : 0.34);
     col[i * 3] = c.r * br;
     col[i * 3 + 1] = c.g * br;
     col[i * 3 + 2] = c.b * br;
@@ -253,14 +340,16 @@ export function createStarfield(count = 360, radiusMin = 28, radiusMax = 68) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const starSprite = createGlowSpriteTexture('#ffffff', 'rgba(180,220,255,0)');
   const mat = new THREE.PointsMaterial({
-    size: 0.24, vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false
+    size: 0.42, map: starSprite, vertexColors: true, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
   });
   return new THREE.Points(geo, mat);
 }
 
 /**
- * Six bespoke Quantum Mechanics 3D stages.
+ * Six bespoke Quantum Mechanics 3D stages with infinite horizon fading apron.
  */
 export function createQuantumStage(engine, theme = 'well', opts = {}) {
   const { scene, renderer, materials } = engine;
@@ -269,56 +358,82 @@ export function createQuantumStage(engine, theme = 'well', opts = {}) {
   const d = opts.depth ?? 7.8;
   const y0 = opts.floorY ?? 0;
 
+  // Infinite radial-fading darkroom horizon floor (eliminates hard slab cut-off against void)
+  if (theme !== 'atomic' && theme !== 'hilbert') {
+    const horizonAlpha = createRadialAlphaFadeTexture(256);
+    const horizonCol = theme === 'optics' ? 'rgba(255,210,122,0.10)'
+      : theme === 'magnetic' ? 'rgba(230,201,140,0.10)'
+      : theme === 'spectrum' ? 'rgba(255,181,107,0.10)'
+      : 'rgba(127,224,255,0.11)';
+    const horizonTex = createPolarArenaTexture(renderer, 10, 16, horizonCol);
+    const horizonDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 72),
+      new THREE.MeshStandardMaterial({
+        map: horizonTex,
+        alphaMap: horizonAlpha,
+        roughness: 0.34,
+        metalness: 0.58,
+        transparent: true,
+        opacity: 0.88,
+        depthWrite: false
+      })
+    );
+    horizonDisc.rotation.x = -Math.PI / 2;
+    horizonDisc.position.y = y0 - 0.38;
+    horizonDisc.receiveShadow = true;
+    group.add(horizonDisc);
+  }
+
   if (theme === 'optics') {
     const gridTex = createBenchGridTexture(renderer, {
-      bg0: '#101420', bg1: '#07090f',
-      lineColor: 'rgba(255,210,122,0.12)', accentColor: 'rgba(255,210,122,0.28)'
+      bg0: '#0d1322', bg1: '#050811',
+      lineColor: 'rgba(255,210,122,0.11)', accentColor: 'rgba(127,224,255,0.28)'
     });
     const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.36, d),
-      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.46, metalness: 0.42 })
+      new THREE.BoxGeometry(w, 0.34, d),
+      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.38, metalness: 0.54 })
     );
-    slab.position.set(0, y0 - 0.18, 0);
+    slab.position.set(0, y0 - 0.17, 0);
     slab.receiveShadow = true;
     group.add(slab);
 
-    // Twin precision optical rails
+    // Twin precision anodized optical rails
     for (const rz of [-d * 0.42, d * 0.42]) {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(w - 0.5, 0.10, 0.18), materials.darkSteel);
       rail.position.set(0, y0 + 0.05, rz);
       group.add(rail);
     }
     const rim = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.02, 0.37, d + 0.02)),
-      new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.25 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.02, 0.35, d + 0.02)),
+      new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending })
     );
-    rim.position.set(0, y0 - 0.18, 0);
+    rim.position.set(0, y0 - 0.17, 0);
     group.add(rim);
   } else if (theme === 'well') {
     const gridTex = createBenchGridTexture(renderer, {
-      bg0: '#111432', bg1: '#07091b',
-      lineColor: 'rgba(183,155,255,0.14)', accentColor: 'rgba(127,224,255,0.32)'
+      bg0: '#0f1330', bg1: '#060818',
+      lineColor: 'rgba(183,155,255,0.13)', accentColor: 'rgba(127,224,255,0.34)'
     });
     const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.28, d),
-      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.50, metalness: 0.30 })
+      new THREE.BoxGeometry(w, 0.26, d),
+      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.42, metalness: 0.40 })
     );
-    floor.position.set(0, y0 - 0.14, 0);
+    floor.position.set(0, y0 - 0.13, 0);
     floor.receiveShadow = true;
     group.add(floor);
 
     const border = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.02, 0.29, d + 0.02)),
-      new THREE.LineBasicMaterial({ color: 0xb79bff, transparent: true, opacity: 0.32 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.02, 0.27, d + 0.02)),
+      new THREE.LineBasicMaterial({ color: 0xb79bff, transparent: true, opacity: 0.50, blending: THREE.AdditiveBlending })
     );
-    border.position.set(0, y0 - 0.14, 0);
+    border.position.set(0, y0 - 0.13, 0);
     group.add(border);
   } else if (theme === 'hilbert') {
     const radius = opts.radius ?? 6.4;
     const polarTex = createPolarArenaTexture(renderer, 6, 12, 'rgba(255,159,196,0.18)');
     const disc = new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius * 1.03, 0.18, 64),
-      new THREE.MeshStandardMaterial({ map: polarTex, roughness: 0.55, metalness: 0.25 })
+      new THREE.MeshStandardMaterial({ map: polarTex, roughness: 0.44, metalness: 0.36 })
     );
     disc.position.set(0, y0 - 0.09, 0);
     disc.receiveShadow = true;
@@ -326,24 +441,25 @@ export function createQuantumStage(engine, theme = 'well', opts = {}) {
 
     const halo = new THREE.Mesh(
       new THREE.TorusGeometry(radius, 0.028, 12, 96),
-      new THREE.MeshBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.42 })
+      new THREE.MeshBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.54, blending: THREE.AdditiveBlending })
     );
     halo.rotation.x = Math.PI / 2;
     halo.position.y = y0 + 0.01;
     group.add(halo);
   } else if (theme === 'atomic') {
     const radius = opts.radius ?? 6.8;
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x7ff0cf, transparent: true, opacity: 0.16 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x7ff0cf, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending });
     const eqRing = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.018, 8, 96), ringMat);
     eqRing.rotation.x = Math.PI / 2;
     eqRing.position.y = y0;
     group.add(eqRing);
 
     if (opts.showFloor !== false) {
-      const polarTex = createPolarArenaTexture(renderer, 5, 12, 'rgba(127,240,207,0.15)');
+      const polarTex = createPolarArenaTexture(renderer, 6, 12, 'rgba(127,240,207,0.16)');
+      const alphaTex = createRadialAlphaFadeTexture(256);
       const base = new THREE.Mesh(
-        new THREE.CircleGeometry(radius * 0.96, 64),
-        new THREE.MeshBasicMaterial({ map: polarTex, transparent: true, opacity: 0.52, depthWrite: false })
+        new THREE.CircleGeometry(radius * 1.45, 64),
+        new THREE.MeshBasicMaterial({ map: polarTex, alphaMap: alphaTex, transparent: true, opacity: 0.62, depthWrite: false })
       );
       base.rotation.x = -Math.PI / 2;
       base.position.y = y0 - 2.6;
@@ -351,36 +467,43 @@ export function createQuantumStage(engine, theme = 'well', opts = {}) {
     }
   } else if (theme === 'magnetic') {
     const gridTex = createBenchGridTexture(renderer, {
-      bg0: '#161824', bg1: '#0a0c13',
-      lineColor: 'rgba(230,201,140,0.14)', accentColor: 'rgba(230,201,140,0.34)'
+      bg0: '#131624', bg1: '#080a12',
+      lineColor: 'rgba(230,201,140,0.13)', accentColor: 'rgba(127,224,255,0.28)'
     });
     const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.34, d),
-      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.42, metalness: 0.52 })
+      new THREE.BoxGeometry(w, 0.32, d),
+      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.38, metalness: 0.56 })
     );
-    slab.position.set(0, y0 - 0.17, 0);
+    slab.position.set(0, y0 - 0.16, 0);
     slab.receiveShadow = true;
     group.add(slab);
 
     const brassTrim = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.03, 0.35, d + 0.03)),
-      new THREE.LineBasicMaterial({ color: 0xe6c98c, transparent: true, opacity: 0.35 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.03, 0.33, d + 0.03)),
+      new THREE.LineBasicMaterial({ color: 0xe6c98c, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending })
     );
-    brassTrim.position.set(0, y0 - 0.17, 0);
+    brassTrim.position.set(0, y0 - 0.16, 0);
     group.add(brassTrim);
   } else {
     // spectrum
     const gridTex = createBenchGridTexture(renderer, {
-      bg0: '#12132e', bg1: '#060817',
-      lineColor: 'rgba(255,181,107,0.14)', accentColor: 'rgba(127,224,255,0.28)'
+      bg0: '#10122c', bg1: '#050715',
+      lineColor: 'rgba(255,181,107,0.13)', accentColor: 'rgba(127,224,255,0.30)'
     });
     const slab = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.26, d),
-      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.48, metalness: 0.34 })
+      new THREE.MeshStandardMaterial({ map: gridTex, roughness: 0.42, metalness: 0.40 })
     );
     slab.position.set(0, y0 - 0.13, 0);
     slab.receiveShadow = true;
     group.add(slab);
+
+    const specRim = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.02, 0.27, d + 0.02)),
+      new THREE.LineBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending })
+    );
+    specRim.position.set(0, y0 - 0.13, 0);
+    group.add(specRim);
   }
 
   scene.add(group);
@@ -547,18 +670,35 @@ export function createOrbitalCloud3D(maxPoints = 6000, opts = {}) {
 
   const sprite = createGlowSpriteTexture('#ffffff', 'rgba(255,255,255,0)');
   const mat = new THREE.PointsMaterial({
-    size: opts.size ?? 0.24,
+    size: opts.size ?? 0.13,
     map: sprite,
     vertexColors: true,
     transparent: true,
-    opacity: opts.opacity ?? 0.86,
-    blending: opts.blending ?? THREE.NormalBlending,
-    depthWrite: false
+    opacity: opts.opacity ?? 0.54,
+    blending: opts.blending ?? THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
   });
   const points = new THREE.Points(geo, mat);
-  const cPos = new THREE.Color(opts.posColor ?? 0x62e6ff);
-  const cNeg = new THREE.Color(opts.negColor ?? 0xff7fa8);
+
+  // Volumetric quantum probability mist layer (same geometry, wide low-alpha glow)
+  const mistMat = new THREE.PointsMaterial({
+    size: (opts.size ?? 0.13) * 3.8,
+    map: sprite,
+    vertexColors: true,
+    transparent: true,
+    opacity: opts.mistOpacity ?? 0.062,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+  const mistPoints = new THREE.Points(geo, mistMat);
+  points.add(mistPoints);
+
+  const cPos = new THREE.Color(opts.posColor ?? 0x4fd8ff);
+  const cNeg = new THREE.Color(opts.negColor ?? 0xffae5c);
   const cTmp = new THREE.Color();
+  const colorGain = opts.colorGain ?? 0.62;
 
   function setSamples(samples, sliceMode = 'none') {
     let n = 0;
@@ -569,7 +709,7 @@ export function createOrbitalCloud3D(maxPoints = 6000, opts = {}) {
       pos[n * 3] = s.x;
       pos[n * 3 + 1] = s.y;
       pos[n * 3 + 2] = s.z;
-      const bright = s.bright !== undefined ? s.bright : 0.88;
+      const bright = (s.bright !== undefined ? s.bright : 0.88) * colorGain;
       let base;
       if (s.color) base = cTmp.set(s.color);
       else if (typeof s.phase === 'number') base = phaseToColor(s.phase, cTmp);
@@ -914,40 +1054,46 @@ export function createDirectManipulator(engine, opts = {}) {
 
 const THEME_LIGHTING = {
   optics: {
-    bg: 0x03050b, fog: 0.010, exposure: 1.18, stars: false,
-    hemiSky: 0x9ec4ff, hemiGround: 0x080a12, hemiInt: 0.65,
-    keyCol: 0xfff0d4, keyInt: 2.30, keyPos: [8, 14, 9],
-    rimCol: 0x5ce1ff, rimInt: 1.38, rimPos: [-10, 6, -9]
+    bg: 0x050914, skyTop: '#02040a', skyHorizon: '#0b1632', skyBottom: '#03050c',
+    fogCol: 0x09132b, fog: 0.017, exposure: 1.08, stars: true,
+    hemiSky: 0x8cc2ff, hemiGround: 0x070a14, hemiInt: 0.36,
+    keyCol: 0xfff0d4, keyInt: 2.85, keyPos: [8, 14, 9],
+    rimCol: 0x5ce1ff, rimInt: 2.15, rimPos: [-10, 8, -10]
   },
   well: {
-    bg: 0x050714, fog: 0.011, exposure: 1.16, stars: true,
-    hemiSky: 0xc4b5fd, hemiGround: 0x0f1228, hemiInt: 0.88,
-    keyCol: 0xf5f0ff, keyInt: 2.20, keyPos: [8, 14, 10],
-    rimCol: 0x38bdf8, rimInt: 1.45, rimPos: [-11, 7, -9]
+    bg: 0x06081a, skyTop: '#030510', skyHorizon: '#101438', skyBottom: '#03040d',
+    fogCol: 0x0d1230, fog: 0.017, exposure: 1.08, stars: true,
+    hemiSky: 0xb9a7ff, hemiGround: 0x0a0d22, hemiInt: 0.38,
+    keyCol: 0xf4f0ff, keyInt: 2.75, keyPos: [8, 14, 10],
+    rimCol: 0x4fd8ff, rimInt: 2.10, rimPos: [-11, 8, -10]
   },
   hilbert: {
-    bg: 0x060414, fog: 0.010, exposure: 1.18, stars: true,
-    hemiSky: 0xf0b8d8, hemiGround: 0x110a24, hemiInt: 0.90,
-    keyCol: 0xfff2fa, keyInt: 2.20, keyPos: [9, 14, 11],
-    rimCol: 0x7fe0ff, rimInt: 1.45, rimPos: [-11, 8, -10]
+    bg: 0x070418, skyTop: '#040210', skyHorizon: '#1a0e38', skyBottom: '#04020c',
+    fogCol: 0x150b2e, fog: 0.016, exposure: 1.08, stars: true,
+    hemiSky: 0xf0b8d8, hemiGround: 0x0c071c, hemiInt: 0.38,
+    keyCol: 0xfff0fa, keyInt: 2.75, keyPos: [9, 14, 11],
+    rimCol: 0x6fe3ff, rimInt: 2.10, rimPos: [-11, 8, -10]
   },
   atomic: {
-    bg: 0x030912, fog: 0.008, exposure: 1.18, stars: true,
-    hemiSky: 0x99f6e4, hemiGround: 0x081422, hemiInt: 0.90,
-    keyCol: 0xecfeff, keyInt: 2.24, keyPos: [9, 13, 11],
-    rimCol: 0x38bdf8, rimInt: 1.42, rimPos: [-11, 7, -10]
+    bg: 0x030a14, skyTop: '#02060e', skyHorizon: '#081d32', skyBottom: '#02050c',
+    fogCol: 0x07182a, fog: 0.014, exposure: 1.08, stars: true,
+    hemiSky: 0x99f6e4, hemiGround: 0x06101c, hemiInt: 0.38,
+    keyCol: 0xecfeff, keyInt: 2.75, keyPos: [9, 13, 11],
+    rimCol: 0x4fd8ff, rimInt: 2.05, rimPos: [-11, 8, -10]
   },
   magnetic: {
-    bg: 0x090b12, fog: 0.012, exposure: 1.16, stars: false,
-    hemiSky: 0xdccbb5, hemiGround: 0x181a24, hemiInt: 0.88,
-    keyCol: 0xffe8c2, keyInt: 2.42, keyPos: [9, 15, 9],
-    rimCol: 0x7dd3fc, rimInt: 1.24, rimPos: [-10, 7, -9]
+    bg: 0x080a12, skyTop: '#04060c', skyHorizon: '#141826', skyBottom: '#05060b',
+    fogCol: 0x101422, fog: 0.017, exposure: 1.08, stars: true,
+    hemiSky: 0xdccbb5, hemiGround: 0x10121a, hemiInt: 0.36,
+    keyCol: 0xffe4bc, keyInt: 2.95, keyPos: [9, 15, 9],
+    rimCol: 0x6fd4ff, rimInt: 2.05, rimPos: [-10, 8, -10]
   },
   spectrum: {
-    bg: 0x050816, fog: 0.011, exposure: 1.17, stars: true,
-    hemiSky: 0xffd7a8, hemiGround: 0x10132a, hemiInt: 0.88,
-    keyCol: 0xfff3de, keyInt: 2.28, keyPos: [9, 14, 10],
-    rimCol: 0x818cf8, rimInt: 1.38, rimPos: [-11, 7, -10]
+    bg: 0x050818, skyTop: '#030510', skyHorizon: '#141336', skyBottom: '#03050e',
+    fogCol: 0x10102d, fog: 0.017, exposure: 1.08, stars: true,
+    hemiSky: 0xffd7a8, hemiGround: 0x0c0e22, hemiInt: 0.38,
+    keyCol: 0xfff2dc, keyInt: 2.85, keyPos: [9, 14, 10],
+    rimCol: 0x818cf8, rimInt: 2.10, rimPos: [-11, 8, -10]
   }
 };
 
@@ -978,7 +1124,7 @@ export function createLabEngine(canvas, opts = {}) {
   }
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.AgXToneMapping ?? THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = opts.exposure ?? preset.exposure;
   const dprCap = isSoftwareGl ? 1 : (isMobileViewport ? 1.5 : 2);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
@@ -986,15 +1132,16 @@ export function createLabEngine(canvas, opts = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const bgHex = opts.bgColor ?? preset.bg;
-  scene.background = new THREE.Color(bgHex);
-  scene.fog = new THREE.FogExp2(bgHex, opts.fogDensity ?? preset.fog);
+  if (opts.bgColor !== undefined) {
+    scene.background = new THREE.Color(opts.bgColor);
+  } else {
+    scene.background = createQuantumSkyTexture(preset.skyTop, preset.skyHorizon, preset.skyBottom);
+  }
+  scene.fog = new THREE.FogExp2(opts.bgColor ?? preset.fogCol ?? preset.bg, opts.fogDensity ?? preset.fog);
 
   if (!isSoftwareGl) {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    scene.environment = createQuantumDarkroomEnv(renderer);
+    scene.environmentIntensity = 0.92;
   }
 
   const camera = new THREE.PerspectiveCamera(

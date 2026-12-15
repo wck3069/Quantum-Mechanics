@@ -553,11 +553,11 @@
           alpha = isIncident ? 0.88 : 0.05;
           width = isIncident ? 2.2 : 0.8;
         } else if (ch) {
-          alpha = inChap ? (e.cross ? 0.64 : 0.52) : 0.05;
-          width = inChap ? 1.65 : 0.8;
+          alpha = inChap ? (e.cross ? 0.68 : 0.52) : 0.05;
+          width = inChap ? (e.cross ? 2.0 : 1.35) : 0.65;
         } else {
-          alpha = e.cross ? 0.20 : 0.28;
-          width = e.cross ? 1.15 : 1.25;
+          alpha = e.cross ? 0.24 : 0.28;
+          width = e.cross ? 1.55 : (e.kind === 'concept' ? 0.72 : 1.05);
         }
       }
 
@@ -715,7 +715,7 @@
 
         // Milestone ID inside or beside
         ctx.fillStyle = '#050a18';
-        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(n.id, n.x, n.y + 0.5);
@@ -751,7 +751,7 @@
 
   function drawPillLabel(text, x, y, color, isMajor, emp) {
     ctx.save();
-    var fontSize = isMajor ? 12.5 : 11;
+    var fontSize = isMajor ? 13 : 11.5;
     ctx.font = (isMajor ? '600 ' : '500 ') + fontSize + 'px "Plus Jakarta Sans", "PingFang SC", sans-serif';
     var w = ctx.measureText(text).width + 12;
     var h = fontSize + 7;

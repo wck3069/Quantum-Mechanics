@@ -2793,6 +2793,50 @@ html body .cmd-btn.cmd-perf[data-perf-tier="high"]::before {
   box-shadow: 0 0 8px rgba(255, 210, 122, 0.78);
 }
 
+/* ---------- v2.1 视觉升级：量子冷光品牌分化 · 艾里斑光环扉页 · 无框左色条章表 ---------- */
+body.home-page .home-hero h1 {
+  background: linear-gradient(108deg, #e6fbff 0%, #7fe6ff 48%, #b9a7ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(111, 227, 255, 0.24));
+}
+body.home-page .home-hero .eyebrow {
+  color: #7fe0ff;
+}
+body.home-page .tm-cat-card,
+body.home-page .cat-item {
+  background: rgba(6, 12, 26, 0.42);
+  border-color: rgba(146, 182, 255, 0.10);
+  border-left: 2px solid var(--cacc, #6fe3ff);
+}
+body.home-page .tm-cat-card:hover,
+body.home-page .cat-item:hover,
+body.home-page .cat-item.is-hover {
+  background: linear-gradient(90deg, rgba(111, 227, 255, 0.11), rgba(10, 18, 38, 0.62));
+  border-color: rgba(111, 227, 255, 0.30);
+  border-left-color: var(--cacc, #7fe0ff);
+}
+.chapter-hero {
+  overflow: hidden;
+}
+.chapter-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40px -20px -20px 35%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(360px 360px at 78% 48%, color-mix(in srgb, var(--cacc, #6fe3ff) 14%, transparent), transparent 65%),
+    repeating-radial-gradient(circle at 78% 48%, color-mix(in srgb, var(--cacc, #6fe3ff) 9%, transparent) 0 1px, transparent 1px 16px);
+  mask-image: radial-gradient(closest-side at 78% 48%, rgba(0, 0, 0, 0.85), transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side at 78% 48%, rgba(0, 0, 0, 0.85), transparent 100%);
+}
+.chapter-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
