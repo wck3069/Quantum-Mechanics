@@ -4,3 +4,4 @@ dist/
 .omo/
 qa/
 *.log
+__pycache__/
