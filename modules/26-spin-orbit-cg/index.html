@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角动量耦合与 Clebsch–Gordan 系数 · 量子力学 3D 实验室 (M26)</title>
+<meta name="description" content="3D 角动量矢量耦合共进动圆锥实验台，切换 1/2⊗1/2（三重态/单重态）与 1⊗1/2（P3/2/P1/2 精细结构），实时查看精确 CG 展开权重与钠 3p 黄双线 D1/D2 分裂。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch8-spin-physics.js"></script>
+</head>
+<body data-qm-mx="M26" data-lab-theme="magnetic">
+<div class="stage">
+  <canvas id="gl" aria-label="角动量耦合矢量圆锥与钠 D1/D2 精细结构 3D 实验室"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未能启用 WebGL，请使用支持 WebGL 的现代浏览器打开本 3D 量子实验室。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>角动量耦合与 Clebsch–Gordan 系数</h1>
+      <span class="brand-meta"><b>M26</b> · §8.3–§8.5, §8.9 · 矢量耦合锥与钠双线</span>
+    </div>
+    <div class="insight" id="insightBox">
+      总角动量 <strong>J = L + S</strong> 沿空间量子化圆锥绕 z 轴进动，<strong>L</strong> 与 <strong>S</strong> 以相同共进动半径 R<sub>⊥</sub> 绕 <strong>J</strong> 高速同步进动，严格保持 J<sub>z</sub> = Mℏ 守恒。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div><strong>Clebsch–Gordan 展开：</strong> $|J,M\rangle = \sum_{m_1+m_2=M} C^{JM}_{j_1 m_1;\,j_2 m_2}\,|j_1 m_1;\,j_2 m_2\rangle$，$\sum|C|^2 = 1$</div>
+      <div><strong>旋–轨内积本征值：</strong> $\langle\mathbf{L}\cdot\mathbf{S}\rangle = \frac{\hbar^2}{2}\big[J(J+1)-L(L+1)-S(S+1)\big]$</div>
+      <div><strong>共进动几何半径：</strong> $R_\perp = |\mathbf{L}|\sin\theta_{LJ} = |\mathbf{S}|\sin\theta_{SJ}$，$J_\perp = \sqrt{J(J+1)-M^2}$</div>
+      <div><strong>钠 $3p$ 黄双线（$1\otimes\frac12$）：</strong> $D_2\,(3^2P_{3/2},\,589.0\,\mathrm{nm})$ 与 $D_1\,(3^2P_{1/2},\,589.6\,\mathrm{nm})$，重心守恒 $4(+\frac12)+2(-1)=0$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="overview" aria-pressed="true">全景双台</button>
+      <button type="button" data-cam="cone" aria-pressed="false">矢量耦合锥</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视进动</button>
+      <button type="button" data-cam="sodium" aria-pressed="false">钠 D 双线</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="角动量耦合控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="selState">耦合本征态 |J, M⟩</label><span class="ctrl-val" id="valStateTag">P₃/₂</span></div>
+          <select id="selState"></select>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slSpeed">共进动速率 ω</label><span class="ctrl-val" id="valSpeed">1.00×</span></div>
+          <input id="slSpeed" type="range" min="0" max="2.5" step="0.05" value="1.00">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slFastRatio">内/外进动频率比</label><span class="ctrl-val" id="valFastRatio">5.0×</span></div>
+          <input id="slFastRatio" type="range" min="2" max="10" step="0.5" value="5.0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group" role="group" aria-label="耦合体系">
+          <button type="button" class="lab-btn is-primary" id="btnSysLS" aria-pressed="true">1 ⊗ 1/2 (P₃/₂ ⊕ P₁/₂)</button>
+          <button type="button" class="lab-btn" id="btnSysSS" aria-pressed="false">1/2 ⊗ 1/2 (三重态 ⊕ 单重态)</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn" id="btnPause">暂停</button>
+          <button type="button" class="lab-btn" id="btnReset">重置</button>
+          <a class="lab-doc-link" href="../../chapters/08-spin/manuscripts/book.html">第8章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hudBar">
+    <span>耦合态 <b id="hudState" class="is-gold">|3/2, +1/2⟩</b></span>
+    <span>夹角 θ_LS <b id="hudThetaLS" class="is-cyan">65.9°</b></span>
+    <span>⟨L·S⟩ <b id="hudLS" class="is-emerald">+0.500 ℏ²</b></span>
+    <span>共进动半径 R_⊥ <b id="hudRperp" class="is-coral">0.577 ℏ</b></span>
+    <span>Σ|C|² <b id="hudNorm" class="is-violet">1.000</b></span>
+    <span>钠双线 ΔE <b id="hudNa" class="is-gold">2.13 meV</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createContactShadowDisc,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH8 = window.QM_CH8_PHYSICS;
+
+/* Right-handed mapping: physics (x, y, z) -> Three.js (y, z, x), so physics +z is vertical +Y */
+function physToThree(px, py, pz, out = new THREE.Vector3()) {
+  return out.set(py, pz, px);
+}
+
+function fmtHalf(x) {
+  const t = Math.round(2 * x);
+  if (t % 2 === 0) return String(t / 2);
+  return `${t}/2`;
+}
+function fmtSignedHalf(x) {
+  const t = Math.round(2 * x);
+  if (t === 0) return '0';
+  const s = t > 0 ? '+' : '-';
+  const a = Math.abs(t);
+  return a % 2 === 0 ? `${s}${a / 2}` : `${s}${a}/2`;
+}
+function fmtSymbolicCG(c) {
+  const s = c < 0 ? '-' : '+';
+  const a = Math.abs(c);
+  if (Math.abs(a - 1) < 1e-9) return `${s}1`;
+  const fracs = [
+    [1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 6], [5, 6]
+  ];
+  for (const [n, d] of fracs) {
+    if (Math.abs(a - Math.sqrt(n / d)) < 1e-8) {
+      return n === 1 ? `${s}1/√${d}` : `${s}√(${n}/${d})`;
+    }
+  }
+  return `${s}${a.toFixed(3)}`;
+}
+
+/* ---------- Engine & Stage ---------- */
+const canvas = document.getElementById('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'magnetic',
+  cameraPos: [0.6, 5.2, 13.6],
+  cameraTarget: [0.2, 2.35, 0.0],
+  fov: 39,
+  minDistance: 4.2,
+  maxDistance: 28.0,
+  shadowExtent: 11
+});
+const { scene, camera, materials, isSoftwareGl } = engine;
+
+createQuantumStage(engine, 'magnetic', { width: 15.6, depth: 8.2, floorY: 0 });
+
+const labels = createLabelManager(document.getElementById('labelsLayer'));
+const scope = createMiniScope({
+  title: 'Clebsch–Gordan 展开权重',
+  meta: '|J=3/2, M=+1/2⟩',
+  width: 286,
+  height: 142,
+  onOpen: () => drawScope()
+});
+
+const CAM_PRESETS = {
+  overview: { pos: [0.6, 5.2, 13.6], target: [0.2, 2.35, 0.0] },
+  cone: { pos: [-1.4, 4.0, 7.6], target: [-1.8, 2.65, 0.0] },
+  top: { pos: [-1.8, 11.4, 2.4], target: [-1.8, 2.65, 0.0] },
+  sodium: { pos: [4.2, 3.6, 7.2], target: [3.9, 2.4, 0.0] }
+};
+wireCameraButtons([...document.querySelectorAll('[data-cam]')], CAM_PRESETS, engine);
+
+const eqPopEl = document.getElementById('eqPop');
+const btnEqEl = document.getElementById('btnEq');
+wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEqEl, eqPopEl);
+btnEqEl.addEventListener('click', () => {
+  if (!eqPopEl.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([eqPopEl]).catch(() => {});
+  }
+});
+
+/* ---------- State & Cached Tables ---------- */
+const TABLES = {
+  ls: CH8.cgTable(1, 0.5),
+  ss: CH8.cgTable(0.5, 0.5)
+};
+const NA = CH8.sodiumFineStructure();
+
+const state = {
+  sys: 'ls',      // 'ls' (1 ⊗ 1/2) | 'ss' (1/2 ⊗ 1/2)
+  stateIdx: 1,    // default |J=3/2, M=+1/2> in 1 ⊗ 1/2
+  speed: 1.0,
+  fastRatio: 5.0,
+  paused: false,
+  phiJ: 0.45,
+  psiInt: 0.25
+};
+
+function currentSystem() {
+  const tbl = TABLES[state.sys];
+  const entry = tbl.coupledBasis[state.stateIdx] || tbl.coupledBasis[0];
+  const geom = CH8.vectorCouplingGeometry(tbl.j1, tbl.j2, entry.J, entry.M);
+  return { tbl, entry, geom };
+}
+
+/* ---------- Left-Center 3D Vector Coupling Precession Apparatus ---------- */
+const ORIGIN = new THREE.Vector3(-1.85, 2.65, 0);
+const VSCALE = 1.48;
+const coneRoot = new THREE.Group();
+coneRoot.position.copy(ORIGIN);
+scene.add(coneRoot);
+
+/* Pedestal & Quantization z-axis column */
+const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 0.18, 40), materials.darkSteel);
+pedBase.position.y = -ORIGIN.y + 0.09;
+coneRoot.add(pedBase);
+const pedBrass = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.036, 12, 48), materials.brass);
+pedBrass.rotation.x = Math.PI / 2;
+pedBrass.position.y = -ORIGIN.y + 0.18;
+coneRoot.add(pedBrass);
+const pedShadow = createContactShadowDisc(2.2, 2.2, 0.40);
+pedShadow.position.set(ORIGIN.x, 0.015, ORIGIN.z);
+scene.add(pedShadow);
+
+/* Quantization z-axis rod & arrow cap */
+const zAxisRod = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.022, 0.022, 5.1, 12),
+  new THREE.MeshStandardMaterial({ color: 0xe6c98c, emissive: 0x6b5220, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.7 })
+);
+zAxisRod.position.y = 0.05;
+coneRoot.add(zAxisRod);
+const zAxisHead = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 16), materials.brass);
+zAxisHead.position.y = 2.66;
+coneRoot.add(zAxisHead);
+
+/* Origin Brass Sphere + Singlet Null Halo */
+const originCore = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 20), materials.brass);
+coneRoot.add(originCore);
+const singletHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(0.32, 0.022, 12, 36),
+  new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.8 })
+);
+singletHalo.visible = false;
+coneRoot.add(singletHalo);
+
+/* Quantized M-level tick rings along z-axis (dynamically rebuilt per J) */
+const mTicksGroup = new THREE.Group();
+coneRoot.add(mTicksGroup);
+
+/* Helper: unit circle ring in XZ plane */
+function makeUnitCircle(color, opacity) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+  }
+  return new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  );
+}
+
+/* Quantization cone shell for J around +z */
+const jConeMat = new THREE.MeshStandardMaterial({
+  color: 0xffd27a, emissive: 0x9c6e18, emissiveIntensity: 0.25,
+  roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.14,
+  side: THREE.DoubleSide, depthWrite: false
+});
+/* Unit open cone with apex at (0,0,0) and rim of radius 1 at y = +1 */
+const unitConeGeo = new THREE.CylinderGeometry(1, 0.001, 1, 48, 1, true);
+unitConeGeo.translate(0, 0.5, 0);
+const jConeMesh = new THREE.Mesh(unitConeGeo, jConeMat);
+coneRoot.add(jConeMesh);
+
+const jRimRing = makeUnitCircle(0xffd27a, 0.78);
+coneRoot.add(jRimRing);
+
+/* Co-precession rings & translucent cones for L (cyan) and S (coral) around J */
+const lRing = makeUnitCircle(0x7fe0ff, 0.88);
+const sRing = makeUnitCircle(0xff857a, 0.88);
+coneRoot.add(lRing, sRing);
+
+const lConeMat = new THREE.MeshStandardMaterial({
+  color: 0x7fe0ff, emissive: 0x1e88b5, emissiveIntensity: 0.24,
+  roughness: 0.3, metalness: 0.08, transparent: true, opacity: 0.13,
+  side: THREE.DoubleSide, depthWrite: false
+});
+const sConeMat = new THREE.MeshStandardMaterial({
+  color: 0xff857a, emissive: 0xb03a30, emissiveIntensity: 0.24,
+  roughness: 0.3, metalness: 0.08, transparent: true, opacity: 0.13,
+  side: THREE.DoubleSide, depthWrite: false
+});
+const lConeMesh = new THREE.Mesh(unitConeGeo, lConeMat);
+const sConeMesh = new THREE.Mesh(unitConeGeo, sConeMat);
+coneRoot.add(lConeMesh, sConeMesh);
+
+/* Vector Arrows: J (gold), L / S1 (cyan), S / S2 (coral) */
+const arrowJ = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.056, headRadius: 0.135, headLength: 0.32, emissiveIntensity: 0.56 });
+const arrowL = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.044, headRadius: 0.11, headLength: 0.27, emissiveIntensity: 0.52 });
+const arrowS = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.040, headRadius: 0.10, headLength: 0.25, emissiveIntensity: 0.52 });
+coneRoot.add(arrowJ.group, arrowL.group, arrowS.group);
+
+/* Vector addition parallelogram connectors (L -> J and S -> J) + Jz projection line */
+function makeDynamicSeg(color, opacity) {
+  const pos = new Float32Array(6);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+  return { line, pos, geo };
+}
+const segLJ = makeDynamicSeg(0xff9f96, 0.65);
+const segSJ = makeDynamicSeg(0x9be8ff, 0.65);
+const segJz = makeDynamicSeg(0xffe09c, 0.62);
+coneRoot.add(segLJ.line, segSJ.line, segJz.line);
+
+/* ---------- Right Stage: 3D Sodium 3p -> 3s Fine-Structure Doublet Tower ---------- */
+const naTower = new THREE.Group();
+naTower.position.set(4.05, 0, 0);
+scene.add(naTower);
+
+const naShadow = createContactShadowDisc(1.8, 1.3, 0.36);
+naShadow.position.set(4.05, 0.015, 0);
+scene.add(naShadow);
+
+const naBase = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.16, 1.65), materials.darkSteel);
+naBase.position.y = 0.08;
+naTower.add(naBase);
+
+/* Twin vertical brass calibration pillars */
+for (const px of [-1.22, 1.22]) {
+  const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 4.35, 16), materials.brass);
+  pil.position.set(px, 2.25, -0.58);
+  naTower.add(pil);
+}
+
+/* Energy Slabs: 3^2S_{1/2} ground, 3p uncoupled centroid, 3^2P_{1/2} (D1), 3^2P_{3/2} (D2) */
+const Y_3S = 0.72;
+const Y_3P_CENTROID = 3.25;
+const Y_3P_12 = 2.65; // -1.0 * xi (2x deeper below centroid!)
+const Y_3P_32 = 3.55; // +0.5 * xi (1x above centroid -> centroid weighted sum 4*(+0.5)+2*(-1)=0!)
+
+const slab3SMat = new THREE.MeshStandardMaterial({ color: 0x6ef0c8, emissive: 0x168060, emissiveIntensity: 0.42, roughness: 0.3, metalness: 0.35 });
+const slab3S = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.12, 0.95), slab3SMat);
+slab3S.position.set(0, Y_3S, 0);
+naTower.add(slab3S);
+
+/* Centroid reference wireframe plane */
+const centroidBar = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.18, Y_3P_CENTROID, 0), new THREE.Vector3(1.18, Y_3P_CENTROID, 0)]),
+  new THREE.LineDashedMaterial({ color: 0xaab8d6, dashSize: 0.14, gapSize: 0.09, transparent: true, opacity: 0.65 })
+);
+centroidBar.computeLineDistances();
+naTower.add(centroidBar);
+
+const slabP32Mat = new THREE.MeshStandardMaterial({ color: 0x7fe0ff, emissive: 0x269fd4, emissiveIntensity: 0.62, roughness: 0.25, metalness: 0.3 });
+const slabP12Mat = new THREE.MeshStandardMaterial({ color: 0xff9fc4, emissive: 0xc2487c, emissiveIntensity: 0.42, roughness: 0.25, metalness: 0.3 });
+
+const slabP32 = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.14, 0.88), slabP32Mat);
+slabP32.position.set(0, Y_3P_32, 0);
+const slabP12 = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.14, 0.88), slabP12Mat);
+slabP12.position.set(0, Y_3P_12, 0);
+naTower.add(slabP32, slabP12);
+
+/* Degeneracy quantum dots on P3/2 (4 states) & P1/2 (2 states) & S1/2 (2 states) */
+for (let k = 0; k < 4; k++) {
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), materials.glowCyan);
+  dot.position.set(-0.66 + k * 0.44, Y_3P_32 + 0.13, 0.22);
+  naTower.add(dot);
+}
+for (let k = 0; k < 2; k++) {
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), materials.glowRose);
+  dot.position.set(-0.28 + k * 0.56, Y_3P_12 + 0.13, 0.22);
+  naTower.add(dot);
+}
+
+/* Sodium Yellow Doublet Transition Tubes (D2: 589.0 nm brighter/thicker, D1: 589.6 nm) */
+const d2Mat = new THREE.MeshStandardMaterial({ color: 0xffc845, emissive: 0xffa600, emissiveIntensity: 0.85, roughness: 0.2, transparent: true, opacity: 0.88 });
+const d1Mat = new THREE.MeshStandardMaterial({ color: 0xffae3b, emissive: 0xe67a00, emissiveIntensity: 0.65, roughness: 0.2, transparent: true, opacity: 0.78 });
+
+const d2Len = Y_3P_32 - Y_3S - 0.16;
+const d2Beam = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, d2Len, 16), d2Mat);
+d2Beam.position.set(-0.48, (Y_3P_32 + Y_3S) * 0.5, 0.05);
+naTower.add(d2Beam);
+
+const d1Len = Y_3P_12 - Y_3S - 0.16;
+const d1Beam = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, d1Len, 16), d1Mat);
+d1Beam.position.set(0.48, (Y_3P_12 + Y_3S) * 0.5, 0.05);
+naTower.add(d1Beam);
+
+/* Animated falling yellow D2 & D1 photon beads */
+const d2Photon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), materials.glowGold);
+const d1Photon = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 16), materials.glowGold);
+naTower.add(d2Photon, d1Photon);
+
+/* ---------- DOM Elements ---------- */
+const selState = document.getElementById('selState');
+const valStateTag = document.getElementById('valStateTag');
+const slSpeed = document.getElementById('slSpeed');
+const valSpeed = document.getElementById('valSpeed');
+const slFastRatio = document.getElementById('slFastRatio');
+const valFastRatio = document.getElementById('valFastRatio');
+const btnSysLS = document.getElementById('btnSysLS');
+const btnSysSS = document.getElementById('btnSysSS');
+const btnPause = document.getElementById('btnPause');
+const btnReset = document.getElementById('btnReset');
+const insightBox = document.getElementById('insightBox');
+
+const hudState = document.getElementById('hudState');
+const hudThetaLS = document.getElementById('hudThetaLS');
+const hudLS = document.getElementById('hudLS');
+const hudRperp = document.getElementById('hudRperp');
+const hudNorm = document.getElementById('hudNorm');
+const hudNa = document.getElementById('hudNa');
+
+function populateStateDropdown() {
+  const tbl = TABLES[state.sys];
+  selState.innerHTML = '';
+  tbl.coupledBasis.forEach((b, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    let tag = '';
+    if (state.sys === 'ls') {
+      tag = b.J > 1 ? ' [3²P₃/₂ · D₂]' : ' [3²P₁/₂ · D₁]';
+    } else {
+      tag = b.J > 0 ? ' [三重态 S=1]' : ' [单重态 S=0]';
+    }
+    opt.textContent = `${b.label}${tag}`;
+    selState.appendChild(opt);
+  });
+  state.stateIdx = Math.min(state.stateIdx, tbl.coupledBasis.length - 1);
+  selState.value = String(state.stateIdx);
+}
+
+function rebuildMTicks(J) {
+  while (mTicksGroup.children.length > 0) {
+    const ch = mTicksGroup.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+  }
+  if (J <= 0) return;
+  const twoJ = Math.round(2 * J);
+  const { entry } = currentSystem();
+  for (let tM = twoJ; tM >= -twoJ; tM -= 2) {
+    const m = tM / 2;
+    const isCur = Math.abs(m - entry.M) < 1e-6;
+    const tick = new THREE.Mesh(
+      new THREE.TorusGeometry(isCur ? 0.16 : 0.10, isCur ? 0.022 : 0.014, 10, 24),
+      new THREE.MeshBasicMaterial({ color: isCur ? 0xffd27a : 0x8fa8d4, transparent: true, opacity: isCur ? 0.95 : 0.45 })
+    );
+    tick.rotation.x = Math.PI / 2;
+    tick.position.y = m * VSCALE;
+    mTicksGroup.add(tick);
+  }
+}
+
+function refreshUIAndStaticVisuals() {
+  const { tbl, entry, geom } = currentSystem();
+  rebuildMTicks(entry.J);
+
+  /* Highlight Sodium P3/2 or P1/2 slab in 1 ⊗ 1/2 mode */
+  if (state.sys === 'ls') {
+    const is32 = entry.J > 1;
+    valStateTag.textContent = is32 ? '3²P₃/₂ (D₂)' : '3²P₁/₂ (D₁)';
+    slabP32Mat.emissiveIntensity = is32 ? 0.95 : 0.22;
+    slabP12Mat.emissiveIntensity = is32 ? 0.22 : 0.95;
+    d2Mat.emissiveIntensity = is32 ? 1.15 : 0.35;
+    d1Mat.emissiveIntensity = is32 ? 0.35 : 1.10;
+  } else {
+    const isTrip = entry.J > 0;
+    valStateTag.textContent = isTrip ? '三重态 (对称)' : '单重态 (反对称)';
+    slabP32Mat.emissiveIntensity = 0.35;
+    slabP12Mat.emissiveIntensity = 0.35;
+    d2Mat.emissiveIntensity = 0.5;
+    d1Mat.emissiveIntensity = 0.45;
+  }
+
+  /* Format expansion text for insight */
+  const expTerms = entry.terms.map((t) => `${fmtSymbolicCG(t.coeff)} ${t.label}`).join(' ');
+  hudState.textContent = `|${fmtHalf(entry.J)}, ${fmtSignedHalf(entry.M)}⟩`;
+  hudThetaLS.textContent = `${geom.thetaLSDeg.toFixed(1)}°`;
+  hudLS.textContent = `${geom.lsExpectation >= 0 ? '+' : ''}${geom.lsExpectation.toFixed(3)} ℏ²`;
+  hudRperp.textContent = `${geom.precessionRadiusAroundJ.toFixed(3)} ℏ`;
+  hudNorm.textContent = entry.normSq.toFixed(3);
+  hudNa.textContent = `${NA.splittingMeV.toFixed(2)} meV`;
+
+  const v1Name = state.sys === 'ls' ? 'L' : 'S₁';
+  const v2Name = state.sys === 'ls' ? 'S' : 'S₂';
+  if (entry.J === 0) {
+    insightBox.innerHTML = `<strong>单重态 |0, 0⟩ = ${expTerms}</strong>：总角动量 <strong>J = 0</strong>，${v1Name} 与 ${v2Name} 严格反向（θ = 180°）、交换反对称，内积 ⟨S₁·S₂⟩ = <span class="c-coral">-0.750 ℏ²</span>。`;
+  } else {
+    insightBox.innerHTML = `<strong>${entry.label} = ${expTerms}</strong>：${v1Name} 与 ${v2Name} 夹角 <span class="c-cyan">${geom.thetaLSDeg.toFixed(1)}°</span>，共进动半径 <span class="c-coral">R<sub>⊥</sub> = ${geom.precessionRadiusAroundJ.toFixed(3)} ℏ</span>，⟨${v1Name}·${v2Name}⟩ = <span class="c-emerald">${geom.lsExpectation >= 0 ? '+' : ''}${geom.lsExpectation.toFixed(3)} ℏ²</span>。`;
+  }
+
+  drawScope();
+}
+
+function setSystem(nextSys) {
+  state.sys = nextSys;
+  btnSysLS.classList.toggle('is-primary', nextSys === 'ls');
+  btnSysSS.classList.toggle('is-primary', nextSys === 'ss');
+  btnSysLS.setAttribute('aria-pressed', String(nextSys === 'ls'));
+  btnSysSS.setAttribute('aria-pressed', String(nextSys === 'ss'));
+  state.stateIdx = nextSys === 'ls' ? 1 : 1; // |3/2,+1/2> for LS, |1,0> for SS
+  populateStateDropdown();
+  refreshUIAndStaticVisuals();
+}
+
+selState.addEventListener('change', () => {
+  state.stateIdx = Number(selState.value);
+  refreshUIAndStaticVisuals();
+});
+slSpeed.addEventListener('input', () => {
+  state.speed = Number(slSpeed.value);
+  valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+});
+slFastRatio.addEventListener('input', () => {
+  state.fastRatio = Number(slFastRatio.value);
+  valFastRatio.textContent = `${state.fastRatio.toFixed(1)}×`;
+});
+btnSysLS.addEventListener('click', () => setSystem('ls'));
+btnSysSS.addEventListener('click', () => setSystem('ss'));
+btnPause.addEventListener('click', () => {
+  state.paused = !state.paused;
+  btnPause.textContent = state.paused ? '继续' : '暂停';
+  btnPause.classList.toggle('is-active', state.paused);
+});
+btnReset.addEventListener('click', () => {
+  state.speed = 1.0;
+  state.fastRatio = 5.0;
+  state.paused = false;
+  slSpeed.value = '1.00';
+  valSpeed.textContent = '1.00×';
+  slFastRatio.value = '5.0';
+  valFastRatio.textContent = '5.0×';
+  btnPause.textContent = '暂停';
+  btnPause.classList.remove('is-active');
+  setSystem('ls');
+});
+
+/* ---------- 2D Mini Scope: Exact CG Expansion Bar Chart + Na Doublet Inset ---------- */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  if (W <= 0 || H <= 0) return;
+
+  const { entry } = currentSystem();
+  scope.setTitle(`CG 展开权重 · ${state.sys === 'ls' ? '1 ⊗ 1/2' : '1/2 ⊗ 1/2'}`);
+  scope.setMeta(`${entry.label} · Σ|C|²=${entry.normSq.toFixed(2)}`);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070b18';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 30, padR = 86, padT = 18, padB = 26;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  /* Grid lines */
+  ctx.strokeStyle = 'rgba(230,201,140,0.14)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (ph * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+  }
+  ctx.fillStyle = '#9aa8c7';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('1.0', padL - 4, padT + 4);
+  ctx.fillText('0.5', padL - 4, padT + ph * 0.5 + 3);
+  ctx.fillText('0.0', padL - 4, H - padB + 3);
+
+  /* CG Bars */
+  const terms = entry.terms;
+  const slot = pw / Math.max(1, terms.length);
+  terms.forEach((t, idx) => {
+    const bw = Math.min(44, slot * 0.58);
+    const bx = padL + slot * idx + (slot - bw) * 0.5;
+    const bh = Math.max(3, t.prob * ph);
+    const by = H - padB - bh;
+    const color = t.coeff >= 0 ? '#7fe0ff' : '#ff857a';
+
+    ctx.fillStyle = color;
+    ctx.fillRect(bx, by, bw, bh);
+
+    ctx.fillStyle = '#f0f5ff';
+    ctx.textAlign = 'center';
+    ctx.fillText(fmtSymbolicCG(t.coeff), bx + bw * 0.5, Math.max(padT - 3, by - 4));
+
+    ctx.fillStyle = '#c5d3ee';
+    ctx.fillText(t.label, bx + bw * 0.5, H - 8);
+  });
+
+  /* Right inset: Sodium D1/D2 spectral doublet or Triplet/Singlet readout */
+  const ix = padL + pw + 10;
+  const iw = W - ix - 8;
+  ctx.strokeStyle = 'rgba(230,201,140,0.22)';
+  ctx.strokeRect(ix, padT - 4, iw, ph + 10);
+
+  if (state.sys === 'ls') {
+    ctx.fillStyle = '#ffd27a';
+    ctx.textAlign = 'center';
+    ctx.fillText('Na 3p 双线', ix + iw * 0.5, padT + 8);
+    /* Two glowing amber spectral lines (D2 thicker 2x intensity, D1 1x) */
+    const d2x = ix + iw * 0.34;
+    const d1x = ix + iw * 0.68;
+    const activeD2 = entry.J > 1;
+
+    ctx.strokeStyle = activeD2 ? '#ffd24d' : 'rgba(255,210,77,0.42)';
+    ctx.lineWidth = activeD2 ? 3.5 : 2.2;
+    ctx.beginPath(); ctx.moveTo(d2x, padT + 18); ctx.lineTo(d2x, H - padB - 14); ctx.stroke();
+
+    ctx.strokeStyle = !activeD2 ? '#ff9f43' : 'rgba(255,159,67,0.42)';
+    ctx.lineWidth = !activeD2 ? 3.0 : 1.6;
+    ctx.beginPath(); ctx.moveTo(d1x, padT + 26); ctx.lineTo(d1x, H - padB - 14); ctx.stroke();
+
+    ctx.fillStyle = '#dce8ff';
+    ctx.fillText('D₂', d2x, H - padB - 2);
+    ctx.fillText('D₁', d1x, H - padB - 2);
+    ctx.fillStyle = '#9aa8c7';
+    ctx.fillText('0.60 nm', ix + iw * 0.5, H - 8);
+  } else {
+    ctx.fillStyle = '#ffd27a';
+    ctx.textAlign = 'center';
+    ctx.fillText('1/2 ⊗ 1/2', ix + iw * 0.5, padT + 10);
+    ctx.fillStyle = entry.J === 1 ? '#7fe0ff' : '#9aa8c7';
+    ctx.fillText('S=1 (3态)', ix + iw * 0.5, padT + 36);
+    ctx.fillStyle = entry.J === 0 ? '#ff857a' : '#9aa8c7';
+    ctx.fillText('S=0 (1态)', ix + iw * 0.5, padT + 58);
+    ctx.fillStyle = '#6ef0c8';
+    ctx.fillText(entry.J === 1 ? '交换对称' : '交换反对称', ix + iw * 0.5, padT + 82);
+  }
+
+  /* Energy / Probability Conservation Bars */
+  const barColors = ['#7fe0ff', '#ff857a', '#6ef0c8', '#b9a7ff'];
+  scope.setEnergyBars(
+    terms.map((t, i) => ({
+      label: t.label,
+      value: t.prob,
+      color: t.coeff >= 0 ? barColors[i % barColors.length] : '#ff857a',
+      text: `${t.label} ${(t.prob * 100).toFixed(1)}%`
+    })),
+    1
+  );
+}
+
+/* ---------- 3D Vector Coupling Kinematics Update ---------- */
+const ZERO = new THREE.Vector3(0, 0, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+const _jVec = new THREE.Vector3();
+const _lVec = new THREE.Vector3();
+const _sVec = new THREE.Vector3();
+const _jUnit = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _lblW = new THREE.Vector3();
+
+function updatePrecession3D(dt, elapsedSec) {
+  const { entry, geom } = currentSystem();
+  if (!state.paused) {
+    state.phiJ += dt * 0.65 * state.speed;
+    state.psiInt += dt * 0.65 * state.speed * state.fastRatio;
+  }
+
+  if (geom.Jmag < 1e-8) {
+    /* Singlet J = 0: antiparallel S1 + S2 = 0 sweeping isotropically */
+    arrowJ.group.visible = false;
+    jConeMesh.visible = false;
+    jRimRing.visible = false;
+    lRing.visible = false;
+    sRing.visible = false;
+    lConeMesh.visible = false;
+    sConeMesh.visible = false;
+    segLJ.line.visible = false;
+    segSJ.line.visible = false;
+    segJz.line.visible = false;
+    singletHalo.visible = true;
+    singletHalo.rotation.y = state.phiJ;
+    singletHalo.rotation.x = Math.PI * 0.32 + 0.3 * Math.sin(state.phiJ * 0.7);
+
+    const th = 0.75 + 0.35 * Math.sin(state.phiJ * 0.6);
+    const ph = state.psiInt * 0.35;
+    const rad = geom.Lmag * VSCALE;
+    physToThree(Math.sin(th) * Math.cos(ph) * rad, Math.sin(th) * Math.sin(ph) * rad, Math.cos(th) * rad, _lVec);
+    _sVec.copy(_lVec).negate();
+    _jVec.set(0, 0, 0);
+
+    arrowL.setVector(ZERO, _lVec);
+    arrowS.setVector(ZERO, _sVec);
+  } else {
+    singletHalo.visible = false;
+    segLJ.line.visible = true;
+    segSJ.line.visible = true;
+    segJz.line.visible = true;
+
+    const thJ = geom.thetaJzRad;
+    const sinTJ = Math.sin(thJ);
+    const cosTJ = Math.cos(thJ);
+    const cP = Math.cos(state.phiJ);
+    const sP = Math.sin(state.phiJ);
+
+    /* Physics unit vector e_J and exact orthonormal transverse frame (u1, u2) */
+    const ejx = sinTJ * cP, ejy = sinTJ * sP, ejz = cosTJ;
+    let u1x, u1y, u1z, u2x, u2y, u2z;
+    if (sinTJ > 1e-5) {
+      u1x = cosTJ * cP; u1y = cosTJ * sP; u1z = -sinTJ;
+      u2x = -sP; u2y = cP; u2z = 0;
+    } else {
+      u1x = 1; u1y = 0; u1z = 0;
+      u2x = 0; u2y = cosTJ >= 0 ? 1 : -1; u2z = 0;
+    }
+
+    const cPsi = Math.cos(state.psiInt);
+    const sPsi = Math.sin(state.psiInt);
+    const rx = cPsi * u1x + sPsi * u2x;
+    const ry = cPsi * u1y + sPsi * u2y;
+    const rz = cPsi * u1z + sPsi * u2z;
+
+    /* Exact coupling triangle lengths from vectorCouplingGeometry */
+    const lPar = geom.Lmag * geom.cosThetaLJ;
+    const sPar = geom.Smag * geom.cosThetaSJ;
+    const rPerp = geom.precessionRadiusAroundJ;
+
+    const Lx = lPar * ejx + rPerp * rx;
+    const Ly = lPar * ejy + rPerp * ry;
+    const Lz = lPar * ejz + rPerp * rz;
+
+    const Sx = sPar * ejx - rPerp * rx;
+    const Sy = sPar * ejy - rPerp * ry;
+    const Sz = sPar * ejz - rPerp * rz;
+
+    physToThree(geom.Jmag * ejx, geom.Jmag * ejy, geom.Jmag * ejz, _jVec).multiplyScalar(VSCALE);
+    physToThree(Lx, Ly, Lz, _lVec).multiplyScalar(VSCALE);
+    physToThree(Sx, Sy, Sz, _sVec).multiplyScalar(VSCALE);
+
+    arrowJ.setVector(ZERO, _jVec);
+    arrowL.setVector(ZERO, _lVec);
+    arrowS.setVector(ZERO, _sVec);
+
+    /* J quantization cone around z (+Y) */
+    const jRimR = geom.Jperp * VSCALE;
+    const jH = entry.M * VSCALE;
+    jRimRing.visible = jRimR > 0.03;
+    jRimRing.position.set(0, jH, 0);
+    jRimRing.scale.set(jRimR, 1, jRimR);
+
+    if (jRimR > 0.03 && Math.abs(jH) > 0.05) {
+      jConeMesh.visible = true;
+      jConeMesh.position.set(0, 0, 0);
+      jConeMesh.scale.set(jRimR, jH, jRimR);
+    } else {
+      jConeMesh.visible = false;
+    }
+
+    /* Co-precession circles & translucent cones for L and S around J */
+    _jUnit.copy(_jVec).normalize();
+    _quat.setFromUnitVectors(UP, _jUnit);
+    const rVis = rPerp * VSCALE;
+
+    lRing.visible = rVis > 0.025;
+    sRing.visible = rVis > 0.025;
+    lRing.quaternion.copy(_quat);
+    sRing.quaternion.copy(_quat);
+    lRing.position.copy(_jUnit).multiplyScalar(lPar * VSCALE);
+    sRing.position.copy(_jUnit).multiplyScalar(sPar * VSCALE);
+    lRing.scale.set(rVis, 1, rVis);
+    sRing.scale.set(rVis, 1, rVis);
+
+    if (rVis > 0.025 && Math.abs(lPar * VSCALE) > 0.06) {
+      lConeMesh.visible = true;
+      lConeMesh.quaternion.copy(_quat);
+      lConeMesh.scale.set(rVis, lPar * VSCALE, rVis);
+    } else {
+      lConeMesh.visible = false;
+    }
+    if (rVis > 0.025 && Math.abs(sPar * VSCALE) > 0.06) {
+      sConeMesh.visible = true;
+      sConeMesh.quaternion.copy(_quat);
+      sConeMesh.scale.set(rVis, sPar * VSCALE, rVis);
+    } else {
+      sConeMesh.visible = false;
+    }
+
+    /* Vector addition parallelogram edges L -> J, S -> J, and Jz drop line */
+    segLJ.pos[0] = _lVec.x; segLJ.pos[1] = _lVec.y; segLJ.pos[2] = _lVec.z;
+    segLJ.pos[3] = _jVec.x; segLJ.pos[4] = _jVec.y; segLJ.pos[5] = _jVec.z;
+    segLJ.geo.attributes.position.needsUpdate = true;
+
+    segSJ.pos[0] = _sVec.x; segSJ.pos[1] = _sVec.y; segSJ.pos[2] = _sVec.z;
+    segSJ.pos[3] = _jVec.x; segSJ.pos[4] = _jVec.y; segSJ.pos[5] = _jVec.z;
+    segSJ.geo.attributes.position.needsUpdate = true;
+
+    segJz.pos[0] = _jVec.x; segJz.pos[1] = _jVec.y; segJz.pos[2] = _jVec.z;
+    segJz.pos[3] = 0; segJz.pos[4] = jH; segJz.pos[5] = 0;
+    segJz.geo.attributes.position.needsUpdate = true;
+  }
+
+  /* Falling yellow photons in Sodium 3p -> 3s doublet tower */
+  const u2 = (elapsedSec * 0.55) % 1;
+  const u1 = ((elapsedSec * 0.55) + 0.48) % 1;
+  d2Photon.position.set(-0.48, Y_3P_32 - 0.1 - u2 * (d2Len - 0.04), 0.05);
+  d1Photon.position.set(0.48, Y_3P_12 - 0.1 - u1 * (d1Len - 0.04), 0.05);
+}
+
+function updateLabels(w, h) {
+  const { entry, geom } = currentSystem();
+  const n1 = state.sys === 'ls' ? 'L' : 'S₁';
+  const n2 = state.sys === 'ls' ? 'S' : 'S₂';
+
+  labels.update('zAxis', _lblW.set(ORIGIN.x, ORIGIN.y + 2.86, ORIGIN.z), camera, w, h, '量子化轴 z', 'is-gold');
+  if (geom.Jmag > 1e-8) {
+    labels.update('vecJ', _lblW.copy(ORIGIN).add(_jVec).add(new THREE.Vector3(0, 0.18, 0)), camera, w, h, `J (${fmtHalf(entry.J)}, ${fmtSignedHalf(entry.M)})`, 'is-gold');
+  } else {
+    labels.update('vecJ', _lblW.set(ORIGIN.x, ORIGIN.y + 0.42, ORIGIN.z), camera, w, h, 'J = 0 (单重态)', 'is-gold');
+  }
+  labels.update('vecL', _lblW.copy(ORIGIN).add(_lVec), camera, w, h, n1, 'is-cyan');
+  labels.update('vecS', _lblW.copy(ORIGIN).add(_sVec), camera, w, h, n2, 'is-coral');
+
+  /* Sodium doublet tower labels */
+  labels.update('naP32', _lblW.set(4.05, Y_3P_32 + 0.34, 0), camera, w, h, '3²P₃/₂ (g=4, +½ξ)', 'is-cyan');
+  labels.update('naP12', _lblW.set(4.05, Y_3P_12 + 0.32, 0), camera, w, h, '3²P₁/₂ (g=2, -ξ)', 'is-rose');
+  labels.update('naD2', _lblW.set(3.52, (Y_3P_32 + Y_3S) * 0.5, 0.25), camera, w, h, `D₂ ${NA.lambdaD2AirNm.toFixed(1)} nm`, 'is-gold');
+  labels.update('naD1', _lblW.set(4.62, (Y_3P_12 + Y_3S) * 0.5, 0.25), camera, w, h, `D₁ ${NA.lambdaD1AirNm.toFixed(1)} nm`, 'is-gold');
+  labels.update('na3S', _lblW.set(4.05, Y_3S - 0.18, 0.45), camera, w, h, '3²S₁/₂ 基态', 'is-emerald');
+}
+
+/* ---------- Self-Test Suite (?selftest=1) ---------- */
+function runSelfTests() {
+  const checks = [];
+
+  /* 1. 1/2 ⊗ 1/2 CG table orthogonality & singlet antisymmetry */
+  const tSS = CH8.cgTable(0.5, 0.5);
+  const c00a = CH8.clebschGordan(0.5, 0.5, 0.5, -0.5, 0, 0);
+  const c00b = CH8.clebschGordan(0.5, -0.5, 0.5, 0.5, 0, 0);
+  const ok1 = tSS.dimension === 4 && tSS.verification.isOrthogonal &&
+    Math.abs(c00a - Math.SQRT1_2) < 1e-12 && Math.abs(c00b + Math.SQRT1_2) < 1e-12;
+  checks.push({
+    name: '1/2⊗1/2 CG 表正交完备与单重态反对称',
+    ok: ok1,
+    detail: `dim=${tSS.dimension}, orthErr=${tSS.verification.rowOrthonormalityMaxError.toExponential(1)}, C(0,0)=±${c00a.toFixed(4)}`
+  });
+
+  /* 2. 1 ⊗ 1/2 exact CG coefficients & orthogonality */
+  const tLS = CH8.cgTable(1, 0.5);
+  const cA = CH8.clebschGordan(1, 0, 0.5, 0.5, 1.5, 0.5);
+  const cB = CH8.clebschGordan(1, 1, 0.5, -0.5, 0.5, 0.5);
+  const cC = CH8.clebschGordan(1, 0, 0.5, 0.5, 0.5, 0.5);
+  const err2 = Math.max(
+    Math.abs(cA - Math.sqrt(2 / 3)),
+    Math.abs(cB - Math.sqrt(2 / 3)),
+    Math.abs(cC + Math.sqrt(1 / 3))
+  );
+  checks.push({
+    name: '1⊗1/2 精确 CG 系数 √(2/3), -√(1/3) 与幺正性',
+    ok: tLS.dimension === 6 && tLS.verification.isOrthogonal && err2 < 1e-12,
+    detail: `maxErr=${err2.toExponential(2)}, orth=${tLS.verification.isOrthogonal}`
+  });
+
+  /* 3. Vector coupling geometry closure (L sin θ_LJ == S sin θ_SJ == R_perp, L cos θ_LJ + S cos θ_SJ == J) */
+  const g = CH8.vectorCouplingGeometry(1, 0.5, 1.5, 0.5);
+  const rErr = Math.max(
+    Math.abs(g.Lmag * Math.sin(g.thetaLJRad) - g.precessionRadiusAroundJ),
+    Math.abs(g.Smag * Math.sin(g.thetaSJRad) - g.precessionRadiusAroundJ)
+  );
+  const sumErr = Math.abs(g.Lmag * g.cosThetaLJ + g.Smag * g.cosThetaSJ - g.Jmag);
+  checks.push({
+    name: '矢量耦合几何精确闭合 (R⊥ 等径与投影和=J)',
+    ok: rErr < 1e-12 && sumErr < 1e-12,
+    detail: `rErr=${rErr.toExponential(1)}, sumErr=${sumErr.toExponential(1)}, R⊥=${g.precessionRadiusAroundJ.toFixed(4)}`
+  });
+
+  /* 4. <L·S> eigenvalues & center-of-gravity conservation for 3p doublet */
+  const g32 = CH8.vectorCouplingGeometry(1, 0.5, 1.5, 0.5);
+  const g12 = CH8.vectorCouplingGeometry(1, 0.5, 0.5, 0.5);
+  const cgSum = 4 * g32.lsExpectation + 2 * g12.lsExpectation;
+  const ok4 = Math.abs(g32.lsExpectation - 0.5) < 1e-12 &&
+    Math.abs(g12.lsExpectation + 1.0) < 1e-12 && Math.abs(cgSum) < 1e-12;
+  checks.push({
+    name: '旋–轨内积 ⟨L·S⟩ 本征值与重心守恒 4(+1/2)+2(-1)=0',
+    ok: ok4,
+    detail: `P3/2=${g32.lsExpectation}, P1/2=${g12.lsExpectation}, weightedSum=${cgSum}`
+  });
+
+  /* 5. Sodium 3p yellow doublet wavelengths, splitting & centroid */
+  const na = CH8.sodiumFineStructure();
+  const ok5 = Math.abs(na.lambdaD2AirNm - 588.995) < 0.01 &&
+    Math.abs(na.lambdaD1AirNm - 589.5924) < 0.01 &&
+    Math.abs(na.splittingMeV - 2.133) < 0.02 &&
+    Math.abs(na.centroidShiftMeV) < 1e-12;
+  checks.push({
+    name: '钠 3p 黄双线 D2/D1 波长、分裂 ΔE 与重心零漂移',
+    ok: ok5,
+    detail: `D2=${na.lambdaD2AirNm}nm, D1=${na.lambdaD1AirNm}nm, ΔE=${na.splittingMeV.toFixed(3)}meV`
+  });
+
+  renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+/* ---------- Boot & Main Loop ---------- */
+populateStateDropdown();
+refreshUIAndStaticVisuals();
+
+if (new URLSearchParams(location.search).get('selftest') === '1') {
+  runSelfTests();
+}
+
+let elapsed = 0;
+engine.startLoop((dt, w, h) => {
+  elapsed += dt;
+  updatePrecession3D(dt, elapsed);
+  updateLabels(w, h);
+});
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

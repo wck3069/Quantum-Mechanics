@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M2 光电效应与密立根遏止电势 · 量子力学 3D 实验室</title>
+  <meta name="description" content="交互式 3D 真空玻璃光电管、可调单色光束、精确抛物线遏止折返光电子束与密立根 Vs-ν 普适斜率示波器。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch1-birth-physics.js"></script>
+</head>
+<body data-qm-mx="M2" data-lab-theme="optics">
+  <div class="stage">
+    <canvas id="gl" aria-label="光电效应与密立根遏止电势 3D 实验室场景"></canvas>
+    <div class="labels-layer" id="labelsLayer"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL，请启用硬件加速。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>M2 · 光电效应与密立根遏止电势</h1>
+        <span class="brand-meta">hν = <b id="metaHv">3.44 eV</b> · K<sub>max</sub> = <b id="metaKmax">1.16 eV</b></span>
+      </div>
+      <div class="insight" id="insightBox">
+        光以离散光子 <i>E</i> = <i>hν</i> 撞击金属阴极。只有 <i>hν</i> &gt; <i>W</i><sub>0</sub> 时才能瞬时逸出光电子；增大光强只增加光电流，无法越过红限。施加反向电压 <i>eV</i><sub>s</sub> &gt; <i>K</i><sub>max</sub> 时电子在管内精确折返。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div class="eq-line">爱因斯坦光电方程：$K_{\max} = h\nu - W_0 = \dfrac{hc}{\lambda} - W_0$</div>
+        <div class="eq-line">密立根遏止电势直线：$V_s(\nu) = \dfrac{h}{e}\nu - \dfrac{W_0}{e},\quad \dfrac{h}{e} \approx 4.136\times 10^{-15}\,\text{V·s}$</div>
+        <div class="eq-line">红限截止波长与频率：$\lambda_0 = \dfrac{hc}{W_0},\quad \nu_0 = \dfrac{W_0}{h}$</div>
+        <div class="eq-line">匀强反向电场折返位置：$u_{\text{turn}} = \dfrac{x_{\text{turn}}}{d} = \dfrac{K_{\max}}{e V_s} \quad (eV_s > K_{\max})$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与视图工具">
+      <div class="seg">
+        <button type="button" data-cam="overview" aria-pressed="true">全览</button>
+        <button type="button" data-cam="cathode" aria-pressed="false">阴极照射</button>
+        <button type="button" data-cam="tube" aria-pressed="false">管内折返</button>
+        <button type="button" data-cam="top" aria-pressed="false">俯视</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="selMetal">阴极金属材料</label>
+              <span class="ctrl-val" id="valMetal">W₀ = 2.28 eV</span>
+            </div>
+            <select id="selMetal">
+              <option value="Cs">铯 Cs (W₀ = 2.14 eV)</option>
+              <option value="Na" selected>钠 Na (W₀ = 2.28 eV)</option>
+              <option value="K">钾 K (W₀ = 2.30 eV)</option>
+              <option value="Zn">锌 Zn (W₀ = 4.31 eV)</option>
+              <option value="Cu">铜 Cu (W₀ = 4.65 eV)</option>
+              <option value="Pt">铂 Pt (W₀ = 5.65 eV)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slLambda">入射单色波长 λ</label>
+              <span class="ctrl-val" id="valLambda">360 nm</span>
+            </div>
+            <input id="slLambda" type="range" min="150" max="750" step="2" value="360">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slVstop">反向遏止电压 V<sub>s</sub></label>
+              <span class="ctrl-val" id="valVstop">0.80 V</span>
+            </div>
+            <input id="slVstop" type="range" min="-1.00" max="6.00" step="0.05" value="0.80">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slIntensity">入射光强 I</label>
+              <span class="ctrl-val" id="valIntensity">70%</span>
+            </div>
+            <input id="slIntensity" type="range" min="10" max="100" step="5" value="70">
+          </div>
+        </div>
+
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn" data-preset="below">红光低于阈值 (Na 650nm)</button>
+            <button type="button" class="lab-btn is-primary" data-preset="emit">蓝紫逸出 (Na 360nm)</button>
+            <button type="button" class="lab-btn" data-preset="turn">遏止折返 (Na 300nm)</button>
+            <button type="button" class="lab-btn" data-preset="uvzn">深紫外 (Zn 220nm)</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="lab-btn" id="btnPlay">暂停</button>
+            <button type="button" class="lab-btn" id="btnReset">复位</button>
+            <a class="lab-doc-link" href="../../chapters/01-birth/manuscripts/book.html">第1章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>红限 λ₀ <b class="is-gold" id="hudThresh">543.8 nm</b></span>
+      <span>最大动能 K<sub>max</sub> <b class="is-emerald" id="hudKmax">1.16 eV</b></span>
+      <span>最大初速 v<sub>max</sub> <b id="hudVel">6.40e5 m/s</b></span>
+      <span>折返位置 u <b class="is-coral" id="hudTurn">到达阳极</b></span>
+      <span>相对光电流 I <b class="is-emerald" id="hudCurr">54 μA</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createContactShadowDisc,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      wavelengthToColor,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const PHY = window.QM_CH1_PHYSICS;
+    const canvas = document.getElementById('gl');
+
+    const CAMERA_PRESETS = {
+      overview: { pos: [0.4, 4.9, 10.6],  target: [0, 2.05, 0.2] },
+      cathode:  { pos: [-3.6, 3.6, 4.8],  target: [-1.8, 2.25, 0] },
+      tube:     { pos: [0.0, 2.55, 6.2],  target: [0.0, 2.25, 0] },
+      top:      { pos: [0.0, 11.4, 0.01], target: [0.0, 2.0, 0.2] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'optics',
+      cameraPos: CAMERA_PRESETS.overview.pos,
+      cameraTarget: CAMERA_PRESETS.overview.target,
+      fov: 40
+    });
+    const { scene, camera, materials, isSoftwareGl } = engine;
+
+    createQuantumStage(engine, 'optics', { width: 14.0, depth: 7.6, floorY: 0 });
+
+    const METAL_COLORS = {
+      Cs: 0xe6d39c,
+      Na: 0xd0d8e6,
+      K:  0xc5d2e4,
+      Zn: 0x99aec4,
+      Cu: 0xd98055,
+      Pt: 0xe8edf5
+    };
+
+    const state = {
+      metal: 'Na',
+      lambdaNm: 360,
+      vStop: 0.80,
+      intensity: 70,
+      playing: true,
+      time: 0,
+      photo: null
+    };
+
+    /* ==================== 1. 3D Vacuum Glass Phototube ==================== */
+    const TUBE_Y = 2.35;
+    const TUBE_R = 1.24;
+    const X_CATHODE = -2.18;
+    const X_ANODE = 2.18;
+    const GAP_D = X_ANODE - X_CATHODE;
+
+    const tubeGroup = new THREE.Group();
+    tubeGroup.position.set(0, TUBE_Y, 0);
+    scene.add(tubeGroup);
+
+    // Quartz vacuum cylinder
+    const glassBodyMat = isSoftwareGl
+      ? new THREE.MeshStandardMaterial({
+          color: 0x8ce0ff, roughness: 0.16, metalness: 0.08,
+          transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xa4e6ff, roughness: 0.08, metalness: 0.04, transmission: 0.45,
+          transparent: true, opacity: 0.22, ior: 1.46, thickness: 0.25,
+          side: THREE.DoubleSide, depthWrite: false
+        });
+    const glassCylinder = new THREE.Mesh(
+      new THREE.CylinderGeometry(TUBE_R, TUBE_R, 5.4, isSoftwareGl ? 28 : 44, 1, true),
+      glassBodyMat
+    );
+    glassCylinder.rotation.z = Math.PI / 2;
+    tubeGroup.add(glassCylinder);
+
+    // Subtle glass specular guide rings & metallic end flanges
+    for (const sx of [-2.70, 2.70]) {
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_R + 0.10, TUBE_R + 0.10, 0.24, 36), materials.darkSteel);
+      flange.rotation.z = Math.PI / 2;
+      flange.position.x = sx;
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(TUBE_R + 0.04, 0.05, 10, 40), materials.brass);
+      trim.rotation.y = Math.PI / 2;
+      trim.position.x = sx + (sx < 0 ? 0.14 : -0.14);
+      const endPlate = new THREE.Mesh(new THREE.CircleGeometry(TUBE_R + 0.06, 32), materials.obsidian);
+      endPlate.rotation.y = sx < 0 ? -Math.PI / 2 : Math.PI / 2;
+      endPlate.position.x = sx + (sx < 0 ? -0.125 : 0.125);
+      // Mounting support pillar down to optical table
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, TUBE_Y - TUBE_R + 0.1, 16), materials.darkSteel);
+      pillar.position.set(sx, -(TUBE_Y + TUBE_R - 0.1) * 0.5, 0);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 1.45), materials.darkSteel);
+      foot.position.set(sx, -TUBE_Y + 0.09, 0);
+      tubeGroup.add(flange, trim, endPlate, pillar, foot);
+    }
+
+    const tubeShadow = createContactShadowDisc(3.2, 1.35, 0.48);
+    tubeShadow.position.set(0, 0.012, 0);
+    scene.add(tubeShadow);
+
+    // Metal Cathode Disc (left, x = X_CATHODE)
+    const cathodeMat = new THREE.MeshStandardMaterial({
+      color: METAL_COLORS[state.metal],
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.35,
+      roughness: 0.26,
+      metalness: 0.88
+    });
+    const cathodeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.88, 0.14, 36), cathodeMat);
+    cathodeDisc.rotation.z = Math.PI / 2;
+    cathodeDisc.position.set(X_CATHODE - 0.07, 0, 0);
+    const cathodeStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.56, 14), materials.copper);
+    cathodeStem.rotation.z = Math.PI / 2;
+    cathodeStem.position.set(X_CATHODE - 0.38, 0, 0);
+    tubeGroup.add(cathodeDisc, cathodeStem);
+
+    // Illuminated spot halo on cathode surface
+    const spotHaloMat = new THREE.SpriteMaterial({
+      map: materials.glowTex,
+      color: 0x80a8ff,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const spotHalo = new THREE.Sprite(spotHaloMat);
+    spotHalo.position.set(X_CATHODE + 0.04, 0, 0);
+    spotHalo.scale.set(1.45, 1.45, 1);
+    tubeGroup.add(spotHalo);
+
+    // Anode Collector Ring (right, x = X_ANODE)
+    const anodeMat = new THREE.MeshStandardMaterial({
+      color: 0xd9a857,
+      emissive: new THREE.Color(0x165e48),
+      emissiveIntensity: 0.25,
+      roughness: 0.28,
+      metalness: 0.86
+    });
+    const anodeRing = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.075, 14, 40), anodeMat);
+    anodeRing.rotation.y = Math.PI / 2;
+    anodeRing.position.set(X_ANODE, 0, 0);
+    const anodeCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.80, 0.80, 0.04, 32),
+      new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+    );
+    anodeCore.rotation.z = Math.PI / 2;
+    anodeCore.position.set(X_ANODE + 0.02, 0, 0);
+    const anodeStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.56, 14), materials.brass);
+    anodeStem.rotation.z = Math.PI / 2;
+    anodeStem.position.set(X_ANODE + 0.36, 0, 0);
+    tubeGroup.add(anodeRing, anodeCore, anodeStem);
+
+    // Glowing Turnaround Boundary Ring (visible inside tube when eVs > Kmax)
+    const turnGroup = new THREE.Group();
+    const turnRingMat = new THREE.MeshBasicMaterial({
+      color: 0xff857a, transparent: true, opacity: 0.75, side: THREE.DoubleSide
+    });
+    const turnRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.026, 10, 48), turnRingMat);
+    turnRing.rotation.y = Math.PI / 2;
+    const turnDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.94, 36),
+      new THREE.MeshBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+    );
+    turnDisc.rotation.y = Math.PI / 2;
+    turnGroup.add(turnRing, turnDisc);
+    turnGroup.visible = false;
+    tubeGroup.add(turnGroup);
+
+    // Subtle electric field lines inside the tube (pointing cathode -> anode when V_s > 0 opposes electrons)
+    const eFieldArrows = [];
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2 + Math.PI / 4;
+      const ar = new THREE.Mesh(
+        new THREE.ConeGeometry(0.055, 0.22, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffb38a, transparent: true, opacity: 0.42 })
+      );
+      ar.position.set(0, Math.sin(ang) * 0.98, Math.cos(ang) * 0.98);
+      ar.rotation.z = -Math.PI / 2;
+      tubeGroup.add(ar);
+      eFieldArrows.push(ar);
+    }
+
+    /* ==================== 2. Adjustable Monochromatic Light Source ==================== */
+    const LAMP_POS = new THREE.Vector3(-0.35, 4.70, 1.55);
+    const CATHODE_WORLD = new THREE.Vector3(X_CATHODE + 0.02, TUBE_Y, 0);
+    const beamDir = new THREE.Vector3().subVectors(CATHODE_WORLD, LAMP_POS);
+    const beamDist = beamDir.length();
+    const beamMid = new THREE.Vector3().addVectors(LAMP_POS, CATHODE_WORLD).multiplyScalar(0.5);
+
+    const lampHousing = new THREE.Group();
+    lampHousing.position.copy(LAMP_POS);
+    lampHousing.lookAt(CATHODE_WORLD);
+    scene.add(lampHousing);
+
+    const lampBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.95, 22), materials.darkSteel);
+    lampBarrel.rotation.x = Math.PI / 2;
+    lampBarrel.position.z = -0.35;
+    const lampLensMat = new THREE.MeshBasicMaterial({ color: 0x7a7eff });
+    const lampLens = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), lampLensMat);
+    lampLens.position.z = 0.14;
+    const lampTrim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.04, 10, 24), materials.brass);
+    lampTrim.position.z = 0.12;
+    lampHousing.add(lampBarrel, lampLens, lampTrim);
+
+    // Volumetric incident light beam cone
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0x7a7eff,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const beamCone = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.56, beamDist, 22, 1, true), beamMat);
+    beamCone.position.copy(beamMid);
+    beamCone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir.clone().normalize());
+    scene.add(beamCone);
+
+    // Incident photon wave-packet beads travelling down the light beam
+    const INC_PHOTONS = 24;
+    const incPos = new Float32Array(INC_PHOTONS * 3);
+    const incGeo = new THREE.BufferGeometry();
+    incGeo.setAttribute('position', new THREE.BufferAttribute(incPos, 3));
+    const incMat = new THREE.PointsMaterial({
+      size: 0.34,
+      map: materials.glowTex,
+      color: 0x8d88ff,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const incPoints = new THREE.Points(incGeo, incMat);
+    scene.add(incPoints);
+
+    /* ==================== 3. External Voltage Rail (Draggable 3D) & Microammeter ==================== */
+    const RAIL_Z = 2.35;
+    const RAIL_Y = 0.34;
+    const RAIL_HALF_X = 2.4;
+
+    function vStopToRailX(v) {
+      return -RAIL_HALF_X + ((v - (-1.0)) / 7.0) * (2 * RAIL_HALF_X);
+    }
+    function railXToVStop(x) {
+      const u = Math.min(1, Math.max(0, (x + RAIL_HALF_X) / (2 * RAIL_HALF_X)));
+      return Math.round((-1.0 + u * 7.0) * 20) / 20;
+    }
+
+    const consoleBase = new THREE.Mesh(new THREE.BoxGeometry(RAIL_HALF_X * 2 + 1.1, 0.24, 0.92), materials.darkSteel);
+    consoleBase.position.set(0, 0.12, RAIL_Z);
+    scene.add(consoleBase);
+
+    const railTrack = new THREE.Mesh(new THREE.BoxGeometry(RAIL_HALF_X * 2 + 0.12, 0.08, 0.14), materials.brushedAlum);
+    railTrack.position.set(0, RAIL_Y - 0.04, RAIL_Z);
+    scene.add(railTrack);
+
+    // Glowing zero-voltage mark & Kmax-threshold mark on rail
+    const kmaxMarkMat = new THREE.MeshBasicMaterial({ color: 0x6ef0c8 });
+    const kmaxMark = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.36), kmaxMarkMat);
+    kmaxMark.position.set(vStopToRailX(1.16), RAIL_Y, RAIL_Z);
+    scene.add(kmaxMark);
+
+    // Draggable 3D Voltage Slider Knob
+    const knobGroup = new THREE.Group();
+    knobGroup.position.set(vStopToRailX(state.vStop), RAIL_Y + 0.12, RAIL_Z);
+    scene.add(knobGroup);
+
+    const knobBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.34, 24), materials.brass);
+    const knobRingMat = new THREE.MeshStandardMaterial({
+      color: 0xffd27a, emissive: 0xd99b26, emissiveIntensity: 0.72, roughness: 0.25, metalness: 0.35
+    });
+    const knobRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.045, 10, 28), knobRingMat);
+    knobRing.rotation.x = Math.PI / 2;
+    knobRing.position.y = 0.12;
+    const knobHit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 10, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    knobGroup.add(knobBody, knobRing, knobHit);
+
+    // Visible copper leads connecting tube terminals to voltage console
+    function buildLeadWire(pts, mat) {
+      const curve = new THREE.CatmullRomCurve3(pts);
+      return new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.035, 8, false), mat);
+    }
+    scene.add(buildLeadWire([
+      new THREE.Vector3(-2.72, TUBE_Y, 0),
+      new THREE.Vector3(-3.35, TUBE_Y, 0),
+      new THREE.Vector3(-3.35, 0.22, RAIL_Z),
+      new THREE.Vector3(-RAIL_HALF_X - 0.5, 0.22, RAIL_Z)
+    ], materials.copper));
+    scene.add(buildLeadWire([
+      new THREE.Vector3(2.72, TUBE_Y, 0),
+      new THREE.Vector3(3.35, TUBE_Y, 0),
+      new THREE.Vector3(3.35, 0.22, RAIL_Z),
+      new THREE.Vector3(RAIL_HALF_X + 0.5, 0.22, RAIL_Z)
+    ], materials.brass));
+
+    // Microammeter bar box on right side of bench
+    const meterBox = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.35, 0.56), materials.darkSteel);
+    meterBox.position.set(4.55, 0.68, 0.6);
+    scene.add(meterBox);
+    const meterBarMat = new THREE.MeshBasicMaterial({ color: 0x6ef0c8 });
+    const meterBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.0, 0.08), meterBarMat);
+    meterBar.position.set(4.55, 0.68, 0.90);
+    scene.add(meterBar);
+
+    createDirectManipulator(engine, {
+      tipText: '左右拖动前方黄铜电压滑块，实时调节遏止电压 Vs 观察电子折返',
+      targets: [
+        {
+          mesh: knobGroup,
+          hint: '左右拖动调节反向遏止电压 Vs（越过绿色标记即完全截止）',
+          planeNormal: new THREE.Vector3(0, 1, 0),
+          planeOrigin: new THREE.Vector3(0, RAIL_Y, RAIL_Z),
+          onDrag: (hitPt) => {
+            state.vStop = railXToVStop(hitPt.x);
+            slVstop.value = state.vStop.toFixed(2);
+            syncPhysicsUI();
+          }
+        }
+      ]
+    });
+
+    /* ==================== 4. 3D Photoelectron Swarm (Exact Parabolic Turnaround) ==================== */
+    const ELEC_COUNT = isSoftwareGl ? 48 : 76;
+    const elecGeo = new THREE.SphereGeometry(0.068, 12, 10);
+    const elecMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x38d8ff,
+      emissiveIntensity: 0.78,
+      roughness: 0.22,
+      metalness: 0.1
+    });
+    const elecMesh = new THREE.InstancedMesh(elecGeo, elecMat, ELEC_COUNT);
+    elecMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    tubeGroup.add(elecMesh);
+
+    // Subtle velocity streak tails for each electron
+    const streakPos = new Float32Array(ELEC_COUNT * 2 * 3);
+    const streakCol = new Float32Array(ELEC_COUNT * 2 * 3);
+    const streakGeo = new THREE.BufferGeometry();
+    streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPos, 3));
+    streakGeo.setAttribute('color', new THREE.BufferAttribute(streakCol, 3));
+    const streakLines = new THREE.LineSegments(
+      streakGeo,
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72 })
+    );
+    tubeGroup.add(streakLines);
+
+    let seed = 19050317;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    const electrons = [];
+    for (let i = 0; i < ELEC_COUNT; i++) {
+      const ang = rand() * Math.PI * 2;
+      const rad = Math.sqrt(rand()) * 0.52;
+      const isTopEnergy = (i % 3 === 0); // 1/3 at exact Kmax so turnaround boundary is razor-sharp!
+      electrons.push({
+        phase: rand(), // 0..1 normalized life progress
+        energyFrac: isTopEnergy ? 1.0 : (0.45 + 0.52 * rand()),
+        y0: Math.sin(ang) * rad,
+        z0: Math.cos(ang) * rad,
+        vy: (rand() - 0.5) * 0.22,
+        vz: (rand() - 0.5) * 0.22,
+        isTopEnergy
+      });
+    }
+
+    const dummy = new THREE.Object3D();
+    const colTop = new THREE.Color(0x6ef0c8);
+    const colSub = new THREE.Color(0x6ec8ff);
+    const colTurn = new THREE.Color(0xff9b7a);
+    const tmpCol = new THREE.Color();
+
+    /* ==================== 5. 3D Labels & 2D Millikan Scope ==================== */
+    const labels = createLabelManager(document.getElementById('labelsLayer'));
+    const scope = createMiniScope({
+      title: '密立根直线 Vs(ν) = (h/e)ν − W₀/e',
+      meta: '斜率 h/e = 4.136e-15 V·s',
+      width: 286,
+      height: 142
+    });
+
+    /* ==================== 6. UI Wiring & Millikan Plot ==================== */
+    const selMetal = document.getElementById('selMetal');
+    const slLambda = document.getElementById('slLambda');
+    const slVstop = document.getElementById('slVstop');
+    const slIntensity = document.getElementById('slIntensity');
+    const valMetal = document.getElementById('valMetal');
+    const valLambda = document.getElementById('valLambda');
+    const valVstop = document.getElementById('valVstop');
+    const valIntensity = document.getElementById('valIntensity');
+    const metaHv = document.getElementById('metaHv');
+    const metaKmax = document.getElementById('metaKmax');
+    const hudThresh = document.getElementById('hudThresh');
+    const hudKmax = document.getElementById('hudKmax');
+    const hudVel = document.getElementById('hudVel');
+    const hudTurn = document.getElementById('hudTurn');
+    const hudCurr = document.getElementById('hudCurr');
+    const insightBox = document.getElementById('insightBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+    const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
+
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    function computePhotocurrentMicroA(st) {
+      if (!st.emitted || !st.reachesAnode) return 0;
+      const eff = state.vStop <= 0
+        ? 1.0
+        : Math.max(0, Math.min(1, (st.kMaxEv - state.vStop) / Math.max(0.15, st.kMaxEv)));
+      return state.intensity * (0.25 + 0.75 * Math.pow(eff, 0.75));
+    }
+
+    function drawMillikanScope() {
+      if (!scope.isOpen()) return;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      const padL = 32, padR = 10, padT = 15, padB = 22;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const fMin = 300, fMax = 2100; // THz
+      const vMin = -2.0, vMax = 6.5; // V
+      const xOf = (f) => padL + ((f - fMin) / (fMax - fMin)) * pw;
+      const yOf = (v) => padT + ph - ((v - vMin) / (vMax - vMin)) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#040813';
+      ctx.fillRect(0, 0, W, H);
+
+      // Axes & Vs = 0 line
+      const yZero = yOf(0);
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const vv of [0, 2, 4, 6]) {
+        const yy = yOf(vv);
+        ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy);
+      }
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(padL, yZero); ctx.lineTo(W - padR, yZero);
+      ctx.stroke();
+
+      // Faint parallel Millikan lines for all 6 metals (same universal slope h/e!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      const sampleFreqs = [300, 2100];
+      for (const sym of Object.keys(PHY.METALS)) {
+        const line = PHY.millikanLine(sym, sampleFreqs);
+        const isActive = sym === state.metal;
+        const f0 = line.thresholdFreqTHz;
+        const vEnd = line.points[1].vsLinearV;
+
+        if (!isActive) {
+          ctx.strokeStyle = 'rgba(146, 182, 255, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(xOf(f0), yZero);
+          ctx.lineTo(xOf(fMax), yOf(vEnd));
+          ctx.stroke();
+        } else {
+          // Dashed sub-threshold extrapolation down toward -W0/e
+          ctx.strokeStyle = 'rgba(255, 210, 122, 0.42)';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xOf(fMin), yOf(line.points[0].vsLinearV));
+          ctx.lineTo(xOf(f0), yZero);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Active above-threshold Millikan straight line
+          ctx.strokeStyle = '#ffd27a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xOf(f0), yZero);
+          ctx.lineTo(xOf(fMax), yOf(vEnd));
+          ctx.stroke();
+
+          // Threshold dot ν₀
+          if (f0 >= fMin && f0 <= fMax) {
+            ctx.fillStyle = '#ffd27a';
+            ctx.beginPath();
+            ctx.arc(xOf(f0), yZero, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Current working point (ν, V_stop) vs theoretical (ν, K_max/e)
+      const st = state.photo;
+      const fx = xOf(Math.min(fMax, Math.max(fMin, st.freqTHz)));
+      const yTheo = yOf(st.stoppingPotentialV);
+      const yCur = yOf(Math.min(vMax, Math.max(vMin, state.vStop)));
+
+      ctx.strokeStyle = 'rgba(127, 224, 255, 0.48)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.moveTo(fx, padT); ctx.lineTo(fx, padT + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Theoretical stopping potential circle on Millikan line
+      ctx.strokeStyle = '#7fe0ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(fx, yTheo, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Applied voltage point (emerald if reaches anode, coral if stopped/no emission)
+      ctx.fillStyle = (st.emitted && st.reachesAnode) ? '#6ef0c8' : '#ff857a';
+      ctx.beginPath();
+      ctx.arc(fx, yCur, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Axis labels
+      ctx.fillStyle = '#9db2d9';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (const f of [500, 1000, 1500, 2000]) {
+        ctx.fillText(`${f}`, xOf(f), H - 7);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillText('THz', W - 4, H - 7);
+      ctx.textAlign = 'right';
+      for (const vv of [0, 2, 4, 6]) {
+        ctx.fillText(`${vv}V`, padL - 4, yOf(vv) + 3);
+      }
+
+      // Top legend
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillText(`${state.metal}: ν₀=${st.thresholdFreqTHz.toFixed(0)} THz`, padL + 4, 11);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#7fe0ff';
+      ctx.fillText(`斜率=h/e`, W - padR, 11);
+    }
+
+    function syncPhysicsUI() {
+      const metalInfo = PHY.METALS[state.metal];
+      const st = PHY.photoelectricState(state.lambdaNm, metalInfo.workFunctionEv, state.vStop);
+      state.photo = st;
+
+      valMetal.textContent = `W₀ = ${metalInfo.workFunctionEv.toFixed(2)} eV`;
+      valLambda.textContent = `${state.lambdaNm} nm (${st.freqTHz.toFixed(0)} THz)`;
+      valVstop.textContent = `${state.vStop.toFixed(2)} V`;
+      valIntensity.textContent = `${state.intensity}%`;
+
+      metaHv.textContent = `${st.photonEnergyEv.toFixed(2)} eV`;
+      metaKmax.textContent = `${st.kMaxEv.toFixed(2)} eV`;
+      hudThresh.textContent = `${st.thresholdNm.toFixed(1)} nm`;
+      hudKmax.textContent = `${st.kMaxEv.toFixed(2)} eV`;
+      hudVel.textContent = st.emitted ? `${st.maxVelMs.toExponential(2)} m/s` : '0 m/s';
+
+      const currentUa = computePhotocurrentMicroA(st);
+      hudCurr.textContent = `${currentUa.toFixed(1)} μA`;
+
+      if (!st.emitted) {
+        hudTurn.textContent = '低于红限 (无发射)';
+      } else if (st.reachesAnode) {
+        hudTurn.textContent = '到达阳极 (100%)';
+      } else {
+        hudTurn.textContent = `u = ${(st.turnaroundFrac * 100).toFixed(1)}% 折返`;
+      }
+
+      // Update 3D metal & light colors
+      cathodeMat.color.setHex(METAL_COLORS[state.metal]);
+      wavelengthToColor(state.lambdaNm, tmpCol);
+      lampLensMat.color.copy(tmpCol);
+      beamMat.color.copy(tmpCol);
+      beamMat.opacity = 0.08 + 0.24 * (state.intensity / 100);
+      incMat.color.copy(tmpCol);
+      spotHaloMat.color.copy(tmpCol);
+      spotHaloMat.opacity = 0.30 + 0.58 * (state.intensity / 100);
+      cathodeMat.emissive.copy(tmpCol);
+      cathodeMat.emissiveIntensity = 0.14 + 0.28 * (state.intensity / 100);
+
+      // Anode glow & microammeter height
+      const currNorm = Math.min(1, currentUa / 100);
+      anodeMat.emissiveIntensity = 0.10 + 0.95 * currNorm;
+      anodeCore.material.opacity = 0.05 + 0.28 * currNorm;
+      meterBar.scale.y = Math.max(0.03, currNorm);
+      meterBar.position.y = 0.18 + 0.5 * meterBar.scale.y;
+      meterBarMat.color.setHex(currNorm > 0.01 ? 0x6ef0c8 : 0xff857a);
+
+      // Voltage rail knob & Kmax threshold marker
+      knobGroup.position.x = vStopToRailX(state.vStop);
+      kmaxMark.visible = st.emitted && st.stoppingPotentialV <= 6.0;
+      kmaxMark.position.x = vStopToRailX(Math.min(6.0, st.stoppingPotentialV));
+
+      // Turnaround boundary plane inside vacuum tube
+      const showTurn = st.emitted && !st.reachesAnode;
+      turnGroup.visible = showTurn;
+      if (showTurn) {
+        turnGroup.position.x = X_CATHODE + st.turnaroundFrac * GAP_D;
+      }
+
+      // Electric field direction indicators
+      for (const ar of eFieldArrows) {
+        ar.visible = Math.abs(state.vStop) > 0.08;
+        ar.rotation.z = state.vStop >= 0 ? -Math.PI / 2 : Math.PI / 2;
+        ar.material.color.setHex(state.vStop >= 0 ? 0xff9484 : 0x6ef0c8);
+      }
+
+      // Energy breakdown bar in mini-scope
+      scope.setMeta(`${metalInfo.name}(${metalInfo.symbol}) · V=${state.vStop.toFixed(2)}V`);
+      if (st.emitted) {
+        scope.setEnergyBars([
+          { label: 'W0', value: metalInfo.workFunctionEv, color: '#ff857a', text: `逸出功 ${metalInfo.workFunctionEv.toFixed(2)} eV` },
+          { label: 'Kmax', value: st.kMaxEv, color: '#6ef0c8', text: `Kmax ${st.kMaxEv.toFixed(2)} eV` }
+        ], st.photonEnergyEv);
+      } else {
+        const deficit = Math.max(0, metalInfo.workFunctionEv - st.photonEnergyEv);
+        scope.setEnergyBars([
+          { label: 'hv', value: st.photonEnergyEv, color: '#ffd27a', text: `hν ${st.photonEnergyEv.toFixed(2)} eV` },
+          { label: 'gap', value: deficit, color: '#455170', text: `还差 ${deficit.toFixed(2)} eV` }
+        ], metalInfo.workFunctionEv);
+      }
+
+      // Dynamic physical insight
+      if (!st.emitted) {
+        insightBox.innerHTML = `<span class="c-coral">低于红限频率！</span> 单光子能量 <i>hν</i> = ${st.photonEnergyEv.toFixed(2)} eV ≤ ${metalInfo.name}的逸出功 <i>W</i><sub>0</sub> = ${metalInfo.workFunctionEv.toFixed(2)} eV。即使把光强调至 100%，也<strong>零光电子逸出</strong>。`;
+      } else if (!st.reachesAnode) {
+        insightBox.innerHTML = `<span class="c-coral">反向电压完全遏止</span>：<i>eV</i><sub>s</sub> (${state.vStop.toFixed(2)} eV) &gt; <i>K</i><sub>max</sub> (${st.kMaxEv.toFixed(2)} eV)。最高能光电子在 <strong>u = ${(st.turnaroundFrac * 100).toFixed(1)}%</strong> 处速度归零并沿抛物线折返阴极！`;
+      } else {
+        insightBox.innerHTML = `<span class="c-emerald">光电子越过电势垒到达阳极</span>：<i>K</i><sub>max</sub> = <i>hν</i> − <i>W</i><sub>0</sub> = <strong>${st.kMaxEv.toFixed(2)} eV</strong>。拖动前方黄铜滑块增大 <i>V</i><sub>s</sub> 至 ${st.stoppingPotentialV.toFixed(2)} V 即可精确遏止电流。`;
+      }
+
+      drawMillikanScope();
+    }
+
+    selMetal.addEventListener('change', () => { state.metal = selMetal.value; syncPhysicsUI(); });
+    slLambda.addEventListener('input', () => { state.lambdaNm = Number(slLambda.value); syncPhysicsUI(); });
+    slVstop.addEventListener('input', () => { state.vStop = Number(slVstop.value); syncPhysicsUI(); });
+    slIntensity.addEventListener('input', () => { state.intensity = Number(slIntensity.value); syncPhysicsUI(); });
+
+    const PRESETS = {
+      below: { metal: 'Na', lambdaNm: 650, vStop: 0.00, intensity: 100 },
+      emit:  { metal: 'Na', lambdaNm: 360, vStop: 0.80, intensity: 70 },
+      turn:  { metal: 'Na', lambdaNm: 300, vStop: 2.60, intensity: 85 },
+      uvzn:  { metal: 'Zn', lambdaNm: 220, vStop: 0.50, intensity: 80 }
+    };
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        state.metal = p.metal;
+        state.lambdaNm = p.lambdaNm;
+        state.vStop = p.vStop;
+        state.intensity = p.intensity;
+        selMetal.value = p.metal;
+        slLambda.value = String(p.lambdaNm);
+        slVstop.value = p.vStop.toFixed(2);
+        slIntensity.value = String(p.intensity);
+        presetBtns.forEach((b) => b.classList.toggle('is-primary', b === btn));
+        syncPhysicsUI();
+      });
+    });
+
+    btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? '暂停' : '继续';
+    });
+    btnReset.addEventListener('click', () => {
+      const p = PRESETS.emit;
+      state.metal = p.metal; state.lambdaNm = p.lambdaNm; state.vStop = p.vStop; state.intensity = p.intensity;
+      state.playing = true;
+      selMetal.value = p.metal; slLambda.value = String(p.lambdaNm); slVstop.value = p.vStop.toFixed(2); slIntensity.value = String(p.intensity);
+      btnPlay.textContent = '暂停';
+      engine.setCameraPreset(CAMERA_PRESETS.overview.pos, CAMERA_PRESETS.overview.target);
+      syncPhysicsUI();
+    });
+
+    /* ==================== 7. Animation Loop ==================== */
+    const lblCathode = new THREE.Vector3(X_CATHODE, TUBE_Y + 1.48, 0);
+    const lblAnode = new THREE.Vector3(X_ANODE, TUBE_Y + 1.48, 0);
+    const lblLamp = new THREE.Vector3(LAMP_POS.x + 0.1, LAMP_POS.y + 0.55, LAMP_POS.z);
+    const lblTurn = new THREE.Vector3(0, TUBE_Y + 1.18, 0);
+    const lblKnob = new THREE.Vector3(0, RAIL_Y + 0.65, RAIL_Z);
+
+    function updateIncidentPhotons(dt) {
+      const activeN = Math.max(4, Math.round((state.intensity / 100) * INC_PHOTONS));
+      for (let i = 0; i < INC_PHOTONS; i++) {
+        if (i >= activeN) {
+          incPos[i * 3] = 0; incPos[i * 3 + 1] = -99; incPos[i * 3 + 2] = 0;
+          continue;
+        }
+        const u = ((state.time * 0.85 + i / activeN) % 1 + 1) % 1;
+        const spread = 0.08 * Math.sin(i * 4.7);
+        const spread2 = 0.08 * Math.cos(i * 3.1);
+        incPos[i * 3]     = LAMP_POS.x + beamDir.x * u + spread;
+        incPos[i * 3 + 1] = LAMP_POS.y + beamDir.y * u + spread2;
+        incPos[i * 3 + 2] = LAMP_POS.z + beamDir.z * u + spread;
+      }
+      incGeo.attributes.position.needsUpdate = true;
+    }
+
+    function updatePhotoelectrons(dt) {
+      const st = state.photo;
+      const activeCount = st.emitted ? Math.max(6, Math.round((state.intensity / 100) * ELEC_COUNT)) : 0;
+      const Vs = state.vStop;
+      const speedScale = 0.85;
+
+      for (let i = 0; i < ELEC_COUNT; i++) {
+        if (i >= activeCount) {
+          dummy.position.set(0, -99, 0);
+          dummy.scale.set(0.001, 0.001, 0.001);
+          dummy.updateMatrix();
+          elecMesh.setMatrixAt(i, dummy.matrix);
+          const si = i * 6;
+          streakPos[si] = streakPos[si + 3] = 0;
+          streakPos[si + 1] = streakPos[si + 4] = -99;
+          streakPos[si + 2] = streakPos[si + 5] = 0;
+          continue;
+        }
+
+        const el = electrons[i];
+        const Ki = Math.max(0.02, st.kMaxEv * el.energyFrac);
+        const v0 = Math.sqrt(Ki);
+        const turnsBack = (Vs > Ki);
+
+        // Exact dimensionless flight time T_flight under u(τ) = v0*τ - (Vs/4)*τ²
+        let tFlight;
+        if (turnsBack) {
+          // Exact parabolic return to cathode: turnaround at u_max = Ki / Vs!
+          tFlight = (4 * v0) / Vs;
+        } else {
+          // Reaches anode u = 1 at numerically stable root 2 / (v0 + sqrt(Ki - Vs))
+          tFlight = 2 / (v0 + Math.sqrt(Math.max(0, Ki - Vs)));
+        }
+        const safeFlight = Math.min(8.0, Math.max(0.18, tFlight));
+
+        if (state.playing) {
+          el.phase = (el.phase + (dt * speedScale) / safeFlight) % 1;
+        }
+        const tau = el.phase * tFlight;
+        const u = Math.max(0, Math.min(1, v0 * tau - 0.25 * Vs * tau * tau));
+        const du = v0 - 0.5 * Vs * tau; // instantaneous dimensionless x-velocity
+
+        // Small transverse drift separates outgoing & returning parabolic legs cleanly
+        const yOff = Math.max(-0.88, Math.min(0.88, el.y0 + el.vy * tau));
+        const zOff = Math.max(-0.88, Math.min(0.88, el.z0 + el.vz * tau));
+        const px = X_CATHODE + 0.05 + u * (GAP_D - 0.08);
+
+        dummy.position.set(px, yOff, zOff);
+        const sc = el.isTopEnergy ? 1.15 : 0.82;
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        elecMesh.setMatrixAt(i, dummy.matrix);
+
+        const c = turnsBack && du < 0 ? colTurn : (el.isTopEnergy ? colTop : colSub);
+        elecMesh.setColorAt(i, c);
+
+        // Velocity trail segment
+        const si = i * 6;
+        const trailDt = Math.min(0.08, tFlight * 0.06);
+        const tauPrev = Math.max(0, tau - trailDt);
+        const uPrev = Math.max(0, Math.min(1, v0 * tauPrev - 0.25 * Vs * tauPrev * tauPrev));
+        const pxPrev = X_CATHODE + 0.05 + uPrev * (GAP_D - 0.08);
+        const yPrev = Math.max(-0.88, Math.min(0.88, el.y0 + el.vy * tauPrev));
+        const zPrev = Math.max(-0.88, Math.min(0.88, el.z0 + el.vz * tauPrev));
+
+        streakPos[si]     = px;     streakPos[si + 1] = yOff;  streakPos[si + 2] = zOff;
+        streakPos[si + 3] = pxPrev; streakPos[si + 4] = yPrev; streakPos[si + 5] = zPrev;
+        streakCol[si]     = c.r;        streakCol[si + 1] = c.g;        streakCol[si + 2] = c.b;
+        streakCol[si + 3] = c.r * 0.15; streakCol[si + 4] = c.g * 0.15; streakCol[si + 5] = c.b * 0.15;
+      }
+
+      elecMesh.instanceMatrix.needsUpdate = true;
+      if (elecMesh.instanceColor) elecMesh.instanceColor.needsUpdate = true;
+      streakGeo.attributes.position.needsUpdate = true;
+      streakGeo.attributes.color.needsUpdate = true;
+    }
+
+    syncPhysicsUI();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      if (state.playing) state.time += dt;
+      updateIncidentPhotons(dt);
+      updatePhotoelectrons(dt);
+
+      const metalInfo = PHY.METALS[state.metal];
+      const st = state.photo;
+      labels.update('cat', lblCathode, camera, viewW, viewH,
+        `阴极 ${metalInfo.name}(${metalInfo.symbol}) · W₀=${metalInfo.workFunctionEv} eV`, 'is-gold');
+      labels.update('ano', lblAnode, camera, viewW, viewH,
+        st.reachesAnode ? '阳极集电环 · 捕获电子' : '阳极集电环 · 零电流',
+        st.reachesAnode ? 'is-emerald' : 'is-coral');
+      labels.update('lamp', lblLamp, camera, viewW, viewH,
+        `单色光 λ=${state.lambdaNm} nm (${st.photonEnergyEv.toFixed(2)} eV)`, 'is-cyan');
+
+      lblKnob.set(knobGroup.position.x, RAIL_Y + 0.62, RAIL_Z);
+      labels.update('knob', lblKnob, camera, viewW, viewH,
+        `遏止电压 Vs = ${state.vStop.toFixed(2)} V`, 'is-gold');
+
+      if (turnGroup.visible) {
+        lblTurn.set(turnGroup.position.x, TUBE_Y + 1.24, 0);
+        labels.update('turn', lblTurn, camera, viewW, viewH,
+          `折返面 u = ${(st.turnaroundFrac * 100).toFixed(1)}%`, 'is-coral', true);
+      } else {
+        labels.hide('turn');
+      }
+    });
+
+    /* ==================== 8. Strict Self-Test (?selftest=1) ==================== */
+    if (new URLSearchParams(location.search).get('selftest') === '1') {
+      const checks = [];
+
+      const uvNa = PHY.photoelectricState(250, 'Na', 0);
+      const einErr = Math.abs(uvNa.kMaxEv - (uvNa.photonEnergyEv - PHY.METALS.Na.workFunctionEv));
+      checks.push({
+        name: '爱因斯坦光电方程 Kmax = hν - W₀ (Na, 250 nm)',
+        ok: uvNa.emitted && einErr < 1e-12,
+        detail: `hν=${uvNa.photonEnergyEv.toFixed(4)} eV, Kmax=${uvNa.kMaxEv.toFixed(4)} eV`
+      });
+
+      const redNa = PHY.photoelectricState(650, 'Na', 0);
+      const cRel = Math.abs(redNa.thresholdNm * redNa.thresholdFreqTHz - PHY.CONST.c * 1e-3) / (PHY.CONST.c * 1e-3);
+      checks.push({
+        name: '红限截止检验 (Na 650 nm 零发射) 与 λ₀ν₀ = c',
+        ok: !redNa.emitted && redNa.kMaxEv === 0 && cRel < 1e-12,
+        detail: `λ₀=${redNa.thresholdNm.toFixed(2)} nm, emitted=${redNa.emitted}`
+      });
+
+      const stopNa = PHY.photoelectricState(250, 'Na', 4.0);
+      const turnErr = Math.abs(stopNa.turnaroundFrac - stopNa.kMaxEv / 4.0);
+      checks.push({
+        name: '反向遏止折返比例 u_turn = Kmax / (eVs)',
+        ok: stopNa.emitted && !stopNa.reachesAnode && turnErr < 1e-13,
+        detail: `turnaroundFrac=${stopNa.turnaroundFrac.toFixed(5)}, err=${turnErr.toExponential(1)}`
+      });
+
+      const expectedSlope = PHY.CONST.h / PHY.CONST.e;
+      let maxSlopeErr = 0;
+      for (const sym of ['Cs', 'Na', 'Zn', 'Pt']) {
+        const ml = PHY.millikanLine(sym, [600, 1800]);
+        const mSlope = (ml.points[1].vsLinearV - ml.points[0].vsLinearV) / (ml.points[1].freqHz - ml.points[0].freqHz);
+        maxSlopeErr = Math.max(maxSlopeErr, Math.abs(mSlope - expectedSlope) / expectedSlope);
+      }
+      checks.push({
+        name: '密立根普适斜率 h/e 跨 4 种金属严格一致',
+        ok: maxSlopeErr < 1e-12,
+        detail: `h/e=${expectedSlope.toExponential(5)} V·s, maxRelErr=${maxSlopeErr.toExponential(2)}`
+      });
+
+      const uvCs = PHY.photoelectricState(200, 'Cs', 0);
+      const beta = uvCs.maxVelMs / PHY.CONST.c;
+      const gamma = 1 / Math.sqrt(1 - beta * beta);
+      const kRelEv = ((gamma - 1) * PHY.CONST.me * PHY.CONST.c * PHY.CONST.c) / PHY.CONST.e;
+      const velRelErr = Math.abs(kRelEv - uvCs.kMaxEv) / uvCs.kMaxEv;
+      checks.push({
+        name: '相对论最大初速度能量一致性 (Cs, 200 nm)',
+        ok: velRelErr < 1e-9,
+        detail: `vmax=${uvCs.maxVelMs.toExponential(3)} m/s, relErr=${velRelErr.toExponential(2)}`
+      });
+
+      renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+  </script>
+  <script defer src="../../assets/qm-seq.js"></script>
+  <script defer src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

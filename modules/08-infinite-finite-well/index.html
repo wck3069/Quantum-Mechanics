@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>无限深与有限深对称方势阱 · M8 · 量子力学 3D 实验室</title>
+<meta name="description" content="3D 透明玻璃方势阱槽，支持无限深与有限深一键切换，实时求解奇偶宇称束缚态、指数穿透尾、双态叠加拍频与无量纲图解法。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" sizes="any" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch3-1d-physics.js"></script>
+</head>
+<body data-qm-mx="M8" data-lab-theme="well">
+<main class="stage">
+  <canvas id="gl" aria-label="无限深与有限深对称方势阱 3D 交互场景"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL 3D 渲染，请启用硬件加速后重试。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>无限深与有限深对称方势阱</h1>
+      <span class="brand-meta">M8 · §3.2 一维方势阱 · <b>ℏ = m = 1</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      正在初始化对称方势阱 3D 量子实验室…
+    </div>
+    <section class="eq-pop" id="eqPop" hidden aria-label="核心物理公式">
+      <div><strong>对称无限深方势阱</strong>（$|x|\le a,\; L=2a$）：</div>
+      <div>$$E_n = \frac{n^2\pi^2\hbar^2}{2m(2a)^2},\quad \psi_n(x)=\frac{1}{\sqrt{a}}\begin{cases}\cos(k_n x), & n=1,3,5,\dots\ (\text{偶宇称})\\\sin(k_n x), & n=2,4,6,\dots\ (\text{奇宇称})\end{cases}$$</div>
+      <div><strong>对称有限深方势阱</strong>（$V(|x|>a)=V_0$，$z_0 = \dfrac{a\sqrt{2mV_0}}{\hbar}$）：</div>
+      <div>$$\xi = ka,\quad \eta = \kappa a = \sqrt{z_0^2 - \xi^2},\quad \begin{cases}\xi\tan\xi = \eta & (\text{偶宇称})\\ -\xi\cot\xi = \eta & (\text{奇宇称})\end{cases}$$</div>
+      <div><strong>势壁渗透概率</strong>：$P_{\text{out}} = \displaystyle\int_{|x|>a}|\psi(x)|^2\,\mathrm{d}x = \frac{E/V_0}{\eta + 1}$</div>
+    </section>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图控制">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="iso" aria-pressed="true">立体全景</button>
+      <button type="button" data-cam="front" aria-pressed="false">正视能谱</button>
+      <button type="button" data-cam="side" aria-pressed="false">复平面端视</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视相位</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制面板">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl" id="ctrlV0">
+          <div class="ctrl-head">
+            <label for="sliderV0">势阱深度 V₀</label>
+            <span class="ctrl-val" id="valV0">12.0</span>
+          </div>
+          <input id="sliderV0" type="range" min="1.5" max="24.0" step="0.5" value="12.0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderA">势阱半宽 a (L=2a)</label>
+            <span class="ctrl-val" id="valA">1.40</span>
+          </div>
+          <input id="sliderA" type="range" min="0.60" max="2.20" step="0.05" value="1.40">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderN1">主量子数 n₁</label>
+            <span class="ctrl-val" id="valN1">1 (偶)</span>
+          </div>
+          <input id="sliderN1" type="range" min="1" max="5" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderN2">叠加量子数 n₂</label>
+            <span class="ctrl-val" id="valN2">2 (奇)</span>
+          </div>
+          <input id="sliderN2" type="range" min="1" max="5" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderMix">叠加混合角 θ</label>
+            <span class="ctrl-val" id="valMix">0° (纯态)</span>
+          </div>
+          <input id="sliderMix" type="range" min="0" max="90" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-active" id="btnFinite">有限深方势阱</button>
+          <button type="button" class="lab-btn" id="btnInfinite">无限深方势阱</button>
+          <button type="button" class="lab-btn" id="btnBeat">双态拍频 (45°)</button>
+          <button type="button" class="lab-btn" id="btnViewMode">显示：3D 复螺旋</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停 (Space)</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <a class="lab-doc-link" href="../../chapters/03-1d/manuscripts/book.html">第3章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>势阱 <b class="is-violet" id="hudWell">有限深</b></span>
+    <span>束缚态 <b class="is-cyan" id="hudCount">5</b></span>
+    <span>特征数 z₀ <b id="hudZ0">6.86</b></span>
+    <span>能量 E <b class="is-gold" id="hudE">0.495</b></span>
+    <span>阱外渗透 <b class="is-coral" id="hudTail">2.1%</b></span>
+    <span>宇称 <b class="is-emerald" id="hudParity">偶宇称</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH3_PHYSICS;
+const M = 1;
+const HBAR = 1;
+
+function showRuntimeError(err) {
+  let box = document.getElementById('errbox');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'errbox';
+    document.body.appendChild(box);
+  }
+  box.textContent = String(err && err.stack ? err.stack : err);
+}
+window.addEventListener('error', (e) => showRuntimeError(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showRuntimeError(e.reason));
+
+/* =========================================================================
+ * Self-Test Suite (?selftest=1) — 5 strict mathematical checks
+ * ========================================================================= */
+function runSelfTest() {
+  const checks = [];
+  const trapz = (y, x) => {
+    let s = 0;
+    for (let i = 0; i < x.length - 1; i++) s += 0.5 * (y[i] + y[i + 1]) * (x[i + 1] - x[i]);
+    return s;
+  };
+  const linspace = (a, b, n) => {
+    const arr = new Array(n);
+    const step = (b - a) / (n - 1);
+    for (let i = 0; i < n; i++) arr[i] = a + i * step;
+    return arr;
+  };
+
+  // 1. Infinite well quadratic spectrum E_n / E_1 = n^2
+  {
+    const L = 2.8;
+    const E1 = P.infiniteWellEnergy(1, L, M, HBAR);
+    let maxErr = 0;
+    for (let n = 1; n <= 6; n++) {
+      const En = P.infiniteWellEnergy(n, L, M, HBAR);
+      maxErr = Math.max(maxErr, Math.abs(En / E1 - n * n));
+    }
+    checks.push({
+      name: '无限深势阱能级平方律 E_n / E_1 = n² (n=1..6)',
+      ok: maxErr < 1e-12,
+      detail: `max|E_n/E_1 - n²| = ${maxErr.toExponential(2)}`
+    });
+  }
+
+  // 2. Finite well transcendental roots residual (even & odd)
+  {
+    const V0 = 12, a = 1.4;
+    const states = P.solveFiniteWellBoundStates(V0, a, M, HBAR);
+    let maxRes = 0;
+    for (const st of states) {
+      const res = st.parity === 'even'
+        ? Math.abs(st.xi * Math.tan(st.xi) - st.eta)
+        : Math.abs(-st.xi * (Math.cos(st.xi) / Math.sin(st.xi)) - st.eta);
+      maxRes = Math.max(maxRes, res);
+    }
+    checks.push({
+      name: '有限深超越方程偶/奇宇称根残差 < 1e-11',
+      ok: states.length === 5 && maxRes < 1e-11,
+      detail: `N=${states.length}, maxResidual=${maxRes.toExponential(2)}`
+    });
+  }
+
+  // 3. Finite well exact normalization & probability partition
+  {
+    const V0 = 10, a = 1.3;
+    const states = P.solveFiniteWellBoundStates(V0, a, M, HBAR);
+    const xGrid = linspace(-24, 24, 16001);
+    let maxNormErr = 0;
+    let maxPartErr = 0;
+    for (const st of states) {
+      const wf = P.finiteWellWavefunction(st, xGrid, V0, a, M, HBAR);
+      const norm = trapz(wf.prob, xGrid);
+      maxNormErr = Math.max(maxNormErr, Math.abs(norm - 1));
+      maxPartErr = Math.max(maxPartErr, Math.abs(wf.insideProb + wf.tailProb - 1));
+    }
+    checks.push({
+      name: '有限深波函数归一化 ∫|ψ|²dx = 1 且 P_in + P_out = 1',
+      ok: maxNormErr < 5e-4 && maxPartErr < 1e-14,
+      detail: `normErr=${maxNormErr.toExponential(2)}, partErr=${maxPartErr.toExponential(2)}`
+    });
+  }
+
+  // 4. Deep-well convergence to infinite well eigenvalues
+  {
+    const a = 1.0, L = 2 * a;
+    const deepStates = P.solveFiniteWellBoundStates(1e5, a, M, HBAR);
+    let maxRelErr = 0;
+    for (let n = 1; n <= 3; n++) {
+      const eFin = deepStates[n - 1].energy;
+      const eInf = P.infiniteWellEnergy(n, L, M, HBAR);
+      maxRelErr = Math.max(maxRelErr, Math.abs(eFin - eInf) / eInf);
+    }
+    checks.push({
+      name: '深阱极限收敛 lim(V₀→∞) E_n^fin → E_n^inf (n=1..3)',
+      ok: maxRelErr < 5e-3,
+      detail: `V₀=1e5 maxRelErr=${(maxRelErr * 100).toFixed(3)}%`
+    });
+  }
+
+  // 5. Shallow symmetric well always supports >= 1 even bound state
+  {
+    const shallow = P.solveFiniteWellBoundStates(0.05, 0.5, M, HBAR);
+    const ok = shallow.length === 1 && shallow[0].parity === 'even' && shallow[0].energy > 0 && shallow[0].energy < 0.05;
+    checks.push({
+      name: '任意浅对称一维势阱恒存在至少 1 个偶宇称束缚态',
+      ok,
+      detail: `V₀=0.05, a=0.5 ⇒ N=${shallow.length}, parity=${shallow[0]?.parity}, E=${shallow[0]?.energy.toFixed(5)}`
+    });
+  }
+
+  return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+const isSelfTest = new URLSearchParams(location.search).get('selftest') === '1';
+if (isSelfTest) runSelfTest();
+
+/* =========================================================================
+ * Simulation State & DOM References
+ * ========================================================================= */
+const state = {
+  wellType: 'finite', // 'finite' | 'infinite'
+  V0: 12.0,
+  a: 1.40,
+  n1: 1,
+  n2: 2,
+  mixDeg: 0,
+  viewMode: 'helix', // 'helix' | 'prob' | 'real'
+  playing: true,
+  time: 0,
+  boundStates: []
+};
+
+const el = {
+  canvas: document.getElementById('gl'),
+  labels: document.getElementById('labelsLayer'),
+  insight: document.getElementById('insightBox'),
+  eqPop: document.getElementById('eqPop'),
+  btnEq: document.getElementById('btnEq'),
+  dockShell: document.getElementById('dockShell'),
+  dockToggle: document.getElementById('dockToggle'),
+  ctrlV0: document.getElementById('ctrlV0'),
+  sliderV0: document.getElementById('sliderV0'),
+  sliderA: document.getElementById('sliderA'),
+  sliderN1: document.getElementById('sliderN1'),
+  sliderN2: document.getElementById('sliderN2'),
+  sliderMix: document.getElementById('sliderMix'),
+  valV0: document.getElementById('valV0'),
+  valA: document.getElementById('valA'),
+  valN1: document.getElementById('valN1'),
+  valN2: document.getElementById('valN2'),
+  valMix: document.getElementById('valMix'),
+  btnFinite: document.getElementById('btnFinite'),
+  btnInfinite: document.getElementById('btnInfinite'),
+  btnBeat: document.getElementById('btnBeat'),
+  btnViewMode: document.getElementById('btnViewMode'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReset: document.getElementById('btnReset'),
+  hudWell: document.getElementById('hudWell'),
+  hudCount: document.getElementById('hudCount'),
+  hudZ0: document.getElementById('hudZ0'),
+  hudE: document.getElementById('hudE'),
+  hudTail: document.getElementById('hudTail'),
+  hudParity: document.getElementById('hudParity')
+};
+
+/* =========================================================================
+ * 3D Engine & Stage Setup
+ * ========================================================================= */
+const CAM_PRESETS = {
+  iso:   { pos: [0.0, 5.1, 13.6], target: [0, 2.0, 0] },
+  front: { pos: [0.0, 2.4, 14.6], target: [0, 2.1, 0] },
+  side:  { pos: [12.6, 3.2, 2.4], target: [0, 2.0, 0] },
+  top:   { pos: [0.0, 14.2, 2.8], target: [0, 1.3, 0] }
+};
+
+const engine = createLabEngine(el.canvas, {
+  theme: 'well',
+  cameraPos: CAM_PRESETS.iso.pos,
+  cameraTarget: CAM_PRESETS.iso.target,
+  minDistance: 4.5,
+  maxDistance: 30
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'well', { width: 14.4, depth: 7.6, floorY: 0 });
+
+const labels = createLabelManager(el.labels);
+const scope = createMiniScope({
+  title: '有限深图解法 η(ξ)',
+  meta: '偶 ξtanξ · 奇 -ξcotξ',
+  width: 286,
+  height: 146,
+  onOpen: () => drawScope()
+});
+
+wireDockCollapse(el.dockShell, el.dockToggle, el.btnEq, el.eqPop);
+el.btnEq.addEventListener('click', () => {
+  if (!el.eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([el.eqPop]).catch(() => {});
+  }
+});
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* =========================================================================
+ * World Coordinate Helpers & 3D Potential Well Assembly
+ * ========================================================================= */
+const X_PHYS_MAX = 4.6;
+const X_SCALE = 1.36; // [-6.256, +6.256] inside 14.4-wide stage
+const Y_FLOOR = 0.22;
+const WALL_DEPTH = 3.6;
+
+function worldX(xPhys) { return xPhys * X_SCALE; }
+function getWallHeight() {
+  if (state.wellType === 'infinite') return 5.05;
+  return 0.72 + ((state.V0 - 1.5) / (24.0 - 1.5)) * 3.75;
+}
+function getEnergyY(E) {
+  const wallH = getWallHeight();
+  if (state.wellType === 'finite') {
+    return Y_FLOOR + (E / Math.max(0.1, state.V0)) * wallH;
+  }
+  const eRef = P.infiniteWellEnergy(6, 2 * state.a, M, HBAR) * 1.08;
+  return Y_FLOOR + (E / Math.max(0.5, eRef)) * (wallH - 0.35);
+}
+
+// Translucent 3D glass potential walls (left & right blocks)
+const wellGroup = new THREE.Group();
+scene.add(wellGroup);
+
+const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+const unitEdgesGeo = new THREE.EdgesGeometry(unitBoxGeo);
+
+const wallGlassMat = materials.glassViolet.clone();
+wallGlassMat.opacity = 0.25;
+const wallInfMat = materials.glassCyan.clone();
+wallInfMat.opacity = 0.28;
+
+const wallEdgeMat = new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.62 });
+const wallInfEdgeMat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.80 });
+
+function makeWallBlock() {
+  const g = new THREE.Group();
+  const mesh = new THREE.Mesh(unitBoxGeo, wallGlassMat);
+  const edges = new THREE.LineSegments(unitEdgesGeo, wallEdgeMat);
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.045, 1),
+    materials.glowViolet
+  );
+  cap.position.y = 0.5;
+  g.add(mesh, edges, cap);
+  return { group: g, mesh, edges, cap };
+}
+
+const leftWall = makeWallBlock();
+const rightWall = makeWallBlock();
+wellGroup.add(leftWall.group, rightWall.group);
+
+// Well floor luminous pad [-a, +a]
+const wellFloorMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 0.05, WALL_DEPTH),
+  new THREE.MeshStandardMaterial({
+    color: 0x16244a, emissive: 0x1d4d82, emissiveIntensity: 0.55,
+    roughness: 0.35, metalness: 0.4
+  })
+);
+wellGroup.add(wellFloorMesh);
+
+// Glowing vertical inner wall boundary pillars at x = ±a
+const pillarGeo = new THREE.CylinderGeometry(0.036, 0.036, 1, 12);
+const innerPillars = [];
+for (let i = 0; i < 4; i++) {
+  const m = new THREE.Mesh(pillarGeo, materials.glowCyan);
+  wellGroup.add(m);
+  innerPillars.push(m);
+}
+
+// Reference x-axis line at floor level
+const axisLineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-X_PHYS_MAX * X_SCALE, Y_FLOOR, 0),
+  new THREE.Vector3(X_PHYS_MAX * X_SCALE, Y_FLOOR, 0)
+]);
+wellGroup.add(new THREE.Line(
+  axisLineGeo,
+  new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.35 })
+));
+
+/* =========================================================================
+ * Energy Level Ladder & Ghost Eigenfunctions (up to 12 bound states)
+ * ========================================================================= */
+const MAX_LEVELS = 12;
+const GHOST_PTS = 120;
+const levelsGroup = new THREE.Group();
+scene.add(levelsGroup);
+
+const levelEntries = [];
+for (let i = 0; i < MAX_LEVELS; i++) {
+  const rungGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-1, 0, 0),
+    new THREE.Vector3(1, 0, 0)
+  ]);
+  const rungMat = new THREE.LineBasicMaterial({ color: 0x94a8d8, transparent: true, opacity: 0.36 });
+  const rung = new THREE.Line(rungGeo, rungMat);
+
+  const extGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-X_PHYS_MAX * X_SCALE, 0, 0),
+    new THREE.Vector3(X_PHYS_MAX * X_SCALE, 0, 0)
+  ]);
+  const extMat = new THREE.LineDashedMaterial({
+    color: 0x8ea4d8, dashSize: 0.22, gapSize: 0.16, transparent: true, opacity: 0.22
+  });
+  const extLine = new THREE.Line(extGeo, extMat);
+  extLine.computeLineDistances();
+
+  const ghostPos = new Float32Array(GHOST_PTS * 3);
+  const ghostGeo = new THREE.BufferGeometry();
+  ghostGeo.setAttribute('position', new THREE.BufferAttribute(ghostPos, 3));
+  const ghostMat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.24 });
+  const ghostLine = new THREE.Line(ghostGeo, ghostMat);
+
+  levelsGroup.add(rung, extLine, ghostLine);
+  levelEntries.push({ rung, rungMat, extLine, extMat, ghostLine, ghostGeo, ghostPos, ghostMat });
+}
+
+/* =========================================================================
+ * Active 3D Complex Wavefunction Ribbon + Floor |ψ|² + Highlighted Tails
+ * ========================================================================= */
+const N_PTS = 320;
+const N_TAIL = 96;
+const xPhysGrid = new Array(N_PTS);
+const xWorldGrid = new Float32Array(N_PTS);
+for (let i = 0; i < N_PTS; i++) {
+  const xp = -X_PHYS_MAX + (2 * X_PHYS_MAX * i) / (N_PTS - 1);
+  xPhysGrid[i] = xp;
+  xWorldGrid[i] = worldX(xp);
+}
+
+const mainRibbon = createWaveRibbon3D(N_PTS, { lineOpacity: 0.98, curtainOpacity: 0.36 });
+scene.add(mainRibbon.group);
+
+const floorProbRibbon = createWaveRibbon3D(N_PTS, { lineOpacity: 0.85, curtainOpacity: 0.24 });
+scene.add(floorProbRibbon.group);
+
+// Highlighted evanescent tail ribbons inside left/right walls (finite mode)
+const leftTailRibbon = createWaveRibbon3D(N_TAIL, { lineOpacity: 0.96, curtainOpacity: 0.52 });
+const rightTailRibbon = createWaveRibbon3D(N_TAIL, { lineOpacity: 0.96, curtainOpacity: 0.52 });
+scene.add(leftTailRibbon.group, rightTailRibbon.group);
+
+// Preallocated buffers for zero-GC updates
+const psi1Buf = new Float32Array(N_PTS);
+const psi2Buf = new Float32Array(N_PTS);
+const reBuf = new Float32Array(N_PTS);
+const imBuf = new Float32Array(N_PTS);
+
+const xTailLPhys = new Array(N_TAIL);
+const xTailLWorld = new Float32Array(N_TAIL);
+const psi1TailL = new Float32Array(N_TAIL);
+const psi2TailL = new Float32Array(N_TAIL);
+const reTailL = new Float32Array(N_TAIL);
+const imTailL = new Float32Array(N_TAIL);
+
+const xTailRPhys = new Array(N_TAIL);
+const xTailRWorld = new Float32Array(N_TAIL);
+const psi1TailR = new Float32Array(N_TAIL);
+const psi2TailR = new Float32Array(N_TAIL);
+const reTailR = new Float32Array(N_TAIL);
+const imTailR = new Float32Array(N_TAIL);
+
+const xGhostPhys = new Array(GHOST_PTS);
+for (let i = 0; i < GHOST_PTS; i++) {
+  xGhostPhys[i] = -X_PHYS_MAX + (2 * X_PHYS_MAX * i) / (GHOST_PTS - 1);
+}
+
+// Active spectrum cache
+let activeInfo = {
+  E1: 0, E2: 0, Eavg: 0,
+  insideProb: 1, tailProb: 0,
+  kappa1: 0, z0: 0,
+  parityText: '偶宇称',
+  maxN: 5,
+  yBase: 1.0
+};
+
+function evalSinglePsiArray(n, xArr) {
+  if (state.wellType === 'infinite') {
+    return P.infiniteWellPsi(n, xArr, 2 * state.a, 'symmetric');
+  }
+  const st = state.boundStates[n - 1];
+  if (!st) return new Array(xArr.length).fill(0);
+  return P.finiteWellWavefunction(st, xArr, state.V0, state.a, M, HBAR).psi;
+}
+
+function rebuildPhysicsAndGeometry() {
+  const a = state.a;
+  const V0 = state.V0;
+  const wallH = getWallHeight();
+  const aWorld = worldX(a);
+  const edgeWorld = worldX(X_PHYS_MAX);
+  const wallW = Math.max(0.25, edgeWorld - aWorld);
+
+  // Update 3D translucent walls
+  const isInf = state.wellType === 'infinite';
+  leftWall.mesh.material = isInf ? wallInfMat : wallGlassMat;
+  rightWall.mesh.material = isInf ? wallInfMat : wallGlassMat;
+  leftWall.edges.material = isInf ? wallInfEdgeMat : wallEdgeMat;
+  rightWall.edges.material = isInf ? wallInfEdgeMat : wallEdgeMat;
+  leftWall.cap.material = isInf ? materials.glowCyan : materials.glowViolet;
+  rightWall.cap.material = isInf ? materials.glowCyan : materials.glowViolet;
+
+  leftWall.group.scale.set(wallW, wallH, WALL_DEPTH);
+  leftWall.group.position.set(-(aWorld + wallW * 0.5), Y_FLOOR + wallH * 0.5, 0);
+
+  rightWall.group.scale.set(wallW, wallH, WALL_DEPTH);
+  rightWall.group.position.set(+(aWorld + wallW * 0.5), Y_FLOOR + wallH * 0.5, 0);
+
+  wellFloorMesh.scale.set(aWorld * 2, 1, 1);
+  wellFloorMesh.position.set(0, Y_FLOOR - 0.025, 0);
+
+  const pillarCoords = [
+    [-aWorld, -WALL_DEPTH * 0.48],
+    [-aWorld, +WALL_DEPTH * 0.48],
+    [+aWorld, -WALL_DEPTH * 0.48],
+    [+aWorld, +WALL_DEPTH * 0.48]
+  ];
+  for (let i = 0; i < 4; i++) {
+    innerPillars[i].scale.set(1, wallH, 1);
+    innerPillars[i].position.set(pillarCoords[i][0], Y_FLOOR + wallH * 0.5, pillarCoords[i][1]);
+  }
+
+  // Solve bound states
+  if (isInf) {
+    state.boundStates = [];
+    for (let n = 1; n <= 6; n++) {
+      state.boundStates.push({
+        n,
+        parity: n % 2 === 1 ? 'even' : 'odd',
+        energy: P.infiniteWellEnergy(n, 2 * a, M, HBAR),
+        insideProb: 1,
+        tailProb: 0,
+        kappa: Infinity,
+        xi: n * Math.PI * 0.5,
+        eta: Infinity,
+        z0: Infinity
+      });
+    }
+  } else {
+    state.boundStates = P.solveFiniteWellBoundStates(V0, a, M, HBAR);
+  }
+
+  const maxN = Math.max(1, state.boundStates.length);
+  activeInfo.maxN = maxN;
+  if (state.n1 > maxN) state.n1 = maxN;
+  if (state.n2 > maxN) state.n2 = maxN;
+
+  el.sliderN1.max = String(maxN);
+  el.sliderN2.max = String(maxN);
+  el.sliderN1.value = String(state.n1);
+  el.sliderN2.value = String(state.n2);
+
+  // Update energy level shelves & ghost eigenfunctions
+  const ghostAmp = Math.min(0.46, 1.35 / Math.max(2, maxN));
+  for (let i = 0; i < MAX_LEVELS; i++) {
+    const entry = levelEntries[i];
+    if (i >= state.boundStates.length) {
+      entry.rung.visible = false;
+      entry.extLine.visible = false;
+      entry.ghostLine.visible = false;
+      continue;
+    }
+    const st = state.boundStates[i];
+    const yL = getEnergyY(st.energy);
+    const isSel1 = st.n === state.n1;
+    const isSel2 = state.mixDeg > 0 && st.n === state.n2;
+
+    entry.rung.visible = true;
+    const rPos = entry.rung.geometry.attributes.position;
+    rPos.setXYZ(0, -aWorld, yL, 0);
+    rPos.setXYZ(1, +aWorld, yL, 0);
+    rPos.needsUpdate = true;
+
+    entry.extLine.visible = !isInf;
+    const ePos = entry.extLine.geometry.attributes.position;
+    ePos.setXYZ(0, -edgeWorld, yL, 0);
+    ePos.setXYZ(1, +edgeWorld, yL, 0);
+    ePos.needsUpdate = true;
+
+    const col = isSel1 ? 0xffd27a : (isSel2 ? 0x6ef0c8 : (st.parity === 'even' ? 0x7fe0ff : 0xc4b5fd));
+    entry.rungMat.color.setHex(col);
+    entry.rungMat.opacity = (isSel1 || isSel2) ? 0.92 : 0.34;
+    entry.extMat.opacity = (isSel1 || isSel2) ? 0.36 : 0.14;
+
+    // Ghost eigenfunction along the back plane (z = -0.95) for all levels
+    entry.ghostLine.visible = true;
+    const gPsi = evalSinglePsiArray(st.n, xGhostPhys);
+    for (let j = 0; j < GHOST_PTS; j++) {
+      entry.ghostPos[j * 3] = worldX(xGhostPhys[j]);
+      entry.ghostPos[j * 3 + 1] = yL + gPsi[j] * ghostAmp;
+      entry.ghostPos[j * 3 + 2] = -1.05;
+    }
+    entry.ghostGeo.attributes.position.needsUpdate = true;
+    entry.ghostMat.color.setHex(col);
+    entry.ghostMat.opacity = (isSel1 || isSel2) ? 0.62 : 0.24;
+  }
+
+  // Evaluate spatial eigenfunctions for n1 and n2
+  const p1 = evalSinglePsiArray(state.n1, xPhysGrid);
+  const p2 = evalSinglePsiArray(state.n2, xPhysGrid);
+  for (let i = 0; i < N_PTS; i++) {
+    psi1Buf[i] = p1[i];
+    psi2Buf[i] = p2[i];
+  }
+
+  // Prepare tail grids & precompute tail eigenfunctions for zero-allocation animation
+  for (let i = 0; i < N_TAIL; i++) {
+    const f = i / (N_TAIL - 1);
+    const xL = -X_PHYS_MAX + f * (X_PHYS_MAX - a);
+    const xR = a + f * (X_PHYS_MAX - a);
+    xTailLPhys[i] = xL;
+    xTailLWorld[i] = worldX(xL);
+    xTailRPhys[i] = xR;
+    xTailRWorld[i] = worldX(xR);
+  }
+  if (!isInf) {
+    const p1L = evalSinglePsiArray(state.n1, xTailLPhys);
+    const p2L = evalSinglePsiArray(state.n2, xTailLPhys);
+    const p1R = evalSinglePsiArray(state.n1, xTailRPhys);
+    const p2R = evalSinglePsiArray(state.n2, xTailRPhys);
+    for (let i = 0; i < N_TAIL; i++) {
+      psi1TailL[i] = p1L[i];
+      psi2TailL[i] = p2L[i];
+      psi1TailR[i] = p1R[i];
+      psi2TailR[i] = p2R[i];
+    }
+  }
+
+  const st1 = state.boundStates[state.n1 - 1];
+  const st2 = state.boundStates[state.n2 - 1];
+  const th = (state.mixDeg * Math.PI) / 180;
+  const c1 = Math.cos(th), c2 = Math.sin(th);
+  activeInfo.E1 = st1.energy;
+  activeInfo.E2 = st2.energy;
+  activeInfo.Eavg = c1 * c1 * st1.energy + c2 * c2 * st2.energy;
+  activeInfo.yBase = getEnergyY(activeInfo.Eavg);
+  activeInfo.kappa1 = st1.kappa;
+  activeInfo.z0 = isInf ? Infinity : st1.z0;
+
+  // Probability inside vs outside (for single state exact; for superposition time-averaged exact for orthogonal states if same/opposite parity)
+  // Note: for opposite parity eigenstates, cross term integrates to 0 over symmetric [-a, a], so P_in = c1^2 P_in1 + c2^2 P_in2 exactly!
+  if (state.mixDeg === 0 || state.n1 === state.n2) {
+    activeInfo.insideProb = st1.insideProb;
+    activeInfo.tailProb = st1.tailProb;
+    activeInfo.parityText = st1.parity === 'even' ? '偶宇称 (+1)' : '奇宇称 (-1)';
+  } else {
+    activeInfo.insideProb = c1 * c1 * st1.insideProb + c2 * c2 * st2.insideProb;
+    activeInfo.tailProb = 1 - activeInfo.insideProb;
+    activeInfo.parityText = st1.parity === st2.parity
+      ? (st1.parity === 'even' ? '混合偶宇称' : '混合奇宇称')
+      : '混合奇偶 · 左右拍频';
+  }
+
+  updateUIReadouts();
+  drawScope();
+}
+
+function updateUIReadouts() {
+  const isInf = state.wellType === 'infinite';
+  const st1 = state.boundStates[state.n1 - 1];
+  const st2 = state.boundStates[state.n2 - 1];
+  const isSuper = state.mixDeg > 0 && state.n1 !== state.n2;
+
+  el.ctrlV0.style.opacity = isInf ? '0.42' : '1';
+  el.sliderV0.disabled = isInf;
+  el.valV0.textContent = isInf ? '∞' : state.V0.toFixed(1);
+  el.valA.textContent = `${state.a.toFixed(2)} (L=${(2 * state.a).toFixed(2)})`;
+  el.valN1.textContent = `${state.n1} (${st1.parity === 'even' ? '偶' : '奇'})`;
+  el.valN2.textContent = `${state.n2} (${st2.parity === 'even' ? '偶' : '奇'})`;
+  el.valMix.textContent = isSuper ? `${state.mixDeg}° (拍频)` : `${state.mixDeg}° (纯态)`;
+
+  el.btnFinite.classList.toggle('is-active', !isInf);
+  el.btnInfinite.classList.toggle('is-active', isInf);
+  el.btnBeat.classList.toggle('is-active', isSuper);
+  const modeMap = { helix: '3D 复螺旋', prob: '概率密度 |ψ|²', real: '实部 Re ψ' };
+  el.btnViewMode.textContent = `显示：${modeMap[state.viewMode]}`;
+  el.btnPlay.textContent = state.playing ? '暂停 (Space)' : '继续 (Space)';
+
+  el.hudWell.textContent = isInf ? '无限深 (V→∞)' : `有限深 (V₀=${state.V0.toFixed(1)})`;
+  el.hudCount.textContent = isInf ? '∞ (示前 6 级)' : `${state.boundStates.length} 个`;
+  el.hudZ0.textContent = isInf ? '∞' : activeInfo.z0.toFixed(2);
+  el.hudE.textContent = activeInfo.Eavg.toFixed(3);
+  el.hudTail.textContent = `${(activeInfo.tailProb * 100).toFixed(2)}%`;
+  el.hudParity.textContent = activeInfo.parityText;
+
+  // Dynamic teaching insight (crisp instant Unicode HTML)
+  if (isInf) {
+    const e1 = P.infiniteWellEnergy(1, 2 * state.a, M, HBAR);
+    if (isSuper) {
+      const beatW = Math.abs(st2.energy - st1.energy);
+      el.insight.innerHTML =
+        `<strong>无限深双态叠加</strong> |ψ<sub>${state.n1}</sub>⟩ + |ψ<sub>${state.n2}</sub>⟩：波函数在硬壁 x = ±a 严格归零，` +
+        `期望能量 ⟨E⟩ = ${activeInfo.Eavg.toFixed(2)}，概率密度以拍频 <span class="c-cyan">ω₁₂ = |E<sub>${state.n2}</sub>−E<sub>${state.n1}</sub>|/ℏ = ${beatW.toFixed(2)}</span> 往复振荡。`;
+    } else {
+      el.insight.innerHTML =
+        `<strong>无限深定态 n = ${state.n1}</strong>：节点数 n−1 = ${state.n1 - 1}，能级严格服从 <span class="c-cyan">E<sub>n</sub> = n²E₁ = ${state.n1 * state.n1} × ${e1.toFixed(3)}</span>，` +
+        `硬壁外波函数恒为零（<span class="c-emerald">渗透概率 0%</span>）。切换“有限深”观察波函数渗入势壁。`;
+    }
+  } else {
+    if (isSuper) {
+      const beatW = Math.abs(st2.energy - st1.energy);
+      el.insight.innerHTML =
+        `<strong>有限深双态叠加</strong>（z₀ = ${activeInfo.z0.toFixed(2)}，共 ${state.boundStates.length} 个束缚态）：` +
+        `波包以拍频 <span class="c-cyan">ω₁₂ = ${beatW.toFixed(2)}</span> 振荡，同时在势壁 |x| > a 呈现 <span class="c-coral">珊瑚色指数衰减尾</span>（平均渗透 ${(activeInfo.tailProb * 100).toFixed(1)}%）。`;
+    } else {
+      el.insight.innerHTML =
+        `<strong>有限深束缚态 n = ${state.n1}（${st1.parity === 'even' ? '偶宇称' : '奇宇称'}）</strong>：特征数 z₀ = ${activeInfo.z0.toFixed(2)} 共支持 <strong>${state.boundStates.length}</strong> 个束缚态；` +
+        `波函数以衰减率 <span class="c-coral">κ = ${st1.kappa.toFixed(2)}</span> 渗入经典禁区 |x| > a，阱外概率达 <span class="c-coral">${(st1.tailProb * 100).toFixed(2)}%</span>！`;
+    }
+  }
+
+  // Update segmented probability conservation bar in MiniScope
+  scope.setEnergyBars([
+    { label: '阱内 |x|≤a', value: activeInfo.insideProb, color: '#7fe0ff', text: `阱内 ${(activeInfo.insideProb * 100).toFixed(1)}%` },
+    { label: '势壁渗透 |x|>a', value: activeInfo.tailProb, color: '#ff857a', text: `渗透 ${(activeInfo.tailProb * 100).toFixed(1)}%` }
+  ], 1.0);
+}
+
+/* =========================================================================
+ * Live Wavefunction Time Evolution & 3D Ribbon Update
+ * ========================================================================= */
+function updateWaveRibbons(t) {
+  const th = (state.mixDeg * Math.PI) / 180;
+  const c1 = Math.cos(th), c2 = Math.sin(th);
+  const ph1 = -activeInfo.E1 * t / HBAR;
+  const ph2 = -activeInfo.E2 * t / HBAR;
+  const cos1 = Math.cos(ph1), sin1 = Math.sin(ph1);
+  const cos2 = Math.cos(ph2), sin2 = Math.sin(ph2);
+
+  for (let i = 0; i < N_PTS; i++) {
+    const a1 = c1 * psi1Buf[i];
+    const a2 = c2 * psi2Buf[i];
+    reBuf[i] = a1 * cos1 + a2 * cos2;
+    imBuf[i] = a1 * sin1 + a2 * sin2;
+  }
+
+  const ampScale = state.viewMode === 'prob' ? 1.15 : 0.88;
+  mainRibbon.update(xWorldGrid, reBuf, imBuf, {
+    mode: state.viewMode,
+    yBase: activeInfo.yBase,
+    zBase: 0,
+    ampScale
+  });
+
+  // Floor probability density curtain behind the well
+  floorProbRibbon.update(xWorldGrid, reBuf, imBuf, {
+    mode: 'prob',
+    yBase: Y_FLOOR + 0.03,
+    zBase: -1.78,
+    ampScale: 1.05,
+    color: 0x6ef0c8
+  });
+
+  // Highlighted exponential tails in finite well mode
+  const showTails = state.wellType === 'finite';
+  leftTailRibbon.group.visible = showTails;
+  rightTailRibbon.group.visible = showTails;
+  if (showTails) {
+    for (let i = 0; i < N_TAIL; i++) {
+      const l1 = c1 * psi1TailL[i], l2 = c2 * psi2TailL[i];
+      reTailL[i] = l1 * cos1 + l2 * cos2;
+      imTailL[i] = l1 * sin1 + l2 * sin2;
+
+      const r1 = c1 * psi1TailR[i], r2 = c2 * psi2TailR[i];
+      reTailR[i] = r1 * cos1 + r2 * cos2;
+      imTailR[i] = r1 * sin1 + r2 * sin2;
+    }
+    const tailCfg = {
+      mode: state.viewMode === 'prob' ? 'prob' : 'helix',
+      yBase: activeInfo.yBase,
+      zBase: 0.02,
+      ampScale: ampScale * 1.02,
+      color: 0xff857a
+    };
+    leftTailRibbon.update(xTailLWorld, reTailL, imTailL, tailCfg);
+    rightTailRibbon.update(xTailRWorld, reTailR, imTailR, tailCfg);
+  }
+}
+
+/* =========================================================================
+ * 2D Mini Scope: Dimensionless Graphical Solver η(ξ) / Infinite Spectrum
+ * ========================================================================= */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 28, padR = 12, padT = 14, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  if (state.wellType === 'finite') {
+    scope.setTitle('有限深图解法 η = √(z₀²−ξ²)');
+    scope.setMeta(`z₀=${activeInfo.z0.toFixed(2)} · N=${state.boundStates.length}`);
+
+    const z0 = activeInfo.z0;
+    const maxAxis = Math.max(Math.PI * 1.25, z0 * 1.12);
+    const sx = (xi) => padL + (xi / maxAxis) * plotW;
+    const sy = (eta) => padT + plotH - (eta / maxAxis) * plotH;
+
+    // Subtle grid & π/2 asymptotes
+    ctx.strokeStyle = 'rgba(146, 182, 255, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(185, 167, 255, 0.22)';
+    for (let k = 1; k * Math.PI * 0.5 < maxAxis; k++) {
+      const xv = sx(k * Math.PI * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(xv, padT); ctx.lineTo(xv, padT + plotH);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Clip curves to plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, plotW, plotH);
+    ctx.clip();
+
+    // Even-parity branches: η = ξ tan(ξ)
+    ctx.strokeStyle = '#7fe0ff';
+    ctx.lineWidth = 1.45;
+    for (let p = 0; p * Math.PI < maxAxis; p++) {
+      const lo = p * Math.PI + 0.004;
+      const hi = Math.min((p + 0.5) * Math.PI - 0.015, maxAxis);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 70; i++) {
+        const xi = lo + (hi - lo) * (i / 70);
+        const eta = xi * Math.tan(xi);
+        if (eta < 0 || eta > maxAxis * 1.3) continue;
+        const px = sx(xi), py = sy(eta);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Odd-parity branches: η = -ξ cot(ξ)
+    ctx.strokeStyle = '#ff9fc4';
+    ctx.lineWidth = 1.45;
+    for (let q = 0; (q + 0.5) * Math.PI < maxAxis; q++) {
+      const lo = (q + 0.5) * Math.PI + 0.004;
+      const hi = Math.min((q + 1.0) * Math.PI - 0.015, maxAxis);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 70; i++) {
+        const xi = lo + (hi - lo) * (i / 70);
+        const eta = -xi / Math.tan(xi);
+        if (eta < 0 || eta > maxAxis * 1.3) continue;
+        const px = sx(xi), py = sy(eta);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Quarter-circle η = sqrt(z0^2 - ξ^2)
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i <= 96; i++) {
+      const ang = (Math.PI * 0.5 * i) / 96;
+      const xi = z0 * Math.cos(ang);
+      const eta = z0 * Math.sin(ang);
+      const px = sx(xi), py = sy(eta);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Intersection roots
+    for (const st of state.boundStates) {
+      const px = sx(st.xi), py = sy(st.eta);
+      const isActive1 = st.n === state.n1;
+      const isActive2 = state.mixDeg > 0 && st.n === state.n2;
+      ctx.beginPath();
+      ctx.arc(px, py, (isActive1 || isActive2) ? 4.5 : 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = isActive1 ? '#ffd27a' : (isActive2 ? '#6ef0c8' : (st.parity === 'even' ? '#7fe0ff' : '#ff9fc4'));
+      ctx.fill();
+      if (isActive1 || isActive2) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Axis labels
+    ctx.fillStyle = '#9bb2da';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillText('η', 10, padT + 8);
+    ctx.fillText('ξ = ka', padL + plotW - 34, H - 5);
+    ctx.fillStyle = '#7fe0ff';
+    ctx.fillText('偶 ξtanξ', padL + 4, padT + 10);
+    ctx.fillStyle = '#ff9fc4';
+    ctx.fillText('奇 -ξcotξ', padL + 62, padT + 10);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText(`R=z₀`, sx(z0) - 22, padT + plotH - 5);
+  } else {
+    scope.setTitle('无限深能级谱 Eₙ = n²E₁');
+    const E1 = P.infiniteWellEnergy(1, 2 * state.a, M, HBAR);
+    scope.setMeta(`E₁=${E1.toFixed(3)}`);
+
+    // Left half: quadratic energy levels; Right half: live |ψ(x,t)|² inside [-a, a]
+    const splitX = padL + plotW * 0.44;
+    const eMax = 38;
+    for (let n = 1; n <= 6; n++) {
+      const y = padT + plotH - ((n * n) / eMax) * plotH;
+      const isSel = n === state.n1 || (state.mixDeg > 0 && n === state.n2);
+      ctx.strokeStyle = n === state.n1 ? '#ffd27a' : (isSel ? '#6ef0c8' : 'rgba(127,224,255,0.45)');
+      ctx.lineWidth = isSel ? 2.2 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL + 6, y); ctx.lineTo(splitX - 10, y);
+      ctx.stroke();
+      ctx.fillStyle = isSel ? '#fff3cf' : '#94a9cf';
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.fillText(`n=${n} (${n * n}E₁)`, padL + 6, y - 3);
+    }
+
+    // Right half: live probability profile |Ψ(x,t)|²
+    const rx0 = splitX + 8, rW = padL + plotW - rx0;
+    const maxP = (2 / (2 * state.a)) * 2.2;
+    ctx.strokeStyle = 'rgba(185, 167, 255, 0.35)';
+    ctx.strokeRect(rx0, padT + 4, rW, plotH - 4);
+    ctx.beginPath();
+    for (let i = 0; i < N_PTS; i++) {
+      if (Math.abs(xPhysGrid[i]) > state.a) continue;
+      const frac = (xPhysGrid[i] + state.a) / (2 * state.a);
+      const px = rx0 + frac * rW;
+      const pVal = reBuf[i] * reBuf[i] + imBuf[i] * imBuf[i];
+      const py = padT + plotH - Math.min(1, pVal / maxP) * (plotH - 8);
+      if (px <= rx0 + 1.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#6ef0c8';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#9bb2da';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillText('-a', rx0, H - 5);
+    ctx.fillText('|Ψ(x,t)|²', rx0 + rW * 0.32, H - 5);
+    ctx.fillText('+a', rx0 + rW - 14, H - 5);
+  }
+}
+
+/* =========================================================================
+ * 3D Projected Labels
+ * ========================================================================= */
+const vTmp = new THREE.Vector3();
+function updateLabels(w, h) {
+  const aW = worldX(state.a);
+  const wallH = getWallHeight();
+  const isInf = state.wellType === 'infinite';
+
+  labels.update('wallL', vTmp.set(-aW, Y_FLOOR + wallH + 0.25, 0), camera, w, h, `x = -${state.a.toFixed(2)}`, 'is-violet', true);
+  labels.update('wallR', vTmp.set(+aW, Y_FLOOR + wallH + 0.25, 0), camera, w, h, `x = +${state.a.toFixed(2)}`, 'is-violet', true);
+  labels.update(
+    'v0',
+    vTmp.set(aW + (worldX(X_PHYS_MAX) - aW) * 0.5, Y_FLOOR + wallH + 0.15, 0),
+    camera, w, h,
+    isInf ? '硬壁势 V → ∞' : `势壁 V₀ = ${state.V0.toFixed(1)}`,
+    'is-gold', true
+  );
+
+  const isSuper = state.mixDeg > 0 && state.n1 !== state.n2;
+  const st1 = state.boundStates[state.n1 - 1];
+  const heroTxt = isSuper
+    ? `叠加 |${state.n1}⟩+|${state.n2}⟩ · ⟨E⟩=${activeInfo.Eavg.toFixed(2)}`
+    : `n=${state.n1} (${st1.parity === 'even' ? '偶' : '奇'}) · E=${st1.energy.toFixed(2)}`;
+  labels.update('hero', vTmp.set(0, activeInfo.yBase + 1.05, 0), camera, w, h, heroTxt, 'is-hero', true);
+
+  labels.update(
+    'tail',
+    vTmp.set(aW + 1.15, activeInfo.yBase + 0.28, 0.2),
+    camera, w, h,
+    `指数穿透尾 · P_out=${(activeInfo.tailProb * 100).toFixed(1)}%`,
+    'is-coral',
+    !isInf
+  );
+
+  labels.update(
+    'probFloor',
+    vTmp.set(0, Y_FLOOR + 0.2, -1.85),
+    camera, w, h,
+    isSuper ? '底部实时拍频 |Ψ(x,t)|²' : '定态概率密度 |ψ(x)|²',
+    'is-emerald', true
+  );
+}
+
+/* =========================================================================
+ * UI Controls & Keyboard Wiring
+ * ========================================================================= */
+el.sliderV0.addEventListener('input', () => {
+  state.V0 = parseFloat(el.sliderV0.value);
+  rebuildPhysicsAndGeometry();
+});
+el.sliderA.addEventListener('input', () => {
+  state.a = parseFloat(el.sliderA.value);
+  rebuildPhysicsAndGeometry();
+});
+el.sliderN1.addEventListener('input', () => {
+  state.n1 = parseInt(el.sliderN1.value, 10);
+  rebuildPhysicsAndGeometry();
+});
+el.sliderN2.addEventListener('input', () => {
+  state.n2 = parseInt(el.sliderN2.value, 10);
+  rebuildPhysicsAndGeometry();
+});
+el.sliderMix.addEventListener('input', () => {
+  state.mixDeg = parseInt(el.sliderMix.value, 10);
+  rebuildPhysicsAndGeometry();
+});
+
+el.btnFinite.addEventListener('click', () => {
+  state.wellType = 'finite';
+  rebuildPhysicsAndGeometry();
+});
+el.btnInfinite.addEventListener('click', () => {
+  state.wellType = 'infinite';
+  rebuildPhysicsAndGeometry();
+});
+el.btnBeat.addEventListener('click', () => {
+  if (state.mixDeg > 0) {
+    state.mixDeg = 0;
+  } else {
+    state.mixDeg = 45;
+    if (state.n2 === state.n1 && activeInfo.maxN >= 2) {
+      state.n2 = state.n1 === 1 ? 2 : 1;
+    }
+  }
+  el.sliderMix.value = String(state.mixDeg);
+  el.sliderN2.value = String(state.n2);
+  rebuildPhysicsAndGeometry();
+});
+
+const VIEW_CYCLE = ['helix', 'prob', 'real'];
+el.btnViewMode.addEventListener('click', () => {
+  const idx = (VIEW_CYCLE.indexOf(state.viewMode) + 1) % VIEW_CYCLE.length;
+  state.viewMode = VIEW_CYCLE[idx];
+  updateUIReadouts();
+});
+
+el.btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  updateUIReadouts();
+});
+
+function resetAll() {
+  state.wellType = 'finite';
+  state.V0 = 12.0;
+  state.a = 1.40;
+  state.n1 = 1;
+  state.n2 = 2;
+  state.mixDeg = 0;
+  state.viewMode = 'helix';
+  state.playing = true;
+  state.time = 0;
+  el.sliderV0.value = '12.0';
+  el.sliderA.value = '1.40';
+  el.sliderN1.value = '1';
+  el.sliderN2.value = '2';
+  el.sliderMix.value = '0';
+  engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+  rebuildPhysicsAndGeometry();
+}
+el.btnReset.addEventListener('click', resetAll);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.playing = !state.playing;
+    updateUIReadouts();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetAll();
+  }
+});
+
+/* =========================================================================
+ * Initial Build & Animation Loop
+ * ========================================================================= */
+rebuildPhysicsAndGeometry();
+updateWaveRibbons(0);
+drawScope();
+
+let scopeTimer = 0;
+engine.startLoop((dt, w, h) => {
+  if (state.playing) state.time += dt * 1.45;
+  updateWaveRibbons(state.time);
+  updateLabels(w, h);
+  if (state.wellType === 'infinite' && state.mixDeg > 0) {
+    scopeTimer += dt;
+    if (scopeTimer > 0.06) {
+      scopeTimer = 0;
+      drawScope();
+    }
+  }
+});
+</script>
+<script src="../../assets/qm-seq.js"></script>
+<script src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

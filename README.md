@@ -1,78 +1,52 @@
-# 量子力学 · 从粒子到原子核
+# 量子力学 · 从粒子到原子核（v2.0 3D 实验室重构版）
 
-山东大学 2026 秋季学期《量子力学》交互讲义。站点以粒子、原子与夸克为视觉线索：首页是原子核与电子轨道上的量子态，八章内容从光子、电子一路走到自旋与角动量耦合。
+山东大学 2026 秋季学期《量子力学》交互课程站（王健主讲）。v2.0 参照《理论力学》站重构体系全面升级为统一 Three.js 3D 物理实验室架构，涵盖全部 8 章、27 个独立 3D 实验室（`M1–M27`）、跨章知识星云、统一精装书稿与离线量子 AI 助教。
 
-- **8 章 · 24 讲 · 435 页课堂课件**
-- **16 个可操作实验**：黑体辐射、光电效应、康普顿散射、物质波、双缝、态叠加、薛定谔方程、无限深势阱、势垒隧穿、谐振子、波包扩散、自旋测量、能级排斥、3D 电子云、径向波函数、能级光谱
-- **零外部依赖**：字体、MathJax、粒子背景全部本地自托管，可直接双击打开或部署到 GitHub Pages
+- **8 章 · 24 讲 · 435 页课堂课件**（原版 PDF 与网页全书 100% 完整保留）
+- **27 个独立 Three.js 3D 量子实验室（`M1–M27`）**：统一基于 `assets/qm-lab3d.js` 六大主题舞台（`optics` / `well` / `hilbert` / `atomic` / `magnetic` / `spectrum`），配备 3D 复波函数螺旋、氢原子 3D 体积电子云（实轨道/复态切换与剖切）、实时 2D 示波器、直接拖拽交互与 `?selftest=1` 解析自检面板
+- **8 个纯 JS 分章物理内核与自动化单元测试**：`assets/ch1-birth-physics.js` … `assets/ch8-spin-physics.js` 与 `tests/*.test.mjs`（108 条 Node 测试 + 全部 27 模块浏览器实时物理断言）
+- **跨章知识星云与离线问量子助教**：`neural/` 交互力导向知识图谱（8 章 · 27 实验 · 28 核心概念 · 102 条因果边）+ `assets/qm-ai-panel.js` 上下文感知离线多因子检索
+- **零外部 CDN 依赖**：Three.js (`vendor/three`)、MathJax (`assets/mathjax`)、离线知识库全本地自托管，支持 `tools/export_static.sh dist` 一键导出零泄漏纯静态包
 
-## 页面
+## 核心页面结构
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` | 粒子图首页：原子核 / 电子云 / 夸克示意图，8 章索引与检索 |
-| `chapters/01-birth/` | 第 1 章 量子力学的诞生（P1–P77，4 讲，4 个实验） |
-| `chapters/02-wavefunction/` | 第 2 章 波函数与薛定谔方程（P78–P132，3 讲，3 个实验） |
-| `chapters/03-1d/` | 第 3 章 一维定态问题（势垒、δ 势、谐振子） |
-| `chapters/04-operators/` | 第 4 章 力学量与算符（对易、厄米、不确定度、守恒量） |
-| `chapters/05-central/` | 第 5 章 三维定态与中心力场（角动量、氢原子、磁矩、Zeeman） |
-| `chapters/06-representation/` | 第 6 章 表象理论（Dirac 符号、矩阵表示、两种绘景） |
-| `chapters/07-perturbation/` | 第 7 章 定态微扰（非简并、简并、Stark 效应） |
-| `chapters/08-spin/` | 第 8 章 自旋与角动量耦合（Pauli 矩阵、旋–轨、CG 系数） |
-| `lectures/` | 24 讲课件库：按章筛选、关键词搜索、站内 PDF 阅读器 |
-| `modules/*/` | 独立交互实验（势阱、隧穿、谐振子、波包、自旋、能级排斥） |
-| `orbitals.html` | 3D 电子云：n ≤ 3 的 |ψ|² 等值面 / 点状图 |
-| `radial.html` | 径向波函数 R<sub>nl</sub>(r)、节点与能级，附 14 条数值自检 |
-| `levels.html` | 能级阶梯、Lyman / Balmer / Paschen 谱线与波长 |
-| `theory.html` | 算符、对易关系、Dirac 符号、氢原子公式与术语表 |
+| `index.html` | 原子核与电子云交互星图首页：8 章航点、27 实验检索抽屉与 `home-perf` 自动画质档位切换 |
+| `chapters/01-birth/` … `08-spin/` | 8 个统一章节门户（由 `data/*.json` 自动生成，支持 `?ret=M*` 返回高亮与旧 `#lab-*` 锚点平滑跳转） |
+| `modules/01-*/` … `modules/27-*/` | 27 个独立 Three.js 3D 实验室（`M1` 黑体辐射至 `M27` 反常塞曼效应） |
+| `chapters/*/manuscripts/book.html` | 8 章精装统一书稿，内置 30 张双向跳转 `.ms-demo` 3D 实验联动卡 |
+| `manuscript/index.html` | 统一书稿总门户 |
+| `lectures/` | 24 讲课堂课件库、单页全书连读版、3 份阶段测试解答与薛定谔方程习题讲义 |
+| `neural/index.html` | 跨章量子力学知识星云与学习路径推荐 |
+| `theory.html` | 算符、狄拉克符号、氢原子波函数与术语速查表 |
+
+> **向后兼容**：全部 10 条旧路径（`catalog.html`、`orbitals.html`、`radial.html`、`levels.html` 与 `modules/{well,tunneling,harmonic,wavepacket,perturbation,spin}/index.html`）均保留 `meta refresh` + `location.replace` 平滑重定向。
 
 ## 本地运行
 
-纯静态站点，推荐任选一种：
-
 ```bash
-python3 -m http.server 3100
-# 打开 http://127.0.0.1:3100/
-```
+# 方式 1：Python 静态服务
+python3 -m http.server 8010
 
-或使用仓库自带的 Express 服务器：
-
-```bash
+# 方式 2：Express / Bun 服务（支持 /vendor/three 自动回退）
 npm install
 npm start
-# 打开 http://127.0.0.1:3000/
 ```
 
-## 构建与自检
-
-章节页与讲义库由脚本生成，内容数据与模板都在脚本里；改完脚本后重新生成：
+## 构建、自检与静态导出
 
 ```bash
+# 重新生成章节门户、书稿、知识星云与离线知识库
 python3 tools/build_chapters.py
-python3 tools/build_lectures.py
+python3 tools/build_manuscripts.py
+python3 tools/build_kb_and_neural.py
+
+# 全套工程与物理质量验证
+npm run lint                                    # 全站 JS 语法检查
+node --test tests/*.test.mjs tests/*.test.js    # 108 条物理内核与目录完整性单测
+python3 tools/check_links.py                    # 全站本地链接断链检查
+python3 tools/verify_selftest.py                # 全部 27 个 3D 实验室无头 Chrome ?selftest=1 实时验证
+python3 tools/layout_qa.py                      # 桌面 1440×900 & 移动 390×844 布局无遮挡验证
+bash tools/export_static.sh dist                # 导出零 localhost 泄漏纯静态发布包
 ```
-
-基础检查：
-
-```bash
-npm run lint          # node --check：server.js / qm.js / qm-bg.js / quantum.js
-python3 tools/check_links.py   # 全站本地链接与资源断链检查
-python3 tools/verify_selftest.py   # 径向波函数 14 条数值断言（需 Chrome）
-```
-
-## 设计说明
-
-- 视觉沿用理论力学站的深空玻璃质感，但把星图换成了**原子核 + 电子云 + 夸克**：中心核子团、三层轨道与八个量子态节点，点击节点进入章节。
-- MathJax `tex-svg` 本地加载，章节里的公式直接用 LaTeX 书写，不依赖 CDN。
-- 讲义 PDF 按日期重命名归档到 `lectures/pdfs/`，站内阅读器拦截同源 PDF 链接，在弹层中直接翻阅。
-- 所有交互实验都是单文件 canvas，参数与读数一一对应，支持 `prefers-reduced-motion`。
-
-## 内容范围
-
-覆盖 2026-08-31 至 11-30 的全部 24 讲课件，以及 3 份阶段测试答案和薛定谔方程习题讲义。网页章节负责主线、关键公式与实验；课件 PDF 保留老师原版推导与排版。
-
-氢原子专题只实现 n ≤ 3 的解析波函数（1s…3d），不包含精细结构、多电子原子与量子场论内容。
-
-## 部署
-
-站点是纯静态文件，GitHub Pages 直接从仓库根目录发布即可，无需构建步骤。

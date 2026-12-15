@@ -7,9 +7,11 @@
 <meta name="description" content="通过无限深与有限深方势阱、方势垒散射与隧道贯穿、δ 势与线性谐振子四个严格可解模型，将束缚态能级量子化、宇称、共振透射、量子隧穿与零点能一次讲透。">
 <meta property="og:title" content="第三章 一维定态问题 · 量子力学统一书稿">
 <meta property="og:description" content="通过无限深与有限深方势阱、方势垒散射与隧道贯穿、δ 势与线性谐振子四个严格可解模型，将束缚态能级量子化、宇称、共振透射、量子隧穿与零点能一次讲透。">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:#b79bff">
+<body class="ms-reader" data-qm-chap="03-1d" style="--cacc:#b79bff">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -29,8 +31,10 @@
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
-      <a href="../../../index.html">✦ 星图</a>
+      <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../../04-operators/manuscripts/book.html">下一章 · 力学量 →</a>
@@ -62,7 +66,7 @@
     </div>
     <div class="ms-links">
       <span class="lbl">配套实验</span>
-      <a href="../index.html">第 3 章交互门户</a><a href="../../../modules/well/index.html">无限深方势阱实验</a><a href="../../../modules/tunneling/index.html">方势垒贯穿实验</a><a href="../../../modules/harmonic/index.html">谐振子与相干态</a>
+      <a href="../index.html">第 3 章交互门户</a><a href="../../../modules/08-infinite-finite-well/index.html">M8 无限深与有限深方势阱</a><a href="../../../modules/09-barrier-tunneling/index.html">M9 方势垒贯穿与共振透射</a><a href="../../../modules/10-delta-potential/index.html">M10 一维 δ 势与导数跃变</a><a href="../../../modules/11-harmonic-oscillator/index.html">M11 线性谐振子与相干态</a>
     </div>
   </section>
 
@@ -131,6 +135,18 @@
 <p><strong>2. 有限深对称方势阱（$|x| < a$ 内 $V=-V_0$，$|x| > a$ 内 $V=0$，$-V_0 < E < 0$）：</strong>令 $k=\sqrt{2m(E+V_0)}/\hbar$，$\kappa=\sqrt{-2mE}/\hbar$。阱内为振荡解 $\cos(kx)$（偶宇称）或 $\sin(kx)$（奇宇称），阱外为指数衰减解 $e^{-\kappa|x|}$（量子渗透进入经典禁区！）。在 $x=\pm a$ 处匹配 $\psi$ 与 $\psi'$ 连续，得到超越方程：</p>
 <div class="doc-eq">$$\text{偶宇称：}k\tan(ka) = \kappa;\qquad \text{奇宇称：}-k\cot(ka) = \kappa,\qquad (ka)^2+(\kappa a)^2 = \frac{2mV_0 a^2}{\hbar^2}$$</div>
 <p>图解法表明：一维有限深对称方势阱<strong>至少存在一个偶宇称束缚态</strong>（无论势阱多浅）；当 $V_0 a^2 < \dfrac{\pi^2\hbar^2}{8m}$ 时有且仅有一个束缚态。</p>
+  <aside class="ms-demo" data-qm-demo="M8" aria-label="配套 3D 交互实验 M8：无限深与有限深对称方势阱">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M8</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M8 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">无限深与有限深对称方势阱</div>
+      <p class="ms-demo-desc">在 3D 透明玻璃方势阱槽自由切换无限深与有限深模型，实时求解奇偶宇称超越方程、禁区指数穿透尾与双态叠加拍频。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/08-infinite-finite-well/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-3-3">
@@ -173,6 +189,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 隧道效应是否违反能量守恒？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>不违反。当粒子处于 $E < U_0$ 的垒内区域时，波函数呈指数衰减而非振荡，此时不能同时赋予粒子精确的位置与精确的动能。若试图用探针把粒子“定位”在宽度小于 $1/\kappa$ 的垒内，由不确定度关系 $\Delta p \gtrsim \hbar\kappa = \sqrt{2m(U_0-E)}$，探测过程本身注入的动能涨落 $\Delta p^2/(2m) \gtrsim U_0 - E$ 恰好足以把粒子抬过势垒顶。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M9" aria-label="配套 3D 交互实验 M9：方势垒贯穿与共振透射">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M9</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M9 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">方势垒贯穿与共振透射</div>
+      <p class="ms-demo-desc">动态拼接三段复波函数，在 $E &lt; U_0$ 区定量检验指数隧道贯穿，在 $E &gt; U_0$ 区捕获 $T=1$ 共振透射峰并核验 $R+T=1$。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/09-barrier-tunneling/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-3-6">
@@ -200,6 +228,18 @@
     <div class="doc-eq">$$E_0 = -\frac{m\alpha^2}{2\hbar^2},\qquad \psi_0(x) = \sqrt{\kappa}\,e^{-\kappa|x|}$$</div>
   </div>
 </div>
+  <aside class="ms-demo" data-qm-demo="M10" aria-label="配套 3D 交互实验 M10：一维 δ 势与导数跃变">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M10</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M10 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">一维 δ 势与导数跃变</div>
+      <p class="ms-demo-desc">在 3D 锐利势刃实验台直观观测波函数在 $x=0$ 连续而一阶导数发生尖折跃变，同台对比吸引唯一束缚态与散射透射率。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/10-delta-potential/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="sec-3-7">
@@ -233,6 +273,18 @@
   <div class="ms-callout-title"><span>物理图像与理解 · 为什么零点能无法通过降温消除？</span><span class="sub">PHYSICAL INSIGHT</span></div>
   <p>若强行把谐振子按经典方式“静止”在势阱底部 $x=0$，则位置涨落 $\Delta x \to 0$，根据海森堡不确定度关系，动量涨落 $\Delta p \ge \hbar/(2\Delta x)$ 将趋于无穷，导致平均动能爆炸。基态能级 $E_0 = \frac{1}{2}\hbar\omega$ 正是势能局域化压缩与动能展宽相竞争后达到的最低能量平衡点。</p>
 </div>
+  <aside class="ms-demo" data-qm-demo="M11" aria-label="配套 3D 交互实验 M11：线性谐振子与相干态">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">M11</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · M11 · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">线性谐振子与相干态</div>
+      <p class="ms-demo-desc">漫游 3D 抛物势能谷与 Hermite 本征波面，高亮经典转折点外穿透概率，并驱动最小不确定度相干态做无形变简谐往复振荡。</p>
+    </div>
+    <a class="ms-demo-btn" href="../../../modules/11-harmonic-oscillator/index.html"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>
 </section>
 
 <section class="ms-sec" id="questions">
@@ -257,6 +309,7 @@
     <span>量子力学统一书稿 · 第三章 一维定态问题 · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 3 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -278,5 +331,6 @@ window.MathJax = {
 <script src="../../../assets/mathjax/tex-svg.js"></script>
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>

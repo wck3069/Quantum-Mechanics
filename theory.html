@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>公式与术语速查 · 量子力学</title>
-<link rel="stylesheet" href="assets/base.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/base.css?v=20261215">
 <style>#qmBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1}.site-header,.wrap,.site-footer{position:relative;z-index:1}</style>
 </head>
 <body>
@@ -25,9 +27,10 @@
     </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="index.html">✦ 星图</a>
-      <a href="orbitals.html">电子云</a>
-      <a href="radial.html">径向</a>
-      <a href="levels.html">能级</a>
+      <a href="neural/index.html">知识星云</a>
+      <a href="modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
+      <a href="modules/17-hydrogen-radial-well/index.html">径向波函数</a>
+      <a href="modules/18-hydrogen-spectrum-zeeman/index.html">能级与塞曼</a>
       <a href="theory.html" class="active">公式表</a>
       <a href="chapters/04-operators/index.html">第4章</a>
       <a href="manuscript/index.html">书稿门户</a>
@@ -149,22 +152,27 @@
   </section>
 
   <section class="section">
-    <h2><span class="num">NEXT</span>回到交互</h2>
+    <h2><span class="num">NEXT</span>回到 3D 实验室与星云</h2>
     <div class="grid">
       <article class="card" style="--accent:#6fe3ff">
-        <h3>看形状</h3>
-        <p>在电子云页面调 $n, l, m$，直观验证“角节点 $= l$、径向节点 $= n - l - 1$”。</p>
-        <div class="actions"><a class="btn" href="orbitals.html">打开电子云</a></div>
+        <h3>M16 · 3D 电子云与轨道切片</h3>
+        <p>在 3D 电子云实验室调 $n, l, m$ 与剖面切片，直观验证“角节点 $= l$、径向节点 $= n - l - 1$”。</p>
+        <div class="actions"><a class="btn" href="modules/16-hydrogen-orbitals-3d/index.html">进入 3D 电子云 →</a></div>
       </article>
       <article class="card" style="--accent:#b79bff">
-        <h3>看曲线</h3>
-        <p>在径向页面点击曲线，读出节点半径与峰值位置，对照上方的 $R_{nl}(r)$ 解析式。</p>
-        <div class="actions"><a class="btn" href="radial.html">打开径向图</a></div>
+        <h3>M17 · 有效离心势与径向概率</h3>
+        <p>在径向与球方势阱 3D 实验室对照 $R_{nl}(r)$、$P_{nl}(r)=r^2|R_{nl}|^2$ 节点半径与离心势垒。</p>
+        <div class="actions"><a class="btn" href="modules/17-hydrogen-radial-well/index.html">进入径向实验室 →</a></div>
       </article>
       <article class="card" style="--accent:#ffd27a">
-        <h3>看谱线</h3>
-        <p>在能级页面切换谱系，对照 Balmer 系的四条可见光谱线与系限波长。</p>
-        <div class="actions"><a class="btn" href="levels.html">打开能级图</a></div>
+        <h3>M18 · 氢光谱与正常塞曼分裂</h3>
+        <p>切换 Lyman / Balmer / Paschen 跃迁并开启外磁场，观察正常塞曼三线分裂与系限波长。</p>
+        <div class="actions"><a class="btn" href="modules/18-hydrogen-spectrum-zeeman/index.html">进入光谱实验室 →</a></div>
+      </article>
+      <article class="card" style="--accent:#7ff0cf">
+        <h3>量子力学知识星云</h3>
+        <p>在全局交互关系图谱中浏览全部 8 章与 27 个 3D 物理实验室的逻辑依赖与学习路径。</p>
+        <div class="actions"><a class="btn" href="neural/index.html">打开知识星云 →</a></div>
       </article>
     </div>
   </section>
@@ -173,11 +181,13 @@
 <footer class="site-footer">
   <div class="inner">
     <div>量子力学 · 核心公式与术语速查</div>
-    <div><a href="index.html">星图</a> · <a href="manuscript/index.html">书稿门户</a> · <a href="chapters/01-birth/index.html">第1章·诞生</a> · <a href="chapters/02-wavefunction/index.html">第2章·波函数</a> · <a href="orbitals.html">电子云</a> · <a href="radial.html">径向波函数</a> · <a href="levels.html">能级与光谱</a></div>
+    <div><a href="index.html">星图</a> · <a href="neural/index.html">知识星云</a> · <a href="manuscript/index.html">书稿门户</a> · <a href="chapters/01-birth/index.html">第1章·诞生</a> · <a href="chapters/02-wavefunction/index.html">第2章·波函数</a> · <a href="modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a> · <a href="modules/17-hydrogen-radial-well/index.html">径向波函数</a> · <a href="modules/18-hydrogen-spectrum-zeeman/index.html">能级与塞曼</a></div>
   </div>
 </footer>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
 <script defer src="assets/mathjax/tex-svg.js"></script>
-<script src="assets/qm-bg.js?v=20261212" defer></script>
+<script src="assets/home-perf.js?v=20261215"></script>
+<script src="assets/qm-bg.js?v=20261215" defer></script>
+<script src="assets/qm-ai-panel.js?v=20261215" defer></script>
 </body>
 </html>

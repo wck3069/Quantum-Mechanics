@@ -1,15 +1,18 @@
 {
-  "name": "quantum-mechanics-hydrogen-atom",
-  "version": "1.0.0",
+  "name": "quantum-mechanics-interactive-lab",
+  "version": "2.0.0",
   "private": true,
-  "description": "氢原子的交互式量子力学讲义：电子云、径向波函数、能级与光谱。",
+  "description": "量子力学三维空间物理实验室与交互讲义：8 章、27 个 3D 实验、统一书稿、24 讲课件与知识星云。",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check assets/qm-physics3d.js && node --check assets/qm.js && node --check assets/qm-bg.js && node --check assets/qm-quark-bg.js",
-    "lint": "node --check server.js && node --check assets/qm-physics3d.js && node --check assets/qm.js && node --check assets/qm-bg.js && node --check assets/qm-quark-bg.js && node --check assets/quantum.js"
+    "test": "node --test tests/*.test.mjs tests/*.test.js",
+    "lint": "node --check server.js && node --check assets/home-perf.js && node --check assets/qm-seq.js && node --check assets/ch1-birth-physics.js && node --check assets/ch2-wavefunction-physics.js && node --check assets/ch3-1d-physics.js && node --check assets/ch4-operators-physics.js && node --check assets/ch5-central-physics.js && node --check assets/ch6-representation-physics.js && node --check assets/ch7-perturbation-physics.js && node --check assets/ch8-spin-physics.js && node --check assets/qm.js && node --check assets/qm-bg.js",
+    "build": "npm run lint && npm test",
+    "export": "bash tools/export_static.sh dist"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "three": "^0.187.0"
   }
 }

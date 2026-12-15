@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一维 δ 势与导数跃变 · M10 · 量子力学 3D 实验室</title>
+<meta name="description" content="3D 锐利发光 Dirac δ 势刃实验台：切换吸引束缚态、吸引散射态与排斥散射态，用左右 3D 切线矢量箭头直观可视化原点导数跃变与透射对称性。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" sizes="any" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch3-1d-physics.js"></script>
+</head>
+<body data-qm-mx="M10" data-lab-theme="well">
+<main class="stage">
+  <canvas id="gl" aria-label="一维 δ 势与导数跃变 3D 交互场景"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL 3D 渲染，请启用硬件加速后重试。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>一维 δ 势与导数跃变</h1>
+      <span class="brand-meta">M10 · §3.6 一维 δ 势 · <b>ℏ = m = 1</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      正在初始化一维 Dirac δ 势 3D 实验室…
+    </div>
+    <section class="eq-pop" id="eqPop" hidden aria-label="核心物理公式">
+      <div><strong>一维 Dirac $\delta$ 势</strong>：$V(x) = -\alpha\,\delta(x)$（$\alpha > 0$ 吸引势阱，$\alpha < 0$ 排斥势垒）</div>
+      <div><strong>波函数连续与一阶导数跃变</strong>（在 $x=0$ 积分薛定谔方程）：</div>
+      <div>$$\psi(0^+) = \psi(0^-),\qquad \Delta\psi' \equiv \psi'(0^+) - \psi'(0^-) = -\frac{2m\alpha}{\hbar^2}\psi(0)$$</div>
+      <div><strong>吸引唯一束缚态</strong>（$\alpha > 0$）：$E_b = -\dfrac{m\alpha^2}{2\hbar^2},\;\kappa = \dfrac{m\alpha}{\hbar^2},\;\psi(x)=\sqrt{\kappa}\,e^{-\kappa|x|}$</div>
+      <div><strong>散射透射率</strong>（吸引与排斥严格相同）：$$T(E) = \frac{1}{1 + \dfrac{m\alpha^2}{2\hbar^2 E}},\qquad R(E) = 1 - T(E)$$</div>
+    </section>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图控制">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="iso" aria-pressed="true">立体全景</button>
+      <button type="button" data-cam="cusp" aria-pressed="false">原点尖折特写</button>
+      <button type="button" data-cam="front" aria-pressed="false">正视导数</button>
+      <button type="button" data-cam="side" aria-pressed="false">复平面端视</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制面板">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderAlpha">δ 势强度 |α|</label>
+            <span class="ctrl-val" id="valAlpha">+1.50 (吸引)</span>
+          </div>
+          <input id="sliderAlpha" type="range" min="0.40" max="3.20" step="0.05" value="1.50">
+        </div>
+        <div class="ctrl" id="ctrlE">
+          <div class="ctrl-head">
+            <label for="sliderE">散射入射能量 E</label>
+            <span class="ctrl-val" id="valE">2.00</span>
+          </div>
+          <input id="sliderE" type="range" min="0.20" max="10.00" step="0.05" value="2.00">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderSpeed">相位演化速度</label>
+            <span class="ctrl-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="2.4" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-active" id="btnModeBound">吸引束缚态 (α&gt;0)</button>
+          <button type="button" class="lab-btn" id="btnModeAttrScat">吸引散射态 (α&gt;0)</button>
+          <button type="button" class="lab-btn" id="btnModeRepScat">排斥散射态 (α&lt;0)</button>
+          <button type="button" class="lab-btn" id="btnViewMode">显示：3D 复螺旋</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停 (Space)</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <a class="lab-doc-link" href="../../chapters/03-1d/manuscripts/book.html">第3章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>模式 <b class="is-violet" id="hudMode">吸引束缚态</b></span>
+    <span>参数 α <b class="is-cyan" id="hudAlpha">+1.50</b></span>
+    <span>能量 E <b class="is-gold" id="hudE">-1.125</b></span>
+    <span>|Δψ′| 跃变 <b class="is-coral" id="hudJump">3.674</b></span>
+    <span>透射率 T <b class="is-emerald" id="hudT">—</b></span>
+    <span>验证误差 <b id="hudErr">0.0e+0</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH3_PHYSICS;
+const M = 1;
+const HBAR = 1;
+
+function showRuntimeError(err) {
+  let box = document.getElementById('errbox');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'errbox';
+    document.body.appendChild(box);
+  }
+  box.textContent = String(err && err.stack ? err.stack : err);
+}
+window.addEventListener('error', (e) => showRuntimeError(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showRuntimeError(e.reason));
+
+/* =========================================================================
+ * Self-Test Suite (?selftest=1) — 5 strict mathematical checks
+ * ========================================================================= */
+function runSelfTest() {
+  const checks = [];
+  const linspace = (a, b, n) => {
+    const arr = new Array(n);
+    const step = (b - a) / (n - 1);
+    for (let i = 0; i < n; i++) arr[i] = a + i * step;
+    return arr;
+  };
+  const trapz = (y, x) => {
+    let s = 0;
+    for (let i = 0; i < x.length - 1; i++) s += 0.5 * (y[i] + y[i + 1]) * (x[i + 1] - x[i]);
+    return s;
+  };
+
+  // 1. Attractive delta bound state energy & exact normalization
+  {
+    const alpha = 1.8;
+    const xs = linspace(-18, 18, 12001);
+    const b = P.deltaBoundState(alpha, xs, M, HBAR);
+    const eExact = -(M * alpha * alpha) / (2 * HBAR * HBAR);
+    const norm = trapz(b.prob, xs);
+    const eErr = Math.abs(b.energy - eExact);
+    const normErr = Math.abs(norm - 1);
+    checks.push({
+      name: '吸引 δ 势唯一束缚态 E_b = -mα²/(2ℏ²) 与归一化 ∫|ψ|²dx = 1',
+      ok: b.hasBoundState && eErr < 1e-14 && normErr < 1e-4,
+      detail: `E_b=${b.energy.toFixed(6)}, norm=${norm.toFixed(6)}`
+    });
+  }
+
+  // 2. Bound state derivative jump at x = 0
+  {
+    const alpha = 1.5;
+    const b = P.deltaBoundState(alpha, [-1, 0, 1], M, HBAR);
+    const expected = -2 * b.kappa * b.psi0;
+    const ok = Math.abs(b.slopeJump - expected) < 1e-14 && b.slopeJumpErr < 1e-8;
+    checks.push({
+      name: '束缚态原点一阶导数跃变 ψ′(0⁺)−ψ′(0⁻) = −(2mα/ℏ²)ψ(0)',
+      ok,
+      detail: `Δψ′=${b.slopeJump.toFixed(6)}, numErr=${b.slopeJumpErr.toExponential(2)}`
+    });
+  }
+
+  // 3. Repulsive delta potential has strictly zero bound states
+  {
+    const rep = P.deltaBoundState(-1.6, [-1, 0, 1], M, HBAR);
+    checks.push({
+      name: '排斥 δ 势 (α < 0) 不存在任何束缚态',
+      ok: rep.hasBoundState === false && rep.energy === null,
+      detail: `hasBoundState=${rep.hasBoundState}, energy=${rep.energy}`
+    });
+  }
+
+  // 4. Scattering derivative jump & current conservation R+T=1 for ±alpha
+  {
+    const E = 2.4, alpha = 1.5;
+    const sAttr = P.deltaScattering(E, +alpha, [-1, 0, 1], 0.4, M, HBAR);
+    const sRep = P.deltaScattering(E, -alpha, [-1, 0, 1], 0.4, M, HBAR);
+    const maxJumpErr = Math.max(sAttr.slopeJumpErr, sRep.slopeJumpErr);
+    const maxRtErr = Math.max(Math.abs(sAttr.R + sAttr.T - 1), Math.abs(sRep.R + sRep.T - 1));
+    checks.push({
+      name: '吸引/排斥散射态复导数跃变与几率流守恒 R + T = 1',
+      ok: maxJumpErr < 1e-7 && maxRtErr < 1e-14,
+      detail: `maxJumpErr=${maxJumpErr.toExponential(2)}, max|R+T-1|=${maxRtErr.toExponential(2)}`
+    });
+  }
+
+  // 5. Attractive vs repulsive transmission symmetry T(+α) === T(-α) with opposite reflection phase
+  {
+    const E = 1.75, alpha = 2.0;
+    const sA = P.deltaScattering(E, +alpha, [0], 0, M, HBAR);
+    const sR = P.deltaScattering(E, -alpha, [0], 0, M, HBAR);
+    const exactT = 1 / (1 + (M * alpha * alpha) / (2 * HBAR * HBAR * E));
+    const symErr = Math.abs(sA.T - sR.T);
+    const formulaErr = Math.abs(sA.T - exactT);
+    const oppPhase = Math.abs(sA.reflectionAmp.im + sR.reflectionAmp.im) < 1e-14 && Math.abs(sA.reflectionAmp.im) > 1e-3;
+    checks.push({
+      name: '吸引与排斥 δ 势透射对称 T(+α)=T(−α) 且反射虚部反号',
+      ok: symErr < 1e-14 && formulaErr < 1e-14 && oppPhase,
+      detail: `T=${sA.T.toFixed(6)}, |T(+α)-T(-α)|=${symErr.toExponential(2)}, Im r=±${Math.abs(sA.reflectionAmp.im).toFixed(4)}`
+    });
+  }
+
+  return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+if (new URLSearchParams(location.search).get('selftest') === '1') runSelfTest();
+
+/* =========================================================================
+ * Simulation State & DOM References
+ * ========================================================================= */
+const state = {
+  mode: 'bound', // 'bound' | 'attr_scat' | 'rep_scat'
+  alphaMag: 1.50,
+  E: 2.00,
+  speed: 1.0,
+  viewMode: 'helix', // 'helix' | 'real' | 'prob'
+  playing: true,
+  time: 0
+};
+
+function signedAlpha() {
+  return state.mode === 'rep_scat' ? -state.alphaMag : +state.alphaMag;
+}
+
+const el = {
+  canvas: document.getElementById('gl'),
+  labels: document.getElementById('labelsLayer'),
+  insight: document.getElementById('insightBox'),
+  eqPop: document.getElementById('eqPop'),
+  btnEq: document.getElementById('btnEq'),
+  dockShell: document.getElementById('dockShell'),
+  dockToggle: document.getElementById('dockToggle'),
+  ctrlE: document.getElementById('ctrlE'),
+  sliderAlpha: document.getElementById('sliderAlpha'),
+  sliderE: document.getElementById('sliderE'),
+  sliderSpeed: document.getElementById('sliderSpeed'),
+  valAlpha: document.getElementById('valAlpha'),
+  valE: document.getElementById('valE'),
+  valSpeed: document.getElementById('valSpeed'),
+  btnModeBound: document.getElementById('btnModeBound'),
+  btnModeAttrScat: document.getElementById('btnModeAttrScat'),
+  btnModeRepScat: document.getElementById('btnModeRepScat'),
+  btnViewMode: document.getElementById('btnViewMode'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReset: document.getElementById('btnReset'),
+  hudMode: document.getElementById('hudMode'),
+  hudAlpha: document.getElementById('hudAlpha'),
+  hudE: document.getElementById('hudE'),
+  hudJump: document.getElementById('hudJump'),
+  hudT: document.getElementById('hudT'),
+  hudErr: document.getElementById('hudErr')
+};
+
+/* =========================================================================
+ * 3D Engine & Stage Setup
+ * ========================================================================= */
+const CAM_PRESETS = {
+  iso:   { pos: [0.0, 4.9, 13.4], target: [0, 2.0, 0] },
+  cusp:  { pos: [0.2, 2.5, 6.4],  target: [0, 2.1, 0] },
+  front: { pos: [0.0, 2.3, 14.2], target: [0, 2.0, 0] },
+  side:  { pos: [12.4, 3.0, 2.2], target: [0, 2.0, 0] }
+};
+
+const engine = createLabEngine(el.canvas, {
+  theme: 'well',
+  cameraPos: CAM_PRESETS.iso.pos,
+  cameraTarget: CAM_PRESETS.iso.target,
+  minDistance: 3.6,
+  maxDistance: 28
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'well', { width: 14.4, depth: 7.4, floorY: 0 });
+
+const labels = createLabelManager(el.labels);
+const scope = createMiniScope({
+  title: 'T(E) 对称性与 ψ′(x) 阶跃',
+  meta: '吸引 = 排斥',
+  width: 286,
+  height: 162,
+  onOpen: () => drawScope()
+});
+
+wireDockCollapse(el.dockShell, el.dockToggle, el.btnEq, el.eqPop);
+el.btnEq.addEventListener('click', () => {
+  if (!el.eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([el.eqPop]).catch(() => {});
+  }
+});
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* =========================================================================
+ * 3D Sharp Luminous Dirac Delta Potential Blade at x = 0
+ * ========================================================================= */
+const X_PHYS_MAX = 4.8;
+const X_SCALE = 1.32; // [-6.336, +6.336]
+const Y_ZERO_POT = 2.05; // Reference V(x)=0 axis plane height
+const BLADE_DEPTH = 3.6;
+
+function worldX(xp) { return xp * X_SCALE; }
+
+// Reference V = 0 translucent plane & x-axis
+const zeroAxisLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-X_PHYS_MAX * X_SCALE, Y_ZERO_POT, 0),
+    new THREE.Vector3(+X_PHYS_MAX * X_SCALE, Y_ZERO_POT, 0)
+  ]),
+  new THREE.LineBasicMaterial({ color: 0x94b8ff, transparent: true, opacity: 0.42 })
+);
+scene.add(zeroAxisLine);
+
+// Glowing vertical Dirac δ blade at x = 0
+const bladeGroup = new THREE.Group();
+scene.add(bladeGroup);
+
+const bladeGlassAttr = new THREE.MeshStandardMaterial({
+  color: 0x7fe0ff, emissive: 0x3b82f6, emissiveIntensity: 0.85,
+  transparent: true, opacity: 0.34, roughness: 0.15, metalness: 0.2, side: THREE.DoubleSide
+});
+const bladeGlassRep = new THREE.MeshStandardMaterial({
+  color: 0xff857a, emissive: 0xe1493c, emissiveIntensity: 0.85,
+  transparent: true, opacity: 0.34, roughness: 0.15, metalness: 0.2, side: THREE.DoubleSide
+});
+
+const bladeFin = new THREE.Mesh(new THREE.BoxGeometry(0.065, 1, BLADE_DEPTH), bladeGlassAttr);
+const bladeCore = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1, 16), materials.glowCyan);
+const bladeEdgeFrame = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(0.075, 1, BLADE_DEPTH)),
+  new THREE.LineBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.92 })
+);
+const bladeTipCone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 16), materials.glowCyan);
+bladeGroup.add(bladeFin, bladeCore, bladeEdgeFrame, bladeTipCone);
+
+// Floor luminous slot at x = 0
+const floorSlot = new THREE.Mesh(
+  new THREE.BoxGeometry(0.11, 0.04, BLADE_DEPTH + 0.5),
+  materials.glowCyan
+);
+floorSlot.position.set(0, 0.03, 0);
+scene.add(floorSlot);
+
+// Cusp glowing marker sphere right at (0, Re ψ(0), Im ψ(0))
+const cuspMarker = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 18), materials.glowGold);
+scene.add(cuspMarker);
+
+/* =========================================================================
+ * Two Contiguous Half-Space Wave Ribbons meeting EXACTLY at x = 0
+ * ========================================================================= */
+const N_HALF = 160;
+const xLPhys = new Array(N_HALF), xLWorld = new Float32Array(N_HALF);
+const xRPhys = new Array(N_HALF), xRWorld = new Float32Array(N_HALF);
+for (let i = 0; i < N_HALF; i++) {
+  const f = i / (N_HALF - 1);
+  xLPhys[i] = -X_PHYS_MAX * (1 - f); // ends at EXACT 0
+  xLWorld[i] = worldX(xLPhys[i]);
+  xRPhys[i] = X_PHYS_MAX * f;        // starts at EXACT 0
+  xRWorld[i] = worldX(xRPhys[i]);
+}
+
+const N_ALL = N_HALF * 2 - 1;
+const xAllWorld = new Float32Array(N_ALL);
+for (let i = 0; i < N_HALF; i++) xAllWorld[i] = xLWorld[i];
+for (let i = 1; i < N_HALF; i++) xAllWorld[N_HALF - 1 + i] = xRWorld[i];
+
+const leftRibbon = createWaveRibbon3D(N_HALF, { lineOpacity: 0.98, curtainOpacity: 0.36 });
+const rightRibbon = createWaveRibbon3D(N_HALF, { lineOpacity: 0.98, curtainOpacity: 0.36 });
+const floorProbRibbon = createWaveRibbon3D(N_ALL, { lineOpacity: 0.86, curtainOpacity: 0.24 });
+scene.add(leftRibbon.group, rightRibbon.group, floorProbRibbon.group);
+
+// Preallocated buffers
+const reL = new Float32Array(N_HALF), imL = new Float32Array(N_HALF);
+const reR = new Float32Array(N_HALF), imR = new Float32Array(N_HALF);
+const reAll = new Float32Array(N_ALL), imAll = new Float32Array(N_ALL);
+
+/* =========================================================================
+ * 3D Left/Right Tangent Vector Arrows & Δψ' Jump Vector at x = 0
+ * ========================================================================= */
+// Left side pair: incoming tangent arrow (pointing into cusp) + extrapolated continuation line
+// Right side pair: outgoing right tangent arrow + gold vertical Δψ' jump vector connecting left-extrapolation to right-tangent
+const tanLeftArrow = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.044 });
+const tanRightArrow = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.044 });
+const tanLeftExtArrow = createVectorArrow3D({ color: 0x94b8ff, shaftRadius: 0.026, emissiveIntensity: 0.28 });
+const jumpVecArrow = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.042 });
+scene.add(tanLeftArrow.group, tanRightArrow.group, tanLeftExtArrow.group, jumpVecArrow.group);
+
+// Dashed guide triangle line from cusp to left extrapolation tip
+const extGuidePos = new Float32Array(6);
+const extGuideGeo = new THREE.BufferGeometry();
+extGuideGeo.setAttribute('position', new THREE.BufferAttribute(extGuidePos, 3));
+const extGuideLine = new THREE.Line(
+  extGuideGeo,
+  new THREE.LineDashedMaterial({ color: 0x7fe0ff, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.65 })
+);
+scene.add(extGuideLine);
+
+/* =========================================================================
+ * Cached Physics Data & Visual Mapping
+ * ========================================================================= */
+let boundL = null, boundR = null;
+let liveSummary = {
+  yBase: Y_ZERO_POT,
+  energy: 0,
+  T: null,
+  R: null,
+  jumpMag: 0,
+  slopeJumpErr: 0,
+  cuspWorld: new THREE.Vector3(),
+  leftTipWorld: new THREE.Vector3(),
+  rightTipWorld: new THREE.Vector3()
+};
+
+function computeYBase() {
+  if (state.mode === 'bound') {
+    const Eb = -(M * state.alphaMag * state.alphaMag) / (2 * HBAR * HBAR);
+    return Math.max(0.75, Y_ZERO_POT + Math.max(-1.15, Eb * 0.24));
+  }
+  return Math.min(3.85, Y_ZERO_POT + state.E * 0.17);
+}
+
+function syncBladeAndPhysics() {
+  const alpha = signedAlpha();
+  const isAttr = alpha > 0;
+  const bladeH = 1.0 + (state.alphaMag / 3.2) * 1.95;
+
+  bladeFin.material = isAttr ? bladeGlassAttr : bladeGlassRep;
+  bladeCore.material = isAttr ? materials.glowCyan : materials.glowCoral;
+  bladeTipCone.material = isAttr ? materials.glowCyan : materials.glowCoral;
+  bladeEdgeFrame.material.color.setHex(isAttr ? 0x9ceeff : 0xffaaa0);
+  floorSlot.material = isAttr ? materials.glowCyan : materials.glowCoral;
+
+  bladeFin.scale.set(1, bladeH, 1);
+  bladeCore.scale.set(1, bladeH, 1);
+  bladeEdgeFrame.scale.set(1, bladeH, 1);
+
+  if (isAttr) {
+    // Downward attractive Dirac spike from V=0
+    const yMid = Y_ZERO_POT - bladeH * 0.5;
+    bladeFin.position.y = yMid;
+    bladeCore.position.y = yMid;
+    bladeEdgeFrame.position.y = yMid;
+    bladeTipCone.rotation.x = Math.PI;
+    bladeTipCone.position.y = Y_ZERO_POT - bladeH - 0.14;
+  } else {
+    // Upward repulsive Dirac barrier from V=0
+    const yMid = Y_ZERO_POT + bladeH * 0.5;
+    bladeFin.position.y = yMid;
+    bladeCore.position.y = yMid;
+    bladeEdgeFrame.position.y = yMid;
+    bladeTipCone.rotation.x = 0;
+    bladeTipCone.position.y = Y_ZERO_POT + bladeH + 0.14;
+  }
+
+  liveSummary.yBase = computeYBase();
+
+  if (state.mode === 'bound') {
+    boundL = P.deltaBoundState(state.alphaMag, xLPhys, M, HBAR);
+    boundR = P.deltaBoundState(state.alphaMag, xRPhys, M, HBAR);
+    liveSummary.energy = boundL.energy;
+    liveSummary.T = null;
+    liveSummary.R = null;
+    liveSummary.jumpMag = Math.abs(boundL.slopeJump);
+    liveSummary.slopeJumpErr = boundL.slopeJumpErr;
+  } else {
+    const sc = P.deltaScattering(state.E, alpha, [0], 0, M, HBAR);
+    liveSummary.energy = state.E;
+    liveSummary.T = sc.T;
+    liveSummary.R = sc.R;
+    const psi0Mag = Math.hypot(sc.transmissionAmp.re, sc.transmissionAmp.im);
+    liveSummary.jumpMag = ((2 * M * Math.abs(alpha)) / (HBAR * HBAR)) * psi0Mag;
+    liveSummary.slopeJumpErr = sc.slopeJumpErr;
+  }
+
+  updateUIReadouts();
+  drawScope();
+}
+
+function updateUIReadouts() {
+  const alpha = signedAlpha();
+  const isBound = state.mode === 'bound';
+  const isRep = state.mode === 'rep_scat';
+
+  el.ctrlE.style.opacity = isBound ? '0.42' : '1';
+  el.sliderE.disabled = isBound;
+
+  el.valAlpha.textContent = `${alpha >= 0 ? '+' : ''}${alpha.toFixed(2)} (${alpha >= 0 ? '吸引' : '排斥'})`;
+  el.valE.textContent = isBound ? '束缚态' : state.E.toFixed(2);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+
+  el.btnModeBound.classList.toggle('is-active', state.mode === 'bound');
+  el.btnModeAttrScat.classList.toggle('is-active', state.mode === 'attr_scat');
+  el.btnModeRepScat.classList.toggle('is-active', state.mode === 'rep_scat');
+
+  const modeLabels = { helix: '3D 复螺旋', real: '实部 Re ψ', prob: '概率密度 |ψ|²' };
+  el.btnViewMode.textContent = `显示：${modeLabels[state.viewMode]}`;
+  el.btnPlay.textContent = state.playing ? '暂停 (Space)' : '继续 (Space)';
+
+  const modeNames = { bound: '吸引束缚态', attr_scat: '吸引散射态', rep_scat: '排斥散射态' };
+  el.hudMode.textContent = modeNames[state.mode];
+  el.hudAlpha.textContent = `${alpha >= 0 ? '+' : ''}${alpha.toFixed(2)}`;
+  el.hudE.textContent = liveSummary.energy.toFixed(3);
+  el.hudJump.textContent = liveSummary.jumpMag.toFixed(3);
+  el.hudT.textContent = isBound ? '束缚 (无透射)' : `${(liveSummary.T * 100).toFixed(2)}%`;
+  el.hudErr.textContent = liveSummary.slopeJumpErr.toExponential(1);
+
+  if (isBound) {
+    const kappa = (M * state.alphaMag) / (HBAR * HBAR);
+    el.insight.innerHTML =
+      `<strong>吸引 δ 势唯一束缚态（α = +${state.alphaMag.toFixed(2)}）</strong>：无论势阱多深，仅存在 <strong>1 个偶宇称束缚态</strong>，` +
+      `能量 <span class="c-gold">E<sub>b</sub> = −mα²/2ℏ² = ${liveSummary.energy.toFixed(3)}</span>；原点处波函数连续但呈剧烈尖折，` +
+      `左右切线矢量间出现 <span class="c-coral">金色跃变 Δψ′ = −2κψ(0) = −${liveSummary.jumpMag.toFixed(2)}</span>（κ = ${kappa.toFixed(2)}）。`;
+    const inCore = 1 - Math.exp(-2);
+    scope.setEnergyBars([
+      { label: '核心 |x|≤1/κ', value: inCore, color: '#7fe0ff', text: `|x|≤1/κ ${(inCore * 100).toFixed(1)}%` },
+      { label: '远尾 |x|>1/κ', value: 1 - inCore, color: '#b9a7ff', text: `指数尾 ${((1 - inCore) * 100).toFixed(1)}%` }
+    ], 1.0);
+  } else if (!isRep) {
+    el.insight.innerHTML =
+      `<strong>吸引 δ 势散射态（α = +${state.alphaMag.toFixed(2)}，E = ${state.E.toFixed(2)}）</strong>：经典粒子经过势阱不会反弹，但量子波在原点因导数向下跃变` +
+      `产生 <span class="c-coral">量子反射 R = ${(liveSummary.R * 100).toFixed(2)}%</span>，透射率 <span class="c-emerald">T = ${(liveSummary.T * 100).toFixed(2)}%</span>！`;
+    scope.setEnergyBars([
+      { label: '透射 T', value: liveSummary.T, color: '#6ef0c8', text: `透射 T ${(liveSummary.T * 100).toFixed(1)}%` },
+      { label: '反射 R', value: liveSummary.R, color: '#ff857a', text: `反射 R ${(liveSummary.R * 100).toFixed(1)}%` }
+    ], 1.0);
+  } else {
+    el.insight.innerHTML =
+      `<strong>排斥 δ 势散射态（α = −${state.alphaMag.toFixed(2)}，E = ${state.E.toFixed(2)}）</strong>：排斥势无束缚态；导数跃变方向与吸引势<strong>反号</strong>，` +
+      `但透射率 <span class="c-emerald">T = ${(liveSummary.T * 100).toFixed(2)}%</span> 与吸引势完全相同（见右上示波器两条重合曲线）！`;
+    scope.setEnergyBars([
+      { label: '透射 T', value: liveSummary.T, color: '#6ef0c8', text: `透射 T ${(liveSummary.T * 100).toFixed(1)}%` },
+      { label: '反射 R', value: liveSummary.R, color: '#ff857a', text: `反射 R ${(liveSummary.R * 100).toFixed(1)}%` }
+    ], 1.0);
+  }
+}
+
+/* =========================================================================
+ * Live Wavefunction & Exact 3D Tangent / Slope-Jump Vector Computation
+ * ========================================================================= */
+const vOrigin = new THREE.Vector3();
+const vDir = new THREE.Vector3();
+const vCusp = new THREE.Vector3();
+const vLeftExtTip = new THREE.Vector3();
+const vRightTip = new THREE.Vector3();
+
+function updateWavesAndTangents(t) {
+  const alpha = signedAlpha();
+  const yBase = liveSummary.yBase;
+  const amp = state.viewMode === 'prob' ? 0.62 : 0.88;
+
+  // Values at x = 0 and analytical complex derivatives psi'(0-) & psi'(0+)
+  let p0Re = 0, p0Im = 0;
+  let dLRe = 0, dLIm = 0;
+  let dRRe = 0, dRIm = 0;
+
+  if (state.mode === 'bound') {
+    const ph = -(boundL.energy * t) / HBAR;
+    const ct = Math.cos(ph), st = Math.sin(ph);
+    for (let i = 0; i < N_HALF; i++) {
+      reL[i] = boundL.psi[i] * ct;
+      imL[i] = boundL.psi[i] * st;
+      reR[i] = boundR.psi[i] * ct;
+      imR[i] = boundR.psi[i] * st;
+    }
+    const kappa = boundL.kappa;
+    const psi0 = boundL.psi0;
+    p0Re = psi0 * ct;
+    p0Im = psi0 * st;
+    // psi'(0-) = +kappa * psi(0), psi'(0+) = -kappa * psi(0)
+    dLRe = +kappa * p0Re;
+    dLIm = +kappa * p0Im;
+    dRRe = -kappa * p0Re;
+    dRIm = -kappa * p0Im;
+  } else {
+    const sL = P.deltaScattering(state.E, alpha, xLPhys, t, M, HBAR);
+    const sR = P.deltaScattering(state.E, alpha, xRPhys, t, M, HBAR);
+    for (let i = 0; i < N_HALF; i++) {
+      reL[i] = sL.re[i]; imL[i] = sL.im[i];
+      reR[i] = sR.re[i]; imR[i] = sR.im[i];
+    }
+    const k = sR.k;
+    const r = sR.reflectionAmp;
+    const tau = sR.transmissionAmp;
+    const ph = -(state.E * t) / HBAR;
+    const ct = Math.cos(ph), st = Math.sin(ph);
+
+    // Space values: psi(0) = tau
+    // psi'(0-) = i*k*(1 - r) = (k*r.im) + i*(k*(1 - r.re))
+    // psi'(0+) = i*k*tau     = (-k*tau.im) + i*(k*tau.re)
+    const dLsRe = k * r.im;
+    const dLsIm = k * (1 - r.re);
+    const dRsRe = -k * tau.im;
+    const dRsIm = k * tau.re;
+
+    p0Re = tau.re * ct - tau.im * st;
+    p0Im = tau.re * st + tau.im * ct;
+    dLRe = dLsRe * ct - dLsIm * st;
+    dLIm = dLsRe * st + dLsIm * ct;
+    dRRe = dRsRe * ct - dRsIm * st;
+    dRIm = dRsRe * st + dRsIm * ct;
+  }
+
+  const cfg = { mode: state.viewMode, yBase, zBase: 0, ampScale: amp };
+  leftRibbon.update(xLWorld, reL, imL, cfg);
+  rightRibbon.update(xRWorld, reR, imR, cfg);
+
+  // Merge for floor probability curtain
+  for (let i = 0; i < N_HALF; i++) { reAll[i] = reL[i]; imAll[i] = imL[i]; }
+  for (let i = 1; i < N_HALF; i++) { reAll[N_HALF - 1 + i] = reR[i]; imAll[N_HALF - 1 + i] = imR[i]; }
+  floorProbRibbon.update(xAllWorld, reAll, imAll, {
+    mode: 'prob',
+    yBase: 0.08,
+    zBase: -1.85,
+    ampScale: 0.56,
+    color: 0x6ef0c8
+  });
+
+  // Compute exact 3D cusp coordinates & tangent vectors matching active viewMode
+  let cuspY = yBase, cuspZ = 0;
+  let slLY = 0, slLZ = 0, slRY = 0, slRZ = 0;
+  if (state.viewMode === 'helix') {
+    cuspY = yBase + amp * p0Re;
+    cuspZ = amp * p0Im;
+    slLY = amp * dLRe; slLZ = amp * dLIm;
+    slRY = amp * dRRe; slRZ = amp * dRIm;
+  } else if (state.viewMode === 'real') {
+    cuspY = yBase + amp * p0Re;
+    cuspZ = 0;
+    slLY = amp * dLRe; slLZ = 0;
+    slRY = amp * dRRe; slRZ = 0;
+  } else {
+    // d(|psi|^2)/dx = 2 Re(psi* psi')
+    cuspY = yBase + amp * (p0Re * p0Re + p0Im * p0Im);
+    cuspZ = 0;
+    slLY = amp * 2 * (p0Re * dLRe + p0Im * dLIm);
+    slRY = amp * 2 * (p0Re * dRRe + p0Im * dRIm);
+  }
+
+  vCusp.set(0, cuspY, cuspZ);
+  cuspMarker.position.copy(vCusp);
+  liveSummary.cuspWorld.copy(vCusp);
+
+  // Choose visual physical run dxSpan so tangent vectors stay well-proportioned on screen
+  const slopeMax = Math.max(1.2, Math.hypot(slLY, slLZ), Math.hypot(slRY, slRZ));
+  const dxPhys = Math.min(1.05, 1.55 / slopeMax);
+  const dxWorld = dxPhys * X_SCALE;
+
+  // Left incoming tangent arrow (ends right at the cusp!)
+  const vLVec = vDir.set(dxWorld, slLY * dxPhys, slLZ * dxPhys);
+  vOrigin.copy(vCusp).sub(vLVec);
+  tanLeftArrow.setVector(vOrigin, vLVec);
+  liveSummary.leftTipWorld.copy(vOrigin);
+
+  // Forward continuation of left slope past x = 0 (thin blue ghost tangent)
+  tanLeftExtArrow.setVector(vCusp, vLVec);
+  vLeftExtTip.copy(vCusp).add(vLVec);
+
+  // Dashed guide segment along left-slope forward continuation
+  extGuidePos[0] = vCusp.x; extGuidePos[1] = vCusp.y; extGuidePos[2] = vCusp.z;
+  extGuidePos[3] = vLeftExtTip.x; extGuidePos[4] = vLeftExtTip.y; extGuidePos[5] = vLeftExtTip.z;
+  extGuideGeo.attributes.position.needsUpdate = true;
+  extGuideLine.computeLineDistances();
+
+  // Right outgoing tangent arrow (starts at cusp!)
+  const vRVec = vDir.set(dxWorld, slRY * dxPhys, slRZ * dxPhys);
+  tanRightArrow.setVector(vCusp, vRVec);
+  vRightTip.copy(vCusp).add(vRVec);
+  liveSummary.rightTipWorld.copy(vRightTip);
+
+  // Gold Δψ' jump vector connecting extrapolated left slope tip -> actual right slope tip!
+  vDir.copy(vRightTip).sub(vLeftExtTip);
+  jumpVecArrow.setVector(vLeftExtTip, vDir);
+}
+
+/* =========================================================================
+ * 2D Mini Scope: Dual-Band T(E) Comparison + Re ψ'(x) Step Discontinuity
+ * ========================================================================= */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 28, padR = 10;
+  const plotW = W - padL - padR;
+
+  /* --- Top Band: T(E) for Attractive (+α) vs Repulsive (-α) --- */
+  const tTop = 10, tH = 62;
+  const maxE = 10.0;
+  const sxE = (E) => padL + (E / maxE) * plotW;
+  const syT = (T) => tTop + tH - Math.min(1, Math.max(0, T)) * tH;
+
+  ctx.strokeStyle = 'rgba(146, 182, 255, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, tTop); ctx.lineTo(padL, tTop + tH); ctx.lineTo(padL + plotW, tTop + tH);
+  ctx.stroke();
+
+  // Attractive (+alpha) solid cyan
+  ctx.strokeStyle = '#7fe0ff';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const E = 0.04 + (maxE - 0.04) * (i / 120);
+    const sc = P.deltaScattering(E, +state.alphaMag, [0], 0, M, HBAR);
+    const px = sxE(E), py = syT(sc.T);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Repulsive (-alpha) dashed gold overlay (proving T(+α) === T(-α))
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#ffd27a';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const E = 0.04 + (maxE - 0.04) * (i / 120);
+    const sc = P.deltaScattering(E, -state.alphaMag, [0], 0, M, HBAR);
+    const px = sxE(E), py = syT(sc.T);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (state.mode !== 'bound' && liveSummary.T !== null) {
+    const cx = sxE(state.E), cy = syT(liveSummary.T);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.0, 0, Math.PI * 2);
+    ctx.fillStyle = state.mode === 'rep_scat' ? '#ff857a' : '#6ef0c8';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#9bb2da';
+  ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('1.0', 4, tTop + 7);
+  ctx.fillText('T', 10, tTop + tH * 0.5 + 3);
+  ctx.fillText('0', 14, tTop + tH + 2);
+  ctx.fillStyle = '#7fe0ff';
+  ctx.fillText('T(+α)', padL + 4, tTop + 10);
+  ctx.fillStyle = '#ffd27a';
+  ctx.fillText('= T(−α) 重合', padL + 36, tTop + 10);
+  ctx.fillStyle = '#9bb2da';
+  ctx.fillText('E', padL + plotW - 8, tTop + tH + 10);
+
+  /* --- Bottom Band: Re ψ'(x) Step Discontinuity at x = 0 --- */
+  const bTop = 88, bH = 60;
+  const bMid = bTop + bH * 0.5;
+  const xSpan = 3.2;
+  const sxX = (x) => padL + ((x + xSpan) / (2 * xSpan)) * plotW;
+
+  ctx.strokeStyle = 'rgba(146, 182, 255, 0.16)';
+  ctx.beginPath();
+  ctx.moveTo(padL, bMid); ctx.lineTo(padL + plotW, bMid);
+  ctx.moveTo(sxX(0), bTop); ctx.lineTo(sxX(0), bTop + bH);
+  ctx.stroke();
+
+  const alpha = signedAlpha();
+  // Sample analytical Re ψ'(x) at t = 0 on left and right separately to show crisp vertical step!
+  const evalDpsiRe = (x, side) => {
+    if (state.mode === 'bound') {
+      const kappa = (M * state.alphaMag) / (HBAR * HBAR);
+      const psi0 = Math.sqrt(kappa);
+      return (side < 0 ? +1 : -1) * kappa * psi0 * Math.exp(-kappa * Math.abs(x));
+    }
+    const sc = P.deltaScattering(state.E, alpha, [0], 0, M, HBAR);
+    const k = sc.k;
+    const r = sc.reflectionAmp, tau = sc.transmissionAmp;
+    const ckx = Math.cos(k * x), skx = Math.sin(k * x);
+    if (side < 0) {
+      // d/dx [exp(ikx) + r exp(-ikx)] = ik exp(ikx) - ik r exp(-ikx)
+      // Re(ik(ckx + i skx)) = -k skx
+      // Re(-ik(rRe + i rIm)(ckx - i skx)) = k * (rRe*skx + rIm*ckx)
+      return -k * skx + k * (r.re * skx + r.im * ckx);
+    }
+    // d/dx [tau exp(ikx)] = ik tau exp(ikx) -> Re = -k * (tau.re*skx + tau.im*ckx)
+    return -k * (tau.re * skx + tau.im * ckx);
+  };
+
+  let maxD = 0.5;
+  const leftSamples = [], rightSamples = [];
+  for (let i = 0; i <= 50; i++) {
+    const xl = -xSpan + xSpan * (i / 50);
+    const xr = xSpan * (i / 50);
+    const dl = evalDpsiRe(xl, -1);
+    const dr = evalDpsiRe(xr, +1);
+    maxD = Math.max(maxD, Math.abs(dl), Math.abs(dr));
+    leftSamples.push([xl, dl]);
+    rightSamples.push([xr, dr]);
+  }
+  const syD = (d) => bMid - (d / (maxD * 1.18)) * (bH * 0.48);
+
+  // Left branch (cyan)
+  ctx.strokeStyle = '#7fe0ff';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  leftSamples.forEach(([x, d], i) => {
+    const px = sxX(x), py = syD(d);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  // Right branch (emerald)
+  ctx.strokeStyle = '#6ef0c8';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  rightSamples.forEach(([x, d], i) => {
+    const px = sxX(x), py = syD(d);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  // Vertical jump line at x = 0 (gold)
+  const yL0 = syD(leftSamples[leftSamples.length - 1][1]);
+  const yR0 = syD(rightSamples[0][1]);
+  ctx.setLineDash([2, 2]);
+  ctx.strokeStyle = '#ffd27a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(sxX(0), yL0); ctx.lineTo(sxX(0), yR0);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#7fe0ff';
+  ctx.beginPath(); ctx.arc(sxX(0), yL0, 2.8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6ef0c8';
+  ctx.beginPath(); ctx.arc(sxX(0), yR0, 2.8, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#9bb2da';
+  ctx.font = '9px "JetBrains Mono", monospace';
+  ctx.fillText('Re ψ′', 2, bTop + 10);
+  ctx.fillStyle = '#ffd27a';
+  ctx.fillText('x=0 阶跃 Δψ′', sxX(0) + 5, bTop + 10);
+  ctx.fillStyle = '#9bb2da';
+  ctx.fillText('0', sxX(0) - 3, H - 2);
+}
+
+/* =========================================================================
+ * 3D Projected Labels
+ * ========================================================================= */
+const vLbl = new THREE.Vector3();
+function updateLabels(w, h) {
+  const alpha = signedAlpha();
+  const isAttr = alpha > 0;
+  const bladeH = 1.0 + (state.alphaMag / 3.2) * 1.95;
+
+  labels.update(
+    'blade',
+    vLbl.set(0, isAttr ? (Y_ZERO_POT - bladeH - 0.52) : (Y_ZERO_POT + bladeH + 0.48), 0),
+    camera, w, h,
+    isAttr ? `吸引 δ 势刃 V = -${state.alphaMag.toFixed(2)}δ(x)` : `排斥 δ 势刃 V = +${state.alphaMag.toFixed(2)}δ(x)`,
+    isAttr ? 'is-cyan' : 'is-coral', true
+  );
+
+  labels.update(
+    'cusp',
+    vLbl.set(liveSummary.cuspWorld.x, liveSummary.cuspWorld.y + 0.58, liveSummary.cuspWorld.z),
+    camera, w, h,
+    `x=0 连续尖折 · |Δψ′| = ${liveSummary.jumpMag.toFixed(2)}`,
+    'is-hero', true
+  );
+
+  labels.update(
+    'tanL',
+    vLbl.set(liveSummary.leftTipWorld.x - 0.35, liveSummary.leftTipWorld.y + 0.25, liveSummary.leftTipWorld.z),
+    camera, w, h,
+    '左切线 ψ′(0⁻)',
+    'is-cyan', true
+  );
+
+  labels.update(
+    'tanR',
+    vLbl.set(liveSummary.rightTipWorld.x + 0.45, liveSummary.rightTipWorld.y + 0.25, liveSummary.rightTipWorld.z),
+    camera, w, h,
+    '右切线 ψ′(0⁺)',
+    'is-emerald', true
+  );
+
+  labels.update(
+    'jump',
+    vLbl.copy(vLeftExtTip).lerp(vRightTip, 0.5).setX(vLeftExtTip.x + 0.75),
+    camera, w, h,
+    '金色矢量 Δψ′',
+    'is-gold', true
+  );
+}
+
+/* =========================================================================
+ * UI Controls & Keyboard Wiring
+ * ========================================================================= */
+el.sliderAlpha.addEventListener('input', () => {
+  state.alphaMag = parseFloat(el.sliderAlpha.value);
+  syncBladeAndPhysics();
+});
+el.sliderE.addEventListener('input', () => {
+  state.E = parseFloat(el.sliderE.value);
+  syncBladeAndPhysics();
+});
+el.sliderSpeed.addEventListener('input', () => {
+  state.speed = parseFloat(el.sliderSpeed.value);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+});
+
+el.btnModeBound.addEventListener('click', () => { state.mode = 'bound'; syncBladeAndPhysics(); });
+el.btnModeAttrScat.addEventListener('click', () => { state.mode = 'attr_scat'; syncBladeAndPhysics(); });
+el.btnModeRepScat.addEventListener('click', () => { state.mode = 'rep_scat'; syncBladeAndPhysics(); });
+
+const VIEW_CYCLE = ['helix', 'real', 'prob'];
+el.btnViewMode.addEventListener('click', () => {
+  state.viewMode = VIEW_CYCLE[(VIEW_CYCLE.indexOf(state.viewMode) + 1) % VIEW_CYCLE.length];
+  updateUIReadouts();
+});
+
+el.btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  updateUIReadouts();
+});
+
+function resetAll() {
+  state.mode = 'bound';
+  state.alphaMag = 1.50;
+  state.E = 2.00;
+  state.speed = 1.0;
+  state.viewMode = 'helix';
+  state.playing = true;
+  state.time = 0;
+  el.sliderAlpha.value = '1.50';
+  el.sliderE.value = '2.00';
+  el.sliderSpeed.value = '1.0';
+  engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+  syncBladeAndPhysics();
+}
+el.btnReset.addEventListener('click', resetAll);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.playing = !state.playing;
+    updateUIReadouts();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetAll();
+  }
+});
+
+/* =========================================================================
+ * Initial Build & Animation Loop
+ * ========================================================================= */
+syncBladeAndPhysics();
+updateWavesAndTangents(0);
+
+engine.startLoop((dt, w, h) => {
+  if (state.playing) state.time += dt * 0.95 * state.speed;
+  updateWavesAndTangents(state.time);
+  updateLabels(w, h);
+});
+</script>
+<script src="../../assets/qm-seq.js"></script>
+<script src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

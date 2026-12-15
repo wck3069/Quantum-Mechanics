@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M12 厄米算符与对易关系 · 量子力学 3D 实验室</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'local'}};</script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch4-operators-physics.js"></script>
+</head>
+<body data-qm-mx="M12" data-qm-chap="04-operators" data-lab-theme="hilbert">
+  <main class="stage">
+    <canvas id="gl"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未启用 WebGL，无法渲染三维希尔伯特算符谱几何台。</div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>厄米算符与对易关系</h1>
+        <div class="brand-meta"><b>M12</b> · §4.2–4.4, §4.6 · 希尔伯特谱几何台</div>
+      </div>
+      <div class="insight" id="insightBox">
+        对比 <span class="c-cyan">$\hat A\hat B|\psi\rangle$</span> 与 <span class="c-rose">$\hat B\hat A|\psi\rangle$</span> 的空间分离：差矢量 <strong>$[\hat A,\hat B]|\psi\rangle$</strong> 闭合二者末端；厄米算符始终拥有实本征值与正交本征主轴环。
+      </div>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$\hat A^\dagger = \hat A \implies \hat A|u_k\rangle = \lambda_k|u_k\rangle,\quad \lambda_k\in\mathbb{R},\quad \langle u_j|u_k\rangle = \delta_{jk}$$</div>
+        <div>$$[\hat A,\hat B]|\psi\rangle = \hat A\hat B|\psi\rangle - \hat B\hat A|\psi\rangle,\qquad [\hat L_x,\hat L_y] = \mathrm{i}\hbar\hat L_z,\quad [\hat L^2,\hat L_z]=0$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" role="toolbar" aria-label="视角与工具">
+      <div class="seg" role="group" aria-label="相机视角">
+        <button type="button" data-cam="iso" aria-pressed="true">全景</button>
+        <button type="button" data-cam="front" aria-pressed="false">正视</button>
+        <button type="button" data-cam="top" aria-pressed="false">俯视</button>
+        <button type="button" data-cam="diff" aria-pressed="false">对易差</button>
+      </div>
+      <div class="seg">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="实验控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="selPair">物理算符对</label>
+              <span class="ctrl-val" id="valPair">[Lx, Ly]=iℏLz</span>
+            </div>
+            <select id="selPair">
+              <option value="noncommuting" selected>不对易：[Lₓ, Lᵧ] = iℏL_z (l=1)</option>
+              <option value="commuting">可对易：[L², L_z] = 0 (共同本征基)</option>
+              <option value="tunable">可调混合耦合厄米矩阵对 Â(κ), B̂</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngTheta">态矢极角 θ</label>
+              <span class="ctrl-val" id="valTheta">108°</span>
+            </div>
+            <input type="range" id="rngTheta" min="6" max="174" step="1" value="108">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngPhi">态矢方位角 φ</label>
+              <span class="ctrl-val" id="valPhi">28°</span>
+            </div>
+            <input type="range" id="rngPhi" min="0" max="360" step="1" value="28">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="rngKappa">耦合强度 κ (模式3)</label>
+              <span class="ctrl-val" id="valKappa">0.65</span>
+            </div>
+            <input type="range" id="rngKappa" min="0" max="1" step="0.01" value="0.65">
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" id="btnSpin">自动进动 |ψ⟩</button>
+            <button type="button" class="lab-btn" id="btnSnapEig">对齐至 Â 本征态</button>
+            <button type="button" class="lab-btn" id="btnReset">重置</button>
+            <label class="lab-check"><input type="checkbox" id="chkComplex"> 复厄米相位 i</label>
+            <label class="lab-check"><input type="checkbox" id="chkEigenB" checked> 显示 B̂ 本征基</label>
+          </div>
+          <a class="lab-doc-link" href="../../chapters/04-operators/manuscripts/book.html">第4章书稿 →</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>厄米性<b id="hudHerm" class="is-emerald">A†=A ✓</b></span>
+      <span>⟨Â⟩<b id="hudExpA" class="is-cyan">+0.000</b></span>
+      <span>||[Â,B̂]|ψ⟩||<b id="hudDiff" class="is-gold">0.000</b></span>
+      <span>重叠 |⟨AB|BA⟩|<b id="hudOverlap" class="is-rose">0.000</b></span>
+      <span>正交残差<b id="hudOrtho" class="is-violet">0.0e+0</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine, createQuantumStage, createVectorArrow3D,
+      createLabelManager, createMiniScope, createDirectManipulator,
+      createContactShadowDisc, createGlowSpriteTexture,
+      wireDockCollapse, wireCameraButtons, renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const P = window.QM_CH4_PHYSICS;
+    if (!P) throw new Error('QM_CH4_PHYSICS not loaded');
+
+    /* ---------- DOM References ---------- */
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const insightBox = document.getElementById('insightBox');
+    const eqPop = document.getElementById('eqPop');
+    const btnEq = document.getElementById('btnEq');
+    const selftestPanel = document.getElementById('selftestPanel');
+
+    const selPair = document.getElementById('selPair');
+    const rngTheta = document.getElementById('rngTheta');
+    const rngPhi = document.getElementById('rngPhi');
+    const rngKappa = document.getElementById('rngKappa');
+    const valPair = document.getElementById('valPair');
+    const valTheta = document.getElementById('valTheta');
+    const valPhi = document.getElementById('valPhi');
+    const valKappa = document.getElementById('valKappa');
+    const btnSpin = document.getElementById('btnSpin');
+    const btnSnapEig = document.getElementById('btnSnapEig');
+    const btnReset = document.getElementById('btnReset');
+    const chkComplex = document.getElementById('chkComplex');
+    const chkEigenB = document.getElementById('chkEigenB');
+
+    const hudHerm = document.getElementById('hudHerm');
+    const hudExpA = document.getElementById('hudExpA');
+    const hudDiff = document.getElementById('hudDiff');
+    const hudOverlap = document.getElementById('hudOverlap');
+    const hudOrtho = document.getElementById('hudOrtho');
+
+    /* ---------- Physics Helpers ---------- */
+    const AM1 = P.angularMomentumMatrices(1, 1.0);
+
+    function buildOperatorPair(pairKey, kappa, useComplex) {
+      if (pairKey === 'commuting') {
+        return {
+          labelA: 'L²',
+          labelB: 'Lz',
+          shortTitle: '[L², Lz]=0',
+          A: AM1.J2,
+          B: AM1.Jz
+        };
+      }
+      if (pairKey === 'noncommuting') {
+        return {
+          labelA: 'Lx',
+          labelB: 'Ly',
+          shortTitle: '[Lx, Ly]=iℏLz',
+          A: AM1.Jx,
+          B: AM1.Jy
+        };
+      }
+      const chi = useComplex ? Math.PI / 3 : 0;
+      const c1 = P.complex(0.85 * kappa * Math.cos(chi), -0.85 * kappa * Math.sin(chi));
+      const c2 = P.complex(0.72 * kappa * Math.cos(chi), 0.72 * kappa * Math.sin(chi));
+      const c3 = P.complex(0.42 * kappa, 0);
+      const A = [
+        [P.complex(1.25, 0), c1, c3],
+        [P.cConj(c1), P.complex(0.15, 0), c2],
+        [c3, P.cConj(c2), P.complex(-1.10, 0)]
+      ];
+      const B = [
+        [P.complex(1.20, 0), P.complex(0, 0), P.complex(0, 0)],
+        [P.complex(0, 0), P.complex(-0.35, 0), P.complex(0, 0)],
+        [P.complex(0, 0), P.complex(0, 0), P.complex(-1.15, 0)]
+      ];
+      return {
+        labelA: 'Â(κ)',
+        labelB: 'B̂',
+        shortTitle: useComplex ? '复厄米耦合' : '实对称耦合',
+        A,
+        B
+      };
+    }
+
+    function stateFromAngles(thetaDeg, phiDeg, phaseKick = 0) {
+      const th = (thetaDeg * Math.PI) / 180;
+      const ph = (phiDeg * Math.PI) / 180;
+      const s = Math.sin(th);
+      const v0 = s * Math.cos(ph);
+      const v1 = s * Math.sin(ph);
+      const v2 = Math.cos(th);
+      return P.vecNormalize([
+        P.complex(v0, 0),
+        P.complex(v1 * Math.cos(phaseKick), v1 * Math.sin(phaseKick)),
+        P.complex(v2, 0)
+      ]);
+    }
+
+    function maxOrthonormalityError(vecs) {
+      let maxErr = 0;
+      for (let j = 0; j < vecs.length; j++) {
+        for (let k = 0; k < vecs.length; k++) {
+          const ip = P.vecInner(vecs[j], vecs[k]);
+          const err = Math.hypot(ip.re - (j === k ? 1 : 0), ip.im);
+          if (err > maxErr) maxErr = err;
+        }
+      }
+      return maxErr;
+    }
+
+    function maxMatrixDiff(M1, M2) {
+      let m = 0;
+      for (let i = 0; i < M1.length; i++) {
+        for (let j = 0; j < M1[0].length; j++) {
+          const a = M1[i][j];
+          const b = M2[i][j];
+          const e = Math.hypot(a.re - b.re, a.im - b.im);
+          if (e > m) m = e;
+        }
+      }
+      return m;
+    }
+
+    /* ---------- Self-Test Suite (?selftest=1) ---------- */
+    function runSelfTests() {
+      const checks = [];
+      const psiRef = stateFromAngles(108, 28, 0);
+
+      // 1. Hermiticity & real expectation for all 3 operator pairs (including complex coupled)
+      const p1 = buildOperatorPair('commuting', 0.65, false);
+      const p2 = buildOperatorPair('noncommuting', 0.65, false);
+      const p3 = buildOperatorPair('tunable', 0.75, true);
+      const allHerm = [p1.A, p1.B, p2.A, p2.B, p3.A, p3.B].every((M) => P.isHermitian(M));
+      const exp3 = P.matExpectation(p3.A, psiRef);
+      checks.push({
+        name: '厄米性 A†=A 与实期望值 Im⟨Â⟩=0',
+        ok: allHerm && Math.abs(exp3.im) < 1e-12,
+        detail: `allHerm=${allHerm}, Im⟨Â⟩=${exp3.im.toExponential(2)}`
+      });
+
+      // 2. Jacobi real eigenvalues, trace sum & orthonormal eigenbasis
+      const eig3 = P.jacobiHermitianEigen(p3.A);
+      const orthoErr = maxOrthonormalityError(eig3.eigenvectors);
+      const eigSum = eig3.eigenvalues.reduce((a, b) => a + b, 0);
+      const trDiff = Math.abs(eigSum - P.matTrace(p3.A).re);
+      checks.push({
+        name: '复厄米矩阵实谱与正交完备性 (Jacobi)',
+        ok: eig3.converged && eig3.maxResidual < 1e-12 && orthoErr < 1e-12 && trDiff < 1e-12,
+        detail: `res=${eig3.maxResidual.toExponential(1)}, orthoErr=${orthoErr.toExponential(1)}, |Σλ-Tr|=${trDiff.toExponential(1)}`
+      });
+
+      // 3. Commuting pair [L^2, Lz] = 0
+      const zero3 = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => P.complex(0, 0)));
+      const comm1 = P.matCommutator(AM1.J2, AM1.Jz);
+      const comm1Err = maxMatrixDiff(comm1, zero3);
+      const demo1 = P.commutatorOrderDemo(AM1.J2, AM1.Jz, psiRef);
+      checks.push({
+        name: '可对易算符对 [L², Lz] = 0 且 AB|ψ⟩=BA|ψ⟩',
+        ok: comm1Err < 1e-13 && demo1.diffNorm < 1e-13 && Math.abs(demo1.overlap - 1) < 1e-12 && demo1.commutesOnState,
+        detail: `||[L²,Lz]||=${comm1Err.toExponential(1)}, diffNorm=${demo1.diffNorm.toExponential(1)}, overlap=${demo1.overlap.toFixed(6)}`
+      });
+
+      // 4. Non-commuting angular momentum algebra [Lx, Ly] = i*hbar*Lz
+      const comm2 = P.matCommutator(AM1.Jx, AM1.Jy);
+      const expected2 = P.matScale(P.complex(0, 1.0), AM1.Jz);
+      const algErr = maxMatrixDiff(comm2, expected2);
+      const demo2 = P.commutatorOrderDemo(AM1.Jx, AM1.Jy, psiRef);
+      const directNorm = P.vecNorm(P.matVecMul(comm2, psiRef));
+      checks.push({
+        name: '角动量对易代数 [Lx, Ly] = iℏLz 与差矢量范数',
+        ok: algErr < 1e-13 && Math.abs(demo2.diffNorm - directNorm) < 1e-13 && demo2.diffNorm > 0.3 && !demo2.commutesOnState,
+        detail: `algErr=${algErr.toExponential(1)}, ||[Lx,Ly]|ψ⟩||=${demo2.diffNorm.toFixed(4)}`
+      });
+
+      // 5. Tunable Hermitian pair: commutes at kappa=0, non-commuting at kappa>0, Tr([A,B])=0
+      const pZero = buildOperatorPair('tunable', 0, false);
+      const demoZero = P.commutatorOrderDemo(pZero.A, pZero.B, psiRef);
+      const demoCoup = P.commutatorOrderDemo(p3.A, p3.B, psiRef);
+      const trComm = P.matTrace(P.matCommutator(p3.A, p3.B));
+      checks.push({
+        name: '可调耦合对 κ=0 对易、κ>0 分离且 Tr([Â,B̂])=0',
+        ok: demoZero.diffNorm < 1e-13 && demoCoup.diffNorm > 0.15 && Math.hypot(trComm.re, trComm.im) < 1e-13,
+        detail: `κ=0 diff=${demoZero.diffNorm.toExponential(1)}, κ=0.75 diff=${demoCoup.diffNorm.toFixed(4)}, |Tr|=${Math.hypot(trComm.re, trComm.im).toExponential(1)}`
+      });
+
+      return renderSelfTestPanel(selftestPanel, checks);
+    }
+
+    const isSelfTest = new URLSearchParams(location.search).get('selftest') === '1';
+    if (isSelfTest) {
+      runSelfTests();
+    }
+
+    /* ---------- Application State ---------- */
+    const state = {
+      pairKey: 'noncommuting',
+      thetaDeg: 108,
+      phiDeg: 28,
+      kappa: 0.65,
+      useComplex: false,
+      showEigenB: true,
+      autoSpin: false,
+      snapIdx: 0
+    };
+
+    /* ---------- 3D Engine & Stage ---------- */
+    const engine = createLabEngine(canvas, {
+      theme: 'hilbert',
+      cameraPos: [5.4, 5.2, 8.6],
+      cameraTarget: [0, 2.35, 0],
+      fov: 41,
+      minDistance: 3.2,
+      maxDistance: 24
+    });
+    const { scene, camera, materials } = engine;
+
+    createQuantumStage(engine, 'hilbert', { radius: 6.4, floorY: 0 });
+    const shadowDisc = createContactShadowDisc(2.8, 2.8, 0.45);
+    shadowDisc.position.set(0, 0.02, 0);
+    scene.add(shadowDisc);
+
+    const ORIGIN = new THREE.Vector3(0, 2.55, 0);
+    const UNIT_R = 2.05;
+    const VEC_SCALE = 1.85;
+
+    // Hilbert unit sphere reference frame
+    const sphereGroup = new THREE.Group();
+    sphereGroup.position.copy(ORIGIN);
+    scene.add(sphereGroup);
+
+    const glassShell = new THREE.Mesh(
+      new THREE.SphereGeometry(UNIT_R, 40, 28),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x7a68d8, roughness: 0.20, metalness: 0.05,
+        transparent: true, opacity: 0.08, side: THREE.FrontSide, depthWrite: false
+      })
+    );
+    sphereGroup.add(glassShell);
+
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.14 });
+    for (const rot of [[Math.PI / 2, 0, 0], [0, 0, 0], [0, Math.PI / 2, 0]]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(UNIT_R, 0.011, 8, 96), wireMat);
+      ring.rotation.set(rot[0], rot[1], rot[2]);
+      sphereGroup.add(ring);
+    }
+
+    // Subtle computational basis axes (|1>, |2>, |3>)
+    const basisAxisMat = new THREE.LineBasicMaterial({ color: 0x7c8db8, transparent: true, opacity: 0.30 });
+    const basisEnds = [
+      new THREE.Vector3(2.7, 0, 0),
+      new THREE.Vector3(0, 2.7, 0),
+      new THREE.Vector3(0, 0, 2.7)
+    ];
+    for (const end of basisEnds) {
+      const g = new THREE.BufferGeometry().setFromPoints([end.clone().negate(), end]);
+      sphereGroup.add(new THREE.Line(g, basisAxisMat));
+    }
+
+    /* ---------- Operator A Orthogonal Eigenbasis & Spectral Rings ---------- */
+    const eigenAGroup = new THREE.Group();
+    eigenAGroup.position.copy(ORIGIN);
+    scene.add(eigenAGroup);
+
+    const eigColorsA = [0x90d5ff, 0xc3a6ff, 0xff9fc4];
+    const eigRodsA = [];
+    const eigBeadsA = [];
+    const eigOrbitsA = [];
+    const eigRingsA = [];
+
+    for (let k = 0; k < 3; k++) {
+      const col = eigColorsA[k];
+      // Bidirectional principal eigen-axis rod
+      const rodGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 1, 0)]);
+      const rodMat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.85 });
+      const rod = new THREE.Line(rodGeo, rodMat);
+      eigenAGroup.add(rod);
+      eigRodsA.push(rod);
+
+      // Eigenvalue glowing bead at |lambda_k| position
+      const bead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 20, 16),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.15 })
+      );
+      eigenAGroup.add(bead);
+      eigBeadsA.push(bead);
+
+      // Complex phase-orbit ellipse (visible when eigenvector has imaginary components)
+      const orbPts = new Float32Array(65 * 3);
+      const orbGeo = new THREE.BufferGeometry();
+      orbGeo.setAttribute('position', new THREE.BufferAttribute(orbPts, 3));
+      const orbLine = new THREE.Line(
+        orbGeo,
+        new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 })
+      );
+      eigenAGroup.add(orbLine);
+      eigOrbitsA.push(orbLine);
+
+      // Principal spectral ring in the plane orthogonal to eigen-axis k
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(UNIT_R * 0.98, 0.017, 10, 96),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.36 })
+      );
+      eigenAGroup.add(ring);
+      eigRingsA.push(ring);
+    }
+
+    /* ---------- Operator B Reference Eigenbasis Triad ---------- */
+    const eigenBGroup = new THREE.Group();
+    eigenBGroup.position.copy(ORIGIN);
+    scene.add(eigenBGroup);
+    const eigRodsB = [];
+    const eigOrbitsB = [];
+    for (let k = 0; k < 3; k++) {
+      const rodGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 1, 0)]);
+      const rod = new THREE.Line(
+        rodGeo,
+        new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.58 })
+      );
+      eigenBGroup.add(rod);
+      eigRodsB.push(rod);
+
+      const orbGeo = new THREE.BufferGeometry();
+      orbGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(65 * 3), 3));
+      const orb = new THREE.Line(
+        orbGeo,
+        new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.42 })
+      );
+      eigenBGroup.add(orb);
+      eigOrbitsB.push(orb);
+    }
+
+    /* ---------- State Ket |psi> & Action Order Arrows ---------- */
+    const arrowPsi = createVectorArrow3D({ color: 0xd8d0ff, shaftRadius: 0.036, emissiveIntensity: 0.50 });
+    const arrowAB = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.052, emissiveIntensity: 0.62 });
+    const arrowBA = createVectorArrow3D({ color: 0xff85c0, shaftRadius: 0.052, emissiveIntensity: 0.62 });
+    const arrowDiff = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.048, emissiveIntensity: 0.78 });
+    scene.add(arrowPsi.group, arrowAB.group, arrowBA.group, arrowDiff.group);
+
+    // Interactive draggable handle at tip of |psi>
+    const psiHandle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 22, 18),
+      new THREE.MeshStandardMaterial({ color: 0xe6e0ff, emissive: 0x9b82ff, emissiveIntensity: 0.85, roughness: 0.18, metalness: 0.2 })
+    );
+    scene.add(psiHandle);
+    const psiHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('#efe8ff', 'rgba(185,167,255,0)'),
+      transparent: true, opacity: 0.85, depthWrite: false
+    }));
+    psiHalo.scale.set(0.72, 0.72, 1);
+    psiHandle.add(psiHalo);
+
+    // Commuting coincidence ring (shown when AB|psi> == BA|psi>)
+    const coincideRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.24, 0.024, 12, 48),
+      new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.9 })
+    );
+    scene.add(coincideRing);
+
+    // Shaded commutator area triangle (ORIGIN, tip_AB, tip_BA)
+    const triPos = new Float32Array(9);
+    const triGeo = new THREE.BufferGeometry();
+    triGeo.setAttribute('position', new THREE.BufferAttribute(triPos, 3));
+    const triMesh = new THREE.Mesh(
+      triGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.17, side: THREE.DoubleSide, depthWrite: false })
+    );
+    scene.add(triMesh);
+
+    /* ---------- 3D Labels & 2D Mini Scope ---------- */
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      title: '本征谱 λ_k 与对易分离指标',
+      meta: '实本征值 ✓',
+      width: 286,
+      height: 140,
+      onOpen: () => drawScope()
+    });
+
+    /* ---------- Coordinate Mapping (Hilbert C^3 -> 3D R^3) ---------- */
+    // Mapping index (0, 1, 2) -> Three.js (X, Z, Y) so m=+1->X, m=0->Z, m=-1->Y
+    function c3ToRealVec(v, alpha) {
+      const ca = Math.cos(alpha);
+      const sa = Math.sin(alpha);
+      const r0 = v[0].re * ca + v[0].im * sa;
+      const r1 = v[1].re * ca + v[1].im * sa;
+      const r2 = v[2].re * ca + v[2].im * sa;
+      return new THREE.Vector3(r0, r2, r1);
+    }
+
+    function optimalPhaseSlice(vecs) {
+      let C = 0, S = 0;
+      for (const v of vecs) {
+        for (let i = 0; i < v.length; i++) {
+          const re = v[i].re, im = v[i].im;
+          C += re * re - im * im;
+          S += 2 * re * im;
+        }
+      }
+      return 0.5 * Math.atan2(S, C);
+    }
+
+    function updateComplexOrbit(lineObj, vec, scale) {
+      const pos = lineObj.geometry.attributes.position.array;
+      let imNormSq = 0;
+      for (let i = 0; i < 3; i++) imNormSq += vec[i].im * vec[i].im;
+      if (imNormSq < 1e-6) {
+        lineObj.visible = false;
+        return;
+      }
+      lineObj.visible = true;
+      for (let s = 0; s <= 64; s++) {
+        const t = (s / 64) * Math.PI * 2;
+        const ct = Math.cos(t), st = Math.sin(t);
+        const x = (vec[0].re * ct - vec[0].im * st) * scale;
+        const z = (vec[1].re * ct - vec[1].im * st) * scale;
+        const y = (vec[2].re * ct - vec[2].im * st) * scale;
+        pos[s * 3] = x;
+        pos[s * 3 + 1] = y;
+        pos[s * 3 + 2] = z;
+      }
+      lineObj.geometry.attributes.position.needsUpdate = true;
+    }
+
+    /* ---------- Latest Physics Snapshot for Render & Scope ---------- */
+    let snap = null;
+    const _vPsi = new THREE.Vector3();
+    const _vAB = new THREE.Vector3();
+    const _vBA = new THREE.Vector3();
+    const _vDiff = new THREE.Vector3();
+    const _tipPsi = new THREE.Vector3();
+    const _tipAB = new THREE.Vector3();
+    const _tipBA = new THREE.Vector3();
+    const _midDiff = new THREE.Vector3();
+    const _eigTipWorld = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const _zAxis = new THREE.Vector3(0, 0, 1);
+    const _qTmp = new THREE.Quaternion();
+
+    function recomputePhysics() {
+      const pair = buildOperatorPair(state.pairKey, state.kappa, state.useComplex);
+      const psi = stateFromAngles(state.thetaDeg, state.phiDeg, state.useComplex ? 0.35 : 0);
+      const eigA = P.jacobiHermitianEigen(pair.A);
+      const eigB = P.jacobiHermitianEigen(pair.B);
+      const demo = P.commutatorOrderDemo(pair.A, pair.B, psi);
+      const expA = P.matExpectation(pair.A, psi);
+      const expB = P.matExpectation(pair.B, psi);
+      const hermOk = P.isHermitian(pair.A) && P.isHermitian(pair.B);
+      const orthoErr = Math.max(
+        maxOrthonormalityError(eigA.eigenvectors),
+        maxOrthonormalityError(eigB.eigenvectors)
+      );
+
+      // Born measurement probabilities on A's eigenbasis
+      const probsA = eigA.eigenvectors.map((u) => P.cAbs2(P.vecInner(u, psi)));
+
+      // Linear phase slice maximizing visibility while preserving AB - BA = [A,B] identically!
+      const sliceAlpha = optimalPhaseSlice([demo.abPsi, demo.baPsi, demo.diffPsi]);
+
+      // Update |psi> arrow & handle
+      _vPsi.copy(c3ToRealVec(psi, 0));
+      if (_vPsi.lengthSq() < 1e-6) _vPsi.set(0, 1, 0);
+      _vPsi.normalize().multiplyScalar(UNIT_R);
+      arrowPsi.setVector(ORIGIN, _vPsi);
+      _tipPsi.copy(ORIGIN).add(_vPsi);
+      psiHandle.position.copy(_tipPsi);
+
+      // Update AB|psi>, BA|psi>, [A,B]|psi> arrows
+      const maxNorm = Math.max(1.2, demo.abNorm, demo.baNorm, demo.diffNorm);
+      const dynScale = Math.min(VEC_SCALE, 3.05 / maxNorm);
+      _vAB.copy(c3ToRealVec(demo.abPsi, sliceAlpha)).multiplyScalar(dynScale);
+      _vBA.copy(c3ToRealVec(demo.baPsi, sliceAlpha)).multiplyScalar(dynScale);
+      _vDiff.copy(_vAB).sub(_vBA);
+
+      arrowAB.setVector(ORIGIN, _vAB);
+      arrowBA.setVector(ORIGIN, _vBA);
+      _tipAB.copy(ORIGIN).add(_vAB);
+      _tipBA.copy(ORIGIN).add(_vBA);
+
+      if (demo.commutesOnState || _vDiff.length() < 0.025) {
+        arrowDiff.group.visible = false;
+        triMesh.visible = false;
+        coincideRing.visible = _vAB.length() > 0.05;
+        coincideRing.position.copy(_tipAB);
+        _midDiff.copy(_tipAB).add(new THREE.Vector3(0, 0.34, 0));
+      } else {
+        arrowDiff.setVector(_tipBA, _vDiff);
+        coincideRing.visible = false;
+        triMesh.visible = true;
+        triPos[0] = ORIGIN.x; triPos[1] = ORIGIN.y; triPos[2] = ORIGIN.z;
+        triPos[3] = _tipAB.x; triPos[4] = _tipAB.y; triPos[5] = _tipAB.z;
+        triPos[6] = _tipBA.x; triPos[7] = _tipBA.y; triPos[8] = _tipBA.z;
+        triGeo.attributes.position.needsUpdate = true;
+        _midDiff.copy(_tipBA).addScaledVector(_vDiff, 0.5);
+      }
+
+      // Update Operator A orthogonal eigenbasis rods, eigenvalue beads & orthogonal spectral rings
+      const maxAbsLamA = Math.max(1.2, ...eigA.eigenvalues.map(Math.abs));
+      for (let k = 0; k < 3; k++) {
+        const uk = eigA.eigenvectors[k];
+        const lam = eigA.eigenvalues[k];
+        const alphaU = optimalPhaseSlice([uk]);
+        const dir = c3ToRealVec(uk, alphaU);
+        const dirLen = dir.length();
+        if (dirLen > 1e-4) dir.divideScalar(dirLen);
+        else dir.set(k === 0 ? 1 : 0, k === 2 ? 1 : 0, k === 1 ? 1 : 0);
+
+        const rodArr = eigRodsA[k].geometry.attributes.position.array;
+        const span = UNIT_R * 1.15;
+        rodArr[0] = -dir.x * span; rodArr[1] = -dir.y * span; rodArr[2] = -dir.z * span;
+        rodArr[3] = dir.x * span; rodArr[4] = dir.y * span; rodArr[5] = dir.z * span;
+        eigRodsA[k].geometry.attributes.position.needsUpdate = true;
+
+        const rBead = 0.55 + (Math.abs(lam) / maxAbsLamA) * (UNIT_R - 0.55);
+        const sgn = lam >= 0 ? 1 : -1;
+        eigBeadsA[k].position.copy(dir).multiplyScalar(sgn * rBead);
+        _eigTipWorld[k].copy(ORIGIN).add(eigBeadsA[k].position);
+
+        _qTmp.setFromUnitVectors(_zAxis, dir);
+        eigRingsA[k].quaternion.copy(_qTmp);
+        updateComplexOrbit(eigOrbitsA[k], uk, UNIT_R * 0.94);
+      }
+
+      // Update Operator B reference eigenbasis
+      eigenBGroup.visible = state.showEigenB;
+      for (let k = 0; k < 3; k++) {
+        const vk = eigB.eigenvectors[k];
+        const alphaV = optimalPhaseSlice([vk]);
+        const dirB = c3ToRealVec(vk, alphaV);
+        if (dirB.length() > 1e-4) dirB.normalize();
+        else dirB.set(k === 0 ? 1 : 0, k === 2 ? 1 : 0, k === 1 ? 1 : 0);
+        const arrB = eigRodsB[k].geometry.attributes.position.array;
+        const spanB = UNIT_R * 1.05;
+        arrB[0] = -dirB.x * spanB; arrB[1] = -dirB.y * spanB; arrB[2] = -dirB.z * spanB;
+        arrB[3] = dirB.x * spanB; arrB[4] = dirB.y * spanB; arrB[5] = dirB.z * spanB;
+        eigRodsB[k].geometry.attributes.position.needsUpdate = true;
+        updateComplexOrbit(eigOrbitsB[k], vk, UNIT_R * 0.88);
+      }
+
+      snap = { pair, psi, eigA, eigB, demo, expA, expB, hermOk, orthoErr, probsA };
+      updateUI();
+      drawScope();
+    }
+
+    function updateUI() {
+      if (!snap) return;
+      const { pair, demo, expA, hermOk, orthoErr, probsA } = snap;
+      valPair.textContent = pair.shortTitle;
+      valTheta.textContent = `${Math.round(state.thetaDeg)}°`;
+      valPhi.textContent = `${Math.round(state.phiDeg)}°`;
+      valKappa.textContent = state.kappa.toFixed(2);
+
+      hudHerm.textContent = hermOk ? 'A†=A, B†=B ✓' : '非厄米 ✗';
+      hudExpA.textContent = `${expA.re >= 0 ? '+' : ''}${expA.re.toFixed(3)} (Im=${Math.abs(expA.im).toExponential(0)})`;
+      hudDiff.textContent = demo.diffNorm.toFixed(4);
+      hudOverlap.textContent = demo.overlap.toFixed(4);
+      hudOrtho.textContent = orthoErr.toExponential(1);
+
+      if (demo.commutesOnState) {
+        insightBox.innerHTML =
+          `当前算符对 <span class="c-emerald">[${pair.labelA}, ${pair.labelB}]|ψ⟩ = 0</span>：` +
+          `<span class="c-cyan">${pair.labelA}${pair.labelB}|ψ⟩</span> 与 <span class="c-rose">${pair.labelB}${pair.labelA}|ψ⟩</span> 严格重合，` +
+          `二者拥有共同正交本征基，可同时具有确定值。`;
+      } else {
+        insightBox.innerHTML =
+          `不对易分离：<span class="c-cyan">${pair.labelA}${pair.labelB}|ψ⟩</span> 与 <span class="c-rose">${pair.labelB}${pair.labelA}|ψ⟩</span> 夹角张开，` +
+          `金色差矢量 <strong>[${pair.labelA},${pair.labelB}]|ψ⟩</strong> 范数 = <strong>${demo.diffNorm.toFixed(3)}</strong>（重叠度 ${demo.overlap.toFixed(3)}）。`;
+      }
+
+      scope.setMeta(`||[Â,B̂]|ψ⟩|| = ${demo.diffNorm.toFixed(3)}`);
+      scope.setEnergyBars([
+        { label: 'P₁', value: probsA[0], color: '#90d5ff', text: `P₁ ${(probsA[0] * 100).toFixed(0)}%` },
+        { label: 'P₂', value: probsA[1], color: '#c3a6ff', text: `P₂ ${(probsA[1] * 100).toFixed(0)}%` },
+        { label: 'P₃', value: probsA[2], color: '#ff9fc4', text: `P₃ ${(probsA[2] * 100).toFixed(0)}%` }
+      ], 1.0);
+    }
+
+    function drawScope() {
+      if (!snap || !scope.isOpen()) return;
+      const { ctx, width: W, height: H } = scope;
+      const { pair, eigA, eigB, demo } = snap;
+      ctx.clearRect(0, 0, W, H);
+
+      // Left half: Eigenvalue spectrum bar chart (A vs B)
+      const splitX = 166;
+      ctx.strokeStyle = 'rgba(146,182,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 8);
+      ctx.lineTo(splitX, H - 8);
+      ctx.stroke();
+
+      const zeroY = 74;
+      const maxVal = Math.max(2.1, ...eigA.eigenvalues.map(Math.abs), ...eigB.eigenvalues.map(Math.abs));
+      const scaleY = 46 / maxVal;
+
+      ctx.strokeStyle = 'rgba(200,220,255,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(10, zeroY);
+      ctx.lineTo(splitX - 8, zeroY);
+      ctx.stroke();
+
+      ctx.font = '600 10px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = '#9db2da';
+      ctx.fillText(`实本征谱 ${pair.labelA} / ${pair.labelB}`, 10, 14);
+
+      const barColorsA = ['#90d5ff', '#c3a6ff', '#ff9fc4'];
+      for (let k = 0; k < 3; k++) {
+        const bx = 22 + k * 46;
+        // A bar
+        const hA = eigA.eigenvalues[k] * scaleY;
+        ctx.fillStyle = barColorsA[k];
+        ctx.fillRect(bx, hA >= 0 ? zeroY - hA : zeroY, 15, Math.max(2, Math.abs(hA)));
+        // B bar
+        const hB = eigB.eigenvalues[k] * scaleY;
+        ctx.fillStyle = 'rgba(110, 240, 200, 0.78)';
+        ctx.fillRect(bx + 17, hB >= 0 ? zeroY - hB : zeroY, 12, Math.max(2, Math.abs(hB)));
+
+        ctx.fillStyle = '#dce7ff';
+        ctx.fillText(eigA.eigenvalues[k].toFixed(1), bx - 2, H - 10);
+      }
+
+      // Right half: Commutator norm gauge & AB/BA overlap bar
+      const rx = splitX + 10;
+      const rw = W - rx - 10;
+      ctx.fillStyle = '#9db2da';
+      ctx.fillText('对易子范数 & 重叠', rx, 14);
+
+      const maxNorm = Math.max(1.5, demo.abNorm + demo.baNorm, 1.0);
+      const bars = [
+        { lbl: '||AB|ψ⟩||', val: demo.abNorm, max: maxNorm, col: '#7fe0ff' },
+        { lbl: '||BA|ψ⟩||', val: demo.baNorm, max: maxNorm, col: '#ff85c0' },
+        { lbl: '||[A,B]|ψ⟩||', val: demo.diffNorm, max: maxNorm, col: '#ffd27a' },
+        { lbl: '|⟨AB|BA⟩|', val: demo.overlap, max: 1.0, col: '#6ef0c8' }
+      ];
+      for (let i = 0; i < bars.length; i++) {
+        const by = 26 + i * 28;
+        const b = bars[i];
+        ctx.fillStyle = '#c2d2f2';
+        ctx.fillText(b.lbl, rx, by + 7);
+        ctx.fillStyle = b.col;
+        ctx.fillText(b.val.toFixed(2), W - 34, by + 7);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(rx, by + 11, rw, 6);
+        const pct = Math.min(1, Math.max(0, b.val / Math.max(1e-6, b.max)));
+        ctx.fillStyle = b.col;
+        ctx.fillRect(rx, by + 11, rw * pct, 6);
+      }
+    }
+
+    /* ---------- 3D Direct Manipulation of |psi> ---------- */
+    createDirectManipulator(engine, {
+      tipText: '拖拽紫色 |ψ⟩ 箭头末端球体，实时检验 ÂB̂|ψ⟩ 与 B̂Â|ψ⟩ 的空间分离',
+      getTargets: () => [{
+        mesh: psiHandle,
+        hint: '释放前持续拖拽：沿希尔伯特单位球旋转态矢 |ψ⟩',
+        onDrag: (hit) => {
+          const rel = hit.clone().sub(ORIGIN);
+          if (rel.lengthSq() < 1e-4) return;
+          rel.normalize();
+          // Inverse of (X=v0, Y=v2, Z=v1)
+          const th = Math.acos(Math.max(-1, Math.min(1, rel.y)));
+          let ph = Math.atan2(rel.z, rel.x);
+          if (ph < 0) ph += Math.PI * 2;
+          state.thetaDeg = Math.max(6, Math.min(174, (th * 180) / Math.PI));
+          state.phiDeg = (ph * 180) / Math.PI;
+          rngTheta.value = String(Math.round(state.thetaDeg));
+          rngPhi.value = String(Math.round(state.phiDeg));
+          recomputePhysics();
+        }
+      }]
+    });
+
+    /* ---------- UI Wiring ---------- */
+    wireDockCollapse(
+      document.getElementById('dockShell'),
+      document.getElementById('dockToggle'),
+      btnEq,
+      eqPop
+    );
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+
+    const CAM_PRESETS = {
+      iso: { pos: [5.4, 5.2, 8.6], target: [0, 2.35, 0] },
+      front: { pos: [0.0, 2.75, 10.2], target: [0, 2.45, 0] },
+      top: { pos: [0.0, 11.4, 0.01], target: [0, 2.45, 0] },
+      diff: { pos: [3.2, 3.6, 5.4], target: [0.2, 2.55, 0] }
+    };
+    wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+    selPair.addEventListener('change', () => {
+      state.pairKey = selPair.value;
+      recomputePhysics();
+    });
+    rngTheta.addEventListener('input', () => {
+      state.thetaDeg = Number(rngTheta.value);
+      recomputePhysics();
+    });
+    rngPhi.addEventListener('input', () => {
+      state.phiDeg = Number(rngPhi.value);
+      recomputePhysics();
+    });
+    rngKappa.addEventListener('input', () => {
+      state.kappa = Number(rngKappa.value);
+      if (state.pairKey !== 'tunable') {
+        state.pairKey = 'tunable';
+        selPair.value = 'tunable';
+      }
+      recomputePhysics();
+    });
+    chkComplex.addEventListener('change', () => {
+      state.useComplex = chkComplex.checked;
+      recomputePhysics();
+    });
+    chkEigenB.addEventListener('change', () => {
+      state.showEigenB = chkEigenB.checked;
+      recomputePhysics();
+    });
+
+    btnSpin.addEventListener('click', () => {
+      state.autoSpin = !state.autoSpin;
+      btnSpin.classList.toggle('is-active', state.autoSpin);
+      btnSpin.textContent = state.autoSpin ? '暂停进动' : '自动进动 |ψ⟩';
+    });
+
+    btnSnapEig.addEventListener('click', () => {
+      if (!snap) return;
+      const u = snap.eigA.eigenvectors[state.snapIdx % 3];
+      state.snapIdx = (state.snapIdx + 1) % 3;
+      const alpha = optimalPhaseSlice([u]);
+      const dir = c3ToRealVec(u, alpha);
+      if (dir.lengthSq() > 1e-6) {
+        dir.normalize();
+        const th = Math.acos(Math.max(-1, Math.min(1, dir.y)));
+        let ph = Math.atan2(dir.z, dir.x);
+        if (ph < 0) ph += Math.PI * 2;
+        state.thetaDeg = Math.max(6, Math.min(174, (th * 180) / Math.PI));
+        state.phiDeg = (ph * 180) / Math.PI;
+        rngTheta.value = String(Math.round(state.thetaDeg));
+        rngPhi.value = String(Math.round(state.phiDeg));
+        recomputePhysics();
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.pairKey = 'noncommuting';
+      state.thetaDeg = 108;
+      state.phiDeg = 28;
+      state.kappa = 0.65;
+      state.useComplex = false;
+      state.showEigenB = true;
+      state.autoSpin = false;
+      selPair.value = state.pairKey;
+      rngTheta.value = '108';
+      rngPhi.value = '28';
+      rngKappa.value = '0.65';
+      chkComplex.checked = false;
+      chkEigenB.checked = true;
+      btnSpin.classList.remove('is-active');
+      btnSpin.textContent = '自动进动 |ψ⟩';
+      engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+      recomputePhysics();
+    });
+
+    /* ---------- Initial Compute & Render Loop ---------- */
+    recomputePhysics();
+
+    let animTime = 0;
+    engine.startLoop((dt, w, h) => {
+      animTime += dt;
+      if (state.autoSpin) {
+        state.phiDeg = (state.phiDeg + dt * 28) % 360;
+        rngPhi.value = String(Math.round(state.phiDeg));
+        recomputePhysics();
+      }
+      if (coincideRing.visible) {
+        coincideRing.rotation.x = animTime * 1.4;
+        coincideRing.rotation.y = animTime * 1.1;
+      }
+      if (!snap) return;
+      const { pair, eigA, demo } = snap;
+      labels.update('psi', _tipPsi, camera, w, h, '|ψ⟩ (可拖拽)', 'is-violet', true);
+      labels.update('ab', _tipAB, camera, w, h, `${pair.labelA}${pair.labelB}|ψ⟩`, 'is-cyan', _vAB.length() > 0.08);
+      labels.update('ba', _tipBA, camera, w, h, `${pair.labelB}${pair.labelA}|ψ⟩`, 'is-rose', !demo.commutesOnState && _vBA.length() > 0.08);
+      if (demo.commutesOnState) {
+        labels.update('diff', _midDiff, camera, w, h, `[${pair.labelA},${pair.labelB}]|ψ⟩ = 0 ✓`, 'is-hero', true);
+      } else {
+        labels.update('diff', _midDiff, camera, w, h, `[${pair.labelA},${pair.labelB}]|ψ⟩ (${demo.diffNorm.toFixed(2)})`, 'is-gold', true);
+      }
+      for (let k = 0; k < 3; k++) {
+        labels.update(`eig_${k}`, _eigTipWorld[k], camera, w, h, `λ${k + 1}=${eigA.eigenvalues[k].toFixed(2)}`, k === 0 ? 'is-cyan' : (k === 1 ? 'is-violet' : 'is-rose'), true);
+      }
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简并微扰与氢原子斯塔克效应 · 量子力学 3D 实验室</title>
+  <meta name="description" content="3D 氢原子 n=2 简并微扰与线性斯塔克效应实验室：平行极板电容器施加竖直匀强电场，实时渲染四个本征杂化轨道电子云、永久电偶极矢量、三能级扇形分裂与 4×4 久期矩阵热图。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: { fontCache: 'none' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch7-perturbation-physics.js"></script>
+</head>
+<body data-qm-mx="M24" data-lab-theme="atomic">
+  <div class="stage">
+    <canvas id="gl" aria-label="氢原子 n=2 简并微扰与线性斯塔克效应三维杂化电子云室"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>
+      当前环境未能初始化 WebGL 三维渲染上下文，请启用硬件加速或在现代浏览器中打开本实验。
+    </div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>简并微扰与氢原子斯塔克效应</h1>
+        <span class="brand-meta"><b>M24</b> · §7.4–§7.5 · 氢原子 n=2 线性斯塔克分裂</span>
+      </div>
+      <p class="insight" id="insightBox">
+        奇宇称微扰 <i>H'</i> = <i>e</i>ℰ<i>z</i> 仅耦合偶宇称 |2<i>s</i>⟩ 与奇宇称 |2<i>p</i><sub>0</sub>⟩；好零级杂化态电子云偏心极化，产生永久电偶极 <strong><i>d</i><sub>z</sub> = ∓3<i>ea</i><sub>0</sub></strong> 与线性三分裂。
+      </p>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$H'_{ij}=e\mathcal{E}\langle i|z|j\rangle=\begin{pmatrix}0 & -3e\mathcal{E}a_0 & 0 & 0 \\ -3e\mathcal{E}a_0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0\end{pmatrix}\;\text{（基：}|2s\rangle,|2p_0\rangle,|2p_{+1}\rangle,|2p_{-1}\rangle\text{）}$$</div>
+        <div>$$\Delta E^{(1)}=\{+3e\mathcal{E}a_0,\;0,\;0,\;-3e\mathcal{E}a_0\},\qquad |\psi_\pm\rangle=\frac{1}{\sqrt{2}}\left(|2s\rangle\mp|2p_0\rangle\right)$$</div>
+        <div>$$\langle z\rangle_\pm = \pm 3a_0,\qquad d_z=-e\langle z\rangle=\mp 3ea_0,\qquad \Delta E^{(1)}=-d_z\mathcal{E}$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" id="stageTools">
+      <div class="seg" role="group" aria-label="视角预设">
+        <button type="button" data-cam="iso" aria-pressed="true">极板立体</button>
+        <button type="button" data-cam="side" aria-pressed="false">侧视极化</button>
+        <button type="button" data-cam="top" aria-pressed="false">极轴俯视</button>
+        <button type="button" data-cam="closeup" aria-pressed="false">核心近景</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="氢原子斯塔克效应控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slField">竖直匀强电场 ℰ (a.u.)</label>
+              <span class="ctrl-val" id="valField">+0.025 a.u.</span>
+            </div>
+            <input id="slField" type="range" min="-0.05" max="0.05" step="0.001" value="0.025">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="selSlice">电子云三维剖面</label>
+              <span class="ctrl-val" id="valSlice">完整电子云</span>
+            </div>
+            <select id="selSlice">
+              <option value="none" selected>完整三维电子云</option>
+              <option value="xoz">xOz 纵剖面（看径向节面）</option>
+              <option value="octant">八分体剖面</option>
+            </select>
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group" id="stateBtnGroup">
+            <button type="button" class="lab-btn is-primary" data-state="0">上分裂态 (+3ea₀|ℰ|)</button>
+            <button type="button" class="lab-btn" data-state="3">下分裂态 (−3ea₀|ℰ|)</button>
+            <button type="button" class="lab-btn" data-state="1">未移位 |2p₊₁⟩</button>
+            <button type="button" class="lab-btn" data-state="2">未移位 |2p₋₁⟩</button>
+            <button type="button" class="lab-btn" data-state="quad">四态并列全览</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="lab-btn" id="btnFlipE">反向电场 −ℰ</button>
+            <button type="button" class="lab-btn" id="btnZeroE">零场 ℰ=0</button>
+            <label class="lab-check"><input type="checkbox" id="chkSpin" checked> 慢旋云室</label>
+            <a class="lab-doc-link" href="../../chapters/07-perturbation/manuscripts/book.html">第7章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>ℰ<b class="is-gold" id="hudE">+0.025 a.u.</b></span>
+      <span>当前态<b class="is-emerald" id="hudState">(|2s⟩−|2p₀⟩)/√2</b></span>
+      <span>ΔE<b class="is-coral" id="hudDe">+2.041 eV</b></span>
+      <span>质心 ⟨z⟩<b id="hudZ">+3.00 a₀</b></span>
+      <span>永久偶极 d_z<b class="is-gold" id="hudDip">−3.00 ea₀</b></span>
+      <span>矩阵元 H'₁₂<b class="is-violet" id="hudH12">−0.075 Ha</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createOrbitalCloud3D,
+      createVectorArrow3D,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      createGlowSpriteTexture,
+      phaseToColor,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const CH7 = window.QM_CH7_PHYSICS;
+    const isSelfTest = new URLSearchParams(window.location.search).get('selftest') === '1';
+
+    function runMathSelfTests() {
+      const checks = [];
+
+      // 1. Selection rules Δm=0 & odd parity: 4x4 zMatrix & H' sparse structure
+      const E = 0.025;
+      const stark = CH7.hydrogenN2Stark(E);
+      let nonZeroCount = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (Math.abs(stark.zMatrix[r][c]) > 0) nonZeroCount++;
+        }
+      }
+      const okSparse =
+        nonZeroCount === 2 &&
+        stark.zMatrix[0][1] === -3 &&
+        stark.zMatrix[1][0] === -3 &&
+        Math.abs(stark.matrix[0][1] + 3 * E) < 1e-15 &&
+        Math.abs(stark.matrix[1][0] + 3 * E) < 1e-15;
+      checks.push({
+        name: '选择定则 Δm=0 与 4×4 久期矩阵稀疏结构',
+        ok: okSparse,
+        detail: `非零元=${nonZeroCount}/16, <2s|z|2p₀>=${stark.zMatrix[0][1]} a₀, H'₁₂=${stark.matrix[0][1].toFixed(4)} Ha`
+      });
+
+      // 2. Linear Stark 3-level splitting, trace zero, and Jacobi numerical diagonalization agreement
+      const diag = CH7.jacobiEigenSymmetric(stark.matrix);
+      const sortedAnalytic = [...stark.eigenvalues].sort((a, b) => a - b);
+      let maxEigDiff = 0;
+      for (let i = 0; i < 4; i++) {
+        maxEigDiff = Math.max(maxEigDiff, Math.abs(diag.eigenvalues[i] - sortedAnalytic[i]));
+      }
+      const trace = stark.eigenvalues.reduce((a, b) => a + b, 0);
+      const okSplit =
+        Math.abs(stark.eigenvalues[0] - 3 * E) < 1e-15 &&
+        stark.eigenvalues[1] === 0 &&
+        stark.eigenvalues[2] === 0 &&
+        Math.abs(stark.eigenvalues[3] + 3 * E) < 1e-15 &&
+        Math.abs(trace) < 1e-15 &&
+        maxEigDiff < 1e-13;
+      checks.push({
+        name: '线性三能级分裂 ±3ea₀ℰ、迹为零与 Jacobi 数值一致',
+        ok: okSplit,
+        detail: `ΔE=[${stark.eigenvalues.map((v) => v.toFixed(4)).join(', ')}], maxDiff=${maxEigDiff.toExponential(2)}`
+      });
+
+      // 3. Permanent dipole moment d_z = -e<z> & energy U = -d_z * E = eigenvalue
+      let maxDipErr = 0;
+      for (let i = 0; i < 4; i++) {
+        maxDipErr = Math.max(
+          maxDipErr,
+          Math.abs(stark.dipoleMoments[i] + stark.zExpectations[i]),
+          Math.abs(-stark.dipoleMoments[i] * E - stark.eigenvalues[i])
+        );
+      }
+      checks.push({
+        name: '永久电偶极矩 d_z=−e⟨z⟩ 与能量 ΔE=−d_z·ℰ 严格自洽',
+        ok: maxDipErr < 1e-15,
+        detail: `maxErr=${maxDipErr.toExponential(2)}, d_z=[${stark.dipoleMoments.join(', ')}]`
+      });
+
+      // 4. Hybrid orbital exact expectation and Monte Carlo sampling convergence
+      const invS2 = Math.SQRT1_2;
+      const mc = CH7.sampleHybridN2Orbital(invS2, -invS2, 4000, 2026);
+      const okMc =
+        Math.abs(mc.exactZExpectation - 3) < 1e-14 &&
+        Math.abs(mc.exactDipoleMoment + 3) < 1e-14 &&
+        Math.abs(mc.sampledMeanZ - 3) < 0.25 &&
+        Math.abs(mc.sampledMeanX) < 0.25 &&
+        Math.abs(mc.sampledMeanY) < 0.25;
+      checks.push({
+        name: '杂化电子云精确 ⟨z⟩=+3a₀ 与蒙特卡洛 3D 采样收敛',
+        ok: okMc,
+        detail: `exact⟨z⟩=${mc.exactZExpectation.toFixed(2)}, MC z̄=${mc.sampledMeanZ.toFixed(3)}, x̄=${mc.sampledMeanX.toFixed(3)}`
+      });
+
+      // 5. Reversing electric field flips upper/lower hybrid eigenstate roles naturally
+      const posS = CH7.hydrogenN2Stark(0.02);
+      const negS = CH7.hydrogenN2Stark(-0.02);
+      const okFlip =
+        posS.eigenvalues[0] > 0 &&
+        negS.eigenvalues[0] > 0 &&
+        Math.abs(posS.zExpectations[0] - 3) < 1e-14 &&
+        Math.abs(negS.zExpectations[0] + 3) < 1e-14 &&
+        Math.abs(posS.eigenstates[0][1] + negS.eigenstates[0][1]) < 1e-14;
+      checks.push({
+        name: '反向电场 −ℰ 下杂化本征态极化翻转对称性',
+        ok: okFlip,
+        detail: `E>0 上态⟨z⟩=${posS.zExpectations[0]}, E<0 上态⟨z⟩=${negS.zExpectations[0]}`
+      });
+
+      return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+
+    if (isSelfTest) {
+      runMathSelfTests();
+    }
+
+    // ---- Analytical Exact Monte Carlo Sampler for |2p_{+1}> and |2p_{-1}> ----
+    // |psi_{2p,±1}(r, θ, φ)|^2 ∝ r^2 e^{-r} sin^2(θ), so:
+    //   r ~ Gamma(5, 1)  (radial marginal r^4 e^{-r})
+    //   p(cos θ) = (3/4)(1 - cos^2 θ)  (exact rejection)
+    //   φ ~ U[0, 2π), complex phase = m * φ
+    function createPrng(seed) {
+      let a = (seed >>> 0) || 7789;
+      return () => {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function sample2pPm1(mVal, count, seed) {
+      const rng = createPrng(seed);
+      const pts = new Array(count);
+      const cTmp = new THREE.Color();
+      for (let i = 0; i < count; i++) {
+        // Gamma(5, 1)
+        let r = 0;
+        for (let k = 0; k < 5; k++) {
+          const u = Math.max(1e-15, rng());
+          r -= Math.log(u);
+        }
+        // Rejection for p(mu) ∝ 1 - mu^2
+        let mu = 0;
+        while (true) {
+          mu = 2 * rng() - 1;
+          if (rng() <= 1 - mu * mu) break;
+        }
+        const sinT = Math.sqrt(Math.max(0, 1 - mu * mu));
+        const phi = Math.PI * 2 * rng();
+        const xPhys = r * sinT * Math.cos(phi);
+        const yPhys = r * sinT * Math.sin(phi);
+        const zPhys = r * mu;
+        const phase = mVal * phi;
+        phaseToColor(phase, cTmp);
+        pts[i] = {
+          xPhys, yPhys, zPhys, r, phi, phase,
+          colorHex: cTmp.getHex(),
+          bright: Math.min(1.0, 0.52 + 0.58 * sinT * Math.exp(-Math.abs(r - 4.0) * 0.14))
+        };
+      }
+      return pts;
+    }
+
+    // ---- DOM & State ----
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const stageTools = document.getElementById('stageTools');
+    const dockShell = document.getElementById('dockShell');
+    const dockToggle = document.getElementById('dockToggle');
+    const btnEq = document.getElementById('btnEq');
+    const eqPop = document.getElementById('eqPop');
+    const insightBox = document.getElementById('insightBox');
+
+    const slField = document.getElementById('slField');
+    const valField = document.getElementById('valField');
+    const selSlice = document.getElementById('selSlice');
+    const valSlice = document.getElementById('valSlice');
+    const btnFlipE = document.getElementById('btnFlipE');
+    const btnZeroE = document.getElementById('btnZeroE');
+    const chkSpin = document.getElementById('chkSpin');
+    const stateBtns = Array.from(document.querySelectorAll('#stateBtnGroup [data-state]'));
+
+    const hudE = document.getElementById('hudE');
+    const hudState = document.getElementById('hudState');
+    const hudDe = document.getElementById('hudDe');
+    const hudZ = document.getElementById('hudZ');
+    const hudDip = document.getElementById('hudDip');
+    const hudH12 = document.getElementById('hudH12');
+
+    const state = {
+      fieldAtomic: 0.025,
+      viewMode: '0',     // '0' (upper), '3' (lower), '1' (2p+1), '2' (2p-1), 'quad'
+      sliceMode: 'none', // 'none', 'xoz', 'octant'
+      autoSpin: true,
+      time: 0
+    };
+
+    const BOHR_SCALE = 0.275; // 1 a_0 -> 0.275 3D units (n=2 cloud r~14a0 fits inside plates at ±4.45)
+    const PLATE_Y = 4.45;
+    const PLATE_R = 4.95;
+
+    function fmtSigned(x, digits = 3) {
+      const v = Math.abs(x) < 1e-10 ? 0 : x;
+      return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
+    }
+
+    // ---- 3D Engine Setup ----
+    const CAMERA_PRESETS = {
+      iso: { pos: [8.8, 3.6, 10.6], target: [0, 0, 0] },
+      side: { pos: [0, 0.25, 13.6], target: [0, 0, 0] },
+      top: { pos: [0.15, 13.8, 2.3], target: [0, 0, 0] },
+      closeup: { pos: [5.0, 1.8, 5.6], target: [0, 0.25, 0] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'atomic',
+      cameraPos: CAMERA_PRESETS.iso.pos,
+      cameraTarget: CAMERA_PRESETS.iso.target,
+      minDistance: 4.0,
+      maxDistance: 28.0
+    });
+    const { scene, camera, materials } = engine;
+
+    createQuantumStage(engine, 'atomic', { radius: 7.4, floorY: -2.2, showFloor: true });
+
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      stageEl: document.querySelector('.stage'),
+      toolsEl: stageTools,
+      title: '斯塔克扇形分裂 & 4×4 久期矩阵热图',
+      meta: 'ΔE = ±3ea₀ℰ',
+      width: 298,
+      height: 152
+    });
+
+    wireDockCollapse(dockShell, dockToggle, btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    // ---- Parallel-Plate Capacitor Chamber ----
+    const capacitorGroup = new THREE.Group();
+    scene.add(capacitorGroup);
+
+    const plateGeom = new THREE.CylinderGeometry(PLATE_R, PLATE_R, 0.16, 64);
+    const topPlateMat = new THREE.MeshStandardMaterial({
+      color: 0x52c4ff, emissive: 0x166ea6, emissiveIntensity: 0.40,
+      roughness: 0.30, metalness: 0.72, transparent: true, opacity: 0.56
+    });
+    const botPlateMat = new THREE.MeshStandardMaterial({
+      color: 0xff7b72, emissive: 0xb83228, emissiveIntensity: 0.40,
+      roughness: 0.30, metalness: 0.72, transparent: true, opacity: 0.56
+    });
+    const topPlate = new THREE.Mesh(plateGeom, topPlateMat);
+    const botPlate = new THREE.Mesh(plateGeom, botPlateMat);
+    topPlate.position.y = PLATE_Y;
+    botPlate.position.y = -PLATE_Y;
+
+    const topRimMat = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.78 });
+    const botRimMat = new THREE.MeshBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.78 });
+    const topRim = new THREE.Mesh(new THREE.TorusGeometry(PLATE_R, 0.045, 12, 72), topRimMat);
+    const botRim = new THREE.Mesh(new THREE.TorusGeometry(PLATE_R, 0.045, 12, 72), botRimMat);
+    topRim.rotation.x = Math.PI / 2;
+    botRim.rotation.x = Math.PI / 2;
+    topRim.position.y = PLATE_Y - 0.08;
+    botRim.position.y = -PLATE_Y + 0.08;
+    capacitorGroup.add(topPlate, botPlate, topRim, botRim);
+
+    // Four sleek dielectric corner support pillars at r = 4.65
+    const pillarAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+    for (const ang of pillarAngles) {
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, PLATE_Y * 2, 12),
+        materials.darkSteel
+      );
+      post.position.set(Math.cos(ang) * 4.65, 0, Math.sin(ang) * 4.65);
+      capacitorGroup.add(post);
+    }
+
+    // Ring of vertical uniform electric field arrows around outer chamber (r = 3.95)
+    const eFieldArrows = [];
+    const E_ARROW_COUNT = 8;
+    for (let i = 0; i < E_ARROW_COUNT; i++) {
+      const a = createVectorArrow3D({ color: 0xffcf77, shaftRadius: 0.022, emissiveIntensity: 0.52 });
+      capacitorGroup.add(a.group);
+      eFieldArrows.push(a);
+    }
+
+    // Vertical z-axis reference line through nucleus
+    const zAxisLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -PLATE_Y + 0.2, 0),
+        new THREE.Vector3(0, PLATE_Y - 0.2, 0)
+      ]),
+      new THREE.LineDashedMaterial({ color: 0x7ff0cf, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.34 })
+    );
+    zAxisLine.computeLineDistances();
+    capacitorGroup.add(zAxisLine);
+
+    // Draggable 3D Electric Field Regulator Handle on front-right pillar
+    const handlePostX = Math.cos(Math.PI * 0.25) * 4.65;
+    const handlePostZ = Math.sin(Math.PI * 0.25) * 4.65;
+    const fieldHandleGroup = new THREE.Group();
+    const fieldHandleMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.24, 0.068, 16, 36),
+      materials.glowGold
+    );
+    fieldHandleMesh.rotation.x = Math.PI / 2;
+    const fieldHandleHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('#ffffff', 'rgba(255,210,122,0)'),
+      color: 0xffd27a, transparent: true, opacity: 0.72,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    fieldHandleHalo.scale.set(1.1, 1.1, 1.1);
+    fieldHandleGroup.add(fieldHandleMesh, fieldHandleHalo);
+    fieldHandleGroup.position.set(handlePostX, 0, handlePostZ);
+    capacitorGroup.add(fieldHandleGroup);
+
+    // ---- Single-State High-Density Orbital & Dipole Assembly ----
+    const singleGroup = new THREE.Group();
+    scene.add(singleGroup);
+
+    const cloudSingle = createOrbitalCloud3D(5000, {
+      size: 0.26,
+      opacity: 0.88,
+      posColor: 0x62e6ff,
+      negColor: 0xff7fa8
+    });
+    singleGroup.add(cloudSingle.points);
+
+    // Hydrogen proton nucleus (+e) at origin
+    const nucleusMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), materials.glowCoral);
+    const nucleusHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('#ffffff', 'rgba(255,133,122,0)'),
+      color: 0xff9a8f, transparent: true, opacity: 0.82,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    nucleusHalo.scale.set(1.15, 1.15, 1.15);
+    singleGroup.add(nucleusMesh, nucleusHalo);
+
+    // Electron cloud centroid marker <z>
+    const centroidRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.022, 12, 42),
+      new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.90 })
+    );
+    centroidRing.rotation.x = Math.PI / 2;
+    const centroidDot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 18), materials.glowCyan);
+    const centroidGroup = new THREE.Group();
+    centroidGroup.add(centroidRing, centroidDot);
+    singleGroup.add(centroidGroup);
+
+    // 3D Permanent Electric Dipole Vector Arrow d = -e <r>
+    const dipoleArrow = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.058, emissiveIntensity: 0.82 });
+    singleGroup.add(dipoleArrow.group);
+
+    // ---- Quad 4-State Gallery Assembly (all 4 eigenstates rendered simultaneously) ----
+    const quadGroup = new THREE.Group();
+    quadGroup.visible = false;
+    scene.add(quadGroup);
+
+    const QUAD_X = [-3.65, -1.22, 1.22, 3.65];
+    const quadItems = [0, 1, 2, 3].map((idx) => {
+      const sub = new THREE.Group();
+      const cloud = createOrbitalCloud3D(1600, {
+        size: 0.17,
+        opacity: 0.86,
+        posColor: 0x62e6ff,
+        negColor: 0xff7fa8
+      });
+      const nuc = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), materials.glowCoral);
+      const dip = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.036, emissiveIntensity: 0.76 });
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.92, 0.014, 10, 48),
+        new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xff857a : idx === 3 ? 0x62e6ff : 0x6ef0c8, transparent: true, opacity: 0.34 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      sub.add(cloud.points, nuc, dip.group, ring);
+      quadGroup.add(sub);
+      return { sub, cloud, nuc, dip, ring };
+    });
+
+    // ---- Pre-sampled Exact Point Clouds (cached for instant zero-lag updates) ----
+    const INV_SQRT2 = Math.SQRT1_2;
+    const rawHybridMinus = CH7.sampleHybridN2Orbital(INV_SQRT2, -INV_SQRT2, 4600, 202601); // <z> = +3
+    const rawHybridPlus = CH7.sampleHybridN2Orbital(INV_SQRT2, INV_SQRT2, 4600, 202604);   // <z> = -3
+    const raw2pPlus1 = sample2pPm1(+1, 4600, 202602);
+    const raw2pMinus1 = sample2pPm1(-1, 4600, 202603);
+
+    function mapHybridPoints(mcResult, scale, maxCount) {
+      const n = Math.min(maxCount, mcResult.points.length);
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const pt = mcResult.points[i];
+        // Physics (x, y, z) -> Three.js (x, z, -y) so z_phys is vertical +Y
+        const densBright = Math.min(1.0, 0.44 + Math.pow(pt.probDensity * 420, 0.34) * 0.56);
+        out[i] = {
+          x: pt.x * scale,
+          y: pt.z * scale,
+          z: -pt.y * scale,
+          sign: pt.sign,
+          bright: densBright
+        };
+      }
+      return out;
+    }
+
+    function map2pPoints(rawArr, scale, maxCount) {
+      const n = Math.min(maxCount, rawArr.length);
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const pt = rawArr[i];
+        out[i] = {
+          x: pt.xPhys * scale,
+          y: pt.zPhys * scale,
+          z: -pt.yPhys * scale,
+          color: pt.colorHex,
+          bright: pt.bright
+        };
+      }
+      return out;
+    }
+
+    const mappedSingle = {
+      minus: mapHybridPoints(rawHybridMinus, BOHR_SCALE, 4600), // (|2s> - |2p0>)/sqrt2, <z>=+3
+      plus: mapHybridPoints(rawHybridPlus, BOHR_SCALE, 4600),   // (|2s> + |2p0>)/sqrt2, <z>=-3
+      p1: map2pPoints(raw2pPlus1, BOHR_SCALE, 4600),
+      m1: map2pPoints(raw2pMinus1, BOHR_SCALE, 4600)
+    };
+
+    const QUAD_SCALE = 0.135;
+    const mappedQuad = {
+      minus: mapHybridPoints(rawHybridMinus, QUAD_SCALE, 1500),
+      plus: mapHybridPoints(rawHybridPlus, QUAD_SCALE, 1500),
+      p1: map2pPoints(raw2pPlus1, QUAD_SCALE, 1500),
+      m1: map2pPoints(raw2pMinus1, QUAD_SCALE, 1500)
+    };
+
+    // ---- Direct 3D Dragging of Electric Field Handle ----
+    createDirectManipulator(engine, {
+      tipText: '可上下拖拽右前立柱上的金色电场滑环，实时调节竖直电场 ℰ 与极板极性',
+      getTargets: () => [
+        {
+          mesh: fieldHandleMesh,
+          hint: '上下拖拽调节竖直匀强电场 ℰ',
+          getPlane: (plane, point, cam) => {
+            const camDir = new THREE.Vector3();
+            cam.getWorldDirection(camDir);
+            camDir.y = 0;
+            if (camDir.lengthSq() < 1e-4) camDir.set(0, 0, 1);
+            camDir.normalize();
+            plane.setFromNormalAndCoplanarPoint(camDir.negate(), point);
+          },
+          onDrag: (pt) => {
+            const yClamped = Math.max(-3.3, Math.min(3.3, pt.y));
+            const eNew = (yClamped / 3.3) * 0.05;
+            state.fieldAtomic = Math.round(eNew * 1000) / 1000;
+            slField.value = state.fieldAtomic.toFixed(3);
+            updateAll();
+          }
+        }
+      ]
+    });
+
+    // ---- 2D Mini-Scope: Linear Stark Fan Diagram + 4×4 Secular Matrix Heatmap ----
+    function drawScope(stark) {
+      if (!scope.isOpen()) return;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // ---- Left Panel (0..176): Linear Stark 3-Level Fan ΔE(ℰ) ----
+      const padL = 30, padT = 16, padB = 22;
+      const fanW = 142;
+      const fanH = H - padT - padB;
+      const eMax = 0.05;
+      const deMaxEv = 3 * eMax * stark.hartreeToEv * 1.15;
+
+      const fx = (ef) => padL + ((ef + eMax) / (2 * eMax)) * fanW;
+      const fy = (ev) => padT + (1 - (ev + deMaxEv) / (2 * deMaxEv)) * fanH;
+
+      // Axes
+      ctx.strokeStyle = 'rgba(127, 240, 207, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, fy(0)); ctx.lineTo(padL + fanW, fy(0));
+      ctx.moveTo(fx(0), padT); ctx.lineTo(fx(0), padT + fanH);
+      ctx.stroke();
+
+      // Fan lines: upper +3|E|, middle 0 (doubly degenerate), lower -3|E|
+      const drawBranch = (fn, stroke, lw, dash = []) => {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const ef = -eMax + (2 * eMax * i) / 40;
+          const x = fx(ef), y = fy(fn(ef));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      drawBranch((ef) => 3 * Math.abs(ef) * stark.hartreeToEv, '#ff857a', 2.0);
+      drawBranch(() => 0, '#6ef0c8', 1.8, [4, 2]);
+      drawBranch((ef) => -3 * Math.abs(ef) * stark.hartreeToEv, '#62e6ff', 2.0);
+
+      // Current E vertical cursor
+      const cx = fx(state.fieldAtomic);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + fanH);
+      ctx.stroke();
+
+      const activeIdx = state.viewMode === 'quad' ? -1 : parseInt(state.viewMode, 10);
+      const dotCols = ['#ff857a', '#6ef0c8', '#6ef0c8', '#62e6ff'];
+      for (let i = 0; i < 4; i++) {
+        const isAct = i === activeIdx;
+        ctx.beginPath();
+        ctx.arc(cx, fy(stark.energyShiftEv[i]), isAct ? 4.4 : 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = dotCols[i];
+        ctx.fill();
+        if (isAct) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = '#92b8c4';
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('+' + (deMaxEv * 0.87).toFixed(1), padL - 3, padT + 7);
+      ctx.fillText('0', padL - 3, fy(0) + 3);
+      ctx.fillText('−' + (deMaxEv * 0.87).toFixed(1), padL - 3, padT + fanH);
+      ctx.textAlign = 'center';
+      ctx.fillText('−0.05', fx(-0.05) + 6, H - 5);
+      ctx.fillText('ℰ=0', fx(0), H - 5);
+      ctx.fillText('+0.05', fx(0.05) - 6, H - 5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#d4eef7';
+      ctx.fillText('ΔE (eV)', padL, 10);
+
+      // ---- Right Panel (186..294): 4×4 Secular Matrix H' Heatmap ----
+      const matX = 194;
+      const matY = 26;
+      const cell = 23;
+      const basisShort = ['2s', 'p₀', 'p₊', 'p₋'];
+
+      ctx.fillStyle = '#d4eef7';
+      ctx.textAlign = 'center';
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.fillText("4×4 久期矩阵 H'", matX + cell * 2, 11);
+
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = '#92b8c4';
+        ctx.textAlign = 'center';
+        ctx.fillText(basisShort[i], matX + i * cell + cell * 0.5, matY - 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(basisShort[i], matX - 4, matY + i * cell + cell * 0.64);
+      }
+
+      const maxAbs = 3 * 0.05;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = stark.matrix[r][c];
+          const norm = Math.min(1, Math.abs(val) / maxAbs);
+          let fill = 'rgba(16, 28, 48, 0.88)';
+          if (Math.abs(val) > 1e-9) {
+            fill = val < 0
+              ? `rgba(255, 124, 118, ${(0.28 + 0.68 * norm).toFixed(2)})`
+              : `rgba(98, 230, 255, ${(0.28 + 0.68 * norm).toFixed(2)})`;
+          }
+          const x0 = matX + c * cell;
+          const y0 = matY + r * cell;
+          ctx.fillStyle = fill;
+          ctx.fillRect(x0 + 1, y0 + 1, cell - 2, cell - 2);
+          ctx.strokeStyle = 'rgba(127, 240, 207, 0.24)';
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(x0 + 1, y0 + 1, cell - 2, cell - 2);
+
+          ctx.fillStyle = Math.abs(val) > 1e-9 ? '#08101c' : '#5e768f';
+          ctx.textAlign = 'center';
+          ctx.font = '8.5px "JetBrains Mono", monospace';
+          ctx.fillText(Math.abs(val) > 1e-9 ? (val < 0 ? '−3ℰ' : '+3ℰ') : '0', x0 + cell * 0.5, y0 + cell * 0.63);
+        }
+      }
+
+      // Highlight the decoupled 2×2 block border
+      ctx.strokeStyle = '#ffd27a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(matX + 0.5, matY + 0.5, cell * 2 - 1, cell * 2 - 1);
+    }
+
+    // ---- Master Sync Function ----
+    let latestStark = CH7.hydrogenN2Stark(state.fieldAtomic);
+
+    function cloudForEigenstate(stark, idx, isQuad) {
+      const mapObj = isQuad ? mappedQuad : mappedSingle;
+      if (idx === 1) return mapObj.p1;
+      if (idx === 2) return mapObj.m1;
+      // Check sign of c_{2p0} relative to c_{2s}: if negative -> (|2s>-|2p0>)/sqrt2 (<z>=+3)
+      const vec = stark.eigenstates[idx];
+      return vec[0] * vec[1] < 0 ? mapObj.minus : mapObj.plus;
+    }
+
+    function updateAll() {
+      const stark = CH7.hydrogenN2Stark(state.fieldAtomic);
+      latestStark = stark;
+
+      const E = state.fieldAtomic;
+      const absE = Math.abs(E);
+      const frac = absE / 0.05;
+
+      // Update capacitor plates polarity:
+      // E > 0 points UP (+Y): electric field goes from + (bottom plate) to - (top plate)!
+      const glow = 0.14 + 0.65 * frac;
+      if (absE < 0.0005) {
+        topPlateMat.color.setHex(0x637a94); topPlateMat.emissive.setHex(0x162230); topPlateMat.emissiveIntensity = 0.2;
+        botPlateMat.color.setHex(0x637a94); botPlateMat.emissive.setHex(0x162230); botPlateMat.emissiveIntensity = 0.2;
+        topRimMat.color.setHex(0x7ff0cf); botRimMat.color.setHex(0x7ff0cf);
+      } else if (E > 0) {
+        topPlateMat.color.setHex(0x58c8ff); topPlateMat.emissive.setHex(0x146ea8); topPlateMat.emissiveIntensity = glow;
+        botPlateMat.color.setHex(0xff7e76); botPlateMat.emissive.setHex(0xc2352c); botPlateMat.emissiveIntensity = glow;
+        topRimMat.color.setHex(0x62e6ff); botRimMat.color.setHex(0xff857a);
+      } else {
+        topPlateMat.color.setHex(0xff7e76); topPlateMat.emissive.setHex(0xc2352c); topPlateMat.emissiveIntensity = glow;
+        botPlateMat.color.setHex(0x58c8ff); botPlateMat.emissive.setHex(0x146ea8); botPlateMat.emissiveIntensity = glow;
+        topRimMat.color.setHex(0xff857a); botRimMat.color.setHex(0x62e6ff);
+      }
+
+      // Update vertical uniform electric field arrows
+      const eDir = E >= 0 ? 1 : -1;
+      const arrowLen = absE < 0.0005 ? 0 : (1.6 + 4.4 * frac);
+      const yStart = -eDir * arrowLen * 0.5;
+      for (let i = 0; i < E_ARROW_COUNT; i++) {
+        const ang = (i * Math.PI * 2) / E_ARROW_COUNT + 0.2;
+        const rx = Math.cos(ang) * 3.95;
+        const rz = Math.sin(ang) * 3.95;
+        eFieldArrows[i].setVector(
+          new THREE.Vector3(rx, yStart, rz),
+          new THREE.Vector3(0, eDir * arrowLen, 0)
+        );
+      }
+
+      // Position draggable 3D electric field regulator handle
+      fieldHandleGroup.position.y = (E / 0.05) * 3.3;
+
+      // Update orbital view (Single vs Quad 4-state gallery)
+      const isQuad = state.viewMode === 'quad';
+      singleGroup.visible = !isQuad;
+      quadGroup.visible = isQuad;
+
+      if (!isQuad) {
+        const idx = parseInt(state.viewMode, 10);
+        const pts = cloudForEigenstate(stark, idx, false);
+        cloudSingle.setSamples(pts, state.sliceMode);
+
+        const zExp = stark.zExpectations[idx];
+        const dip = stark.dipoleMoments[idx];
+        const zWorld = zExp * BOHR_SCALE;
+
+        centroidGroup.visible = Math.abs(zExp) > 0.1;
+        centroidGroup.position.set(0, zWorld, 0);
+
+        // Permanent dipole vector arrow d_z = -e <z>, anchored from nucleus along dipole direction
+        const dipVecLen = dip * 0.72;
+        dipoleArrow.setVector(
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, dipVecLen, 0)
+        );
+
+        // Update HUD & insight for single state
+        const vec = stark.eigenstates[idx];
+        hudState.textContent = stark.stateLabels[idx];
+        hudDe.textContent = fmtSigned(stark.energyShiftEv[idx], 3) + ' eV';
+        hudDe.className = idx === 0 ? 'is-coral' : idx === 3 ? 'is-cyan' : 'is-emerald';
+        hudZ.textContent = fmtSigned(zExp, 2) + ' a₀';
+        hudDip.textContent = fmtSigned(dip, 2) + ' ea₀';
+
+        // Basis composition bar
+        scope.setEnergyBars([
+          { label: '|2s⟩', value: vec[0] * vec[0], color: '#ffd27a', text: `|2s⟩ ${(vec[0] * vec[0] * 100).toFixed(0)}%` },
+          { label: '|2p₀⟩', value: vec[1] * vec[1], color: '#62e6ff', text: `|2p₀⟩ ${(vec[1] * vec[1] * 100).toFixed(0)}%` },
+          { label: '|2p₊₁⟩', value: vec[2] * vec[2], color: '#6ef0c8', text: `|2p₊₁⟩ ${(vec[2] * vec[2] * 100).toFixed(0)}%` },
+          { label: '|2p₋₁⟩', value: vec[3] * vec[3], color: '#b9a7ff', text: `|2p₋₁⟩ ${(vec[3] * vec[3] * 100).toFixed(0)}%` }
+        ], 1.0);
+
+        if (idx === 0) {
+          insightBox.innerHTML =
+            `<strong>上分裂态 ${stark.stateLabels[0]}</strong>：电子云重心偏向负电极一侧（<span class="c-cyan">⟨z⟩ = ${fmtSigned(zExp, 1)} a₀</span>），永久电偶极 <strong>d_z = ${fmtSigned(dip, 1)} ea₀</strong> 与外电场反向，能量线性抬升 <span class="c-coral">${fmtSigned(stark.energyShiftEv[0], 3)} eV</span>。`;
+        } else if (idx === 3) {
+          insightBox.innerHTML =
+            `<strong>下分裂态 ${stark.stateLabels[3]}</strong>：电子云重心偏向正电极一侧（<span class="c-cyan">⟨z⟩ = ${fmtSigned(zExp, 1)} a₀</span>），永久电偶极 <strong>d_z = ${fmtSigned(dip, 1)} ea₀</strong> 顺着电场排列，能量线性下沉 <span class="c-emerald">${fmtSigned(stark.energyShiftEv[3], 3)} eV</span>。`;
+        } else {
+          insightBox.innerHTML =
+            `<strong>未移位态 ${stark.stateLabels[idx]}</strong>（m = ${idx === 1 ? '+1' : '−1'}）：因选择定则 Δm = 0 不与 |2s⟩ 耦合，保持上下对称（⟨z⟩ = 0，<strong>d_z = 0</strong>），一级斯塔克移位恒为零（仍二重简并）。`;
+        }
+      } else {
+        // Quad mode: display all 4 eigenstates simultaneously at Stark-split vertical levels
+        const yOffsets = [1.45 * frac, 0, 0, -1.45 * frac];
+        for (let i = 0; i < 4; i++) {
+          const item = quadItems[i];
+          item.sub.position.set(QUAD_X[i], yOffsets[i], 0);
+          item.cloud.setSamples(cloudForEigenstate(stark, i, true), 'none');
+          item.dip.setVector(
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(0, stark.dipoleMoments[i] * 0.34, 0)
+          );
+        }
+        hudState.textContent = '4 态全览 (1+2+1)';
+        hudDe.textContent = '±' + stark.energyShiftEv[0].toFixed(3) + ' eV';
+        hudDe.className = 'is-gold';
+        hudZ.textContent = '±3 / 0 a₀';
+        hudDip.textContent = '∓3 / 0 ea₀';
+
+        scope.setEnergyBars([
+          { label: '上支', value: 1, color: '#ff857a', text: `上(+3ea₀|ℰ|) 1重` },
+          { label: '中支', value: 2, color: '#6ef0c8', text: `中(0) 2重简并` },
+          { label: '下支', value: 1, color: '#62e6ff', text: `下(−3ea₀|ℰ|) 1重` }
+        ], 4);
+
+        insightBox.innerHTML =
+          `<strong>四态全览（四重简并 → 三能级 1+2+1）</strong>：仅 m=0 子空间发生 |2s⟩±|2p₀⟩ 杂化并产生 ±3ea₀|ℰ| 线性裂距（<strong>±${stark.energyShiftEv[0].toFixed(3)} eV</strong>），|2p<sub>±1</sub>⟩ 保持未移位二重简并。`;
+      }
+
+      // Sync UI text & button highlights
+      valField.textContent = `${fmtSigned(E, 3)} a.u.`;
+      valSlice.textContent = state.sliceMode === 'none' ? '完整电子云' : state.sliceMode === 'xoz' ? 'xOz 纵剖面' : '八分体剖面';
+      hudE.textContent = `${fmtSigned(E, 3)} a.u.`;
+      hudH12.textContent = `${fmtSigned(stark.matrix[0][1], 4)} Ha`;
+      scope.setMeta(`分裂 ±${stark.energyShiftEv[0].toFixed(2)} eV`);
+
+      stateBtns.forEach((btn) => {
+        const active = btn.dataset.state === state.viewMode;
+        btn.classList.toggle('is-primary', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      drawScope(stark);
+    }
+
+    // ---- Wire UI Controls ----
+    slField.addEventListener('input', () => {
+      state.fieldAtomic = parseFloat(slField.value);
+      updateAll();
+    });
+    selSlice.addEventListener('change', () => {
+      state.sliceMode = selSlice.value;
+      updateAll();
+    });
+    chkSpin.addEventListener('change', () => {
+      state.autoSpin = chkSpin.checked;
+    });
+    stateBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.dataset.state;
+        updateAll();
+      });
+    });
+    btnFlipE.addEventListener('click', () => {
+      state.fieldAtomic = Math.abs(state.fieldAtomic) < 0.0005 ? -0.025 : -state.fieldAtomic;
+      slField.value = state.fieldAtomic.toFixed(3);
+      updateAll();
+    });
+    btnZeroE.addEventListener('click', () => {
+      state.fieldAtomic = 0;
+      slField.value = '0.000';
+      updateAll();
+    });
+
+    // ---- 3D Labels & Animation Loop ----
+    const vTopPlate = new THREE.Vector3(0, PLATE_Y + 0.36, 0);
+    const vBotPlate = new THREE.Vector3(0, -PLATE_Y - 0.36, 0);
+    const vNuc = new THREE.Vector3(0.45, 0.05, 0);
+    const vCent = new THREE.Vector3();
+    const vDip = new THREE.Vector3();
+    const vHandle = new THREE.Vector3();
+    const vQuad = [0, 1, 2, 3].map(() => new THREE.Vector3());
+
+    updateAll();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      state.time += dt;
+
+      if (state.autoSpin) {
+        if (state.viewMode === '1') {
+          cloudSingle.points.rotation.y += dt * 0.48;
+        } else if (state.viewMode === '2') {
+          cloudSingle.points.rotation.y -= dt * 0.48;
+        } else if (state.viewMode !== 'quad') {
+          cloudSingle.points.rotation.y += dt * 0.16;
+        } else {
+          quadItems.forEach((it, idx) => {
+            it.cloud.points.rotation.y += dt * (idx === 1 ? 0.55 : idx === 2 ? -0.55 : 0.18);
+          });
+        }
+      }
+      centroidRing.rotation.z = state.time * 1.1;
+
+      const E = state.fieldAtomic;
+      const absE = Math.abs(E);
+      const isQuad = state.viewMode === 'quad';
+
+      const topTxt = absE < 0.0005 ? '上极板 (0 V)' : E > 0 ? '上极板 (− 负电极)' : '上极板 (+ 正电极)';
+      const botTxt = absE < 0.0005 ? '下极板 (0 V)' : E > 0 ? '下极板 (+ 正电极)' : '下极板 (− 负电极)';
+      labels.update('topP', vTopPlate, camera, viewW, viewH, topTxt, E > 0 ? 'is-cyan' : 'is-coral', true);
+      labels.update('botP', vBotPlate, camera, viewW, viewH, botTxt, E > 0 ? 'is-coral' : 'is-cyan', true);
+
+      vHandle.set(handlePostX, fieldHandleGroup.position.y + 0.40, handlePostZ);
+      labels.update('handle', vHandle, camera, viewW, viewH, `ℰ=${fmtSigned(E, 3)}`, 'is-gold', true);
+
+      if (!isQuad) {
+        const idx = parseInt(state.viewMode, 10);
+        const zExp = latestStark.zExpectations[idx];
+        const dip = latestStark.dipoleMoments[idx];
+        const hasDip = Math.abs(dip) > 0.1;
+
+        labels.update('nuc', vNuc, camera, viewW, viewH, '质子 (+e)', 'is-coral', true);
+        vCent.set(0.62, zExp * BOHR_SCALE, 0);
+        labels.update('cent', vCent, camera, viewW, viewH, `电子云质心 ⟨z⟩=${fmtSigned(zExp, 1)}a₀`, 'is-cyan', hasDip);
+        vDip.set(-0.68, dip * 0.65, 0);
+        labels.update('dip', vDip, camera, viewW, viewH, `永久电偶极 d_z=${fmtSigned(dip, 1)}ea₀`, 'is-hero', hasDip);
+
+        for (let i = 0; i < 4; i++) labels.hide('q' + i);
+      } else {
+        labels.hide('nuc');
+        labels.hide('cent');
+        labels.hide('dip');
+        const qCls = ['is-coral', 'is-emerald', 'is-emerald', 'is-cyan'];
+        for (let i = 0; i < 4; i++) {
+          const p = quadItems[i].sub.position;
+          vQuad[i].set(p.x, p.y + 1.48, p.z);
+          labels.update(
+            'q' + i, vQuad[i], camera, viewW, viewH,
+            `${latestStark.stateLabels[i]} (${fmtSigned(latestStark.energyShiftEv[i], 2)}eV)`,
+            qCls[i],
+            true
+          );
+        }
+      }
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

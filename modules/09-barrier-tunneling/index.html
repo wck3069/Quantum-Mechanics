@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方势垒贯穿与共振透射 · M9 · 量子力学 3D 实验室</title>
+<meta name="description" content="3D 半透明方势垒隧道实验台：支持直接拖拽 3D 能量平面手柄调节入射能量 E，实时演示三段复行波隧穿、共振透射峰与几率流守恒 R+T=1。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" sizes="any" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch3-1d-physics.js"></script>
+</head>
+<body data-qm-mx="M9" data-lab-theme="well">
+<main class="stage">
+  <canvas id="gl" aria-label="方势垒贯穿与共振透射 3D 交互场景"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL 3D 渲染，请启用硬件加速后重试。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>方势垒贯穿与共振透射</h1>
+      <span class="brand-meta">M9 · §3.3–§3.5 隧道效应 · <b>ℏ = m = 1</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      正在初始化方势垒贯穿 3D 实验室…
+    </div>
+    <section class="eq-pop" id="eqPop" hidden aria-label="核心物理公式">
+      <div><strong>势垒隧穿区</strong>（$0 < E < V_0$，$\kappa = \sqrt{2m(V_0 - E)}/\hbar$）：</div>
+      <div>$$T = \left[1 + \frac{V_0^2}{4E(V_0 - E)}\sinh^2(\kappa a)\right]^{-1},\quad T(E=V_0) = \left(1 + \frac{mV_0 a^2}{2\hbar^2}\right)^{-1}$$</div>
+      <div><strong>垒上散射区</strong>（$E > V_0$，$k_2 = \sqrt{2m(E - V_0)}/\hbar$）：</div>
+      <div>$$T = \left[1 + \frac{V_0^2}{4E(E - V_0)}\sin^2(k_2 a)\right]^{-1},\quad k_2 a = n\pi \Longrightarrow T = 1,\; R = 0$$</div>
+      <div><strong>几率流守恒</strong>：$j_{\text{in}} + j_{\text{ref}} = j_{\text{trans}} \Longleftrightarrow R + T = 1$</div>
+    </section>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图控制">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="iso" aria-pressed="true">立体全景</button>
+      <button type="button" data-cam="front" aria-pressed="false">正视截面</button>
+      <button type="button" data-cam="barrier" aria-pressed="false">势垒特写</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视行波</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制面板">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderE">入射能量 E（可拖拽 3D 手柄）</label>
+            <span class="ctrl-val" id="valE">5.60</span>
+          </div>
+          <input id="sliderE" type="range" min="0.40" max="22.00" step="0.05" value="5.60">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderV0">势垒高度 V₀</label>
+            <span class="ctrl-val" id="valV0">8.00</span>
+          </div>
+          <input id="sliderV0" type="range" min="2.00" max="16.00" step="0.20" value="8.00">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderA">势垒宽度 a</label>
+            <span class="ctrl-val" id="valA">1.40</span>
+          </div>
+          <input id="sliderA" type="range" min="0.40" max="3.00" step="0.05" value="1.40">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderSpeed">波前流速</label>
+            <span class="ctrl-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="2.4" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn" id="btnTunnel">深隧穿 (E&lt;V₀)</button>
+          <button type="button" class="lab-btn" id="btnThreshold">阈能 (E=V₀)</button>
+          <button type="button" class="lab-btn" id="btnResonance">共振透射 (T=1)</button>
+          <button type="button" class="lab-btn" id="btnLogScale">纵轴：线性</button>
+          <button type="button" class="lab-btn" id="btnViewMode">显示：3D 复螺旋</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停 (Space)</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <a class="lab-doc-link" href="../../chapters/03-1d/manuscripts/book.html">第3章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>能区 <b class="is-violet" id="hudRegime">量子隧穿</b></span>
+    <span>E / V₀ <b class="is-gold" id="hudRatio">0.700</b></span>
+    <span>透射率 T <b class="is-emerald" id="hudT">0.123</b></span>
+    <span>反射率 R <b class="is-coral" id="hudR">0.877</b></span>
+    <span>守恒 R+T <b class="is-cyan" id="hudSum">1.0000</b></span>
+    <span>几率流 j_T <b id="hudJ">0.412</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH3_PHYSICS;
+const M = 1;
+const HBAR = 1;
+
+function showRuntimeError(err) {
+  let box = document.getElementById('errbox');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'errbox';
+    document.body.appendChild(box);
+  }
+  box.textContent = String(err && err.stack ? err.stack : err);
+}
+window.addEventListener('error', (e) => showRuntimeError(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showRuntimeError(e.reason));
+
+/* =========================================================================
+ * Self-Test Suite (?selftest=1) — 5 strict mathematical checks
+ * ========================================================================= */
+function runSelfTest() {
+  const checks = [];
+
+  // 1. Probability current & R+T=1 across tunneling, threshold, above-barrier
+  {
+    const V0 = 8.0, a = 1.4;
+    const energies = [2.0, 5.6, 8.0, 10.5, 16.0];
+    let maxRtErr = 0, maxJErr = 0;
+    for (const E of energies) {
+      const tr = P.barrierTransmission(E, V0, a, M, HBAR);
+      maxRtErr = Math.max(maxRtErr, Math.abs(tr.R + tr.T - 1));
+      const sw = P.barrierStationaryWave([-1, 0, a, a + 1], E, V0, a, 0.7, M, HBAR);
+      maxJErr = Math.max(maxJErr, Math.abs(sw.jIn + sw.jRef - sw.jTrans));
+    }
+    checks.push({
+      name: '全能区几率流守恒 R + T = 1 且 j_in + j_ref = j_trans',
+      ok: maxRtErr < 1e-13 && maxJErr < 1e-12,
+      detail: `max|R+T-1|=${maxRtErr.toExponential(2)}, max|Δj|=${maxJErr.toExponential(2)}`
+    });
+  }
+
+  // 2. Exact threshold limit at E = V0
+  {
+    const V0 = 8.0, a = 1.5;
+    const tr = P.barrierTransmission(V0, V0, a, M, HBAR);
+    const exact = 1 / (1 + (M * V0 * a * a) / (2 * HBAR * HBAR));
+    const err = Math.abs(tr.T - exact);
+    checks.push({
+      name: '临界阈能精确解 T(E=V₀) = (1 + mV₀a²/2ℏ²)⁻¹',
+      ok: err < 1e-13,
+      detail: `T=${tr.T.toFixed(8)}, exact=${exact.toFixed(8)}, err=${err.toExponential(2)}`
+    });
+  }
+
+  // 3. Above-barrier Fabry-Perot resonant transmission T = 1 at k2*a = n*pi
+  {
+    const V0 = 8.0, a = 1.4;
+    let maxErr = 0, allRes = true;
+    for (let n = 1; n <= 3; n++) {
+      const k2 = (n * Math.PI) / a;
+      const Eres = V0 + (HBAR * HBAR * k2 * k2) / (2 * M);
+      const tr = P.barrierTransmission(Eres, V0, a, M, HBAR);
+      maxErr = Math.max(maxErr, Math.abs(tr.T - 1), tr.R);
+      allRes = allRes && tr.isResonant;
+    }
+    checks.push({
+      name: '势垒上方透射共振峰 k₂a = nπ ⇒ T = 1, R = 0 (n=1..3)',
+      ok: maxErr < 1e-12 && allRes,
+      detail: `max|T-1|=${maxErr.toExponential(2)}, isResonant=${allRes}`
+    });
+  }
+
+  // 4. Continuity of complex psi and psi' across x = 0 and x = a
+  {
+    const E = 5.5, V0 = 8.0, a = 1.4, eps = 1e-6;
+    const pts = [-2 * eps, -eps, 0, eps, 2 * eps, a - 2 * eps, a - eps, a, a + eps, a + 2 * eps];
+    const sw = P.barrierStationaryWave(pts, E, V0, a, 0.35, M, HBAR);
+    const jump0 = Math.hypot(sw.re[1] - sw.re[3], sw.im[1] - sw.im[3]);
+    const jumpA = Math.hypot(sw.re[6] - sw.re[8], sw.im[6] - sw.im[8]);
+    const dL0Re = (3 * sw.re[2] - 4 * sw.re[1] + sw.re[0]) / (2 * eps);
+    const dR0Re = (-3 * sw.re[2] + 4 * sw.re[3] - sw.re[4]) / (2 * eps);
+    const dLAIm = (3 * sw.im[7] - 4 * sw.im[6] + sw.im[5]) / (2 * eps);
+    const dRAIm = (-3 * sw.im[7] + 4 * sw.im[8] - sw.im[9]) / (2 * eps);
+    const dErr = Math.max(Math.abs(dL0Re - dR0Re), Math.abs(dLAIm - dRAIm));
+    checks.push({
+      name: '势垒边界 x=0, a 处波函数 ψ 与一阶导数 ψ′ 连续',
+      ok: jump0 < 1e-4 && jumpA < 1e-4 && dErr < 1e-3,
+      detail: `|Δψ|max=${Math.max(jump0, jumpA).toExponential(2)}, |Δψ′|max=${dErr.toExponential(2)}`
+    });
+  }
+
+  // 5. Thick-barrier WKB exponential tunneling law
+  {
+    const V0 = 10.0, E = 4.0;
+    const kappa = Math.sqrt(2 * M * (V0 - E)) / HBAR;
+    const a = 6.0 / kappa; // kappa*a = 6
+    const tr = P.barrierTransmission(E, V0, a, M, HBAR);
+    const wkbExact = ((16 * E * (V0 - E)) / (V0 * V0)) * Math.exp(-2 * kappa * a);
+    const relErr = Math.abs(tr.T - wkbExact) / wkbExact;
+    checks.push({
+      name: '厚势垒指数衰减律 T ≈ [16E(V₀−E)/V₀²]·e⁻²ᴷᵃ (κa=6)',
+      ok: relErr < 1e-4,
+      detail: `T=${tr.T.toExponential(4)}, asym=${wkbExact.toExponential(4)}, relErr=${relErr.toExponential(2)}`
+    });
+  }
+
+  return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+if (new URLSearchParams(location.search).get('selftest') === '1') runSelfTest();
+
+/* =========================================================================
+ * Simulation State & DOM References
+ * ========================================================================= */
+const state = {
+  E: 5.60,
+  V0: 8.00,
+  a: 1.40,
+  speed: 1.0,
+  logScale: false,
+  viewMode: 'helix', // 'helix' | 'prob' | 'real'
+  playing: true,
+  time: 0
+};
+
+const el = {
+  canvas: document.getElementById('gl'),
+  labels: document.getElementById('labelsLayer'),
+  insight: document.getElementById('insightBox'),
+  eqPop: document.getElementById('eqPop'),
+  btnEq: document.getElementById('btnEq'),
+  dockShell: document.getElementById('dockShell'),
+  dockToggle: document.getElementById('dockToggle'),
+  sliderE: document.getElementById('sliderE'),
+  sliderV0: document.getElementById('sliderV0'),
+  sliderA: document.getElementById('sliderA'),
+  sliderSpeed: document.getElementById('sliderSpeed'),
+  valE: document.getElementById('valE'),
+  valV0: document.getElementById('valV0'),
+  valA: document.getElementById('valA'),
+  valSpeed: document.getElementById('valSpeed'),
+  btnTunnel: document.getElementById('btnTunnel'),
+  btnThreshold: document.getElementById('btnThreshold'),
+  btnResonance: document.getElementById('btnResonance'),
+  btnLogScale: document.getElementById('btnLogScale'),
+  btnViewMode: document.getElementById('btnViewMode'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReset: document.getElementById('btnReset'),
+  hudRegime: document.getElementById('hudRegime'),
+  hudRatio: document.getElementById('hudRatio'),
+  hudT: document.getElementById('hudT'),
+  hudR: document.getElementById('hudR'),
+  hudSum: document.getElementById('hudSum'),
+  hudJ: document.getElementById('hudJ')
+};
+
+/* =========================================================================
+ * 3D Engine & Stage Setup
+ * ========================================================================= */
+const CAM_PRESETS = {
+  iso:     { pos: [0.0, 5.2, 13.8], target: [0, 1.9, 0] },
+  front:   { pos: [0.0, 2.3, 14.8], target: [0, 2.0, 0] },
+  barrier: { pos: [0.6, 2.9, 7.6],  target: [0, 1.6, 0] },
+  top:     { pos: [0.0, 14.4, 2.6], target: [0, 1.2, 0] }
+};
+
+const engine = createLabEngine(el.canvas, {
+  theme: 'well',
+  cameraPos: CAM_PRESETS.iso.pos,
+  cameraTarget: CAM_PRESETS.iso.target,
+  minDistance: 4.5,
+  maxDistance: 30
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'well', { width: 14.8, depth: 7.6, floorY: 0 });
+
+const labels = createLabelManager(el.labels);
+const scope = createMiniScope({
+  title: '透射谱 T(E / V₀)',
+  meta: '线性纵轴 · 共振峰 T=1',
+  width: 286,
+  height: 148,
+  onOpen: () => drawScope()
+});
+
+wireDockCollapse(el.dockShell, el.dockToggle, el.btnEq, el.eqPop);
+el.btnEq.addEventListener('click', () => {
+  if (!el.eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([el.eqPop]).catch(() => {});
+  }
+});
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* =========================================================================
+ * Coordinate Mapping & 3D Barrier + Draggable Energy Plane Handle
+ * ========================================================================= */
+const X_SPAN_HALF = 5.6;   // physical half-span around barrier center a/2
+const X_SCALE = 1.15;      // sceneX in [-6.44, +6.44]
+const Y_FLOOR = 0.24;
+const Y_PER_E = 0.205;     // E in [0.4, 22] -> y in [0.32, 4.75]
+const BARRIER_DEPTH = 3.5;
+
+function worldX(xPhys) { return (xPhys - state.a * 0.5) * X_SCALE; }
+function yOfE(E) { return Y_FLOOR + E * Y_PER_E; }
+function eFromY(y) { return (y - Y_FLOOR) / Y_PER_E; }
+
+// 3D Translucent Potential Barrier Block
+const barrierGroup = new THREE.Group();
+scene.add(barrierGroup);
+
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+const unitEdges = new THREE.EdgesGeometry(unitBox);
+
+const barrierGlassMat = materials.glassViolet.clone();
+barrierGlassMat.opacity = 0.30;
+const barrierMesh = new THREE.Mesh(unitBox, barrierGlassMat);
+const barrierEdges = new THREE.LineSegments(
+  unitEdges,
+  new THREE.LineBasicMaterial({ color: 0xd0bcff, transparent: true, opacity: 0.78 })
+);
+const barrierCap = new THREE.Mesh(new THREE.BoxGeometry(1, 0.045, 1), materials.glowViolet);
+barrierCap.position.y = 0.5;
+barrierGroup.add(barrierMesh, barrierEdges, barrierCap);
+
+// Luminous barrier entry/exit boundary markers on the floor
+const edgeBarGeo = new THREE.BoxGeometry(0.05, 0.06, BARRIER_DEPTH + 0.3);
+const edgeBarL = new THREE.Mesh(edgeBarGeo, materials.glowCyan);
+const edgeBarR = new THREE.Mesh(edgeBarGeo, materials.glowEmerald);
+scene.add(edgeBarL, edgeBarR);
+
+// Draggable 3D Energy Plane & Glowing Handle
+const energyPlaneGroup = new THREE.Group();
+scene.add(energyPlaneGroup);
+
+const planeSpanW = X_SPAN_HALF * 2 * X_SCALE;
+const energyPlaneMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(planeSpanW, 3.0),
+  new THREE.MeshBasicMaterial({
+    color: 0xffd27a, transparent: true, opacity: 0.085,
+    side: THREE.DoubleSide, depthWrite: false
+  })
+);
+energyPlaneMesh.rotation.x = -Math.PI / 2;
+energyPlaneGroup.add(energyPlaneMesh);
+
+const energyRailGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-planeSpanW * 0.5, 0, 1.5),
+  new THREE.Vector3(+planeSpanW * 0.5, 0, 1.5),
+  new THREE.Vector3(-planeSpanW * 0.5, 0, -1.5),
+  new THREE.Vector3(+planeSpanW * 0.5, 0, -1.5)
+]);
+const energyRailMat = new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.65 });
+energyPlaneGroup.add(new THREE.LineSegments(energyRailGeo, energyRailMat));
+
+// Tactile 3D Drag Handle Assembly (left front + invisible generous hit target)
+const energyHandle = new THREE.Group();
+energyHandle.position.set(-planeSpanW * 0.44, 0, 1.55);
+const handleCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 1), materials.glowGold);
+const handleRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.36, 0.035, 12, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.85 })
+);
+handleRing.rotation.x = Math.PI / 2;
+// Up/down chevron arrows on the handle
+const upCone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 12), materials.glowGold);
+upCone.position.y = 0.44;
+const dnCone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 12), materials.glowGold);
+dnCone.rotation.x = Math.PI;
+dnCone.position.y = -0.44;
+// Generous invisible hitbox for effortless pointer grabbing
+const hitBox = new THREE.Mesh(
+  new THREE.SphereGeometry(0.62, 12, 12),
+  new THREE.MeshBasicMaterial({ visible: false })
+);
+energyHandle.add(handleCore, handleRing, upCone, dnCone, hitBox);
+energyPlaneGroup.add(energyHandle);
+
+// Vertical guide rod for the energy handle
+const guideRod = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.025, 0.025, 4.75, 10),
+  materials.darkSteel
+);
+guideRod.position.set(-planeSpanW * 0.44, Y_FLOOR + 2.35, 1.55);
+scene.add(guideRod);
+
+// Direct 3D Manipulator for dragging incident energy E
+const dragNormal = new THREE.Vector3();
+createDirectManipulator(engine, {
+  tipText: '上下拖拽左侧金色 3D 能量手柄，直接调节入射能量 E（跨越 V₀ 与共振峰）',
+  getTargets: () => [{
+    mesh: energyHandle,
+    hint: '上下拖拽金色手柄调节入射能量 E',
+    getPlane: (dragPlane, hitPt, cam) => {
+      dragNormal.set(cam.position.x - hitPt.x, 0, cam.position.z - hitPt.z);
+      if (dragNormal.lengthSq() < 1e-4) dragNormal.set(0, 0, 1);
+      else dragNormal.normalize();
+      dragPlane.setFromNormalAndCoplanarPoint(dragNormal, hitPt);
+    },
+    onDrag: (hitPt) => {
+      const nextE = Math.min(22.0, Math.max(0.40, Math.round(eFromY(hitPt.y) * 20) / 20));
+      if (Math.abs(nextE - state.E) > 1e-4) {
+        state.E = nextE;
+        el.sliderE.value = state.E.toFixed(2);
+        syncGeometryAndUI();
+      }
+    }
+  }]
+});
+
+/* =========================================================================
+ * Three-Segment 3D Complex Traveling Wave Ribbons + Probability Current Arrows
+ * ========================================================================= */
+const N1 = 136, N2 = 88, N3 = 136;
+const N_ALL = N1 + N2 + N3 - 2;
+
+const ribbon1 = createWaveRibbon3D(N1, { lineOpacity: 0.98, curtainOpacity: 0.34 });
+const ribbon2 = createWaveRibbon3D(N2, { lineOpacity: 0.98, curtainOpacity: 0.48 });
+const ribbon3 = createWaveRibbon3D(N3, { lineOpacity: 0.98, curtainOpacity: 0.38 });
+const probFloorRibbon = createWaveRibbon3D(N_ALL, { lineOpacity: 0.84, curtainOpacity: 0.24 });
+scene.add(ribbon1.group, ribbon2.group, ribbon3.group, probFloorRibbon.group);
+
+// Probability current 3D vector arrows (jIn, jRef, jTrans)
+const jInArrow = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.044 });
+const jRefArrow = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.042 });
+const jTransArrow = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.044 });
+scene.add(jInArrow.group, jRefArrow.group, jTransArrow.group);
+
+// Preallocated coordinate grids
+const x1Phys = new Array(N1), x1World = new Float32Array(N1);
+const x2Phys = new Array(N2), x2World = new Float32Array(N2);
+const x3Phys = new Array(N3), x3World = new Float32Array(N3);
+const xAllWorld = new Float32Array(N_ALL);
+const reAllBuf = new Float32Array(N_ALL);
+const imAllBuf = new Float32Array(N_ALL);
+
+let currentTrans = null;
+
+function rebuildSpatialGrids() {
+  const xMin = state.a * 0.5 - X_SPAN_HALF;
+  const xMax = state.a * 0.5 + X_SPAN_HALF;
+  for (let i = 0; i < N1; i++) {
+    const xp = xMin + (0 - xMin) * (i / (N1 - 1));
+    x1Phys[i] = xp;
+    x1World[i] = worldX(xp);
+  }
+  for (let i = 0; i < N2; i++) {
+    const xp = state.a * (i / (N2 - 1));
+    x2Phys[i] = xp;
+    x2World[i] = worldX(xp);
+  }
+  for (let i = 0; i < N3; i++) {
+    const xp = state.a + (xMax - state.a) * (i / (N3 - 1));
+    x3Phys[i] = xp;
+    x3World[i] = worldX(xp);
+  }
+  let idx = 0;
+  for (let i = 0; i < N1; i++) xAllWorld[idx++] = x1World[i];
+  for (let i = 1; i < N2; i++) xAllWorld[idx++] = x2World[i];
+  for (let i = 1; i < N3; i++) xAllWorld[idx++] = x3World[i];
+}
+
+function getResonantEnergies(V0, a, maxE) {
+  const list = [];
+  for (let n = 1; n <= 16; n++) {
+    const k2 = (n * Math.PI) / a;
+    const En = V0 + (HBAR * HBAR * k2 * k2) / (2 * M);
+    if (En <= maxE) list.push({ n, E: En });
+    else break;
+  }
+  return list;
+}
+
+const arrowOrig = new THREE.Vector3();
+const arrowVec = new THREE.Vector3();
+
+function syncGeometryAndUI() {
+  rebuildSpatialGrids();
+
+  const bW = state.a * X_SCALE;
+  const bH = state.V0 * Y_PER_E;
+  barrierGroup.scale.set(bW, bH, BARRIER_DEPTH);
+  barrierGroup.position.set(0, Y_FLOOR + bH * 0.5, 0);
+
+  edgeBarL.position.set(-bW * 0.5, Y_FLOOR + 0.03, 0);
+  edgeBarR.position.set(+bW * 0.5, Y_FLOOR + 0.03, 0);
+
+  const yE = yOfE(state.E);
+  energyPlaneGroup.position.y = yE;
+
+  currentTrans = P.barrierTransmission(state.E, state.V0, state.a, M, HBAR);
+  const { T, R, sumRT, k, kappa, k2, isResonant } = currentTrans;
+  const nearResonant = isResonant || (state.E > state.V0 + 0.04 && T > 0.999);
+  const jIn = (HBAR * k) / M;
+  const jRefMag = jIn * R;
+  const jTrans = jIn * T;
+
+  // Color feedback on energy handle when hitting resonance (T>0.999) or tunneling
+  if (nearResonant) {
+    energyRailMat.color.setHex(0x6ef0c8);
+    energyPlaneMesh.material.color.setHex(0x6ef0c8);
+    handleCore.material = materials.glowEmerald;
+  } else if (state.E < state.V0) {
+    energyRailMat.color.setHex(0xffd27a);
+    energyPlaneMesh.material.color.setHex(0xffd27a);
+    handleCore.material = materials.glowGold;
+  } else {
+    energyRailMat.color.setHex(0x7fe0ff);
+    energyPlaneMesh.material.color.setHex(0x7fe0ff);
+    handleCore.material = materials.glowCyan;
+  }
+
+  // Update 3D probability current arrows
+  const maxArrowL = 2.4;
+  const scaleJ = maxArrowL / Math.max(2.0, jIn);
+  const zArrow = 1.95;
+  const yArrow = Y_FLOOR + 0.20;
+  jInArrow.setVector(arrowOrig.set(-bW * 0.5 - 3.3, yArrow, zArrow), arrowVec.set(jIn * scaleJ, 0, 0));
+  jRefArrow.setVector(arrowOrig.set(-bW * 0.5 - 0.6, yArrow, zArrow + 0.34), arrowVec.set(-jRefMag * scaleJ, 0, 0));
+  jTransArrow.setVector(arrowOrig.set(+bW * 0.5 + 0.7, yArrow, zArrow), arrowVec.set(jTrans * scaleJ, 0, 0));
+
+  // Sync UI readouts
+  el.valE.textContent = state.E.toFixed(2);
+  el.valV0.textContent = state.V0.toFixed(2);
+  el.valA.textContent = state.a.toFixed(2);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+  el.btnLogScale.textContent = state.logScale ? '纵轴：对数 log₁₀T' : '纵轴：线性';
+  el.btnLogScale.classList.toggle('is-active', state.logScale);
+  const modeMap = { helix: '3D 复螺旋', prob: '概率密度 |ψ|²', real: '实部 Re ψ' };
+  el.btnViewMode.textContent = `显示：${modeMap[state.viewMode]}`;
+  el.btnPlay.textContent = state.playing ? '暂停 (Space)' : '继续 (Space)';
+
+  const ratio = state.E / state.V0;
+  let regimeTxt = '量子隧穿 (E<V₀)';
+  if (nearResonant) regimeTxt = '共振透射 (T≈1)';
+  else if (Math.abs(state.E - state.V0) < 0.04) regimeTxt = '临界阈能 (E=V₀)';
+  else if (state.E > state.V0) regimeTxt = '垒上散射 (E>V₀)';
+
+  el.hudRegime.textContent = regimeTxt;
+  el.hudRatio.textContent = ratio.toFixed(3);
+  el.hudT.textContent = T < 1e-3 ? T.toExponential(2) : `${(T * 100).toFixed(2)}%`;
+  el.hudR.textContent = `${(R * 100).toFixed(2)}%`;
+  el.hudSum.textContent = sumRT.toFixed(5);
+  el.hudJ.textContent = jTrans.toFixed(3);
+
+  // Dynamic physical insight
+  if (nearResonant) {
+    const nRes = Math.max(1, Math.round((k2 * state.a) / Math.PI));
+    el.insight.innerHTML =
+      `<strong>势垒上方透射共振（Fabry–Pérot 共振，n = ${nRes}）</strong>：垒内恰好容纳 <strong>${nRes} 个半波长</strong>（k₂a ≈ ${nRes}π），前后界面反射波相消干涉，` +
+      `<span class="c-emerald">透射率达 T = ${(T * 100).toFixed(2)}%，反射率 R = ${(R * 100).toFixed(2)}%</span>！（注：吸引势阱对应 Ramsauer–Townsend 效应）`;
+  } else if (state.E < state.V0 - 0.04) {
+    el.insight.innerHTML =
+      `<strong>经典禁区隧道贯穿（E &lt; V₀）</strong>：经典粒子将被 100% 弹回，但量子波在势垒内以衰减率 <span class="c-coral">κ = ${kappa.toFixed(2)}</span>（κa = ${(kappa * state.a).toFixed(2)}）指数衰减，` +
+      `仍有 <span class="c-emerald">T = ${T < 1e-3 ? T.toExponential(2) : (T * 100).toFixed(2) + '%'}</span> 穿透至右方自由区！`;
+  } else if (Math.abs(state.E - state.V0) <= 0.04) {
+    el.insight.innerHTML =
+      `<strong>临界阈能（E = V₀）</strong>：势垒内波函数呈线性过渡而非指数衰减，精确透射率 <span class="c-gold">T = (1 + mV₀a²/2ℏ²)⁻¹ = ${(T * 100).toFixed(2)}%</span>，` +
+      `即使能量恰好等于垒顶，量子力学仍预言显著反射 <span class="c-coral">R = ${(R * 100).toFixed(2)}%</span>！`;
+  } else {
+    el.insight.innerHTML =
+      `<strong>垒上散射区（E &gt; V₀）</strong>：势垒内恢复振荡（波数 k₂ = ${k2.toFixed(2)}），但势能突变仍引发量子反射 <span class="c-coral">R = ${(R * 100).toFixed(2)}%</span>。` +
+      `继续上拉金色手柄或点击“共振透射”捕获 <span class="c-emerald">T = 1</span> 全透峰！`;
+  }
+
+  // Segmented conservation bar R + T = 1
+  scope.setEnergyBars([
+    { label: '透射 T', value: T, color: '#6ef0c8', text: `透射 T ${(T * 100).toFixed(1)}%` },
+    { label: '反射 R', value: R, color: '#ff857a', text: `反射 R ${(R * 100).toFixed(1)}%` }
+  ], 1.0);
+
+  drawScope();
+}
+
+/* =========================================================================
+ * Live 3-Segment Traveling Wave Update
+ * ========================================================================= */
+function updateWaves(t) {
+  const yE = yOfE(state.E);
+  const w1 = P.barrierStationaryWave(x1Phys, state.E, state.V0, state.a, t, M, HBAR);
+  const w2 = P.barrierStationaryWave(x2Phys, state.E, state.V0, state.a, t, M, HBAR);
+  const w3 = P.barrierStationaryWave(x3Phys, state.E, state.V0, state.a, t, M, HBAR);
+
+  const amp = state.viewMode === 'prob' ? 0.34 : 0.56;
+  const cfgBase = { mode: state.viewMode, yBase: yE, zBase: 0, ampScale: amp };
+  ribbon1.update(x1World, w1.re, w1.im, cfgBase);
+  ribbon2.update(x2World, w2.re, w2.im, Object.assign({}, cfgBase, {
+    color: state.E < state.V0 ? 0xff9a8b : undefined
+  }));
+  ribbon3.update(x3World, w3.re, w3.im, cfgBase);
+
+  // Merge full-domain |ψ(x)|² onto floor ribbon
+  let idx = 0;
+  for (let i = 0; i < N1; i++) { reAllBuf[idx] = w1.re[i]; imAllBuf[idx] = w1.im[i]; idx++; }
+  for (let i = 1; i < N2; i++) { reAllBuf[idx] = w2.re[i]; imAllBuf[idx] = w2.im[i]; idx++; }
+  for (let i = 1; i < N3; i++) { reAllBuf[idx] = w3.re[i]; imAllBuf[idx] = w3.im[i]; idx++; }
+
+  probFloorRibbon.update(xAllWorld, reAllBuf, imAllBuf, {
+    mode: 'prob',
+    yBase: Y_FLOOR + 0.03,
+    zBase: -1.85,
+    ampScale: 0.30,
+    color: 0x6ef0c8
+  });
+}
+
+/* =========================================================================
+ * 2D Mini Scope: T(E / V0) Transmission Spectrum (Linear & Log10)
+ * ========================================================================= */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 32, padR = 12, padT = 14, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxRatio = Math.max(2.8, (state.E / state.V0) * 1.15);
+
+  scope.setTitle('透射谱 T(E / V₀)');
+  scope.setMeta(state.logScale ? 'log₁₀T (10⁻⁶..1)' : '线性纵轴 · 共振峰');
+
+  const sx = (r) => padL + (r / maxRatio) * plotW;
+  const sy = (Tval) => {
+    if (!state.logScale) {
+      return padT + plotH - Math.min(1, Math.max(0, Tval)) * plotH;
+    }
+    const minLog = -6;
+    const lv = Math.max(minLog, Math.log10(Math.max(1e-12, Tval)));
+    return padT + plotH - ((lv - minLog) / (0 - minLog)) * plotH;
+  };
+
+  // Shaded tunneling zone E/V0 < 1
+  const xThresh = sx(1.0);
+  ctx.fillStyle = 'rgba(255, 133, 122, 0.09)';
+  ctx.fillRect(padL, padT, Math.max(0, xThresh - padL), plotH);
+
+  // Horizontal grid lines
+  ctx.strokeStyle = 'rgba(146, 182, 255, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+  ctx.stroke();
+
+  if (state.logScale) {
+    for (const lg of [-2, -4]) {
+      const y = sy(Math.pow(10, lg));
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.12)';
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    }
+  } else {
+    const yHalf = sy(0.5);
+    ctx.strokeStyle = 'rgba(146, 182, 255, 0.12)';
+    ctx.beginPath(); ctx.moveTo(padL, yHalf); ctx.lineTo(padL + plotW, yHalf); ctx.stroke();
+  }
+
+  // E = V0 vertical threshold divider
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(255, 133, 122, 0.65)';
+  ctx.beginPath();
+  ctx.moveTo(xThresh, padT); ctx.lineTo(xThresh, padT + plotH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // T(E/V0) curve
+  ctx.strokeStyle = '#7fe0ff';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  const NS = 190;
+  for (let i = 0; i <= NS; i++) {
+    const r = 0.02 + (maxRatio - 0.02) * (i / NS);
+    const tr = P.barrierTransmission(r * state.V0, state.V0, state.a, M, HBAR);
+    const px = sx(r), py = sy(tr.T);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Resonance peaks T = 1 markers
+  const resList = getResonantEnergies(state.V0, state.a, maxRatio * state.V0);
+  for (const res of resList) {
+    const rx = sx(res.E / state.V0);
+    const ry = sy(1.0);
+    ctx.beginPath();
+    ctx.arc(rx, ry, 3.0, 0, Math.PI * 2);
+    ctx.fillStyle = '#6ef0c8';
+    ctx.fill();
+  }
+
+  // Current live operating point crosshair
+  const curR = state.E / state.V0;
+  const cx = sx(curR);
+  const cy = sy(currentTrans.T);
+  ctx.strokeStyle = 'rgba(255, 210, 122, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH);
+  ctx.moveTo(padL, cy); ctx.lineTo(padL + plotW, cy);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4.4, 0, Math.PI * 2);
+  ctx.fillStyle = currentTrans.isResonant ? '#6ef0c8' : '#ffd27a';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Axis annotations
+  ctx.fillStyle = '#9bb2da';
+  ctx.font = '9.5px "JetBrains Mono", monospace';
+  ctx.fillText(state.logScale ? '10⁰' : '1.0', 4, padT + 6);
+  ctx.fillText(state.logScale ? '10⁻³' : '0.5', 4, padT + plotH * 0.5 + 3);
+  ctx.fillText(state.logScale ? '10⁻⁶' : '0.0', 4, padT + plotH + 2);
+  ctx.fillStyle = '#ff9c92';
+  ctx.fillText('E=V₀', Math.min(padL + plotW - 30, xThresh + 3), padT + 10);
+  ctx.fillStyle = '#9bb2da';
+  ctx.fillText('E/V₀', padL + plotW - 26, H - 5);
+  if (resList.length > 0) {
+    ctx.fillStyle = '#6ef0c8';
+    ctx.fillText('T=1 共振', padL + plotW - 56, padT + 10);
+  }
+}
+
+/* =========================================================================
+ * 3D Projected Labels
+ * ========================================================================= */
+const vTmp = new THREE.Vector3();
+function updateLabels(w, h) {
+  const bW = state.a * X_SCALE;
+  const bH = state.V0 * Y_PER_E;
+  const yE = yOfE(state.E);
+
+  labels.update(
+    'barrier',
+    vTmp.set(0, Y_FLOOR + bH + 0.32, 0),
+    camera, w, h,
+    `方势垒 V₀=${state.V0.toFixed(1)} · 宽 a=${state.a.toFixed(2)}`,
+    'is-violet', true
+  );
+
+  const heroCls = currentTrans.isResonant ? 'is-hero' : 'is-gold';
+  labels.update(
+    'energy',
+    vTmp.set(-planeSpanW * 0.44, yE + 0.62, 1.55),
+    camera, w, h,
+    `↕ 拖拽 E=${state.E.toFixed(2)} (E/V₀=${(state.E / state.V0).toFixed(2)})`,
+    heroCls, true
+  );
+
+  labels.update(
+    'reg1',
+    vTmp.set(-bW * 0.5 - 2.4, yE + 0.85, 0),
+    camera, w, h,
+    `I 区：入射+反射 (R=${(currentTrans.R * 100).toFixed(1)}%)`,
+    'is-cyan', true
+  );
+
+  const reg2Txt = state.E < state.V0 - 0.04
+    ? `II 区：指数衰减 κ=${currentTrans.kappa.toFixed(2)}`
+    : (Math.abs(state.E - state.V0) <= 0.04 ? 'II 区：线性临界过渡' : `II 区：垒上振荡 k₂=${currentTrans.k2.toFixed(2)}`);
+  labels.update(
+    'reg2',
+    vTmp.set(0, Math.max(yE, Y_FLOOR + bH * 0.5) - 0.55, 1.85),
+    camera, w, h,
+    reg2Txt,
+    state.E < state.V0 ? 'is-coral' : 'is-violet', true
+  );
+
+  const tPct = currentTrans.T < 1e-3 ? currentTrans.T.toExponential(2) : `${(currentTrans.T * 100).toFixed(1)}%`;
+  labels.update(
+    'reg3',
+    vTmp.set(+bW * 0.5 + 2.4, yE + 0.85, 0),
+    camera, w, h,
+    `III 区：透射行波 (T=${tPct})`,
+    'is-emerald', true
+  );
+
+  labels.update(
+    'curr',
+    vTmp.set(0, Y_FLOOR + 0.35, 2.2),
+    camera, w, h,
+    '几率流守恒 j_in + j_ref = j_trans',
+    'is-cyan', true
+  );
+}
+
+/* =========================================================================
+ * UI Controls & Keyboard Shortcuts
+ * ========================================================================= */
+el.sliderE.addEventListener('input', () => {
+  state.E = parseFloat(el.sliderE.value);
+  syncGeometryAndUI();
+});
+el.sliderV0.addEventListener('input', () => {
+  state.V0 = parseFloat(el.sliderV0.value);
+  syncGeometryAndUI();
+});
+el.sliderA.addEventListener('input', () => {
+  state.a = parseFloat(el.sliderA.value);
+  syncGeometryAndUI();
+});
+el.sliderSpeed.addEventListener('input', () => {
+  state.speed = parseFloat(el.sliderSpeed.value);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+});
+
+el.btnTunnel.addEventListener('click', () => {
+  state.E = Math.max(0.4, Math.min(22.0, +(state.V0 * 0.62).toFixed(2)));
+  el.sliderE.value = state.E.toFixed(2);
+  syncGeometryAndUI();
+});
+el.btnThreshold.addEventListener('click', () => {
+  state.E = Math.min(22.0, state.V0);
+  el.sliderE.value = state.E.toFixed(2);
+  syncGeometryAndUI();
+});
+el.btnResonance.addEventListener('click', () => {
+  const resList = getResonantEnergies(state.V0, state.a, 22.0);
+  if (resList.length > 0) {
+    // Pick next resonance above current E, or cycle back to n=1
+    const next = resList.find((r) => r.E > state.E + 0.12) || resList[0];
+    state.E = next.E;
+  } else {
+    state.a = 1.60;
+    state.V0 = 8.00;
+    el.sliderA.value = '1.60';
+    el.sliderV0.value = '8.00';
+    state.E = state.V0 + (Math.PI * Math.PI) / (2 * state.a * state.a);
+  }
+  el.sliderE.value = state.E.toFixed(2);
+  syncGeometryAndUI();
+});
+
+el.btnLogScale.addEventListener('click', () => {
+  state.logScale = !state.logScale;
+  syncGeometryAndUI();
+});
+
+const VIEW_CYCLE = ['helix', 'prob', 'real'];
+el.btnViewMode.addEventListener('click', () => {
+  state.viewMode = VIEW_CYCLE[(VIEW_CYCLE.indexOf(state.viewMode) + 1) % VIEW_CYCLE.length];
+  syncGeometryAndUI();
+});
+
+el.btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  syncGeometryAndUI();
+});
+
+function resetAll() {
+  state.E = 5.60;
+  state.V0 = 8.00;
+  state.a = 1.40;
+  state.speed = 1.0;
+  state.logScale = false;
+  state.viewMode = 'helix';
+  state.playing = true;
+  state.time = 0;
+  el.sliderE.value = '5.60';
+  el.sliderV0.value = '8.00';
+  el.sliderA.value = '1.40';
+  el.sliderSpeed.value = '1.0';
+  engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+  syncGeometryAndUI();
+}
+el.btnReset.addEventListener('click', resetAll);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.playing = !state.playing;
+    syncGeometryAndUI();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetAll();
+  }
+});
+
+/* =========================================================================
+ * Initial Build & Animation Loop
+ * ========================================================================= */
+syncGeometryAndUI();
+updateWaves(0);
+
+engine.startLoop((dt, w, h) => {
+  if (state.playing) state.time += dt * 0.72 * state.speed;
+  // Subtle glow pulse on draggable energy handle
+  const pulse = 1 + 0.06 * Math.sin(performance.now() * 0.004);
+  handleRing.scale.setScalar(pulse);
+  updateWaves(state.time);
+  updateLabels(w, h);
+});
+</script>
+<script src="../../assets/qm-seq.js"></script>
+<script src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

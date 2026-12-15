@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>两能级微扰与避免交叉 · 量子力学 3D 实验室</title>
+  <meta name="description" content="3D 两能级绝热双锥能量曲面与避免交叉实验室：调节失谐 Δ 与耦合强度 V，直观对比精确本征值与非简并二级微扰发散，观察共振 50/50 态杂化。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../../assets/qm-lab3d.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three/build/three.module.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: { fontCache: 'none' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="../../assets/mathjax/tex-svg.js"></script>
+  <script src="../../assets/ch7-perturbation-physics.js"></script>
+</head>
+<body data-qm-mx="M22" data-lab-theme="spectrum">
+  <div class="stage">
+    <canvas id="gl" aria-label="两能级绝热双锥能量曲面与避免交叉三维实验室"></canvas>
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+    <div class="webgl-fallback" id="webglFallback" hidden>
+      当前环境未能初始化 WebGL 三维渲染上下文，请启用硬件加速或在现代浏览器中打开本实验。
+    </div>
+
+    <header class="brand">
+      <div class="brand-top">
+        <h1>两能级微扰与避免交叉</h1>
+        <span class="brand-meta"><b>M22</b> · §7.1, §7.4 · 绝热双锥与能级排斥</span>
+      </div>
+      <p class="insight" id="insightBox">
+        耦合 $V\neq 0$ 将双锥尖点推开为最小能隙 <strong>$2|V|$</strong>；粒子沿失谐 $\Delta$ 滑过共振点时，本征态由纯 <span class="c-cyan">$|1\rangle$</span> 平滑杂化为 <strong>50/50 叠加</strong> 再转为 <span class="c-coral">$|2\rangle$</span>。
+      </p>
+      <div class="eq-pop" id="eqPop" hidden>
+        <div>$$\hat{H}=\begin{pmatrix}\Delta/2 & V \\ V & -\Delta/2\end{pmatrix},\quad E_\pm(\Delta,V)=\pm\sqrt{\left(\frac{\Delta}{2}\right)^2+V^2}$$</div>
+        <div>$$\tan 2\theta = \frac{2V}{\Delta},\quad |+\rangle=\cos\theta|1\rangle+\sin\theta|2\rangle,\quad |-\rangle=-\sin\theta|1\rangle+\cos\theta|2\rangle$$</div>
+        <div>$$E_{\text{pert},\pm}^{(2)}=\pm\left(\frac{|\Delta|}{2}+\frac{V^2}{|\Delta|}\right)\quad\text{（仅当 }|\Delta|\gg 2|V|\text{ 有效，}\Delta\to 0\text{ 发散）}$$</div>
+      </div>
+    </header>
+
+    <div class="stage-tools" id="stageTools">
+      <div class="seg" role="group" aria-label="视角预设">
+        <button type="button" data-cam="iso" aria-pressed="true">双锥立体</button>
+        <button type="button" data-cam="slice" aria-pressed="false">切片正视</button>
+        <button type="button" data-cam="cone" aria-pressed="false">锥尖俯视</button>
+        <button type="button" data-cam="side" aria-pressed="false">耦合侧视</button>
+      </div>
+      <div class="seg seg-cyan">
+        <button type="button" id="btnEq" aria-pressed="false">公式</button>
+      </div>
+    </div>
+
+    <section class="dock-shell" id="dockShell" aria-label="两能级微扰控制台">
+      <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+      <div class="dock-body">
+        <div class="dock-sliders">
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slDelta">失谐 Δ = E₁⁽⁰⁾ − E₂⁽⁰⁾</label>
+              <span class="ctrl-val" id="valDelta">0.00</span>
+            </div>
+            <input id="slDelta" type="range" min="-4" max="4" step="0.02" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="slV">耦合强度 V</label>
+              <span class="ctrl-val" id="valV">0.85</span>
+            </div>
+            <input id="slV" type="range" min="-2" max="2" step="0.02" value="0.85">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label for="selBranch">聚焦本征支</label>
+              <span class="ctrl-val" id="valBranch">上支 |+⟩</span>
+            </div>
+            <select id="selBranch">
+              <option value="plus" selected>上支 |+⟩ (E₊ &gt; 0)</option>
+              <option value="minus">下支 |−⟩ (E₋ &lt; 0)</option>
+            </select>
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="btn-group">
+            <button type="button" class="lab-btn is-primary" id="btnSweep">▶ 绝热扫频 (Space)</button>
+            <button type="button" class="lab-btn" id="btnResonance">共振 Δ=0</button>
+            <button type="button" class="lab-btn" id="btnCone">锥尖交叉 V=0</button>
+            <button type="button" class="lab-btn" id="btnPertRegime">微扰有效区 Δ=3</button>
+          </div>
+          <div class="btn-group">
+            <label class="lab-check"><input type="checkbox" id="chkPert" checked> 二级微扰发散线</label>
+            <label class="lab-check"><input type="checkbox" id="chkBare" checked> 裸交叉参考线</label>
+            <a class="lab-doc-link" href="../../chapters/07-perturbation/manuscripts/book.html">第7章书稿 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" id="hudBar">
+      <span>Δ<b id="hudDelta">0.00</b></span>
+      <span>V<b class="is-gold" id="hudV">0.85</b></span>
+      <span>E₊<b class="is-coral" id="hudEp">+0.850</b></span>
+      <span>E₋<b id="hudEm">−0.850</b></span>
+      <span>能隙<b class="is-gold" id="hudGap">1.700</b></span>
+      <span>混合角 θ<b class="is-violet" id="hudTheta">45.0°</b></span>
+      <span>微扰判据<b class="is-emerald" id="hudRegime">近简并发散</b></span>
+    </div>
+
+    <pre class="selftest" id="selftestPanel" hidden></pre>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import {
+      createLabEngine,
+      createQuantumStage,
+      createVectorArrow3D,
+      createLabelManager,
+      createMiniScope,
+      createDirectManipulator,
+      createGlowSpriteTexture,
+      createContactShadowDisc,
+      wireDockCollapse,
+      wireCameraButtons,
+      renderSelfTestPanel
+    } from '../../assets/qm-lab3d.js';
+
+    const CH7 = window.QM_CH7_PHYSICS;
+    const isSelfTest = new URLSearchParams(window.location.search).get('selftest') === '1';
+
+    function runMathSelfTests() {
+      const checks = [];
+
+      // 1. Exact eigenproblem H|±> = E_±|±> & orthonormality in all 4 quadrants
+      let maxEigErr = 0;
+      let maxOrthoErr = 0;
+      const quadrants = [
+        [2.4, 0.9], [-2.4, 0.9], [2.4, -0.9], [-2.4, -0.9], [0, 1.1]
+      ];
+      for (const [d, v] of quadrants) {
+        const r = CH7.twoLevelSystem(d, v);
+        const [p0, p1] = r.eigenstatePlus;
+        const [m0, m1] = r.eigenstateMinus;
+        const hp0 = 0.5 * d * p0 + v * p1;
+        const hp1 = v * p0 - 0.5 * d * p1;
+        const hm0 = 0.5 * d * m0 + v * m1;
+        const hm1 = v * m0 - 0.5 * d * m1;
+        maxEigErr = Math.max(
+          maxEigErr,
+          Math.abs(hp0 - r.ePlus * p0),
+          Math.abs(hp1 - r.ePlus * p1),
+          Math.abs(hm0 - r.eMinus * m0),
+          Math.abs(hm1 - r.eMinus * m1)
+        );
+        maxOrthoErr = Math.max(
+          maxOrthoErr,
+          Math.abs(p0 * p0 + p1 * p1 - 1),
+          Math.abs(m0 * m0 + m1 * m1 - 1),
+          Math.abs(p0 * m0 + p1 * m1)
+        );
+      }
+      checks.push({
+        name: '四象限精确本征方程与正交归一',
+        ok: maxEigErr < 1e-12 && maxOrthoErr < 1e-12,
+        detail: `maxEigErr=${maxEigErr.toExponential(2)}, maxOrthoErr=${maxOrthoErr.toExponential(2)}`
+      });
+
+      // 2. Resonant avoided crossing Δ=0 gives min gap 2|V| and exact 50/50 mixing
+      const res0 = CH7.twoLevelSystem(0, 0.85);
+      const okRes =
+        Math.abs(res0.gap - 1.7) < 1e-13 &&
+        Math.abs(res0.weightsPlus[0] - 0.5) < 1e-13 &&
+        Math.abs(res0.weightsPlus[1] - 0.5) < 1e-13 &&
+        Math.abs(res0.mixingAngleDeg - 45) < 1e-12;
+      checks.push({
+        name: '共振 Δ=0 最小能隙 2|V| 与 50/50 态杂化',
+        ok: okRes,
+        detail: `gap=${res0.gap.toFixed(4)}, w₁=${res0.weightsPlus[0].toFixed(3)}, θ=${res0.mixingAngleDeg.toFixed(2)}°`
+      });
+
+      // 3. Conical intersection V=0 limit produces zero gap at Δ=0 and no NaN
+      const cone0 = CH7.twoLevelSystem(0, 0);
+      const coneSide = CH7.twoLevelSystem(-2.6, 0);
+      const okCone =
+        cone0.gap === 0 &&
+        Number.isFinite(cone0.ePlus) &&
+        Number.isFinite(cone0.ePertPlus) &&
+        Math.abs(coneSide.gap - 2.6) < 1e-13;
+      checks.push({
+        name: '零耦合 V=0 锥尖交叉极限无 NaN',
+        ok: okCone,
+        detail: `gap(0,0)=${cone0.gap}, gap(-2.6,0)=${coneSide.gap.toFixed(3)}`
+      });
+
+      // 4. Large-detuning 2nd-order perturbation asymptotic convergence O(V^4/|Δ|^3)
+      const largeD = CH7.twoLevelSystem(12.0, 0.4);
+      const bound4 = (2 * Math.pow(0.4, 4)) / Math.pow(12.0, 3);
+      const errPert = Math.abs(largeD.ePlus - largeD.ePertPlus);
+      checks.push({
+        name: '大失谐二级微扰 O(V⁴/|Δ|³) 渐近收敛',
+        ok: largeD.pertValid === true && errPert <= bound4 && largeD.ePertPlus > largeD.ePlus,
+        detail: `|E₊-E_pert|=${errPert.toExponential(2)} <= ${bound4.toExponential(2)}`
+      });
+
+      // 5. Avoided crossing sweep locates minimum gap 2|V| at Δ=0 and flags perturbation divergence
+      const sw = CH7.avoidedCrossingSweep(-4, 4, 200, 0.85);
+      const okSweep =
+        Math.abs(sw.minGapObserved - 1.7) < 1e-12 &&
+        Math.abs(sw.minGapDelta) < 1e-12 &&
+        res0.ePertPlus === Infinity &&
+        res0.pertValid === false;
+      checks.push({
+        name: '扫频极小能隙定位与近简并发散判据',
+        ok: okSweep,
+        detail: `minGap=${sw.minGapObserved.toFixed(4)} @ Δ=${sw.minGapDelta.toFixed(3)}, pert(0)=${res0.ePertPlus}`
+      });
+
+      return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+    }
+
+    if (isSelfTest) {
+      runMathSelfTests();
+    }
+
+    // ---- DOM & State ----
+    const canvas = document.getElementById('gl');
+    const labelsLayer = document.getElementById('labelsLayer');
+    const stageTools = document.getElementById('stageTools');
+    const dockShell = document.getElementById('dockShell');
+    const dockToggle = document.getElementById('dockToggle');
+    const btnEq = document.getElementById('btnEq');
+    const eqPop = document.getElementById('eqPop');
+    const insightBox = document.getElementById('insightBox');
+
+    const slDelta = document.getElementById('slDelta');
+    const slV = document.getElementById('slV');
+    const selBranch = document.getElementById('selBranch');
+    const valDelta = document.getElementById('valDelta');
+    const valV = document.getElementById('valV');
+    const valBranch = document.getElementById('valBranch');
+    const chkPert = document.getElementById('chkPert');
+    const chkBare = document.getElementById('chkBare');
+    const btnSweep = document.getElementById('btnSweep');
+    const btnResonance = document.getElementById('btnResonance');
+    const btnCone = document.getElementById('btnCone');
+    const btnPertRegime = document.getElementById('btnPertRegime');
+
+    const hudDelta = document.getElementById('hudDelta');
+    const hudV = document.getElementById('hudV');
+    const hudEp = document.getElementById('hudEp');
+    const hudEm = document.getElementById('hudEm');
+    const hudGap = document.getElementById('hudGap');
+    const hudTheta = document.getElementById('hudTheta');
+    const hudRegime = document.getElementById('hudRegime');
+
+    const state = {
+      delta: 0.0,
+      V: 0.85,
+      branch: 'plus',
+      showPert: true,
+      showBare: true,
+      sweeping: false,
+      sweepDir: 1,
+      time: 0
+    };
+
+    // Coordinate mapping for 3D Double-Cone
+    const D_MIN = -4.0;
+    const D_MAX = 4.0;
+    const V_MIN = -2.0;
+    const V_MAX = 2.0;
+    const SCALE_X = 1.32;  // Δ -> X in [-5.28, 5.28]
+    const SCALE_Z = 1.60;  // V -> Z in [-3.20, 3.20]
+    const SCALE_Y = 1.05;  // E -> Y
+    const FLOOR_Y = -3.25;
+    const E_CLIP = 3.15;
+
+    const toX = (d) => d * SCALE_X;
+    const toZ = (v) => v * SCALE_Z;
+    const toY = (e) => e * SCALE_Y;
+
+    // Color mapping by hybridization weight w1 = |c1|^2 in [0, 1]
+    // w1 = 1 -> pure |1> cyan (#58e0ff)
+    // w1 = 0.5 -> 50/50 resonant hybrid gold (#ffd27a)
+    // w1 = 0 -> pure |2> coral-rose (#ff7c98)
+    const COL_STATE1 = new THREE.Color(0x58e0ff);
+    const COL_HYBRID = new THREE.Color(0xffd27a);
+    const COL_STATE2 = new THREE.Color(0xff7c98);
+
+    function weightToColor(w1, out = new THREE.Color()) {
+      const clamped = Math.max(0, Math.min(1, w1));
+      if (clamped >= 0.5) {
+        out.copy(COL_HYBRID).lerp(COL_STATE1, (clamped - 0.5) * 2);
+      } else {
+        out.copy(COL_STATE2).lerp(COL_HYBRID, clamped * 2);
+      }
+      return out;
+    }
+
+    function fmtSigned(x, digits = 3) {
+      const v = Math.abs(x) < 1e-9 ? 0 : x;
+      return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
+    }
+
+    // ---- Initialize 3D Lab Engine ----
+    const CAMERA_PRESETS = {
+      iso: { pos: [8.6, 5.1, 10.2], target: [0, -0.1, 0] },
+      slice: { pos: [0, 0.4, 13.6], target: [0, 0, 0] },
+      cone: { pos: [0.15, 13.2, 2.8], target: [0, 0, 0] },
+      side: { pos: [13.2, 2.2, 0.25], target: [0, 0, 0] }
+    };
+
+    const engine = createLabEngine(canvas, {
+      theme: 'spectrum',
+      cameraPos: CAMERA_PRESETS.iso.pos,
+      cameraTarget: CAMERA_PRESETS.iso.target,
+      minDistance: 4.0,
+      maxDistance: 28.0
+    });
+    const { scene, camera, materials } = engine;
+
+    createQuantumStage(engine, 'spectrum', { width: 13.8, depth: 8.6, floorY: FLOOR_Y });
+
+    const labels = createLabelManager(labelsLayer);
+    const scope = createMiniScope({
+      stageEl: document.querySelector('.stage'),
+      toolsEl: stageTools,
+      title: '能谱切片 E(Δ) 与二级微扰对比',
+      meta: '2|V| = 1.70',
+      width: 290,
+      height: 146
+    });
+
+    wireDockCollapse(dockShell, dockToggle, btnEq, eqPop);
+    btnEq.addEventListener('click', () => {
+      if (!eqPop.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise([eqPop]).catch(() => {});
+      }
+    });
+    wireCameraButtons(Array.from(document.querySelectorAll('[data-cam]')), CAMERA_PRESETS, engine);
+
+    // ---- Build 3D Double-Cone Adiabatic Energy Surfaces ----
+    function buildConeSurface(sign) {
+      const segX = 72;
+      const segZ = 44;
+      const verts = (segX + 1) * (segZ + 1);
+      const pos = new Float32Array(verts * 3);
+      const col = new Float32Array(verts * 3);
+      const indices = [];
+      const tmpCol = new THREE.Color();
+
+      let ptr = 0;
+      for (let iz = 0; iz <= segZ; iz++) {
+        const v = V_MIN + ((V_MAX - V_MIN) * iz) / segZ;
+        for (let ix = 0; ix <= segX; ix++) {
+          const d = D_MIN + ((D_MAX - D_MIN) * ix) / segX;
+          const res = CH7.twoLevelSystem(d, v);
+          const e = sign > 0 ? res.ePlus : res.eMinus;
+          const w1 = sign > 0 ? res.weightsPlus[0] : res.weightsMinus[0];
+          weightToColor(w1, tmpCol);
+
+          pos[ptr] = toX(d);
+          pos[ptr + 1] = toY(e);
+          pos[ptr + 2] = toZ(v);
+
+          // Slightly deeper tone on lower sheet for visual separation
+          const shade = sign > 0 ? 1.0 : 0.86;
+          col[ptr] = tmpCol.r * shade;
+          col[ptr + 1] = tmpCol.g * shade;
+          col[ptr + 2] = tmpCol.b * shade;
+          ptr += 3;
+        }
+      }
+
+      for (let iz = 0; iz < segZ; iz++) {
+        for (let ix = 0; ix < segX; ix++) {
+          const a = iz * (segX + 1) + ix;
+          const b = a + 1;
+          const c = a + (segX + 1);
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.34,
+        metalness: 0.14,
+        transparent: true,
+        opacity: 0.56,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+
+      // Subtle wireframe contour lines along constant V & Δ
+      const wirePts = [];
+      const stepV = 4;
+      for (let iz = 0; iz <= segZ; iz += stepV) {
+        for (let ix = 0; ix < segX; ix++) {
+          const i0 = (iz * (segX + 1) + ix) * 3;
+          const i1 = (iz * (segX + 1) + ix + 1) * 3;
+          wirePts.push(pos[i0], pos[i0 + 1], pos[i0 + 2], pos[i1], pos[i1 + 1], pos[i1 + 2]);
+        }
+      }
+      const stepD = 6;
+      for (let ix = 0; ix <= segX; ix += stepD) {
+        for (let iz = 0; iz < segZ; iz++) {
+          const i0 = (iz * (segX + 1) + ix) * 3;
+          const i1 = ((iz + 1) * (segX + 1) + ix) * 3;
+          wirePts.push(pos[i0], pos[i0 + 1], pos[i0 + 2], pos[i1], pos[i1 + 1], pos[i1 + 2]);
+        }
+      }
+      const wireGeo = new THREE.BufferGeometry();
+      wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePts, 3));
+      const wireMat = new THREE.LineBasicMaterial({
+        color: sign > 0 ? 0xffdfb0 : 0xa5d8ff,
+        transparent: true,
+        opacity: 0.17
+      });
+      const wire = new THREE.LineSegments(wireGeo, wireMat);
+
+      const g = new THREE.Group();
+      g.add(mesh, wire);
+      return g;
+    }
+
+    scene.add(buildConeSurface(+1));
+    scene.add(buildConeSurface(-1));
+
+    // Diabolical conical intersection marker at (Δ=0, E=0, V=0)
+    const diabolicalGroup = new THREE.Group();
+    const coneApex = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.14, 0),
+      materials.glowGold
+    );
+    const coneRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.016, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.55 })
+    );
+    coneRing.rotation.x = Math.PI / 2;
+    diabolicalGroup.add(coneApex, coneRing);
+    scene.add(diabolicalGroup);
+
+    // Coordinate reference axes on the E=0 mid-plane & floor
+    const axesGroup = new THREE.Group();
+    const axisDeltaMat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.42 });
+    const axisVMat = new THREE.LineBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0.42 });
+    const axisEMat = new THREE.LineBasicMaterial({ color: 0xd8ceff, transparent: true, opacity: 0.36 });
+    const makeLine = (pts, mat) => {
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      return new THREE.Line(g, mat);
+    };
+    axesGroup.add(
+      makeLine([new THREE.Vector3(toX(D_MIN) - 0.5, 0, 0), new THREE.Vector3(toX(D_MAX) + 0.5, 0, 0)], axisDeltaMat),
+      makeLine([new THREE.Vector3(0, 0, toZ(V_MIN) - 0.5), new THREE.Vector3(0, 0, toZ(V_MAX) + 0.5)], axisVMat),
+      makeLine([new THREE.Vector3(0, FLOOR_Y, 0), new THREE.Vector3(0, toY(3.25), 0)], axisEMat)
+    );
+    // Floor projection crosshairs
+    const floorCrossMat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.22 });
+    axesGroup.add(
+      makeLine([new THREE.Vector3(toX(D_MIN), FLOOR_Y + 0.02, 0), new THREE.Vector3(toX(D_MAX), FLOOR_Y + 0.02, 0)], floorCrossMat),
+      makeLine([new THREE.Vector3(0, FLOOR_Y + 0.02, toZ(V_MIN)), new THREE.Vector3(0, FLOOR_Y + 0.02, toZ(V_MAX))], floorCrossMat)
+    );
+    scene.add(axesGroup);
+
+    // ---- Active Constant-V Slice Plane & 3D Curves ----
+    const sliceGroup = new THREE.Group();
+    scene.add(sliceGroup);
+
+    // Translucent glass slice cutting through the double cone at current V
+    const slicePlaneMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry((D_MAX - D_MIN) * SCALE_X + 0.4, (E_CLIP * 2) * SCALE_Y),
+      new THREE.MeshBasicMaterial({
+        color: 0xffc77a,
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    const sliceFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry((D_MAX - D_MIN) * SCALE_X + 0.4, (E_CLIP * 2) * SCALE_Y)),
+      new THREE.LineBasicMaterial({ color: 0xffc77a, transparent: true, opacity: 0.24 })
+    );
+    sliceGroup.add(slicePlaneMesh, sliceFrame);
+
+    // Glowing adiabatic slice curves E_+(Δ) and E_-(Δ) with hybridization vertex colors
+    const SLICE_SAMPLES = 160;
+    function createSliceCurve(isUpper) {
+      const pos = new Float32Array((SLICE_SAMPLES + 1) * 3);
+      const col = new Float32Array((SLICE_SAMPLES + 1) * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true }));
+
+      // Also a glowing tube ribbon for thickness visibility
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: isUpper ? 0xffd27a : 0x7fe0ff,
+        emissive: isUpper ? 0xd98a2b : 0x2299d6,
+        emissiveIntensity: 0.55,
+        roughness: 0.28,
+        metalness: 0.1
+      });
+      const dummyCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-1, 0, 0), new THREE.Vector3(1, 0, 0)]);
+      const tubeMesh = new THREE.Mesh(new THREE.TubeGeometry(dummyCurve, 64, 0.042, 8, false), tubeMat);
+
+      return { line, geo, pos, col, tubeMesh, tubeMat };
+    }
+
+    const upperSlice = createSliceCurve(true);
+    const lowerSlice = createSliceCurve(false);
+    sliceGroup.add(upperSlice.line, lowerSlice.line, upperSlice.tubeMesh, lowerSlice.tubeMesh);
+
+    // Bare diabatic crossing lines E1 = +Δ/2, E2 = -Δ/2 on the slice
+    const bareGroup = new THREE.Group();
+    function makeDashedLine(pA, pB, hex) {
+      const geo = new THREE.BufferGeometry().setFromPoints([pA, pB]);
+      const mat = new THREE.LineDashedMaterial({
+        color: hex, dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: 0.55
+      });
+      const l = new THREE.Line(geo, mat);
+      l.computeLineDistances();
+      return l;
+    }
+    bareGroup.add(
+      makeDashedLine(new THREE.Vector3(toX(D_MIN), toY(D_MIN / 2), 0), new THREE.Vector3(toX(D_MAX), toY(D_MAX / 2), 0), 0x58e0ff),
+      makeDashedLine(new THREE.Vector3(toX(D_MIN), toY(-D_MIN / 2), 0), new THREE.Vector3(toX(D_MAX), toY(-D_MAX / 2), 0), 0xff7c98)
+    );
+    sliceGroup.add(bareGroup);
+
+    // 2nd-order non-degenerate perturbation divergence curves in 3D (4 branches: ±Δ × ±E)
+    const pertGroup = new THREE.Group();
+    const pertMat = new THREE.LineDashedMaterial({
+      color: 0xff6e63, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.85
+    });
+    const pertCurves = [0, 1, 2, 3].map(() => {
+      const geo = new THREE.BufferGeometry();
+      const l = new THREE.Line(geo, pertMat);
+      pertGroup.add(l);
+      return l;
+    });
+    sliceGroup.add(pertGroup);
+
+    // Throat minimum gap indicator at Δ = 0 on the current V slice
+    const throatBarMat = new THREE.MeshStandardMaterial({
+      color: 0xffd27a, emissive: 0xffb347, emissiveIntensity: 0.65,
+      transparent: true, opacity: 0.82, roughness: 0.3
+    });
+    const throatBar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1, 12), throatBarMat);
+    sliceGroup.add(throatBar);
+
+    const throatCapTop = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), materials.glowGold);
+    const throatCapBot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), materials.glowGold);
+    sliceGroup.add(throatCapTop, throatCapBot);
+
+    // ---- Sliding Quantum State Particle Orbs ----
+    function createStateOrb() {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffd27a, emissive: 0xffd27a, emissiveIntensity: 0.92,
+        roughness: 0.18, metalness: 0.15
+      });
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.24, 28, 28), mat);
+      const haloMat = new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture('#ffffff', 'rgba(255,210,122,0)'),
+        color: 0xffd27a, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const halo = new THREE.Sprite(haloMat);
+      halo.scale.set(1.45, 1.45, 1.45);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.018, 10, 48), ringMat);
+      ring.rotation.x = Math.PI / 2;
+      g.add(core, halo, ring);
+      return { group: g, core, mat, halo, haloMat, ring, ringMat };
+    }
+
+    const orbPlus = createStateOrb();
+    const orbMinus = createStateOrb();
+    scene.add(orbPlus.group, orbMinus.group);
+
+    // Gap pillar & double arrow connecting E_- to E_+ at current Δ
+    const gapArrowUp = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.032, emissiveIntensity: 0.55 });
+    const gapArrowDn = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.032, emissiveIntensity: 0.55 });
+    scene.add(gapArrowUp.group, gapArrowDn.group);
+
+    // Floor drop-line & contact shadow under the current (Δ, V) point
+    const dropGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const dropLine = new THREE.Line(
+      dropGeo,
+      new THREE.LineDashedMaterial({ color: 0x94c9ff, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.45 })
+    );
+    scene.add(dropLine);
+    const shadowDisc = createContactShadowDisc(0.55, 0.55, 0.50);
+    shadowDisc.position.y = FLOOR_Y + 0.025;
+    scene.add(shadowDisc);
+
+    // Update slice geometry whenever V changes
+    let lastSliceV = NaN;
+    function rebuildSliceForV(v) {
+      lastSliceV = v;
+      const zPos = toZ(v);
+      sliceGroup.position.z = zPos;
+
+      const ptsUp = [];
+      const ptsDn = [];
+      const tmpC = new THREE.Color();
+
+      for (let i = 0; i <= SLICE_SAMPLES; i++) {
+        const d = D_MIN + ((D_MAX - D_MIN) * i) / SLICE_SAMPLES;
+        const r = CH7.twoLevelSystem(d, v);
+        const x = toX(d);
+        const yUp = toY(r.ePlus);
+        const yDn = toY(r.eMinus);
+
+        upperSlice.pos[i * 3] = x;
+        upperSlice.pos[i * 3 + 1] = yUp;
+        upperSlice.pos[i * 3 + 2] = 0;
+        weightToColor(r.weightsPlus[0], tmpC);
+        upperSlice.col[i * 3] = tmpC.r;
+        upperSlice.col[i * 3 + 1] = tmpC.g;
+        upperSlice.col[i * 3 + 2] = tmpC.b;
+
+        lowerSlice.pos[i * 3] = x;
+        lowerSlice.pos[i * 3 + 1] = yDn;
+        lowerSlice.pos[i * 3 + 2] = 0;
+        weightToColor(r.weightsMinus[0], tmpC);
+        lowerSlice.col[i * 3] = tmpC.r;
+        lowerSlice.col[i * 3 + 1] = tmpC.g;
+        lowerSlice.col[i * 3 + 2] = tmpC.b;
+
+        if (i % 4 === 0) {
+          ptsUp.push(new THREE.Vector3(x, yUp, 0));
+          ptsDn.push(new THREE.Vector3(x, yDn, 0));
+        }
+      }
+
+      upperSlice.geo.attributes.position.needsUpdate = true;
+      upperSlice.geo.attributes.color.needsUpdate = true;
+      lowerSlice.geo.attributes.position.needsUpdate = true;
+      lowerSlice.geo.attributes.color.needsUpdate = true;
+
+      upperSlice.tubeMesh.geometry.dispose();
+      upperSlice.tubeMesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsUp), 72, 0.044, 8, false);
+      lowerSlice.tubeMesh.geometry.dispose();
+      lowerSlice.tubeMesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsDn), 72, 0.044, 8, false);
+
+      // Rebuild 2nd-order perturbation curves (4 clipped segments: Δ<0/Δ>0 × upper/lower)
+      const absV = Math.abs(v);
+      const specs = [
+        { side: -1, sign: +1 },
+        { side: +1, sign: +1 },
+        { side: -1, sign: -1 },
+        { side: +1, sign: -1 }
+      ];
+      specs.forEach((sp, idx) => {
+        const pts = [];
+        const steps = 64;
+        const dStart = sp.side < 0 ? D_MIN : 0.06;
+        const dEnd = sp.side < 0 ? -0.06 : D_MAX;
+        for (let k = 0; k <= steps; k++) {
+          const d = dStart + ((dEnd - dStart) * k) / steps;
+          const eP = sp.sign * (0.5 * Math.abs(d) + (v * v) / Math.abs(d));
+          if (Math.abs(eP) <= E_CLIP) {
+            pts.push(new THREE.Vector3(toX(d), toY(eP), 0.02));
+          }
+        }
+        pertCurves[idx].geometry.dispose();
+        pertCurves[idx].geometry = new THREE.BufferGeometry().setFromPoints(
+          pts.length >= 2 ? pts : [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)]
+        );
+        pertCurves[idx].visible = absV > 0.01 && pts.length >= 2;
+        if (pertCurves[idx].visible) pertCurves[idx].computeLineDistances();
+      });
+
+      // Update minimum gap throat pillar at Δ = 0
+      const gapH = toY(2 * absV);
+      if (absV > 0.02) {
+        throatBar.visible = true;
+        throatCapTop.visible = true;
+        throatCapBot.visible = true;
+        throatBar.scale.set(1, gapH, 1);
+        throatCapTop.position.set(0, toY(absV), 0);
+        throatCapBot.position.set(0, toY(-absV), 0);
+      } else {
+        throatBar.visible = false;
+        throatCapTop.visible = false;
+        throatCapBot.visible = false;
+      }
+    }
+
+    // ---- Direct 3D Dragging of State Particle Orbs ----
+    createDirectManipulator(engine, {
+      tipText: '可直接拖拽 3D 发光态粒子球沿失谐 Δ 滑动，或按 Space 自动绝热扫频',
+      getTargets: () => [
+        {
+          mesh: orbPlus.core,
+          branch: 'plus',
+          hint: '拖拽上支粒子 |+⟩ 改变失谐 Δ',
+          planeNormal: new THREE.Vector3(0, 0, 1),
+          planeOrigin: new THREE.Vector3(0, 0, toZ(state.V)),
+          onDragStart: () => {
+            state.sweeping = false;
+            state.branch = 'plus';
+            selBranch.value = 'plus';
+            syncControls();
+          },
+          onDrag: (pt) => {
+            state.delta = Math.max(D_MIN, Math.min(D_MAX, pt.x / SCALE_X));
+            slDelta.value = state.delta.toFixed(2);
+            updateAll();
+          }
+        },
+        {
+          mesh: orbMinus.core,
+          branch: 'minus',
+          hint: '拖拽下支粒子 |−⟩ 改变失谐 Δ',
+          planeNormal: new THREE.Vector3(0, 0, 1),
+          planeOrigin: new THREE.Vector3(0, 0, toZ(state.V)),
+          onDragStart: () => {
+            state.sweeping = false;
+            state.branch = 'minus';
+            selBranch.value = 'minus';
+            syncControls();
+          },
+          onDrag: (pt) => {
+            state.delta = Math.max(D_MIN, Math.min(D_MAX, pt.x / SCALE_X));
+            slDelta.value = state.delta.toFixed(2);
+            updateAll();
+          }
+        }
+      ]
+    });
+
+    // ---- 2D Mini-Scope Renderer ----
+    function drawScope(res) {
+      if (!scope.isOpen()) return;
+      const ctx = scope.ctx;
+      const W = scope.width;
+      const H = scope.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 32, padR = 12, padT = 14, padB = 22;
+      const gw = W - padL - padR;
+      const gh = H - padT - padB;
+      const eMax = Math.max(2.6, Math.hypot(D_MAX * 0.5, state.V) * 1.16);
+
+      const px = (d) => padL + ((d - D_MIN) / (D_MAX - D_MIN)) * gw;
+      const py = (e) => padT + (1 - (e + eMax) / (2 * eMax)) * gh;
+
+      // Perturbation breakdown zone |Δ| <= 2|V|
+      const absV = Math.abs(state.V);
+      if (absV > 0.01) {
+        const xL = px(Math.max(D_MIN, -2 * absV));
+        const xR = px(Math.min(D_MAX, 2 * absV));
+        ctx.fillStyle = 'rgba(255, 118, 108, 0.13)';
+        ctx.fillRect(xL, padT, xR - xL, gh);
+        ctx.strokeStyle = 'rgba(255, 133, 122, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xL, padT); ctx.lineTo(xL, padT + gh);
+        ctx.moveTo(xR, padT); ctx.lineTo(xR, padT + gh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Grid & zero axes
+      ctx.strokeStyle = 'rgba(146, 182, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, py(0)); ctx.lineTo(padL + gw, py(0));
+      ctx.moveTo(px(0), padT); ctx.lineTo(px(0), padT + gh);
+      ctx.stroke();
+
+      // Bare diabatic crossing lines ±Δ/2
+      if (state.showBare) {
+        ctx.strokeStyle = 'rgba(148, 198, 255, 0.40)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px(D_MIN), py(D_MIN / 2)); ctx.lineTo(px(D_MAX), py(D_MAX / 2));
+        ctx.moveTo(px(D_MIN), py(-D_MIN / 2)); ctx.lineTo(px(D_MAX), py(-D_MAX / 2));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 2nd-order non-degenerate perturbation curves (diverging at Δ = 0)
+      if (state.showPert && absV > 0.01) {
+        ctx.strokeStyle = 'rgba(255, 116, 104, 0.86)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([3, 3]);
+        for (const side of [-1, 1]) {
+          for (const sign of [1, -1]) {
+            ctx.beginPath();
+            let started = false;
+            const d0 = side < 0 ? D_MIN : 0.05;
+            const d1 = side < 0 ? -0.05 : D_MAX;
+            for (let i = 0; i <= 60; i++) {
+              const d = d0 + ((d1 - d0) * i) / 60;
+              const ep = sign * (0.5 * Math.abs(d) + (state.V * state.V) / Math.abs(d));
+              if (Math.abs(ep) <= eMax * 1.02) {
+                const x = px(d), y = py(ep);
+                if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+              } else {
+                started = false;
+              }
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Exact adiabatic hyperbolas E_±(Δ)
+      const sweep = CH7.avoidedCrossingSweep(D_MIN, D_MAX, 120, state.V);
+      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = '#ffd27a';
+      ctx.beginPath();
+      sweep.points.forEach((pt, i) => {
+        const x = px(pt.delta), y = py(pt.ePlus);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#6fe2ff';
+      ctx.beginPath();
+      sweep.points.forEach((pt, i) => {
+        const x = px(pt.delta), y = py(pt.eMinus);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Current Δ vertical line & dots
+      const cx = px(state.delta);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + gh);
+      ctx.stroke();
+
+      const drawDot = (yVal, fill, active) => {
+        ctx.beginPath();
+        ctx.arc(cx, py(yVal), active ? 4.4 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (active) {
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+      };
+      drawDot(res.ePlus, '#ffd27a', state.branch === 'plus');
+      drawDot(res.eMinus, '#6fe2ff', state.branch === 'minus');
+
+      // Axis ticks & compact legend
+      ctx.fillStyle = '#9bb0d8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('+' + eMax.toFixed(1), padL - 4, padT + 7);
+      ctx.fillText('0', padL - 4, py(0) + 3);
+      ctx.fillText('−' + eMax.toFixed(1), padL - 4, padT + gh);
+      ctx.textAlign = 'center';
+      ctx.fillText('−4', px(-4), H - 5);
+      ctx.fillText('Δ = 0', px(0), H - 5);
+      ctx.fillText('+4', px(4), H - 5);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ff9d94';
+      ctx.fillText(absV > 0.01 ? '红虚:二级微扰' : 'V=0 无耦合', padL + 4, padT + 9);
+    }
+
+    // ---- Sync UI & 3D Scene ----
+    let latestRes = CH7.twoLevelSystem(state.delta, state.V);
+    const tmpC1 = new THREE.Color();
+    const tmpC2 = new THREE.Color();
+
+    function syncControls() {
+      valDelta.textContent = fmtSigned(state.delta, 2);
+      valV.textContent = fmtSigned(state.V, 2);
+      valBranch.textContent = state.branch === 'plus' ? '上支 |+⟩' : '下支 |−⟩';
+      btnSweep.textContent = state.sweeping ? '⏸ 暂停扫频 (Space)' : '▶ 绝热扫频 (Space)';
+      btnSweep.classList.toggle('is-active', state.sweeping);
+    }
+
+    function updateAll() {
+      if (Math.abs(state.V - lastSliceV) > 1e-6) {
+        rebuildSliceForV(state.V);
+      }
+
+      bareGroup.visible = state.showBare;
+      pertGroup.visible = state.showPert;
+
+      const res = CH7.twoLevelSystem(state.delta, state.V);
+      latestRes = res;
+
+      const x = toX(state.delta);
+      const z = toZ(state.V);
+      const yUp = toY(res.ePlus);
+      const yDn = toY(res.eMinus);
+
+      // Update upper & lower particle orbs + hybridization colors
+      orbPlus.group.position.set(x, yUp, z);
+      orbMinus.group.position.set(x, yDn, z);
+
+      weightToColor(res.weightsPlus[0], tmpC1);
+      orbPlus.mat.color.copy(tmpC1);
+      orbPlus.mat.emissive.copy(tmpC1);
+      orbPlus.haloMat.color.copy(tmpC1);
+
+      weightToColor(res.weightsMinus[0], tmpC2);
+      orbMinus.mat.color.copy(tmpC2);
+      orbMinus.mat.emissive.copy(tmpC2);
+      orbMinus.haloMat.color.copy(tmpC2);
+
+      const plusActive = state.branch === 'plus';
+      orbPlus.group.scale.setScalar(plusActive ? 1.18 : 0.82);
+      orbMinus.group.scale.setScalar(plusActive ? 0.82 : 1.18);
+      orbPlus.ring.visible = plusActive;
+      orbMinus.ring.visible = !plusActive;
+
+      // Update vertical gap double-arrow at current Δ
+      const midY = 0.5 * (yUp + yDn);
+      const halfSpan = Math.max(0, 0.5 * (yUp - yDn) - 0.28);
+      if (halfSpan > 0.08) {
+        gapArrowUp.setVector(new THREE.Vector3(x, midY, z), new THREE.Vector3(0, halfSpan, 0));
+        gapArrowDn.setVector(new THREE.Vector3(x, midY, z), new THREE.Vector3(0, -halfSpan, 0));
+      } else {
+        gapArrowUp.group.visible = false;
+        gapArrowDn.group.visible = false;
+      }
+
+      // Drop line & shadow disc
+      const dPos = dropGeo.attributes.position;
+      dPos.setXYZ(0, x, yDn, z);
+      dPos.setXYZ(1, x, FLOOR_Y + 0.02, z);
+      dPos.needsUpdate = true;
+      dropLine.computeLineDistances();
+      shadowDisc.position.set(x, FLOOR_Y + 0.025, z);
+
+      // Highlight conical intersection marker when V is close to 0
+      const nearCone = Math.abs(state.V) < 0.14;
+      coneApex.scale.setScalar(nearCone ? 1.4 : 0.95);
+      coneRing.scale.setScalar(nearCone ? 1.35 : 0.9);
+
+      // Update HUD & Scope & Energy Hybridization Bars
+      hudDelta.textContent = fmtSigned(state.delta, 2);
+      hudV.textContent = fmtSigned(state.V, 2);
+      hudEp.textContent = fmtSigned(res.ePlus, 3);
+      hudEm.textContent = fmtSigned(res.eMinus, 3);
+      hudGap.textContent = res.gap.toFixed(3);
+      hudTheta.textContent = res.mixingAngleDeg.toFixed(1) + '°';
+
+      const absV = Math.abs(state.V);
+      if (absV < 1e-4) {
+        hudRegime.textContent = '无耦合交叉';
+        hudRegime.className = 'is-violet';
+      } else if (res.pertValid) {
+        hudRegime.textContent = '微扰区有效';
+        hudRegime.className = 'is-emerald';
+      } else {
+        hudRegime.textContent = '近简并发散';
+        hudRegime.className = 'is-coral';
+      }
+
+      const activeW = plusActive ? res.weightsPlus : res.weightsMinus;
+      const bLabel = plusActive ? '|+⟩' : '|−⟩';
+      scope.setMeta(`最小隙 2|V|=${res.minGap.toFixed(2)}`);
+      scope.setEnergyBars([
+        { label: '|1⟩', value: activeW[0], color: '#58e0ff', text: `${bLabel} 中 |1⟩ ${(activeW[0] * 100).toFixed(1)}%` },
+        { label: '|2⟩', value: activeW[1], color: '#ff7c98', text: `|2⟩ ${(activeW[1] * 100).toFixed(1)}%` }
+      ], 1.0);
+
+      // Update pedagogical insight card
+      if (absV < 0.02) {
+        insightBox.innerHTML =
+          '当前 <strong>V = 0</strong>：上下两叶在原点形成<strong>锥尖交叉</strong>，能级直接相交而无排斥，两裸态不发生混合。';
+      } else if (!res.pertValid) {
+        insightBox.innerHTML =
+          `当前处于<strong>近简并区</strong>（|Δ| ≤ 2|V|）：非简并二级微扰 <i>V</i><sup>2</sup>/|Δ| <strong>剧烈发散失效</strong>；精确对角化打开能隙 <strong>${res.gap.toFixed(2)}</strong>，${bLabel} 杂化为 <span class="c-cyan">${(activeW[0] * 100).toFixed(0)}% |1⟩</span> + <span class="c-coral">${(activeW[1] * 100).toFixed(0)}% |2⟩</span>。`;
+      } else {
+        const pertErr = Math.abs(res.ePlus - res.ePertPlus);
+        insightBox.innerHTML =
+          `当前处于<span class="c-emerald">大失谐微扰区</span>（|Δ| &gt; 2|V|）：二级微扰与精确解偏差仅 <strong>${pertErr.toFixed(4)}</strong>，${bLabel} 近似保持纯裸态性格。`;
+      }
+
+      syncControls();
+      drawScope(res);
+    }
+
+    // ---- Wire UI Events ----
+    slDelta.addEventListener('input', () => {
+      state.sweeping = false;
+      state.delta = parseFloat(slDelta.value);
+      updateAll();
+    });
+    slV.addEventListener('input', () => {
+      state.V = parseFloat(slV.value);
+      updateAll();
+    });
+    selBranch.addEventListener('change', () => {
+      state.branch = selBranch.value;
+      updateAll();
+    });
+    chkPert.addEventListener('change', () => {
+      state.showPert = chkPert.checked;
+      updateAll();
+    });
+    chkBare.addEventListener('change', () => {
+      state.showBare = chkBare.checked;
+      updateAll();
+    });
+
+    btnSweep.addEventListener('click', () => {
+      state.sweeping = !state.sweeping;
+      syncControls();
+    });
+    btnResonance.addEventListener('click', () => {
+      state.sweeping = false;
+      state.delta = 0;
+      if (Math.abs(state.V) < 0.2) state.V = 0.85;
+      slDelta.value = '0';
+      slV.value = state.V.toFixed(2);
+      updateAll();
+    });
+    btnCone.addEventListener('click', () => {
+      state.sweeping = false;
+      state.delta = 0;
+      state.V = 0;
+      slDelta.value = '0';
+      slV.value = '0';
+      updateAll();
+    });
+    btnPertRegime.addEventListener('click', () => {
+      state.sweeping = false;
+      state.delta = 3.0;
+      state.V = 0.65;
+      slDelta.value = '3.00';
+      slV.value = '0.65';
+      updateAll();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.sweeping = !state.sweeping;
+        syncControls();
+      }
+    });
+
+    // ---- 3D Labels & Animation Loop ----
+    const vLblPlus = new THREE.Vector3();
+    const vLblMinus = new THREE.Vector3();
+    const vLblGap = new THREE.Vector3();
+    const vLblThroat = new THREE.Vector3();
+    const vLblApex = new THREE.Vector3(0, -0.35, 0);
+    const vAxisDelta = new THREE.Vector3(toX(D_MAX) + 0.55, 0.08, 0);
+    const vAxisV = new THREE.Vector3(0, 0.08, toZ(V_MAX) + 0.55);
+
+    updateAll();
+
+    engine.startLoop((dt, viewW, viewH) => {
+      state.time += dt;
+
+      if (state.sweeping) {
+        state.delta += state.sweepDir * dt * 1.15;
+        if (state.delta >= D_MAX) { state.delta = D_MAX; state.sweepDir = -1; }
+        if (state.delta <= D_MIN) { state.delta = D_MIN; state.sweepDir = 1; }
+        slDelta.value = state.delta.toFixed(2);
+        updateAll();
+      }
+
+      // Subtle living pulse on active ring & conical apex
+      orbPlus.ring.rotation.z = state.time * 1.1;
+      orbMinus.ring.rotation.z = -state.time * 1.1;
+      coneApex.rotation.y = state.time * 0.9;
+      coneRing.rotation.z = state.time * 0.5;
+
+      const x = toX(state.delta);
+      const z = toZ(state.V);
+      const yUp = toY(latestRes.ePlus);
+      const yDn = toY(latestRes.eMinus);
+
+      vLblPlus.set(x, yUp + 0.42, z);
+      vLblMinus.set(x, yDn - 0.36, z);
+      vLblGap.set(x + 0.48, 0.5 * (yUp + yDn), z);
+      vLblThroat.set(0, toY(Math.abs(state.V)) + 0.34, z);
+
+      labels.update(
+        'plus', vLblPlus, camera, viewW, viewH,
+        `E₊ = ${fmtSigned(latestRes.ePlus, 2)}`,
+        state.branch === 'plus' ? 'is-hero' : 'is-gold',
+        true
+      );
+      labels.update(
+        'minus', vLblMinus, camera, viewW, viewH,
+        `E₋ = ${fmtSigned(latestRes.eMinus, 2)}`,
+        state.branch === 'minus' ? 'is-hero' : 'is-cyan',
+        true
+      );
+      labels.update(
+        'gap', vLblGap, camera, viewW, viewH,
+        `能隙 ${latestRes.gap.toFixed(2)}`,
+        'is-gold',
+        latestRes.gap > 0.25
+      );
+      labels.update(
+        'throat', vLblThroat, camera, viewW, viewH,
+        `最小隙 2|V|=${latestRes.minGap.toFixed(2)}`,
+        'is-coral',
+        Math.abs(state.V) > 0.15 && Math.abs(state.delta) > 0.65
+      );
+      labels.update(
+        'apex', vLblApex, camera, viewW, viewH,
+        '锥尖交叉 (0,0)',
+        'is-violet',
+        Math.abs(state.V) < 0.22
+      );
+      labels.update('axD', vAxisDelta, camera, viewW, viewH, '+Δ 失谐', 'is-cyan', true);
+      labels.update('axV', vAxisV, camera, viewW, viewH, '+V 耦合', 'is-gold', true);
+    });
+  </script>
+  <script src="../../assets/qm-seq.js" defer></script>
+  <script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

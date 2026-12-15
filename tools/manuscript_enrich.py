@@ -38,10 +38,10 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 1 章交互门户", "../index.html"),
-            ("黑体辐射实验", "../index.html#lab-blackbody"),
-            ("光电效应实验", "../index.html#lab-photoelectric"),
-            ("康普顿散射实验", "../index.html#lab-compton"),
-            ("德布罗意驻波", "../index.html#lab-debroglie"),
+            ("M1 黑体辐射与紫外灾难", "../../../modules/01-blackbody-radiation/index.html"),
+            ("M2 光电效应与遏止电势", "../../../modules/02-photoelectric-effect/index.html"),
+            ("M3 康普顿散射与光子动量", "../../../modules/03-compton-scattering/index.html"),
+            ("M4 玻尔定态与德布罗意驻波", "../../../modules/04-bohr-debroglie/index.html"),
         ],
         "questions": [
             "为什么黑体辐射的实验谱分布只取决于空腔绝对温度 T，而与空腔材料和几何形状无关？",
@@ -69,9 +69,9 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 2 章交互门户", "../index.html"),
-            ("单电子双缝实验", "../index.html#lab-doubleslit"),
-            ("归一化与态叠加", "../index.html#lab-superposition"),
-            ("高斯波包扩散", "../../../modules/wavepacket/index.html"),
+            ("M5 单电子双缝与路径探测", "../../../modules/05-double-slit-whichway/index.html"),
+            ("M6 希尔伯特空间与态叠加", "../../../modules/06-hilbert-superposition/index.html"),
+            ("M7 自由高斯波包与色散扩散", "../../../modules/07-wavepacket-spreading/index.html"),
         ],
         "questions": [
             "说明波函数三大标准条件（单值、有限、连续）各自的物理依据，以及在什么理想势场中一阶导数允许跃变。",
@@ -99,9 +99,10 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 3 章交互门户", "../index.html"),
-            ("无限深方势阱实验", "../../../modules/well/index.html"),
-            ("方势垒贯穿实验", "../../../modules/tunneling/index.html"),
-            ("谐振子与相干态", "../../../modules/harmonic/index.html"),
+            ("M8 无限深与有限深方势阱", "../../../modules/08-infinite-finite-well/index.html"),
+            ("M9 方势垒贯穿与共振透射", "../../../modules/09-barrier-tunneling/index.html"),
+            ("M10 一维 δ 势与导数跃变", "../../../modules/10-delta-potential/index.html"),
+            ("M11 线性谐振子与相干态", "../../../modules/11-harmonic-oscillator/index.html"),
         ],
         "questions": [
             "为什么即使粒子能量 E > U₀，遇到有限高方势垒时依然存在反射？在什么条件下出现透射系数 D = 1 的共振透射？",
@@ -129,8 +130,9 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 4 章交互门户", "../index.html"),
-            ("波包与不确定度验证", "../../../modules/wavepacket/index.html"),
-            ("算符与公式速查表", "../../../theory.html"),
+            ("M12 厄米算符与对易关系", "../../../modules/12-hermitian-commutator/index.html"),
+            ("M13 一般不确定度与压缩态", "../../../modules/13-uncertainty-relation/index.html"),
+            ("M14 埃伦费斯特定理与守恒量", "../../../modules/14-ehrenfest-conservation/index.html"),
         ],
         "questions": [
             "证明两个厄米算符之积 ÂB̂ 为厄米算符的充要条件是它们彼此对易 [Â, B̂] = 0。",
@@ -158,9 +160,10 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 5 章交互门户", "../index.html"),
-            ("3D 氢原子电子云", "../../../orbitals.html"),
-            ("径向波函数与 14 条自检", "../../../radial.html"),
-            ("氢原子能级与光谱", "../../../levels.html"),
+            ("M15 角动量量子化与球谐函数", "../../../modules/15-spherical-harmonics/index.html"),
+            ("M16 氢原子 3D 电子云与切片", "../../../modules/16-hydrogen-orbitals-3d/index.html"),
+            ("M17 离心势、径向概率与球方势阱", "../../../modules/17-hydrogen-radial-well/index.html"),
+            ("M18 氢原子光谱与正常塞曼效应", "../../../modules/18-hydrogen-spectrum-zeeman/index.html"),
         ],
         "questions": [
             "为何三维球方势阱不像一维方势阱那样任意浅都有束缚态？导出 s 态存在束缚态的最小深度条件。",
@@ -188,8 +191,9 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 6 章交互门户", "../index.html"),
-            ("狄拉克符号速查", "../../../theory.html#dirac"),
-            ("回顾第 4 章算符", "../../04-operators/manuscripts/book.html"),
+            ("M19 狄拉克符号与幺正变换", "../../../modules/19-dirac-matrix-basis/index.html"),
+            ("M20 坐标表象与动量表象对偶", "../../../modules/20-position-momentum-rep/index.html"),
+            ("M21 薛定谔绘景与海森堡绘景", "../../../modules/21-schrodinger-heisenberg/index.html"),
         ],
         "questions": [
             "利用完备性关系 ∑_k |k⟩⟨k| = I，证明两算符乘积的矩阵元满足标准矩阵乘法规则。",
@@ -217,8 +221,9 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 7 章交互门户", "../index.html"),
-            ("两能级能级排斥实验", "../../../modules/perturbation/index.html"),
-            ("氢原子能级与光谱", "../../../levels.html"),
+            ("M22 两能级微扰与避免交叉", "../../../modules/22-two-level-avoided/index.html"),
+            ("M23 外电场谐振子与二级修正", "../../../modules/23-nondegenerate-stark-osc/index.html"),
+            ("M24 简并微扰与氢原子斯塔克效应", "../../../modules/24-hydrogen-stark-degenerate/index.html"),
         ],
         "questions": [
             "利用一级微扰方程与零级本征态的正交性，严格证明非简并一级能量修正 E_k^{(1)} = ⟨k|W|k⟩。",
@@ -246,8 +251,9 @@ CHAPTER_META = {
         ],
         "labs": [
             ("第 8 章交互门户", "../index.html"),
-            ("自旋测量与 Bloch 球", "../../../modules/spin/index.html"),
-            ("氢原子能级光谱", "../../../levels.html"),
+            ("M25 斯特恩–盖拉赫与 Bloch 球", "../../../modules/25-stern-gerlach-bloch/index.html"),
+            ("M26 角动量耦合与 CG 系数", "../../../modules/26-spin-orbit-cg/index.html"),
+            ("M27 自旋磁矩与反常塞曼效应", "../../../modules/27-anomalous-zeeman/index.html"),
         ],
         "questions": [
             "验证泡利矩阵满足 σ_i σ_j = δ_{ij} I + i ε_{ijk} σ_k，并据此证明对任意单位矢量 n 有 (σ·n)² = I。",
@@ -491,4 +497,264 @@ SECTION_BLOCKS = {
   <p>因电子自旋 $g_s=2\neq g_l=1$，不同 $(l,j)$ 支能级的 $g_J$ 各不相同，跃迁谱线分裂成多于三条的对称线组。</p>
 </div>
 """,
+}
+
+# 节级 3D 交互实验联动映射（按 (ch_num, sec_index) 定位，1-based 节号）：
+# 确保全书全部 27 个独立 3D 实验室（M1–M27）都在最贴切的正文推导小节末尾挂载 .ms-demo 跳转卡片。
+SECTION_DEMOS = {
+    # ---------- 第 1 章：量子力学的诞生（M1–M4） ----------
+    (1, 4): [
+        {
+            "mx": "M1",
+            "slug": "01-blackbody-radiation",
+            "title": "黑体辐射与紫外灾难",
+            "desc": r"拖动 3D 黑体空腔温度与探测波长，同屏对比普朗克能量子截断与瑞利–金斯高频发散，直观检验维恩位移律与 $\sigma T^4$。",
+        }
+    ],
+    (1, 6): [
+        {
+            "mx": "M2",
+            "slug": "02-photoelectric-effect",
+            "title": "光电效应与密立根遏止电势",
+            "desc": r"在 3D 真空光电管中调节入射光波长、光强、金属逸出功与反向遏止电压，实时观察电子抛物折返与密立根 $V_s$–$\nu$ 线性律。",
+        }
+    ],
+    (1, 7): [
+        {
+            "mx": "M3",
+            "slug": "03-compton-scattering",
+            "title": "康普顿散射与光子动量",
+            "desc": r"直接拖拽 X 射线散射角 $\theta$，实时观测光子波长红移 $\Delta\lambda=\lambda_C(1-\cos\theta)$、反冲电子 3D 动量闭环与双峰散射谱。",
+        }
+    ],
+    (1, 9): [
+        {
+            "mx": "M4",
+            "slug": "04-bohr-debroglie",
+            "title": "玻尔定态跃迁与轨道角动量量子化",
+            "desc": r"在 3D 原子定态轨道间切换主量子数 $n$，亲手触发能级跃迁辐射光子，验证轨道角动量 $L=n\hbar$ 量子化条件。",
+        }
+    ],
+    (1, 11): [
+        {
+            "mx": "M4",
+            "slug": "04-bohr-debroglie",
+            "title": "玻尔定态与德布罗意驻波",
+            "desc": r"连续调节圆周非整数波数直观见证相消干涉与整数 $n$ 驻波闭合，同步演示物质波相速与群速关系。",
+        }
+    ],
+
+    # ---------- 第 2 章：波函数与波动方程（M5–M7） ----------
+    (2, 1): [
+        {
+            "mx": "M5",
+            "slug": "05-double-slit-whichway",
+            "title": "单电子双缝与路径探测",
+            "desc": r"逐粒子发射单电子在荧光屏上累积统计干涉条纹，调节缝后探测激光强度，量化验证互补关系 $V^2+D^2=1$。",
+        }
+    ],
+    (2, 4): [
+        {
+            "mx": "M6",
+            "slug": "06-hilbert-superposition",
+            "title": "希尔伯特空间与态叠加",
+            "desc": r"在 3D 复波函数螺旋带中切换态混合比与相对相位 $\phi$，直观拆分经典概率和与量子交叉干涉项 $2\operatorname{Re}(c_1^*c_2\psi_1^*\psi_2)$。",
+        }
+    ],
+    (2, 6): [
+        {
+            "mx": "M7",
+            "slug": "07-wavepacket-spreading",
+            "title": "自由高斯波包与色散扩散",
+            "desc": r"观察 3D 复螺旋高斯波包按含时薛定谔方程传播与色散展宽，验证宽度演化律 $\sigma(t)=\sigma_0\sqrt{1+(\hbar t/2m\sigma_0^2)^2}$ 与动量谱不变性。",
+        }
+    ],
+
+    # ---------- 第 3 章：一维定态问题（M8–M11） ----------
+    (3, 2): [
+        {
+            "mx": "M8",
+            "slug": "08-infinite-finite-well",
+            "title": "无限深与有限深对称方势阱",
+            "desc": r"在 3D 透明玻璃方势阱槽自由切换无限深与有限深模型，实时求解奇偶宇称超越方程、禁区指数穿透尾与双态叠加拍频。",
+        }
+    ],
+    (3, 5): [
+        {
+            "mx": "M9",
+            "slug": "09-barrier-tunneling",
+            "title": "方势垒贯穿与共振透射",
+            "desc": r"动态拼接三段复波函数，在 $E < U_0$ 区定量检验指数隧道贯穿，在 $E > U_0$ 区捕获 $T=1$ 共振透射峰并核验 $R+T=1$。",
+        }
+    ],
+    (3, 6): [
+        {
+            "mx": "M10",
+            "slug": "10-delta-potential",
+            "title": "一维 δ 势与导数跃变",
+            "desc": r"在 3D 锐利势刃实验台直观观测波函数在 $x=0$ 连续而一阶导数发生尖折跃变，同台对比吸引唯一束缚态与散射透射率。",
+        }
+    ],
+    (3, 8): [
+        {
+            "mx": "M11",
+            "slug": "11-harmonic-oscillator",
+            "title": "线性谐振子与相干态",
+            "desc": r"漫游 3D 抛物势能谷与 Hermite 本征波面，高亮经典转折点外穿透概率，并驱动最小不确定度相干态做无形变简谐往复振荡。",
+        }
+    ],
+
+    # ---------- 第 4 章：力学量与算符（M12–M14） ----------
+    (4, 4): [
+        {
+            "mx": "M12",
+            "slug": "12-hermitian-commutator",
+            "title": "厄米算符与对易关系",
+            "desc": r"在 3D 希尔伯特谱几何台验证厄米算符实本征值与正交本征基，交互对比可对易算符 $[\hat A,\hat B]=0$ 与不对易算符作用顺序差异。",
+        }
+    ],
+    (4, 5): [
+        {
+            "mx": "M13",
+            "slug": "13-uncertainty-relation",
+            "title": "一般不确定度关系与压缩态",
+            "desc": r"拖动相空间 3D Wigner 准概率峰与压缩参数 $r$，观察位置–动量压缩权衡、面积下界 $\Delta x\Delta p=\hbar/2$ 与一般 Robertson 界。",
+        }
+    ],
+    (4, 7): [
+        {
+            "mx": "M14",
+            "slug": "14-ehrenfest-conservation",
+            "title": "埃伦费斯特定理与守恒量",
+            "desc": r"将波包期望轨迹 $\langle\hat x\rangle(t)$ 与经典质点同台演化：在谐振子中严格重合，在非谐四次势中展示量子展宽偏离与守恒期望校验。",
+        }
+    ],
+
+    # ---------- 第 5 章：三维定态与中心力场（M15–M18） ----------
+    (5, 2): [
+        {
+            "mx": "M15",
+            "slug": "15-spherical-harmonics",
+            "title": "角动量量子化与球谐函数",
+            "desc": r"实时重构 3D 球谐曲面 $|Y_l^m(\theta,\varphi)|$（支持实球谐双色与复相位旋流），同台绘制角动量空间量子化进动锥 $\sqrt{l(l+1)}\hbar$ 与 $m\hbar$。",
+        }
+    ],
+    (5, 4): [
+        {
+            "mx": "M17",
+            "slug": "17-hydrogen-radial-well",
+            "title": "三维球方势阱与 s 态束缚临界",
+            "desc": r"切换至三维球方势阱模式，调节势阱深度与半径直观检验 $s$ 态束缚临界条件 $V_0 a^2 > \pi^2\hbar^2/(8m)$ 与径向波函数衰减。",
+        }
+    ],
+    (5, 6): [
+        {
+            "mx": "M17",
+            "slug": "17-hydrogen-radial-well",
+            "title": "有效离心势、径向概率与球方势阱",
+            "desc": r"探索 3D 有效离心势漏斗 $V_{\mathrm{eff}}(r)$ 与同心径向概率壳层 $P_{nl}(r)=r^2|R_{nl}|^2$，实时核验最可几半径、径向节点与 14 条解析自检。",
+        }
+    ],
+    (5, 7): [
+        {
+            "mx": "M16",
+            "slug": "16-hydrogen-orbitals-3d",
+            "title": "氢原子 3D 电子云与轨道切片",
+            "desc": r"漫游 $n\le 4$ 全解析 3D 体积电子云（1s–4f），实时开启 $xOz$ 或八分体剖面切割，清晰透视内部径向球节面与角向锥节面。",
+        }
+    ],
+    (5, 11): [
+        {
+            "mx": "M18",
+            "slug": "18-hydrogen-spectrum-zeeman",
+            "title": "氢原子光谱与正常塞曼效应",
+            "desc": r"在 3D 发光能级阶梯点选跃迁发射真实谱线颜色光子，开启外磁场线圈实时观测 $\Delta E=m_l\mu_B B$ 正常塞曼三线分裂。",
+        }
+    ],
+
+    # ---------- 第 6 章：表象理论（M19–M21） ----------
+    (6, 2): [
+        {
+            "mx": "M19",
+            "slug": "19-dirac-matrix-basis",
+            "title": "狄拉克符号与幺正表象变换",
+            "desc": r"拖拽 3D 正交基架幺正旋转角，见证态矢 $|\psi\rangle$ 空间不变而展开系数与算符矩阵 $A'=U^\dagger AU$ 协同变换且迹与本征值恒定。",
+        }
+    ],
+    (6, 3): [
+        {
+            "mx": "M20",
+            "slug": "20-position-momentum-rep",
+            "title": "坐标表象与动量表象对偶",
+            "desc": r"在 3D 双域傅里叶对偶实验台同步调控坐标波函数 $\psi(x)$ 与动量波函数 $\phi(p)$，直观检验宽窄反比展宽与帕塞瓦尔归一化守恒。",
+        }
+    ],
+    (6, 4): [
+        {
+            "mx": "M21",
+            "slug": "21-schrodinger-heisenberg",
+            "title": "薛定谔绘景与海森堡绘景",
+            "desc": r"3D 双球同步对照：左球态矢随时间进动而基矢静止，右球态矢静止而算符基架反向旋转，实时证实两绘景可观测量期望完全重合。",
+        }
+    ],
+
+    # ---------- 第 7 章：定态问题的常用近似方法（M22–M24） ----------
+    (7, 2): [
+        {
+            "mx": "M22",
+            "slug": "22-two-level-avoided",
+            "title": "两能级微扰与避免交叉",
+            "desc": r"扫过失谐 $\Delta$ 与耦合强度 $V$ 漫游 3D 绝热能量曲面，对比精确对角化与二级微扰曲线，在共振点直击能级排斥与 $50/50$ 态杂化。",
+        }
+    ],
+    (7, 3): [
+        {
+            "mx": "M23",
+            "slug": "23-nondegenerate-stark-osc",
+            "title": "外电场谐振子与基态二级修正",
+            "desc": r"在 3D 倾斜抛物势阱中施加外电场 $-q\mathcal{E}x$，直观观察势谷平移、能量严格下沉 $\Delta E^{(2)}=-q^2\mathcal{E}^2/(2m\omega^2) < 0$ 与精确解逐阶对照。",
+        }
+    ],
+    (7, 5): [
+        {
+            "mx": "M24",
+            "slug": "24-hydrogen-stark-degenerate",
+            "title": "简并微扰与氢原子斯塔克效应",
+            "desc": r"进入氢原子 $n=2$ 四重简并 3D 轨道杂化室，对角化久期矩阵并亲眼见证 $|2s\rangle\pm|2p_0\rangle$ 产生永久电偶极极化与 $\pm 3ea_0\mathcal{E}$ 线性分裂。",
+        }
+    ],
+
+    # ---------- 第 8 章：电子自旋与角动量耦合（M25–M27） ----------
+    (8, 2): [
+        {
+            "mx": "M25",
+            "slug": "25-stern-gerlach-bloch",
+            "title": "斯特恩–盖拉赫与 Bloch 球",
+            "desc": r"操作 3D 级联斯特恩–盖拉赫分束台（Z / Z→X / Z→X→Z）联动可拖拽 Bloch 球与拉莫尔进动，直观演示投影坍缩概率 $\cos^2(\theta/2)$。",
+        }
+    ],
+    (8, 5): [
+        {
+            "mx": "M26",
+            "slug": "26-spin-orbit-cg",
+            "title": "角动量耦合与 Clebsch–Gordan 系数",
+            "desc": r"在 3D 角动量矢量耦合锥中观察 $\mathbf{L}$ 与 $\mathbf{S}$ 绕总角动量 $\mathbf{J}$ 同步进动，切换 $\frac12\otimes\frac12$ 与 $1\otimes\frac12$ 读取精确 CG 展开权重。",
+        }
+    ],
+    (8, 9): [
+        {
+            "mx": "M26",
+            "slug": "26-spin-orbit-cg",
+            "title": "自旋–轨道耦合与钠黄双线精细结构",
+            "desc": r"在 3D 旋–轨耦合实验室中切换精细结构视图，观察 $3p_{3/2}$ 与 $3p_{1/2}$ 劈裂机制及钠原子 $D_1 / D_2$ 黄色双线光谱。",
+        }
+    ],
+    (8, 10): [
+        {
+            "mx": "M27",
+            "slug": "27-anomalous-zeeman",
+            "title": "电子自旋磁矩与反常塞曼效应",
+            "desc": r"在 3D 磁矩进动与光谱分裂仪中透视 $g_s=2$ 导致总磁矩不共线于 $\mathbf{J}$ 的几何本质，调节磁场连续观察弱场反常塞曼到强场帕邢–巴克过渡。",
+        }
+    ],
 }

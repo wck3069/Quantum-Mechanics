@@ -57,6 +57,8 @@ html = f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>课件库 · 量子力学交互讲义</title>
 <meta name="description" content="2026 秋季量子力学全部课堂课件网页版：24 讲、435 页完整讲义，附 3 份阶段测试答案与薛定谔方程习题讲义。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="alternate icon" href="../favicon.ico">
 <link rel="stylesheet" href="../assets/qm.css?v=20261212">
 </head>
 <body>
@@ -75,9 +77,10 @@ html = f'''<!DOCTYPE html>
     <span><span class="brand-title">量子力学 · 交互讲义</span></span>
   </a>
   <div class="top-actions">
+    <a href="../index.html">✦ 星图</a>
+    <a href="../neural/index.html">知识星云</a>
     <a class="hot" href="../manuscript/index.html">书稿门户</a>
     <a href="book.html">全书连读</a>
-    <a href="../index.html">粒子图</a>
     <a href="../chapters/01-birth/index.html">第 1 章</a>
     <a href="../theory.html">公式表</a>
   </div>
@@ -139,7 +142,7 @@ html = f'''<!DOCTYPE html>
   </section>
 </main>
 
-<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../manuscript/index.html">书稿门户</a> · <a href="../index.html">粒子图</a> · <a href="../chapters/05-central/index.html">中心力场</a></span></div></footer>
+<footer class="site-footer"><div class="inner"><span>量子力学 · 交互讲义 · 2026 秋季 · 授课 王健</span><span><a href="../manuscript/index.html">书稿门户</a> · <a href="../neural/index.html">知识星云</a> · <a href="../index.html">星图</a> · <a href="../chapters/05-central/index.html">中心力场</a></span></div></footer>
 
 <script>
 (function () {{
@@ -177,6 +180,7 @@ html = f'''<!DOCTYPE html>
 }})();
 </script>
 <script src="../assets/qm-bg.js?v=20261212" defer></script>
+<script defer src="../assets/qm-ai-panel.js"></script>
 </body>
 </html>
 '''

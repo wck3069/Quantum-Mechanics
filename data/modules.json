@@ -1,0 +1,195 @@
+{
+  "version": 2,
+  "built_at": "2026-12-15",
+  "modules": [
+    {
+      "slug": "01-blackbody-radiation", "milestone": "M1", "chapter": "01-birth", "theme": "optics", "color": "#ffd27a",
+      "title": "黑体辐射与紫外灾难", "src": "§1.2 黑体辐射 · 课件 P23–P29",
+      "tags": ["黑体辐射", "普朗克公式", "紫外灾难", "维恩位移"],
+      "summary": "3D 黑体空腔谐振光场与色温实时渲染，对比普朗克能量子分布、瑞利–金斯经典发散与维恩高频近似，检验维恩位移与斯特藩–玻尔兹曼四次方律。",
+      "sim": "modules/01-blackbody-radiation/index.html", "book": "chapters/01-birth/manuscripts/book.html"
+    },
+    {
+      "slug": "02-photoelectric-effect", "milestone": "M2", "chapter": "01-birth", "theme": "optics", "color": "#ffd27a",
+      "title": "光电效应与密立根遏止电势", "src": "§1.2 光量子假说 · 课件 P30–P47",
+      "tags": ["光电效应", "光量子", "逸出功", "遏止电势"],
+      "summary": "3D 真空光电管实验台，调节单色光波长、光强、金属阴极逸出功与反向遏止电压，实时观察电子 3D 抛物折返与密立根 $V_s$–$\\nu$ 线性关系。",
+      "sim": "modules/02-photoelectric-effect/index.html", "book": "chapters/01-birth/manuscripts/book.html"
+    },
+    {
+      "slug": "03-compton-scattering", "milestone": "M3", "chapter": "01-birth", "theme": "optics", "color": "#ffd27a",
+      "title": "康普顿散射与光子动量", "src": "§1.2 康普顿效应 · 课件 P48–P53",
+      "tags": ["康普顿散射", "光子动量", "相对论碰撞", "双峰谱"],
+      "summary": "3D X 射线散射靶台，直接拖拽散射角 $\\theta$ 观察散射光子波长红移 $\\Delta\\lambda=\\lambda_C(1-\\cos\\theta)$、反冲电子 3D 动量矢量闭环与双峰散射谱。",
+      "sim": "modules/03-compton-scattering/index.html", "book": "chapters/01-birth/manuscripts/book.html"
+    },
+    {
+      "slug": "04-bohr-debroglie", "milestone": "M4", "chapter": "01-birth", "theme": "atomic", "color": "#ffd27a",
+      "title": "玻尔定态与德布罗意驻波", "src": "§1.3–§1.4 玻尔与德布罗意 · 课件 P54–P77",
+      "tags": ["玻尔模型", "德布罗意波", "圆周驻波", "相速与群速"],
+      "summary": "3D 原子圆周物质波闭环实验：连续调节非整数波数直观见证相消干涉与整数 $n$ 驻波闭合，同步演示定态跃迁辐射与物质波相速/群速关系。",
+      "sim": "modules/04-bohr-debroglie/index.html", "book": "chapters/01-birth/manuscripts/book.html"
+    },
+    {
+      "slug": "05-double-slit-whichway", "milestone": "M5", "chapter": "02-wavefunction", "theme": "optics", "color": "#7fe0ff",
+      "title": "单电子双缝与路径探测", "src": "§2.1 玻恩统计解释 · 课件 P79–P99",
+      "tags": ["双缝干涉", "玻恩解释", "路径探测", "互补原理"],
+      "summary": "3D 单电子发射枪、双缝与路径激光探测台，逐粒子累积荧光屏统计条纹，调节探测光强观察干涉可见度 $V$ 与路径可区分度 $D$ 满足 $V^2+D^2=1$。",
+      "sim": "modules/05-double-slit-whichway/index.html", "book": "chapters/02-wavefunction/manuscripts/book.html"
+    },
+    {
+      "slug": "06-hilbert-superposition", "milestone": "M6", "chapter": "02-wavefunction", "theme": "hilbert", "color": "#7fe0ff",
+      "title": "希尔伯特空间与态叠加", "src": "§2.4 态叠加原理 · 课件 P104–P116",
+      "tags": ["态叠加", "希尔伯特空间", "相对相位", "量子干涉"],
+      "summary": "3D 复波函数螺旋带与相位旋量台，实时切换基态/激发态混合比与相对相位 $\\phi$，直观拆分经典概率和与量子交叉干涉项 $2\\operatorname{Re}(c_1^*c_2\\psi_1^*\\psi_2)$。",
+      "sim": "modules/06-hilbert-superposition/index.html", "book": "chapters/02-wavefunction/manuscripts/book.html"
+    },
+    {
+      "slug": "07-wavepacket-spreading", "milestone": "M7", "chapter": "02-wavefunction", "theme": "well", "color": "#7fe0ff",
+      "title": "自由高斯波包与色散扩散", "src": "§2.5–§2.6 含时薛定谔方程 · 课件 P117–P132",
+      "tags": ["高斯波包", "群速度", "波包扩散", "薛定谔方程"],
+      "summary": "3D 复螺旋高斯波包在自由空间传播与色散展宽，色彩连续编码相位梯度，示波器同步验证宽度律 $\\sigma(t)=\\sigma_0\\sqrt{1+(\\hbar t/2m\\sigma_0^2)^2}$ 与动量谱不变性。",
+      "sim": "modules/07-wavepacket-spreading/index.html", "book": "chapters/02-wavefunction/manuscripts/book.html"
+    },
+    {
+      "slug": "08-infinite-finite-well", "milestone": "M8", "chapter": "03-1d", "theme": "well", "color": "#b79bff",
+      "title": "无限深与有限深对称方势阱", "src": "§3.2 一维方势阱 · 课件 P136–P152",
+      "tags": ["无限深势阱", "有限深势阱", "宇称", "超越方程"],
+      "summary": "3D 透明玻璃方势阱槽，支持无限深与有限深自由切换，实时求解 $\\xi\\tan\\xi=\\eta$ / $-\\xi\\cot\\xi=\\eta$ 奇偶宇称束缚态、指数穿透尾及双态叠加拍频。",
+      "sim": "modules/08-infinite-finite-well/index.html", "book": "chapters/03-1d/manuscripts/book.html"
+    },
+    {
+      "slug": "09-barrier-tunneling", "milestone": "M9", "chapter": "03-1d", "theme": "well", "color": "#b79bff",
+      "title": "方势垒贯穿与共振透射", "src": "§3.3–§3.5 方势垒与隧道效应 · 课件 P153–P172",
+      "tags": ["势垒贯穿", "隧道效应", "共振透射", "几率流守恒"],
+      "summary": "3D 半透明方势垒隧道台，动态拼接三段复波函数，在 $E<U_0$ 区观察指数抑制隧穿，在 $E>U_0$ 区捕获 $T=1$ 共振透射峰并核验 $R+T=1$。",
+      "sim": "modules/09-barrier-tunneling/index.html", "book": "chapters/03-1d/manuscripts/book.html"
+    },
+    {
+      "slug": "10-delta-potential", "milestone": "M10", "chapter": "03-1d", "theme": "well", "color": "#b79bff",
+      "title": "一维 δ 势与导数跃变", "src": "§3.6 一维 δ 势 · 课件 P173–P179",
+      "tags": ["δ 势", "导数跃变", "束缚态", "散射透射"],
+      "summary": "3D 锐利势刃实验台，直观呈现波函数在 $x=0$ 连续而一阶导数产生尖折跃变 $\\Delta\\psi'=-(2m\\alpha/\\hbar^2)\\psi(0)$，同台对比吸引唯一束缚态与散射透射率。",
+      "sim": "modules/10-delta-potential/index.html", "book": "chapters/03-1d/manuscripts/book.html"
+    },
+    {
+      "slug": "11-harmonic-oscillator", "milestone": "M11", "chapter": "03-1d", "theme": "well", "color": "#b79bff",
+      "title": "线性谐振子与相干态", "src": "§3.7 线性谐振子 · 课件 P180–P190",
+      "tags": ["谐振子", "厄米多项式", "零点能", "相干态"],
+      "summary": "3D 抛物势能谷与阶梯能级波面，高亮经典转折点外穿透概率，并驱动 Glauber 最小不确定度相干态波包在势谷内做无形变简谐往复振荡。",
+      "sim": "modules/11-harmonic-oscillator/index.html", "book": "chapters/03-1d/manuscripts/book.html"
+    },
+    {
+      "slug": "12-hermitian-commutator", "milestone": "M12", "chapter": "04-operators", "theme": "hilbert", "color": "#ff9fc4",
+      "title": "厄米算符与对易关系", "src": "§4.2–§4.4, §4.6 厄米与共同本征态 · 课件 P194–P212",
+      "tags": ["厄米算符", "对易子", "共同本征态", "正交谱"],
+      "summary": "3D 希尔伯特算符谱几何台，直观验证厄米算符实本征值与正交本征基，交互对比可对易算符 $[\\hat A,\\hat B]=0$ 与不对易算符作用顺序差异。",
+      "sim": "modules/12-hermitian-commutator/index.html", "book": "chapters/04-operators/manuscripts/book.html"
+    },
+    {
+      "slug": "13-uncertainty-relation", "milestone": "M13", "chapter": "04-operators", "theme": "hilbert", "color": "#ff9fc4",
+      "title": "一般不确定度关系与压缩态", "src": "§4.5 不确定度关系 · 课件 P206–P214",
+      "tags": ["不确定度", "压缩态", "维格纳函数", "Robertson界"],
+      "summary": "3D 相空间 Wigner 准概率峰与不确定度椭球，拖拽压缩参数 $r$ 与旋转角观察坐标–动量面积守恒 $\\Delta x\\Delta p=\\hbar/2$ 及一般 Robertson 下界。",
+      "sim": "modules/13-uncertainty-relation/index.html", "book": "chapters/04-operators/manuscripts/book.html"
+    },
+    {
+      "slug": "14-ehrenfest-conservation", "milestone": "M14", "chapter": "04-operators", "theme": "well", "color": "#ff9fc4",
+      "title": "埃伦费斯特定理与守恒量", "src": "§4.7 平均值演化与守恒量 · 课件 P215–P219",
+      "tags": ["埃伦费斯特定理", "期望演化", "守恒量", "量子经典对应"],
+      "summary": "3D 波包期望轨迹 $\\langle\\hat x\\rangle(t)$ 与经典质点同台演化：在谐振子中严格重合，在非谐四次势中展示量子展宽对经典轨道的偏离与守恒期望校验。",
+      "sim": "modules/14-ehrenfest-conservation/index.html", "book": "chapters/04-operators/manuscripts/book.html"
+    },
+    {
+      "slug": "15-spherical-harmonics", "milestone": "M15", "chapter": "05-central", "theme": "atomic", "color": "#7ff0cf",
+      "title": "角动量量子化与球谐函数", "src": "§5.2 球谐函数 · 课件 P226–P248",
+      "tags": ["球谐函数", "角动量量子化", "节面", "空间进动锥"],
+      "summary": "3D 球谐曲面 $|Y_l^m(\\theta,\\varphi)|$ 实时重构（支持实球谐正负双色与复球谐相位旋流），同台绘制角动量空间量子化进动锥 $\\sqrt{l(l+1)}\\hbar$ 与 $m\\hbar$。",
+      "sim": "modules/15-spherical-harmonics/index.html", "book": "chapters/05-central/manuscripts/book.html"
+    },
+    {
+      "slug": "16-hydrogen-orbitals-3d", "milestone": "M16", "chapter": "05-central", "theme": "atomic", "color": "#7ff0cf",
+      "title": "氢原子 3D 电子云与轨道切片", "src": "§5.5–§5.7 氢原子波函数 · 课件 P260–P303",
+      "tags": ["氢原子", "3D电子云", "轨道切片", "节点面"],
+      "summary": "Three.js 3D 体积概率云覆盖 $n\\le 4$ 解析轨道（1s–4f），支持实时 $xOz$/八分体剖面切割查看内部径向与角向节点，原 orbitals.html 全面 3D 升级。",
+      "sim": "modules/16-hydrogen-orbitals-3d/index.html", "book": "chapters/05-central/manuscripts/book.html"
+    },
+    {
+      "slug": "17-hydrogen-radial-well", "milestone": "M17", "chapter": "05-central", "theme": "atomic", "color": "#7ff0cf",
+      "title": "有效离心势、径向概率与球方势阱", "src": "§5.3–§5.6 径向方程与球方势阱 · 课件 P249–P286",
+      "tags": ["径向波函数", "离心势垒", "最可几半径", "三维球方势阱"],
+      "summary": "3D 有效势漏斗 $V_{\\mathrm{eff}}(r)$ 与同心径向概率壳层 $P_{nl}(r)=r^2|R_{nl}|^2$，附三维球方势阱 s 态束缚临界模式与 14+ 条解析自检，升级自 radial.html。",
+      "sim": "modules/17-hydrogen-radial-well/index.html", "book": "chapters/05-central/manuscripts/book.html"
+    },
+    {
+      "slug": "18-hydrogen-spectrum-zeeman", "milestone": "M18", "chapter": "05-central", "theme": "spectrum", "color": "#7ff0cf",
+      "title": "氢原子光谱与正常塞曼效应", "src": "§5.5, §5.7 能级与磁矩 · 课件 P276–P303",
+      "tags": ["氢光谱", "巴尔末线系", "正常塞曼", "选择定则"],
+      "summary": "3D 发光能级阶梯与磁场线圈，点选跃迁发射真实谱线颜色光子并精算 Lyman/Balmer/Paschen 波长，开启外磁场展示 $\\Delta E=m_l\\mu_B B$ 正常塞曼三线分裂。",
+      "sim": "modules/18-hydrogen-spectrum-zeeman/index.html", "book": "chapters/05-central/manuscripts/book.html"
+    },
+    {
+      "slug": "19-dirac-matrix-basis", "milestone": "M19", "chapter": "06-representation", "theme": "hilbert", "color": "#9fd8ff",
+      "title": "狄拉克符号与幺正表象变换", "src": "§6.1–§6.2 表象与幺正矩阵 · 课件 P191–P198",
+      "tags": ["狄拉克符号", "幺正变换", "矩阵表示", "迹不变性"],
+      "summary": "3D 正交基架幺正旋转台：拖拽表象旋转角观察态矢 $|\\psi\\rangle$ 保持空间不变，而展开系数 $c_n=\\langle n|\\psi\\rangle$ 与算符矩阵 $A'=U^\\dagger AU$ 协同变换且本征值恒定。",
+      "sim": "modules/19-dirac-matrix-basis/index.html", "book": "chapters/06-representation/manuscripts/book.html"
+    },
+    {
+      "slug": "20-position-momentum-rep", "milestone": "M20", "chapter": "06-representation", "theme": "hilbert", "color": "#9fd8ff",
+      "title": "坐标表象与动量表象对偶", "src": "§6.3 坐标与动量表象 · 课件 P198–P200",
+      "tags": ["坐标表象", "动量表象", "傅里叶变换", "帕塞瓦尔定理"],
+      "summary": "3D 双域傅里叶对偶实验台，左侧呈现坐标波函数 $\\psi(x)$、右侧同步呈现动量波函数 $\\phi(p)$，支持高斯/方波/双峰/势阱态实时变换并核验归一化守恒。",
+      "sim": "modules/20-position-momentum-rep/index.html", "book": "chapters/06-representation/manuscripts/book.html"
+    },
+    {
+      "slug": "21-schrodinger-heisenberg", "milestone": "M21", "chapter": "06-representation", "theme": "hilbert", "color": "#9fd8ff",
+      "title": "薛定谔绘景与海森堡绘景", "src": "§6.4 两种时间演化绘景 · 课件 P200–P202",
+      "tags": ["薛定谔绘景", "海森堡绘景", "时间演化算符", "期望值等价"],
+      "summary": "3D 双球同步演化对照：左球态矢 $|\\psi_S(t)\\rangle$ 随时间进动而算符基矢静止，右球态矢静止而算符基架反向旋转，示波器证实两绘景可观测量期望完全重合。",
+      "sim": "modules/21-schrodinger-heisenberg/index.html", "book": "chapters/06-representation/manuscripts/book.html"
+    },
+    {
+      "slug": "22-two-level-avoided", "milestone": "M22", "chapter": "07-perturbation", "theme": "spectrum", "color": "#ffb56b",
+      "title": "两能级微扰与避免交叉", "src": "§7.1, §7.4 两能级耦合 · 课件 P364–P390",
+      "tags": ["避免交叉", "能级排斥", "微扰展开", "态杂化"],
+      "summary": "3D 两能级绝热能量曲面与耦合通道台，扫过失谐 $\\Delta$ 与耦合强度 $V$，对比精确对角化本征值与二级微扰曲线，实时展示共振点 $50/50$ 本征态杂化。",
+      "sim": "modules/22-two-level-avoided/index.html", "book": "chapters/07-perturbation/manuscripts/book.html"
+    },
+    {
+      "slug": "23-nondegenerate-stark-osc", "milestone": "M23", "chapter": "07-perturbation", "theme": "well", "color": "#ffb56b",
+      "title": "外电场谐振子与基态二级修正", "src": "§7.2–§7.3 非简并微扰应用 · 课件 P374–P402",
+      "tags": ["非简并微扰", "基态二级恒负", "极化率", "带电谐振子"],
+      "summary": "3D 倾斜抛物势阱直观呈现外电场 $-q\\mathcal{E}x$ 引起的势谷平移与能量严格下沉 $\\Delta E^{(2)}=-q^2\\mathcal{E}^2/(2m\\omega^2)<0$，同屏对比精确解与各级微扰。",
+      "sim": "modules/23-nondegenerate-stark-osc/index.html", "book": "chapters/07-perturbation/manuscripts/book.html"
+    },
+    {
+      "slug": "24-hydrogen-stark-degenerate", "milestone": "M24", "chapter": "07-perturbation", "theme": "atomic", "color": "#ffb56b",
+      "title": "简并微扰与氢原子斯塔克效应", "src": "§7.4–§7.5 氢原子 n=2 斯塔克效应 · 课件 P403–P435",
+      "tags": ["简并微扰", "久期方程", "斯塔克效应", "杂化轨道"],
+      "summary": "3D 氢原子 $n=2$ 四重简并轨道杂化室：对角化 $4\\times4$ 久期矩阵，直观展示 $|2s\\rangle\\pm|2p_0\\rangle$ 沿电场产生永久电偶极极化与 $\\pm 3ea_0\\mathcal{E}$ 线性分裂。",
+      "sim": "modules/24-hydrogen-stark-degenerate/index.html", "book": "chapters/07-perturbation/manuscripts/book.html"
+    },
+    {
+      "slug": "25-stern-gerlach-bloch", "milestone": "M25", "chapter": "08-spin", "theme": "magnetic", "color": "#e6c98c",
+      "title": "斯特恩–盖拉赫与 Bloch 球", "src": "§8.1–§8.2 自旋与泡利矩阵 · 课件 P304–P325",
+      "tags": ["斯特恩-盖拉赫", "Bloch球", "泡利矩阵", "态坍缩"],
+      "summary": "3D 级联斯特恩–盖拉赫非均匀磁体分束台（支持 Z / Z→X / Z→X→Z 级联滤束）联动可拖拽 3D Bloch 球与拉莫尔进动，直观演示测量坍缩概率 $\\cos^2(\\theta/2)$。",
+      "sim": "modules/25-stern-gerlach-bloch/index.html", "book": "chapters/08-spin/manuscripts/book.html"
+    },
+    {
+      "slug": "26-spin-orbit-cg", "milestone": "M26", "chapter": "08-spin", "theme": "magnetic", "color": "#e6c98c",
+      "title": "角动量耦合与 Clebsch–Gordan 系数", "src": "§8.3–§8.5, §8.7 角动量耦合 · 课件 P326–P355",
+      "tags": ["角动量耦合", "CG系数", "旋轨耦合", "精细结构"],
+      "summary": "3D 角动量矢量耦合锥动态展示 $\\mathbf{L}$ 与 $\\mathbf{S}$ 绕总角动量 $\\mathbf{J}$ 同步进动，实时切换 $\\frac12\\otimes\\frac12$ 与 $1\\otimes\\frac12$ 精确 CG 展开权重及钠 $D_1/D_2$ 精细结构。",
+      "sim": "modules/26-spin-orbit-cg/index.html", "book": "chapters/08-spin/manuscripts/book.html"
+    },
+    {
+      "slug": "27-anomalous-zeeman", "milestone": "M27", "chapter": "08-spin", "theme": "magnetic", "color": "#e6c98c",
+      "title": "电子自旋磁矩与反常塞曼效应", "src": "§8.6–§8.7 g=2 磁矩与塞曼分裂 · 课件 P350–P363",
+      "tags": ["g=2", "朗德因子", "反常塞曼", "帕邢-巴克效应"],
+      "summary": "3D 磁矩进动与光谱分裂仪：直观展示 $g_s=2$ 导致总磁矩 $\\boldsymbol\\mu$ 不共线于 $\\mathbf{J}$、朗德因子 $g_J$ 投影及从弱场反常塞曼到强场帕邢–巴克效应的连续过渡。",
+      "sim": "modules/27-anomalous-zeeman/index.html", "book": "chapters/08-spin/manuscripts/book.html"
+    }
+  ]
+}

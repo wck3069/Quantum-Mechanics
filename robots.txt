@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wck3069.github.io/Quantum-Mechanics/sitemap.xml

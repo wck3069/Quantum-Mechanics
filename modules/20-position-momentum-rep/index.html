@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>坐标表象与动量表象对偶 · M20 量子3D实验室</title>
+<meta name="description" content="3D 双光槽傅里叶对偶实验台：前槽实时呈现坐标表象复波带 ψ(x)，后槽经基-2 FFT 同步呈现动量表象复波带 φ(p)，支持高斯波包、方波脉冲、双峰叠加与势阱本征态，实时验证帕塞瓦尔恒等式与海森堡不确定关系。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],tags:'none'},svg:{fontCache:'local'}};</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch6-representation-physics.js"></script>
+</head>
+<body data-qm-mx="M20" data-lab-theme="hilbert">
+<main class="stage">
+  <canvas id="gl" aria-label="坐标表象与动量表象傅里叶对偶三维实验台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>WebGL 不可用，请启用硬件加速或更换现代浏览器以体验 3D 量子实验室。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>坐标表象与动量表象对偶</h1>
+      <span class="brand-meta">M20 · §6.3 · <b>Δx·Δp ≥ ħ/2</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      前槽呈现<span class="c-cyan">坐标波函数 ψ(x)</span>，后槽经实时 FFT 同步呈现<span class="c-rose">动量波函数 φ(p)</span>：压缩坐标空间宽度 Δx 时，动量波带 Δp 必然反向展宽，且总概率严格守恒。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div class="eq-line">$$\phi(p) = \frac{1}{\sqrt{2\pi\hbar}} \int_{-\infty}^{+\infty} \psi(x)\, e^{-ipx/\hbar}\,\mathrm{d}x, \qquad \psi(x) = \frac{1}{\sqrt{2\pi\hbar}} \int_{-\infty}^{+\infty} \phi(p)\, e^{+ipx/\hbar}\,\mathrm{d}p$$</div>
+      <div class="eq-line">$$\text{帕塞瓦尔恒等式：}\quad \int |\psi(x)|^2\,\mathrm{d}x = \int |\phi(p)|^2\,\mathrm{d}p = 1$$</div>
+      <div class="eq-line">$$\text{海森堡不确定关系：}\quad \Delta x \cdot \Delta p \ge \frac{\hbar}{2} \quad (\text{高斯波包严格取等号})$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图工具">
+    <div class="seg" role="group" aria-label="视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">双槽透视 (1)</button>
+      <button type="button" data-cam="pos" aria-pressed="false">坐标前槽 (2)</button>
+      <button type="button" data-cam="mom" aria-pressed="false">动量后槽 (3)</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视对偶 (4)</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式 (E)</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="坐标-动量表象控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slWidth" id="lblWidth">空间宽度 σ</label>
+            <span class="ctrl-val" id="valWidth">1.00</span>
+          </div>
+          <input id="slWidth" type="range" min="0.32" max="2.60" step="0.02" value="1.00">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slP0">中心动量 p₀</label>
+            <span class="ctrl-val" id="valP0">0.00</span>
+          </div>
+          <input id="slP0" type="range" min="-4.5" max="4.5" step="0.1" value="0.0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slX0">中心位置 x₀</label>
+            <span class="ctrl-val" id="valX0">0.00</span>
+          </div>
+          <input id="slX0" type="range" min="-4.5" max="4.5" step="0.1" value="0.0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slExtra" id="lblExtra">视窗范围 ±W</label>
+            <span class="ctrl-val" id="valExtra">10.0</span>
+          </div>
+          <input id="slExtra" type="range" min="6" max="14" step="0.5" value="10">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" data-preset="gaussian">高斯波包</button>
+          <button type="button" class="lab-btn" data-preset="square">方波脉冲</button>
+          <button type="button" class="lab-btn" data-preset="doublePeak">双峰叠加</button>
+          <button type="button" class="lab-btn" data-preset="well">势阱本征态</button>
+          <button type="button" class="lab-btn" id="btnBreathe">宽度呼吸演示</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <label class="lab-check"><input type="checkbox" id="chkHelix" checked> 复波螺旋</label>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/06-representation/manuscripts/book.html">第6章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="hud" aria-label="对偶物理量实时读数">
+    <span>Δx <b id="hudDx" class="is-cyan">1.000</b></span>
+    <span>Δp <b id="hudDp" class="is-rose">0.500</b></span>
+    <span>Δx·Δp <b id="hudProd" class="is-gold">0.500 ħ</b></span>
+    <span>Parseval 误差 <b id="hudParseval" class="is-emerald">0.00e+0</b></span>
+    <span>⟨p⟩ <b id="hudMeanP" class="is-violet">0.000</b></span>
+  </footer>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  createGlowSpriteTexture,
+  phaseToColor,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH6 = window.QM_CH6_PHYSICS;
+const HBAR = 1.0;
+const GRID_N = 512;
+const GRID_L = 40.0;
+const X_GRID = CH6.makeCenteredGrid(GRID_N, GRID_L);
+
+/* --------------------------------------------------------------------------
+ * 5 条严格数学自检 (?selftest=1)
+ * -------------------------------------------------------------------------- */
+function runSelfTests() {
+  const panel = document.getElementById('selftestPanel');
+  const checks = [];
+
+  const cases = [
+    ['gaussian', { sigma: 0.9, x0: 1.1, p0: -1.6, hbar: HBAR }],
+    ['square', { width: 3.4, x0: -0.6, p0: 1.2, hbar: HBAR }],
+    ['doublePeak', { sigma: 0.65, separation: 4.0, x0: 0.2, p0: 0.8, hbar: HBAR }],
+    ['well', { n: 3, width: 6.0, x0: 0.0, p0: 0.0, hbar: HBAR }]
+  ];
+
+  let maxParseval = 0;
+  let minProduct = Infinity;
+  let maxRoundTrip = 0;
+
+  for (const [kind, params] of cases) {
+    const wf = CH6.presetWavefunction(kind, X_GRID, params);
+    const mom = CH6.positionToMomentum(X_GRID, wf.re, wf.im, HBAR);
+    const rec = CH6.momentumToPosition(mom.pArr, mom.re, mom.im, HBAR, mom.x0);
+    maxParseval = Math.max(maxParseval, mom.parsevalErr, rec.parsevalErr);
+    minProduct = Math.min(minProduct, mom.uncertaintyProduct);
+    for (let i = 0; i < GRID_N; i++) {
+      const e = Math.hypot(rec.re[i] - wf.re[i], rec.im[i] - wf.im[i]);
+      if (e > maxRoundTrip) maxRoundTrip = e;
+    }
+  }
+
+  // 1. 帕塞瓦尔恒等式
+  checks.push({
+    name: '帕塞瓦尔恒等式 |‖ψ‖² - ‖φ‖²| < 1e-13 (4 种预置态)',
+    ok: maxParseval < 1e-13,
+    detail: `maxErr=${maxParseval.toExponential(2)}`
+  });
+
+  // 2. 海森堡不确定关系 Δx·Δp >= ħ/2
+  checks.push({
+    name: '海森堡不确定关系 Δx·Δp ≥ ħ/2 (4 种预置态)',
+    ok: minProduct >= 0.5 * HBAR - 1e-9,
+    detail: `min(ΔxΔp)=${minProduct.toFixed(6)} ≥ 0.500000`
+  });
+
+  // 3. 高斯波包精确饱和 Δx·Δp = ħ/2
+  const gWf = CH6.presetWavefunction('gaussian', X_GRID, { sigma: 0.75, x0: 1.2, p0: -1.8, hbar: HBAR });
+  const gMom = CH6.positionToMomentum(X_GRID, gWf.re, gWf.im, HBAR);
+  const gaussSatErr = Math.abs(gMom.uncertaintyProduct - 0.5 * HBAR);
+  checks.push({
+    name: '高斯波包精确饱和下界 |Δx·Δp - ħ/2| < 1e-9',
+    ok: gaussSatErr < 1e-9,
+    detail: `Δx=${gMom.deltaX.toFixed(4)}, Δp=${gMom.deltaP.toFixed(4)}, err=${gaussSatErr.toExponential(2)}`
+  });
+
+  // 4. 正逆 FFT 往返精度
+  checks.push({
+    name: '正逆傅里叶变换往返精度 FFT→IFFT < 1e-12',
+    ok: maxRoundTrip < 1e-12,
+    detail: `maxRoundTrip=${maxRoundTrip.toExponential(2)}`
+  });
+
+  // 5. 无限深方势阱 n=3 动量双峰 p ≈ ±3πħ/L
+  const Lwell = 6.0;
+  const w3 = CH6.presetWavefunction('well', X_GRID, { n: 3, width: Lwell, hbar: HBAR });
+  const w3Mom = CH6.positionToMomentum(X_GRID, w3.re, w3.im, HBAR);
+  let pPos = 0, vPos = -1, pNeg = 0, vNeg = -1;
+  for (let k = 0; k < GRID_N; k++) {
+    if (w3Mom.pArr[k] > 0 && w3Mom.prob[k] > vPos) { vPos = w3Mom.prob[k]; pPos = w3Mom.pArr[k]; }
+    if (w3Mom.pArr[k] < 0 && w3Mom.prob[k] > vNeg) { vNeg = w3Mom.prob[k]; pNeg = w3Mom.pArr[k]; }
+  }
+  const pTheory = (3 * Math.PI * HBAR) / Lwell;
+  const peakErr = Math.max(Math.abs(pPos - pTheory), Math.abs(pNeg + pTheory));
+  checks.push({
+    name: '势阱本征态 n=3 动量双峰 p ≈ ±3πħ/L',
+    ok: peakErr < 0.25,
+    detail: `p_peak=±${pPos.toFixed(3)} vs ±${pTheory.toFixed(3)}`
+  });
+
+  return renderSelfTestPanel(panel, checks);
+}
+
+const IS_SELFTEST = new URLSearchParams(window.location.search).get('selftest') === '1';
+if (IS_SELFTEST) {
+  runSelfTests();
+}
+
+/* --------------------------------------------------------------------------
+ * 3D 双光槽傅里叶对偶实验台构建
+ * -------------------------------------------------------------------------- */
+const canvas = document.getElementById('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'hilbert',
+  fov: 42,
+  cameraPos: [0.4, 5.4, 11.4],
+  cameraTarget: [0, 1.15, 0],
+  minDistance: 4.5,
+  maxDistance: 26
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'hilbert', { radius: 7.4, floorY: -0.25 });
+
+const TROUGH_LEN = 10.6;
+const HALF_LEN = TROUGH_LEN * 0.5;
+const Z_FRONT = 2.45;   // 坐标表象前槽
+const Z_BACK = -2.45;   // 动量表象后槽
+const Y_PROB = 0.08;
+const Y_HELIX = 2.08;
+
+function buildOpticalTrough(zCenter, accentHex, glowMat) {
+  const grp = new THREE.Group();
+  grp.position.set(0, 0, zCenter);
+
+  // 槽底黑曜石导轨床
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(TROUGH_LEN + 0.5, 0.22, 1.75), materials.obsidian);
+  bed.position.y = -0.11;
+  bed.receiveShadow = true;
+  grp.add(bed);
+
+  // 前后钢制护栏与发光灯条
+  for (const dz of [-0.88, 0.88]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(TROUGH_LEN + 0.56, 0.16, 0.12), materials.darkSteel);
+    rail.position.set(0, 0.04, dz);
+    grp.add(rail);
+
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(TROUGH_LEN + 0.4, 0.032, 0.032), glowMat);
+    strip.position.set(0, 0.135, dz);
+    grp.add(strip);
+  }
+
+  // 两端支架立柱 + 螺旋波带中轴细杆
+  for (const dx of [-HALF_LEN - 0.24, HALF_LEN + 0.24]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, Y_HELIX + 0.25, 14), materials.darkSteel);
+    post.position.set(dx, (Y_HELIX + 0.25) * 0.5 - 0.05, 0);
+    grp.add(post);
+
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 12), glowMat);
+    cap.position.set(dx, Y_HELIX, 0);
+    grp.add(cap);
+  }
+
+  const axisLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-HALF_LEN, Y_HELIX, 0),
+      new THREE.Vector3(HALF_LEN, Y_HELIX, 0)
+    ]),
+    new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.36 })
+  );
+  grp.add(axisLine);
+
+  // 槽底刻度线（11 条均匀刻度，中心加亮）
+  for (let i = -5; i <= 5; i++) {
+    const tx = (i / 5) * HALF_LEN;
+    const isZero = i === 0;
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(isZero ? 0.04 : 0.018, 0.012, isZero ? 1.56 : 0.45),
+      new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: isZero ? 0.65 : 0.28 })
+    );
+    tick.position.set(tx, 0.01, isZero ? 0 : 0.52);
+    grp.add(tick);
+  }
+
+  scene.add(grp);
+  return grp;
+}
+
+buildOpticalTrough(Z_FRONT, 0x7fe0ff, materials.glowCyan);
+buildOpticalTrough(Z_BACK, 0xff9fc4, materials.glowRose);
+
+// 中央发光傅里叶核连接桥 (e^{-ipx/ħ} / √(2πħ))
+const bridgeGroup = new THREE.Group();
+scene.add(bridgeGroup);
+
+const bridgeDeck = new THREE.Mesh(
+  new THREE.BoxGeometry(TROUGH_LEN * 0.84, 0.05, (Z_FRONT - Z_BACK) - 1.75),
+  materials.glassViolet
+);
+bridgeDeck.position.set(0, 0.02, 0);
+bridgeGroup.add(bridgeDeck);
+
+// 傅里叶核中心发光环门
+const portalRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.86, 0.028, 14, 72),
+  materials.glowViolet
+);
+portalRing.position.set(0, 1.35, 0);
+bridgeGroup.add(portalRing);
+
+const portalInner = new THREE.Mesh(
+  new THREE.TorusGeometry(0.62, 0.016, 10, 64),
+  materials.glowCyan
+);
+portalInner.position.set(0, 1.35, 0);
+bridgeGroup.add(portalInner);
+
+// 9 道弧形发光傅里叶核光纤桥
+const ARCH_COUNT = 9;
+const archCurves = [];
+for (let i = 0; i < ARCH_COUNT; i++) {
+  const u = (i / (ARCH_COUNT - 1)) * 2 - 1;
+  const xStart = u * (HALF_LEN * 0.78);
+  const xEnd = -u * (HALF_LEN * 0.78) * 0.35 + u * (HALF_LEN * 0.42);
+  const archH = 1.05 + (1 - Math.abs(u)) * 1.15;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(xStart, 0.18, Z_FRONT - 0.84),
+    new THREE.Vector3(xStart * 0.45, archH, 0.65),
+    new THREE.Vector3(xEnd * 0.45, archH, -0.65),
+    new THREE.Vector3(xEnd, 0.18, Z_BACK + 0.84)
+  ]);
+  archCurves.push(curve);
+  const pts = curve.getPoints(36);
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const col = new THREE.Color().setHSL(0.55 + (i / ARCH_COUNT) * 0.32, 0.85, 0.68);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.34 }));
+  bridgeGroup.add(line);
+}
+
+// 沿光纤桥流动的傅里叶相位光子珠
+const PULSE_PER_ARCH = 3;
+const pulseCount = ARCH_COUNT * PULSE_PER_ARCH;
+const pulsePos = new Float32Array(pulseCount * 3);
+const pulseCol = new Float32Array(pulseCount * 3);
+const pulseGeo = new THREE.BufferGeometry();
+pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulsePos, 3));
+pulseGeo.setAttribute('color', new THREE.BufferAttribute(pulseCol, 3));
+const pulsePoints = new THREE.Points(pulseGeo, new THREE.PointsMaterial({
+  size: 0.28,
+  map: createGlowSpriteTexture('#ffffff', 'rgba(185,167,255,0)'),
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.92,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+}));
+bridgeGroup.add(pulsePoints);
+
+// 复波带与概率密度幕布（固定 240 采样点零分配刷新）
+const VIS_PTS = 240;
+const xProbRibbon = createWaveRibbon3D(VIS_PTS, { lineOpacity: 0.98, curtainOpacity: 0.38 });
+const xHelixRibbon = createWaveRibbon3D(VIS_PTS, { lineOpacity: 0.98, curtainOpacity: 0.28 });
+const pProbRibbon = createWaveRibbon3D(VIS_PTS, { lineOpacity: 0.98, curtainOpacity: 0.38 });
+const pHelixRibbon = createWaveRibbon3D(VIS_PTS, { lineOpacity: 0.98, curtainOpacity: 0.28 });
+scene.add(xProbRibbon.group, xHelixRibbon.group, pProbRibbon.group, pHelixRibbon.group);
+
+// 不确定度卡尺括号（前槽 ⟨x⟩±Δx，后槽 ⟨p⟩±Δp）
+function createCaliper(zPos, hex, glowMat) {
+  const grp = new THREE.Group();
+  grp.position.set(0, 0.16, zPos + (zPos > 0 ? 0.98 : -0.98));
+
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.045, 0.045), glowMat);
+  const leftTick = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.28, 0.055), glowMat);
+  const rightTick = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.28, 0.055), glowMat);
+  const meanPin = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 12), materials.glowGold);
+  meanPin.rotation.x = Math.PI;
+  meanPin.position.y = 0.22;
+
+  grp.add(bar, leftTick, rightTick, meanPin);
+  scene.add(grp);
+
+  function setSpan(xLeft, xRight, xMean) {
+    const l = Math.max(-HALF_LEN, Math.min(HALF_LEN, xLeft));
+    const r = Math.max(-HALF_LEN, Math.min(HALF_LEN, xRight));
+    const m = Math.max(-HALF_LEN, Math.min(HALF_LEN, xMean));
+    const w = Math.max(0.06, r - l);
+    bar.position.x = (l + r) * 0.5;
+    bar.scale.x = w;
+    leftTick.position.x = l;
+    rightTick.position.x = r;
+    meanPin.position.x = m;
+  }
+
+  return { grp, rightTick, setSpan };
+}
+
+const xCaliper = createCaliper(Z_FRONT, 0x7fe0ff, materials.glowCyan);
+const pCaliper = createCaliper(Z_BACK, 0xff9fc4, materials.glowRose);
+
+// 可直接拖拽的前槽宽度调节手柄（挂在前槽 +Δx 端）
+const widthHandle = new THREE.Mesh(
+  new THREE.SphereGeometry(0.16, 18, 14),
+  materials.glowGold
+);
+widthHandle.position.set(1.0, 0.28, Z_FRONT + 0.98);
+scene.add(widthHandle);
+
+/* --------------------------------------------------------------------------
+ * 状态、控件、双域示波器与直接拖拽
+ * -------------------------------------------------------------------------- */
+const state = {
+  kind: 'gaussian',
+  widthParam: 1.0,    // gaussian/doublePeak 为 sigma; square/well 为宽度 L
+  p0: 0.0,
+  x0: 0.0,
+  sep: 3.6,           // doublePeak 双峰间距 d
+  wellN: 2,           // well 势阱量子数 n
+  viewHalf: 10.0,     // 显示坐标/动量半窗宽
+  showHelix: true,
+  breathe: false,
+  breathePhase: 0
+};
+
+const slWidth = document.getElementById('slWidth');
+const lblWidth = document.getElementById('lblWidth');
+const valWidth = document.getElementById('valWidth');
+const slP0 = document.getElementById('slP0');
+const valP0 = document.getElementById('valP0');
+const slX0 = document.getElementById('slX0');
+const valX0 = document.getElementById('valX0');
+const slExtra = document.getElementById('slExtra');
+const lblExtra = document.getElementById('lblExtra');
+const valExtra = document.getElementById('valExtra');
+const chkHelix = document.getElementById('chkHelix');
+const btnBreathe = document.getElementById('btnBreathe');
+const btnReset = document.getElementById('btnReset');
+const presetBtns = document.querySelectorAll('[data-preset]');
+const insightBox = document.getElementById('insightBox');
+
+const hudDx = document.getElementById('hudDx');
+const hudDp = document.getElementById('hudDp');
+const hudProd = document.getElementById('hudProd');
+const hudParseval = document.getElementById('hudParseval');
+const hudMeanP = document.getElementById('hudMeanP');
+
+const labels = createLabelManager(document.getElementById('labelsLayer'));
+const scope = createMiniScope({
+  title: '双域概率密度  |ψ(x)|² ↔ |φ(p)|²',
+  meta: '帕塞瓦尔 & 不确定度',
+  width: 288,
+  height: 156,
+  buttonLabel: '双谱 (G)'
+});
+
+const CAM_PRESETS = {
+  iso: { pos: [0.4, 5.4, 11.4], target: [0, 1.15, 0] },
+  pos: { pos: [0.0, 2.5, 9.6],  target: [0, 1.15, Z_FRONT] },
+  mom: { pos: [0.0, 2.5, -9.6], target: [0, 1.15, Z_BACK] },
+  top: { pos: [0.0, 12.2, 0.8], target: [0, 0.5, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+const eqBtn = document.getElementById('btnEq');
+const eqPop = document.getElementById('eqPop');
+wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), eqBtn, eqPop);
+eqBtn.addEventListener('click', () => {
+  if (!eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([eqPop]).catch(() => {});
+  }
+});
+
+// 直接拖拽前槽金色手柄拉伸/压缩空间宽度
+createDirectManipulator(engine, {
+  tipText: '可直接在 3D 前槽拖拽金色 Δx 卡尺手柄压缩/展宽空间宽度，同步观察后槽动量波带反向伸缩',
+  targets: [{
+    mesh: widthHandle,
+    planeNormal: new THREE.Vector3(0, 0, 1),
+    planeOrigin: new THREE.Vector3(0, 0.28, Z_FRONT + 0.98),
+    hint: '左右拖动压缩/展宽坐标宽度 → 后槽动量波带即时反向展宽/收缩',
+    onDragStart: () => {
+      state.breathe = false;
+      btnBreathe.classList.remove('is-active');
+    },
+    onDrag: (hitPt) => {
+      const physX = (hitPt.x / HALF_LEN) * state.viewHalf;
+      const dist = Math.abs(physX - state.x0);
+      if (state.kind === 'gaussian' || state.kind === 'doublePeak') {
+        state.widthParam = Math.max(0.32, Math.min(2.60, dist));
+      } else {
+        state.widthParam = Math.max(1.2, Math.min(8.0, dist * 2.2));
+      }
+      syncSliders();
+      recomputeAndRender();
+    }
+  }]
+});
+
+/* --------------------------------------------------------------------------
+ * 重采样辅助 & 2D 双域概率示波器
+ * -------------------------------------------------------------------------- */
+const visSceneX = new Float32Array(VIS_PTS);
+const visXRe = new Float32Array(VIS_PTS);
+const visXIm = new Float32Array(VIS_PTS);
+const visPRe = new Float32Array(VIS_PTS);
+const visPIm = new Float32Array(VIS_PTS);
+
+for (let i = 0; i < VIS_PTS; i++) {
+  visSceneX[i] = -HALF_LEN + (i / (VIS_PTS - 1)) * TROUGH_LEN;
+}
+
+function sampleLinear(grid, re, im, val) {
+  const N = grid.length;
+  const g0 = grid[0];
+  const step = (grid[N - 1] - g0) / (N - 1);
+  const f = (val - g0) / step;
+  if (f < 0 || f >= N - 1) return [0, 0];
+  const i0 = Math.floor(f);
+  const t = f - i0;
+  return [
+    re[i0] * (1 - t) + re[i0 + 1] * t,
+    im[i0] * (1 - t) + im[i0 + 1] * t
+  ];
+}
+
+let lastWf = null;
+let lastMom = null;
+
+function drawDualScope(wf, mom) {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(5, 7, 20, 0.92)';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 8, padR = 8, padT = 20, footH = 34;
+  const plotH = H - padT - footH;
+  const gap = 12;
+  const panelW = (W - padL - padR - gap) * 0.5;
+  const V = state.viewHalf;
+
+  function drawPanel(x0, grid, re, im, mean, std, title, strokeCol, fillRgba) {
+    // 框体
+    ctx.fillStyle = 'rgba(12, 16, 36, 0.72)';
+    ctx.fillRect(x0, padT, panelW, plotH);
+    ctx.strokeStyle = 'rgba(146, 182, 255, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, padT + 0.5, panelW - 1, plotH - 1);
+
+    // 标题
+    ctx.fillStyle = strokeCol;
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(title, x0 + 4, padT - 5);
+
+    // 不确定度阴影带 [mean-std, mean+std]
+    const toPx = (v) => x0 + ((v + V) / (2 * V)) * panelW;
+    const bL = Math.max(x0, Math.min(x0 + panelW, toPx(mean - std)));
+    const bR = Math.max(x0, Math.min(x0 + panelW, toPx(mean + std)));
+    ctx.fillStyle = fillRgba.replace('0.28', '0.13');
+    ctx.fillRect(bL, padT + 1, Math.max(1, bR - bL), plotH - 2);
+
+    // 中心零线
+    const zx = toPx(0);
+    ctx.strokeStyle = 'rgba(180, 205, 255, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(zx, padT); ctx.lineTo(zx, padT + plotH);
+    ctx.stroke();
+
+    // 采样峰值用于自动适配高度（但下限保底，保留宽窄伸缩感）
+    const samples = 110;
+    const probs = new Float32Array(samples);
+    let maxP = 0.65;
+    for (let i = 0; i < samples; i++) {
+      const v = -V + (i / (samples - 1)) * 2 * V;
+      const [r, imv] = sampleLinear(grid, re, im, v);
+      const p = r * r + imv * imv;
+      probs[i] = p;
+      if (p > maxP) maxP = p;
+    }
+    const yScale = (plotH - 10) / (maxP * 1.08);
+    const yBase = padT + plotH - 2;
+
+    // 面积填充
+    ctx.beginPath();
+    ctx.moveTo(x0 + 1, yBase);
+    for (let i = 0; i < samples; i++) {
+      const px = x0 + 1 + (i / (samples - 1)) * (panelW - 2);
+      const py = yBase - probs[i] * yScale;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(x0 + panelW - 1, yBase);
+    ctx.closePath();
+    ctx.fillStyle = fillRgba;
+    ctx.fill();
+
+    // 概率包络线
+    ctx.beginPath();
+    for (let i = 0; i < samples; i++) {
+      const px = x0 + 1 + (i / (samples - 1)) * (panelW - 2);
+      const py = yBase - probs[i] * yScale;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+
+    // 底部宽度标记
+    ctx.fillStyle = '#c8d6f2';
+    ctx.font = '600 9px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Δ=${std.toFixed(2)}`, x0 + panelW - 4, padT + 11);
+  }
+
+  drawPanel(padL, X_GRID, wf.re, wf.im, mom.meanX, mom.deltaX, '|ψ(x)|² 坐标', '#7fe0ff', 'rgba(127,224,255,0.28)');
+  drawPanel(padL + panelW + gap, mom.pArr, mom.re, mom.im, mom.meanP, mom.deltaP, '|φ(p)|² 动量', '#ff9fc4', 'rgba(255,159,196,0.28)');
+
+  // 底部校验条
+  const fy = padT + plotH + 7;
+  const sat = Math.abs(mom.uncertaintyProduct - 0.5 * HBAR) < 0.015;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = '600 10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#6ef0c8';
+  ctx.fillText(`✓ Parseval |‖ψ‖²−‖φ‖²| = ${mom.parsevalErr.toExponential(1)}`, padL, fy);
+  ctx.fillStyle = sat ? '#ffd27a' : '#b8f1ff';
+  ctx.fillText(
+    `Δx·Δp = ${mom.uncertaintyProduct.toFixed(4)} ħ ${sat ? '(= ħ/2 最小极限!)' : '≥ 0.500 ħ'}`,
+    padL, fy + 14
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * 参数配置与实时重算
+ * -------------------------------------------------------------------------- */
+function configureSlidersForPreset() {
+  if (state.kind === 'gaussian') {
+    lblWidth.textContent = '高斯宽度 σ';
+    slWidth.min = '0.32'; slWidth.max = '2.60'; slWidth.step = '0.02';
+    lblExtra.textContent = '视窗范围 ±W';
+    slExtra.min = '6'; slExtra.max = '14'; slExtra.step = '0.5';
+    slExtra.value = String(state.viewHalf);
+  } else if (state.kind === 'square') {
+    lblWidth.textContent = '方波脉冲宽 a';
+    slWidth.min = '1.00'; slWidth.max = '7.50'; slWidth.step = '0.05';
+    lblExtra.textContent = '视窗范围 ±W';
+    slExtra.min = '6'; slExtra.max = '14'; slExtra.step = '0.5';
+    slExtra.value = String(state.viewHalf);
+  } else if (state.kind === 'doublePeak') {
+    lblWidth.textContent = '单峰宽度 σ';
+    slWidth.min = '0.32'; slWidth.max = '1.80'; slWidth.step = '0.02';
+    lblExtra.textContent = '双峰间距 d';
+    slExtra.min = '1.6'; slExtra.max = '6.8'; slExtra.step = '0.1';
+    slExtra.value = String(state.sep);
+  } else {
+    lblWidth.textContent = '势阱宽度 L';
+    slWidth.min = '2.00'; slWidth.max = '8.50'; slWidth.step = '0.10';
+    lblExtra.textContent = '势阱量子数 n';
+    slExtra.min = '1'; slExtra.max = '5'; slExtra.step = '1';
+    slExtra.value = String(state.wellN);
+  }
+}
+
+function syncSliders() {
+  slWidth.value = String(state.widthParam);
+  valWidth.textContent = state.widthParam.toFixed(2);
+  slP0.value = String(state.p0);
+  valP0.textContent = state.p0.toFixed(2);
+  slX0.value = String(state.x0);
+  valX0.textContent = state.x0.toFixed(2);
+  if (state.kind === 'doublePeak') {
+    slExtra.value = String(state.sep);
+    valExtra.textContent = state.sep.toFixed(1);
+  } else if (state.kind === 'well') {
+    slExtra.value = String(state.wellN);
+    valExtra.textContent = `n = ${state.wellN}`;
+  } else {
+    slExtra.value = String(state.viewHalf);
+    valExtra.textContent = `±${state.viewHalf.toFixed(1)}`;
+  }
+}
+
+function recomputeAndRender() {
+  const params = {
+    hbar: HBAR,
+    x0: state.x0,
+    p0: state.p0,
+    sigma: state.widthParam,
+    width: state.widthParam,
+    separation: state.sep,
+    n: state.wellN
+  };
+  const wf = CH6.presetWavefunction(state.kind, X_GRID, params);
+  const mom = CH6.positionToMomentum(X_GRID, wf.re, wf.im, HBAR);
+  lastWf = wf;
+  lastMom = mom;
+
+  // 重采样到 3D 双光槽显示窗 [-viewHalf, +viewHalf]
+  const V = state.viewHalf;
+  let maxProbX = 0.01, maxProbP = 0.01;
+  let maxAmpX = 0.01, maxAmpP = 0.01;
+  for (let i = 0; i < VIS_PTS; i++) {
+    const val = -V + (i / (VIS_PTS - 1)) * 2 * V;
+    const [xr, xi] = sampleLinear(X_GRID, wf.re, wf.im, val);
+    const [pr, pi] = sampleLinear(mom.pArr, mom.re, mom.im, val);
+    visXRe[i] = xr; visXIm[i] = xi;
+    visPRe[i] = pr; visPIm[i] = pi;
+    const px = xr * xr + xi * xi;
+    const pp = pr * pr + pi * pi;
+    if (px > maxProbX) maxProbX = px;
+    if (pp > maxProbP) maxProbP = pp;
+    const ax = Math.hypot(xr, xi);
+    const ap = Math.hypot(pr, pi);
+    if (ax > maxAmpX) maxAmpX = ax;
+    if (ap > maxAmpP) maxAmpP = ap;
+  }
+
+  // 采用共享比例标尺 + 软限幅，既不裁顶又清晰体现“变窄则变高、变宽则变矮”的守恒律
+  const probScale = Math.min(1.45, 2.25 / Math.max(1.0, maxProbX, maxProbP));
+  const helixScale = Math.min(0.95, 1.05 / Math.max(0.85, maxAmpX, maxAmpP));
+
+  xProbRibbon.update(visSceneX, visXRe, visXIm, {
+    mode: 'prob', yBase: Y_PROB, zBase: Z_FRONT, ampScale: probScale, color: 0x7fe0ff
+  });
+  xHelixRibbon.update(visSceneX, visXRe, visXIm, {
+    mode: 'helix', yBase: Y_HELIX, zBase: Z_FRONT, ampScale: helixScale
+  });
+  pProbRibbon.update(visSceneX, visPRe, visPIm, {
+    mode: 'prob', yBase: Y_PROB, zBase: Z_BACK, ampScale: probScale, color: 0xff9fc4
+  });
+  pHelixRibbon.update(visSceneX, visPRe, visPIm, {
+    mode: 'helix', yBase: Y_HELIX, zBase: Z_BACK, ampScale: helixScale
+  });
+
+  xHelixRibbon.group.visible = state.showHelix;
+  pHelixRibbon.group.visible = state.showHelix;
+
+  // 更新前后卡尺 & 拖拽手柄
+  const mapVal = (v) => (v / V) * HALF_LEN;
+  xCaliper.setSpan(mapVal(mom.meanX - mom.deltaX), mapVal(mom.meanX + mom.deltaX), mapVal(mom.meanX));
+  pCaliper.setSpan(mapVal(mom.meanP - mom.deltaP), mapVal(mom.meanP + mom.deltaP), mapVal(mom.meanP));
+
+  const handleX = Math.max(-HALF_LEN + 0.15, Math.min(HALF_LEN - 0.15, mapVal(mom.meanX + mom.deltaX)));
+  widthHandle.position.set(handleX, 0.24, Z_FRONT + 0.98);
+
+  // 更新 2D 示波器与帕塞瓦尔分条
+  scope.setMeta(`ΔxΔp=${mom.uncertaintyProduct.toFixed(3)}ħ`);
+  drawDualScope(wf, mom);
+  scope.setEnergyBars([
+    { label: '∫|ψ|²dx', value: mom.normX, color: '#7fe0ff', text: `∫|ψ|²dx = ${mom.normX.toFixed(4)}` },
+    { label: '∫|φ|²dp', value: mom.normP, color: '#ff9fc4', text: `∫|φ|²dp = ${mom.normP.toFixed(4)}` }
+  ], mom.normX + mom.normP);
+
+  // 更新 HUD
+  hudDx.textContent = mom.deltaX.toFixed(3);
+  hudDp.textContent = mom.deltaP.toFixed(3);
+  hudProd.textContent = `${mom.uncertaintyProduct.toFixed(3)} ħ`;
+  hudParseval.textContent = mom.parsevalErr.toExponential(1);
+  hudMeanP.textContent = mom.meanP.toFixed(3);
+
+  // 动态物理洞察
+  if (state.kind === 'gaussian') {
+    insightBox.innerHTML = `<strong>高斯波包（最小不确定度态）：</strong>坐标宽度 Δx=${mom.deltaX.toFixed(2)}，动量宽度 Δp=${mom.deltaP.toFixed(2)}，乘积 <strong>Δx·Δp = ${mom.uncertaintyProduct.toFixed(3)} ħ</strong> 严格饱和海森堡下界 ħ/2！`;
+  } else if (state.kind === 'square') {
+    insightBox.innerHTML = `<strong>方波脉冲（单缝衍射对偶）：</strong>坐标空间锐利截断导致动量空间呈现 <span class="c-rose">sinc²(pa/2ħ) 衍射旁瓣</span>，Δx·Δp = ${mom.uncertaintyProduct.toFixed(2)} ħ &gt; ħ/2。`;
+  } else if (state.kind === 'doublePeak') {
+    insightBox.innerHTML = `<strong>双峰相干叠加（薛定谔猫态）：</strong>坐标空间相距 d=${state.sep.toFixed(1)} 的双波包在动量空间激发出<span class="c-rose">杨氏余弦干涉条纹</span>（条纹间距 2πħ/d）。`;
+  } else {
+    const pPeak = (state.wellN * Math.PI * HBAR) / state.widthParam;
+    insightBox.innerHTML = `<strong>无限深势阱第 n=${state.wellN} 本征态：</strong>阱内驻波是左右行波叠加，故动量谱在 <span class="c-rose">p ≈ ±${pPeak.toFixed(2)} (±nπħ/L)</span> 处裂出对称双峰！`;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * UI 事件绑定
+ * -------------------------------------------------------------------------- */
+function selectPreset(kind) {
+  state.kind = kind;
+  if (kind === 'gaussian') {
+    state.widthParam = 1.0;
+  } else if (kind === 'square') {
+    state.widthParam = 3.0;
+  } else if (kind === 'doublePeak') {
+    state.widthParam = 0.65;
+    state.sep = 3.8;
+  } else {
+    state.widthParam = 5.2;
+    state.wellN = 3;
+  }
+  presetBtns.forEach((b) => {
+    const active = b.dataset.preset === kind;
+    b.classList.toggle('is-primary', active);
+    b.classList.toggle('is-active', active);
+  });
+  configureSlidersForPreset();
+  syncSliders();
+  recomputeAndRender();
+}
+
+presetBtns.forEach((btn) => btn.addEventListener('click', () => {
+  state.breathe = false;
+  btnBreathe.classList.remove('is-active');
+  selectPreset(btn.dataset.preset);
+}));
+
+slWidth.addEventListener('input', () => {
+  state.breathe = false;
+  btnBreathe.classList.remove('is-active');
+  state.widthParam = Number(slWidth.value);
+  syncSliders();
+  recomputeAndRender();
+});
+slP0.addEventListener('input', () => { state.p0 = Number(slP0.value); syncSliders(); recomputeAndRender(); });
+slX0.addEventListener('input', () => { state.x0 = Number(slX0.value); syncSliders(); recomputeAndRender(); });
+slExtra.addEventListener('input', () => {
+  const v = Number(slExtra.value);
+  if (state.kind === 'doublePeak') state.sep = v;
+  else if (state.kind === 'well') state.wellN = Math.round(v);
+  else state.viewHalf = v;
+  syncSliders();
+  recomputeAndRender();
+});
+chkHelix.addEventListener('change', () => {
+  state.showHelix = chkHelix.checked;
+  xHelixRibbon.group.visible = state.showHelix;
+  pHelixRibbon.group.visible = state.showHelix;
+});
+btnBreathe.addEventListener('click', () => {
+  state.breathe = !state.breathe;
+  btnBreathe.classList.toggle('is-active', state.breathe);
+});
+btnReset.addEventListener('click', () => {
+  state.breathe = false;
+  btnBreathe.classList.remove('is-active');
+  state.p0 = 0;
+  state.x0 = 0;
+  state.viewHalf = 10.0;
+  state.showHelix = true;
+  chkHelix.checked = true;
+  selectPreset('gaussian');
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'e' || e.key === 'E') eqBtn.click();
+  else if (e.key === 'r' || e.key === 'R') btnReset.click();
+  else if (e.key === ' ') { e.preventDefault(); btnBreathe.click(); }
+  else if (e.key === '1') document.querySelector('[data-cam="iso"]')?.click();
+  else if (e.key === '2') document.querySelector('[data-cam="pos"]')?.click();
+  else if (e.key === '3') document.querySelector('[data-cam="mom"]')?.click();
+  else if (e.key === '4') document.querySelector('[data-cam="top"]')?.click();
+});
+
+/* --------------------------------------------------------------------------
+ * 动画循环与 3D 标注投影
+ * -------------------------------------------------------------------------- */
+const tmpPt = new THREE.Vector3();
+const tmpCol = new THREE.Color();
+const lblVec = new THREE.Vector3();
+let clock = 0;
+
+configureSlidersForPreset();
+syncSliders();
+recomputeAndRender();
+
+engine.startLoop((dt, w, h) => {
+  clock += dt;
+
+  // 宽度呼吸演示：直观演示坐标压缩 ↔ 动量展宽跷跷板
+  if (state.breathe) {
+    state.breathePhase += dt * 1.15;
+    const minW = Number(slWidth.min);
+    const maxW = Number(slWidth.max);
+    const mid = (minW + maxW) * 0.5;
+    const amp = (maxW - minW) * 0.42;
+    state.widthParam = mid + amp * Math.sin(state.breathePhase);
+    syncSliders();
+    recomputeAndRender();
+  }
+
+  // 傅里叶核连接桥流动光子珠动画
+  portalRing.rotation.z = clock * 0.45;
+  portalInner.rotation.z = -clock * 0.72;
+  let idx = 0;
+  for (let a = 0; a < ARCH_COUNT; a++) {
+    const curve = archCurves[a];
+    for (let j = 0; j < PULSE_PER_ARCH; j++) {
+      const u = (clock * 0.32 + a * 0.11 + j / PULSE_PER_ARCH) % 1.0;
+      curve.getPoint(u, tmpPt);
+      pulsePos[idx * 3] = tmpPt.x;
+      pulsePos[idx * 3 + 1] = tmpPt.y;
+      pulsePos[idx * 3 + 2] = tmpPt.z;
+      phaseToColor(u * Math.PI * 2 + state.p0 * 0.6, tmpCol);
+      pulseCol[idx * 3] = tmpCol.r;
+      pulseCol[idx * 3 + 1] = tmpCol.g;
+      pulseCol[idx * 3 + 2] = tmpCol.b;
+      idx++;
+    }
+  }
+  pulseGeo.attributes.position.needsUpdate = true;
+  pulseGeo.attributes.color.needsUpdate = true;
+
+  // 3D DOM 标注
+  if (lastMom) {
+    lblVec.set(-HALF_LEN + 0.5, Y_HELIX + 1.05, Z_FRONT);
+    labels.update('xTrough', lblVec, camera, w, h, `坐标表象 ψ(x)  Δx=${lastMom.deltaX.toFixed(2)}`, 'is-cyan', true);
+
+    lblVec.set(-HALF_LEN + 0.5, Y_HELIX + 1.05, Z_BACK);
+    labels.update('pTrough', lblVec, camera, w, h, `动量表象 φ(p)  Δp=${lastMom.deltaP.toFixed(2)}`, 'is-rose', true);
+
+    lblVec.set(0, 2.38, 0);
+    labels.update('bridge', lblVec, camera, w, h, 'ℱ 傅里叶核 e^{-ipx/ħ}/√(2πħ)', 'is-violet', true);
+
+    const sat = Math.abs(lastMom.uncertaintyProduct - 0.5 * HBAR) < 0.015;
+    lblVec.set(0, 0.72, 0);
+    labels.update('sat', lblVec, camera, w, h, '★ 最小不确定度极限 Δx·Δp = ħ/2', 'is-hero', sat);
+  }
+});
+</script>
+<script defer src="../../assets/qm-seq.js"></script>
+<script defer src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

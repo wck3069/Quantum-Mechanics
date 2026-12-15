@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子自旋磁矩与反常塞曼效应 · 量子力学 3D 实验室 (M27)</title>
+<meta name="description" content="3D 电子磁矩进动与磁场光谱分裂仪：直观演示 g_s=2 导致总磁矩 μ 偏离 -J、朗德因子 g_J 有效投影，以及从弱场反常塞曼到强场帕邢–巴克效应的精确能级过渡。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch8-spin-physics.js"></script>
+</head>
+<body data-qm-mx="M27" data-lab-theme="magnetic">
+<div class="stage">
+  <canvas id="gl" aria-label="电子自旋磁矩进动与反常塞曼效应 3D 实验室"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未能启用 WebGL，请使用支持 WebGL 的现代浏览器打开本 3D 量子实验室。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>电子自旋磁矩与反常塞曼效应</h1>
+      <span class="brand-meta"><b>M27</b> · §8.6, §8.10 · g<sub>s</sub>=2 磁矩与塞曼–帕邢巴克过渡</span>
+    </div>
+    <div class="insight" id="insightBox">
+      因电子自旋 <strong>g<sub>s</sub> = 2 ≠ g<sub>L</sub> = 1</strong>，总磁矩 <span class="c-rose">μ ∝ -(L + 2S)</span> 显著偏离 -J；快速绕 J 进动后，横向分量平均为零，仅剩沿 -J 的有效投影 <span class="c-emerald">μ<sub>eff</sub> = -g<sub>J</sub>μ<sub>B</sub>J/ℏ</span>。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div><strong>总磁矩非共线根源：</strong> $\boldsymbol\mu = -\frac{\mu_B}{\hbar}(g_L\mathbf{L}+g_S\mathbf{S}) = -\frac{\mu_B}{\hbar}(\mathbf{L}+2\mathbf{S}) \nparallel -\mathbf{J}$</div>
+      <div><strong>朗德（Landé）因子：</strong> $g_J = 1 + \frac{J(J+1)+S(S+1)-L(L+1)}{2J(J+1)}$（$P_{1/2}\!:\tfrac23,\;P_{3/2}\!:\tfrac43,\;S_{1/2}\!:2$）</div>
+      <div><strong>完整磁哈密顿量：</strong> $\hat H = \xi_{\mathrm{SO}}\,\hat{\mathbf{L}}\cdot\hat{\mathbf{S}} + \mu_B B\,(\hat L_z + 2\hat S_z)$（按好量子数 $m_J$ 分块精确对角化）</div>
+      <div><strong>两极限渐近律：</strong> 弱场反常塞曼 $\Delta E_Z = g_J m_J\mu_B B$；强场帕邢–巴克 $E \approx (m_l+2m_s)\mu_B B + \xi_{\mathrm{SO}} m_l m_s$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="overview" aria-pressed="true">全景光谱台</button>
+      <button type="button" data-cam="moment" aria-pressed="false">磁矩进动</button>
+      <button type="button" data-cam="levels" aria-pressed="false">能级分裂</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视进动</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="反常塞曼与帕邢–巴克控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slField">磁场强度 μ_B B / ξ_SO</label><span class="ctrl-val" id="valField">0.30</span></div>
+          <input id="slField" type="range" min="0" max="4" step="0.02" value="0.30">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="selOrbital">轨道多重态</label><span class="ctrl-val" id="valOrbTag">6 能级</span></div>
+          <select id="selOrbital">
+            <option value="1" selected>p 轨道 (l=1: P₃/₂ &amp; P₁/₂)</option>
+            <option value="2">d 轨道 (l=2: D₅/₂ &amp; D₃/₂)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="selBranch">追踪能级支路</label><span class="ctrl-val" id="valBranchG">g_J = 2/3</span></div>
+          <select id="selBranch"></select>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slSpeed">进动速率</label><span class="ctrl-val" id="valSpeed">1.00×</span></div>
+          <input id="slSpeed" type="range" min="0" max="2.5" step="0.05" value="1.00">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group" role="group" aria-label="磁场区与 g_s 对比">
+          <button type="button" class="lab-btn is-primary" id="btnGsReal" aria-pressed="true">g_s = 2 (真实反常)</button>
+          <button type="button" class="lab-btn" id="btnGsHypo" aria-pressed="false">g_s = 1 (假想正常)</button>
+          <button type="button" class="lab-btn" id="btnWeak">弱场 (0.25)</button>
+          <button type="button" class="lab-btn" id="btnInter">中间区 (1.10)</button>
+          <button type="button" class="lab-btn" id="btnStrong">强场帕邢–巴克 (3.60)</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn" id="btnPause">暂停</button>
+          <button type="button" class="lab-btn" id="btnReset">重置</button>
+          <a class="lab-doc-link" href="../../chapters/08-spin/manuscripts/book.html">第8章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hudBar">
+    <span>场区 <b id="hudRegime" class="is-gold">弱场反常塞曼</b></span>
+    <span>μ_B B/ξ <b id="hudB" class="is-cyan">0.30</b></span>
+    <span>朗德因子 g_J <b id="hudGj" class="is-emerald">0.667</b></span>
+    <span>偏角 ∠(-J,μ) <b id="hudTilt" class="is-rose">54.7°</b></span>
+    <span>有效 μ_∥ <b id="hudMuEff" class="is-emerald">-0.577 μ_B</b></span>
+    <span>支路能级 E/ξ <b id="hudEnergy" class="is-violet">-0.900</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createContactShadowDisc,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH8 = window.QM_CH8_PHYSICS;
+
+/* Right-handed mapping: physics (x, y, z) -> Three.js (y, z, x), so physics +z (B field) is vertical +Y */
+function physToThree(px, py, pz, out = new THREE.Vector3()) {
+  return out.set(py, pz, px);
+}
+function fmtHalf(x) {
+  const t = Math.round(2 * x);
+  return t % 2 === 0 ? String(t / 2) : `${t}/2`;
+}
+function fmtSignedHalf(x) {
+  const t = Math.round(2 * x);
+  if (t === 0) return '0';
+  const s = t > 0 ? '+' : '-';
+  const a = Math.abs(t);
+  return a % 2 === 0 ? `${s}${a / 2}` : `${s}${a}/2`;
+}
+function fmtLandeFraction(l, j, gS) {
+  if (Math.abs(gS - 1) < 1e-9) return '1';
+  if (l === 1 && Math.abs(j - 0.5) < 1e-6) return '2/3';
+  if (l === 1 && Math.abs(j - 1.5) < 1e-6) return '4/3';
+  if (l === 2 && Math.abs(j - 1.5) < 1e-6) return '4/5';
+  if (l === 2 && Math.abs(j - 2.5) < 1e-6) return '6/5';
+  return CH8.landeG(l, 0.5, j, 1, gS).toFixed(3);
+}
+
+/* ---------- Engine & Stage ---------- */
+const canvas = document.getElementById('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'magnetic',
+  cameraPos: [0.5, 5.2, 14.0],
+  cameraTarget: [0.3, 2.55, 0.0],
+  fov: 39,
+  minDistance: 4.2,
+  maxDistance: 28.0,
+  shadowExtent: 11
+});
+const { scene, camera, materials } = engine;
+
+createQuantumStage(engine, 'magnetic', { width: 15.8, depth: 8.2, floorY: 0 });
+
+const labels = createLabelManager(document.getElementById('labelsLayer'));
+const scope = createMiniScope({
+  title: '塞曼 → 帕邢–巴克精确能谱',
+  meta: '弱场反常塞曼 · μ_B B/ξ = 0.30',
+  width: 286,
+  height: 146,
+  onOpen: () => drawScope()
+});
+
+const CAM_PRESETS = {
+  overview: { pos: [0.5, 5.2, 14.0], target: [0.3, 2.55, 0.0] },
+  moment: { pos: [-1.7, 3.8, 7.6], target: [-2.15, 2.65, 0.0] },
+  levels: { pos: [4.2, 3.6, 7.8], target: [3.95, 2.55, 0.0] },
+  top: { pos: [-2.15, 11.4, 2.4], target: [-2.15, 2.65, 0.0] }
+};
+wireCameraButtons([...document.querySelectorAll('[data-cam]')], CAM_PRESETS, engine);
+
+const eqPopEl = document.getElementById('eqPop');
+const btnEqEl = document.getElementById('btnEq');
+wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEqEl, eqPopEl);
+btnEqEl.addEventListener('click', () => {
+  if (!eqPopEl.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([eqPopEl]).catch(() => {});
+  }
+});
+
+/* ---------- State & Cached Sweeps ---------- */
+const SWEEPS = {
+  1: CH8.zeemanPaschenBackSweep(1, 1, 0, 4, 120, 1),
+  2: CH8.zeemanPaschenBackSweep(2, 1, 0, 4, 120, 1)
+};
+
+const state = {
+  l: 1,
+  B: 0.30,          // dimensionless mu_B B / xi_SO in [0, 4]
+  gS: 2,            // 2 (real electron) or 1 (hypothetical normal)
+  branchId: 'mJ=+1/2:lower', // P_{1/2}, m_J=+1/2 -> huge 50.8 deg tilt & nontrivial 2x2 mixing!
+  speed: 1.0,
+  paused: false,
+  phiJ: 0.4,
+  psiFast: 0.2,
+  phiLInd: 0.4,
+  phiSInd: 1.1
+};
+
+function getCurrentSpectrum() {
+  return CH8.zeemanPaschenBackSpectrum(state.l, 1, state.B, 1);
+}
+function getActiveLevel(spec) {
+  return spec.levels.find((lv) => lv.id === state.branchId) || spec.levels[0];
+}
+
+/* ---------- Left-Center 3D Magnetic Moment Precession Apparatus ---------- */
+const ORIGIN = new THREE.Vector3(-2.15, 2.65, 0);
+const VSCALE = 1.05;
+const MU_SCALE = 1.12;
+
+const magRoot = new THREE.Group();
+magRoot.position.copy(ORIGIN);
+scene.add(magRoot);
+
+const magShadow = createContactShadowDisc(2.35, 2.35, 0.40);
+magShadow.position.set(ORIGIN.x, 0.015, ORIGIN.z);
+scene.add(magShadow);
+
+/* Twin Helmholtz Electromagnet Coils generating B || +z */
+const coilMat = new THREE.MeshStandardMaterial({ color: 0xc9744d, emissive: 0x38bdf8, emissiveIntensity: 0.14, roughness: 0.32, metalness: 0.78 });
+const coilTop = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.11, 16, 56), coilMat);
+coilTop.rotation.x = Math.PI / 2;
+coilTop.position.y = 2.12;
+const coilBot = coilTop.clone();
+coilBot.position.y = -2.18;
+magRoot.add(coilTop, coilBot);
+
+/* Structural brass coil support rods & floor base */
+const magBase = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.98, 0.16, 48), materials.darkSteel);
+magBase.position.y = -ORIGIN.y + 0.08;
+magRoot.add(magBase);
+for (const ang of [Math.PI * 0.75, -Math.PI * 0.75]) {
+  const rx = Math.cos(ang) * 1.75;
+  const rz = Math.sin(ang) * 1.75;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.055, 4.72, 12), materials.darkSteel);
+  post.position.set(rx, -0.15, rz);
+  magRoot.add(post);
+}
+
+/* Vertical Magnetic Field B streamlines (+Y) */
+const bFieldMat = new THREE.LineBasicMaterial({ color: 0x67d8ff, transparent: true, opacity: 0.25 });
+for (let k = 0; k < 6; k++) {
+  const a = (k / 6) * Math.PI * 2 + 0.3;
+  const rx = Math.cos(a) * 1.38;
+  const rz = Math.sin(a) * 1.38;
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx, -2.05, rz), new THREE.Vector3(rx, 2.02, rz)]),
+    bFieldMat
+  );
+  magRoot.add(line);
+}
+
+/* Central z / B-axis rod + origin sphere */
+const bAxisArrow = createVectorArrow3D({ color: 0x67d8ff, shaftRadius: 0.022, headRadius: 0.072, headLength: 0.20, emissiveIntensity: 0.45 });
+bAxisArrow.setVector(new THREE.Vector3(0, -2.15, 0), new THREE.Vector3(0, 4.45, 0));
+magRoot.add(bAxisArrow.group);
+magRoot.add(new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 20), materials.brass));
+
+/* Helper: unit circle ring in XZ plane */
+function makeUnitCircle(color, opacity) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+  }
+  return new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  );
+}
+
+const jRimRing = makeUnitCircle(0xffd27a, 0.62);
+const muRing = makeUnitCircle(0xff70b8, 0.90);       // precession circle of mu around -J
+const indLRing = makeUnitCircle(0x7fe0ff, 0.0);      // independent Paschen-Back L ring around B
+const indSRing = makeUnitCircle(0xff857a, 0.0);      // independent Paschen-Back S ring around B
+magRoot.add(jRimRing, muRing, indLRing, indSRing);
+
+/* Translucent mu precession cone opening around -J */
+const unitConeGeo = new THREE.CylinderGeometry(1, 0.001, 1, 48, 1, true);
+unitConeGeo.translate(0, 0.5, 0);
+const muConeMat = new THREE.MeshStandardMaterial({
+  color: 0xff70b8, emissive: 0xb82b74, emissiveIntensity: 0.30,
+  roughness: 0.3, metalness: 0.08, transparent: true, opacity: 0.16,
+  side: THREE.DoubleSide, depthWrite: false
+});
+const muConeMesh = new THREE.Mesh(unitConeGeo, muConeMat);
+magRoot.add(muConeMesh);
+
+/* Core Vectors: J (gold), L (cyan), S (coral), instantaneous μ (rose-magenta), effective μ_eff (emerald) */
+const arrowJ = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.050, headRadius: 0.125, headLength: 0.28, emissiveIntensity: 0.55 });
+const arrowL = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.036, headRadius: 0.092, headLength: 0.23, emissiveIntensity: 0.48 });
+const arrowS = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.036, headRadius: 0.092, headLength: 0.23, emissiveIntensity: 0.50 });
+const arrowMu = createVectorArrow3D({ color: 0xff70b8, shaftRadius: 0.048, headRadius: 0.122, headLength: 0.28, emissiveIntensity: 0.68 });
+const arrowMuEff = createVectorArrow3D({ color: 0x6ef0c8, shaftRadius: 0.044, headRadius: 0.112, headLength: 0.26, emissiveIntensity: 0.65 });
+magRoot.add(arrowJ.group, arrowL.group, arrowS.group, arrowMu.group, arrowMuEff.group);
+
+/* Dynamic connector segments: -J reference axis & perpendicular drop from μ tip to μ_eff tip */
+function makeDynamicSeg(color, opacity) {
+  const pos = new Float32Array(6);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return { line: new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity })), pos, geo };
+}
+const segNegJ = makeDynamicSeg(0xffd27a, 0.46);
+const segMuProj = makeDynamicSeg(0x6ef0c8, 0.88);
+magRoot.add(segNegJ.line, segMuProj.line);
+
+/* ---------- Right Core: 3D Live Magnetic Energy-Level Spectrometer ---------- */
+const specTower = new THREE.Group();
+specTower.position.set(3.95, 0, 0);
+scene.add(specTower);
+
+const specShadow = createContactShadowDisc(1.95, 1.35, 0.36);
+specShadow.position.set(3.95, 0.015, 0);
+scene.add(specShadow);
+
+const specBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 1.65), materials.darkSteel);
+specBase.position.y = 0.08;
+specTower.add(specBase);
+
+/* Outer precision brass frame of spectrometer */
+for (const sx of [-1.46, 1.46]) {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 4.6, 14), materials.brass);
+  p.position.set(sx, 2.38, -0.55);
+  specTower.add(p);
+}
+const specTopRail = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.10, 0.24), materials.brass);
+specTopRail.position.set(0, 4.66, -0.55);
+specTower.add(specTopRail);
+
+/* Zero-energy reference wire */
+const zeroRefLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.35, 2.55, 0), new THREE.Vector3(1.35, 2.55, 0)]),
+  new THREE.LineBasicMaterial({ color: 0x9aa8c7, transparent: true, opacity: 0.42 })
+);
+specTower.add(zeroRefLine);
+
+/* Dynamic 3D energy level bars & bottom spectral emission lines */
+const levelBarsGroup = new THREE.Group();
+specTower.add(levelBarsGroup);
+const spectralStripGroup = new THREE.Group();
+spectralStripGroup.position.set(0, 0.22, 0.56);
+specTower.add(spectralStripGroup);
+
+const stripPlate = new THREE.Mesh(
+  new THREE.BoxGeometry(2.85, 0.28, 0.08),
+  new THREE.MeshStandardMaterial({ color: 0x090e1c, roughness: 0.4, metalness: 0.2 })
+);
+spectralStripGroup.add(stripPlate);
+
+let levelBarEntries = [];
+let spectralTicks = [];
+
+function rebuildSpectrometerBars() {
+  while (levelBarsGroup.children.length > 0) {
+    const ch = levelBarsGroup.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+  while (spectralTicks.length > 0) {
+    const ch = spectralTicks.pop();
+    spectralStripGroup.remove(ch);
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+  levelBarEntries = [];
+
+  const spec = getCurrentSpectrum();
+  spec.levels.forEach((lv) => {
+    const isUpperJ = Math.abs(lv.jWeak - (state.l + 0.5)) < 1e-6;
+    const baseHex = isUpperJ ? 0x7fe0ff : 0xff9fc4;
+    const mat = new THREE.MeshStandardMaterial({
+      color: baseHex, emissive: baseHex, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.25
+    });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.085, 0.34), mat);
+    levelBarsGroup.add(mesh);
+    levelBarEntries.push({ id: lv.id, mesh, mat, baseHex });
+
+    /* Corresponding spectral emission tick (transition from this excited level to ground S1/2 m_s=±1/2) */
+    const tMat = new THREE.MeshBasicMaterial({ color: baseHex });
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.24, 0.10), tMat);
+    spectralStripGroup.add(tick);
+    spectralTicks.push({ id: lv.id, mesh: tick, mat: tMat });
+  });
+}
+
+/* ---------- DOM Controls ---------- */
+const slField = document.getElementById('slField');
+const valField = document.getElementById('valField');
+const selOrbital = document.getElementById('selOrbital');
+const valOrbTag = document.getElementById('valOrbTag');
+const selBranch = document.getElementById('selBranch');
+const valBranchG = document.getElementById('valBranchG');
+const slSpeed = document.getElementById('slSpeed');
+const valSpeed = document.getElementById('valSpeed');
+
+const btnGsReal = document.getElementById('btnGsReal');
+const btnGsHypo = document.getElementById('btnGsHypo');
+const btnWeak = document.getElementById('btnWeak');
+const btnInter = document.getElementById('btnInter');
+const btnStrong = document.getElementById('btnStrong');
+const btnPause = document.getElementById('btnPause');
+const btnReset = document.getElementById('btnReset');
+const insightBox = document.getElementById('insightBox');
+
+const hudRegime = document.getElementById('hudRegime');
+const hudB = document.getElementById('hudB');
+const hudGj = document.getElementById('hudGj');
+const hudTilt = document.getElementById('hudTilt');
+const hudMuEff = document.getElementById('hudMuEff');
+const hudEnergy = document.getElementById('hudEnergy');
+
+function populateBranchDropdown() {
+  const spec = getCurrentSpectrum();
+  const orbLetter = state.l === 1 ? 'P' : 'D';
+  valOrbTag.textContent = `${spec.dimension} 能级`;
+  selBranch.innerHTML = '';
+  spec.levels.forEach((lv) => {
+    const opt = document.createElement('option');
+    opt.value = lv.id;
+    opt.textContent = `${orbLetter}_${fmtHalf(lv.jWeak)}, m_J=${fmtSignedHalf(lv.mJ)} → (${lv.mlStrong >= 0 ? '+' : ''}${lv.mlStrong}, ${fmtSignedHalf(lv.msStrong)})`;
+    selBranch.appendChild(opt);
+  });
+  if (!spec.levels.some((lv) => lv.id === state.branchId)) {
+    const def = spec.levels.find((lv) => lv.branch === 'lower' && Math.abs(lv.mJ - 0.5) < 1e-6) || spec.levels[0];
+    state.branchId = def.id;
+  }
+  selBranch.value = state.branchId;
+}
+
+function updateSpectrometerPositions(spec) {
+  /* Smoothly fit max energy range inside spectrometer vertical window [0.85, 4.35] */
+  const maxAbsE = Math.max(1.8, (state.l + 1.2) * Math.max(1, state.B) + 0.6 * state.l);
+  const yCenter = 2.60;
+  const yHalfSpan = 1.68;
+
+  spec.levels.forEach((lv, idx) => {
+    const entry = levelBarEntries[idx];
+    if (!entry) return;
+    const isSel = lv.id === state.branchId;
+    const y = yCenter + (lv.energy / maxAbsE) * yHalfSpan;
+    entry.mesh.position.set(0, Math.max(0.75, Math.min(4.42, y)), isSel ? 0.14 : 0);
+    entry.mesh.scale.set(isSel ? 1.07 : 0.96, isSel ? 1.45 : 1.0, isSel ? 1.25 : 1.0);
+    const colHex = isSel ? 0xffd27a : entry.baseHex;
+    entry.mat.color.setHex(colHex);
+    entry.mat.emissive.setHex(colHex);
+    entry.mat.emissiveIntensity = isSel ? 0.96 : 0.35;
+
+    const tk = spectralTicks[idx];
+    if (tk) {
+      /* Shift tick horizontally by energy displacement (proportional to photon frequency shift) */
+      const xShift = Math.max(-1.26, Math.min(1.26, (lv.energy / maxAbsE) * 1.22));
+      tk.mesh.position.set(xShift, 0, 0.05);
+      tk.mat.color.setHex(isSel ? 0xffd27a : entry.baseHex);
+    }
+  });
+}
+
+function refreshAll() {
+  const spec = getCurrentSpectrum();
+  const activeLv = getActiveLevel(spec);
+  const magGeom = CH8.magneticMomentGeometry(state.l, 0.5, activeLv.jWeak, 1, state.gS);
+
+  valField.textContent = state.B.toFixed(2);
+  slField.value = state.B.toFixed(2);
+  valBranchG.textContent = `g_J = ${fmtLandeFraction(state.l, activeLv.jWeak, state.gS)}`;
+
+  const regimeCn = {
+    'zero-field': '零场精细结构',
+    'zeeman': '弱场反常塞曼',
+    'intermediate': '中间耦合过渡区',
+    'paschen-back': '强场帕邢–巴克'
+  }[spec.regime] || '中间过渡区';
+
+  hudRegime.textContent = state.gS === 1 && spec.regime === 'zeeman' ? '假想正常塞曼 (g_s=1)' : regimeCn;
+  hudB.textContent = state.B.toFixed(2);
+  hudGj.textContent = magGeom.gJ.toFixed(3);
+  hudTilt.textContent = `${magGeom.tiltAngleDeg.toFixed(1)}°`;
+  hudMuEff.textContent = `${magGeom.muParallelJ.toFixed(3)} μ_B`;
+  hudEnergy.textContent = `${activeLv.energy >= 0 ? '+' : ''}${activeLv.energy.toFixed(3)}`;
+
+  const orbLetter = state.l === 1 ? 'P' : 'D';
+  if (state.gS === 1) {
+    insightBox.innerHTML = `<strong>假想对照组 g<sub>s</sub> = 1</strong>：此时 μ = -(μ<sub>B</sub>/ℏ)(L + S) = -(μ<sub>B</sub>/ℏ)J 与 -J <strong>严格共线</strong>（偏角 0°），所有能级朗德因子退化为 g<sub>J</sub> = 1，反常塞曼消失！`;
+  } else if (state.B < 0.55) {
+    insightBox.innerHTML = `<strong>弱场反常塞曼区</strong>（${orbLetter}<sub>${fmtHalf(activeLv.jWeak)}</sub>, g<sub>J</sub> = ${fmtLandeFraction(state.l, activeLv.jWeak, 2)}）：因 g<sub>s</sub>=2，总磁矩 <span class="c-rose">μ</span> 偏离 -J 达 <strong>${magGeom.tiltAngleDeg.toFixed(1)}°</strong>，绕 J 进动平均后留 <span class="c-emerald">μ<sub>eff</sub> = ${magGeom.muParallelJ.toFixed(3)} μ<sub>B</sub></span>，各支路按 g<sub>J</sub>m<sub>J</sub> 线性分裂。`;
+  } else if (state.B < 1.8) {
+    insightBox.innerHTML = `<strong>中间耦合过渡区（μ<sub>B</sub>B/ξ = ${state.B.toFixed(2)}）</strong>：外磁场与旋–轨耦合势均力敌，同 m<sub>J</sub> 态发生<strong>避免交叉（能级排斥）</strong>，J 不再是好量子数，波函数在耦合基与非耦合基间平滑杂化。`;
+  } else {
+    insightBox.innerHTML = `<strong>强场帕邢–巴克区（μ<sub>B</sub>B/ξ = ${state.B.toFixed(2)}）</strong>：外磁场撕裂 L·S 耦合！<span class="c-cyan">L</span> 与 <span class="c-coral">S</span> 各自独立绕 B 进动（S 进动频率为 L 的 <strong>2 倍</strong>），能级渐近于 (m<sub>l</sub>+2m<sub>s</sub>)μ<sub>B</sub>B + ξm<sub>l</sub>m<sub>s</sub>。`;
+  }
+
+  updateSpectrometerPositions(spec);
+  drawScope(spec, activeLv);
+}
+
+/* ---------- 2D Mini Scope: Exact Zeeman -> Paschen-Back Energy Spectrum ---------- */
+function drawScope(specArg, activeLvArg) {
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  if (W <= 0 || H <= 0) return;
+
+  const sweep = SWEEPS[state.l];
+  const spec = specArg || getCurrentSpectrum();
+  const activeLv = activeLvArg || getActiveLevel(spec);
+
+  const regimeShort = state.B < 0.55 ? '弱场反常塞曼' : (state.B < 1.8 ? '中间过渡区' : '强场帕邢–巴克');
+  scope.setTitle(`Zeeman → Paschen-Back (${state.l === 1 ? 'p: 6态' : 'd: 10态'})`);
+  scope.setMeta(`${regimeShort} · B=${state.B.toFixed(2)}`);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070b18';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 32, padR = 12, padT = 14, padB = 22;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  /* Energy bounds across B in [0, 4] */
+  let eMin = Infinity, eMax = -Infinity;
+  for (const br of sweep.branches) {
+    for (const e of br.energies) {
+      if (e < eMin) eMin = e;
+      if (e > eMax) eMax = e;
+    }
+  }
+  const margin = (eMax - eMin) * 0.08;
+  eMin -= margin;
+  eMax += margin;
+
+  const toX = (b) => padL + (b / 4.0) * pw;
+  const toY = (e) => padT + ((eMax - e) / (eMax - eMin)) * ph;
+
+  /* Grid & Zero-energy baseline */
+  ctx.strokeStyle = 'rgba(230,201,140,0.13)';
+  ctx.lineWidth = 1;
+  for (let bTick = 0; bTick <= 4; bTick++) {
+    const x = toX(bTick);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+  }
+  const y0 = toY(0);
+  ctx.strokeStyle = 'rgba(170,190,230,0.28)';
+  ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+
+  /* Axis labels */
+  ctx.fillStyle = '#9aa8c7';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(eMax.toFixed(0), padL - 4, padT + 4);
+  ctx.fillText('0', padL - 4, y0 + 3);
+  ctx.fillText(eMin.toFixed(0), padL - 4, H - padB + 3);
+  ctx.textAlign = 'center';
+  for (let bTick = 0; bTick <= 4; bTick++) {
+    ctx.fillText(String(bTick), toX(bTick), H - 6);
+  }
+
+  /* Faint weak-field linear Landé asymptotes for B in [0, 0.9] */
+  ctx.save();
+  ctx.setLineDash([2, 3]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(150,180,225,0.25)';
+  for (const br of sweep.branches) {
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(br.weakFieldApprox[0]));
+    const idxEnd = Math.min(sweep.steps, Math.round(sweep.steps * 0.24));
+    ctx.lineTo(toX(sweep.fields[idxEnd]), toY(br.weakFieldApprox[idxEnd]));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* Exact diagonalized curves for all 2(2l+1) branches */
+  for (const br of sweep.branches) {
+    const isSel = br.id === state.branchId;
+    const isUpperJ = Math.abs(br.jWeak - (state.l + 0.5)) < 1e-6;
+    ctx.strokeStyle = isSel ? '#ffd27a' : (isUpperJ ? 'rgba(127,224,255,0.72)' : 'rgba(255,159,196,0.75)');
+    ctx.lineWidth = isSel ? 2.4 : 1.25;
+    ctx.beginPath();
+    for (let i = 0; i < sweep.fields.length; i++) {
+      const x = toX(sweep.fields[i]);
+      const y = toY(br.energies[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /* Vertical gold cursor at current B + dots on every level */
+  const bx = toX(state.B);
+  ctx.strokeStyle = 'rgba(255,210,122,0.85)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(bx, padT); ctx.lineTo(bx, H - padB); ctx.stroke();
+
+  for (const lv of spec.levels) {
+    const isSel = lv.id === state.branchId;
+    const isUpperJ = Math.abs(lv.jWeak - (state.l + 0.5)) < 1e-6;
+    ctx.fillStyle = isSel ? '#ffd27a' : (isUpperJ ? '#7fe0ff' : '#ff9fc4');
+    ctx.beginPath();
+    ctx.arc(bx, toY(lv.energy), isSel ? 4.2 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* Bottom energy-bar showing exact uncoupled |m_l, m_s> mixing weights of active eigenstate */
+  const barCols = ['#7fe0ff', '#ff9fc4'];
+  scope.setEnergyBars(
+    activeLv.uncoupledWeights.map((w, idx) => ({
+      label: `|${w.ml >= 0 ? '+' : ''}${w.ml},${fmtSignedHalf(w.ms)}⟩`,
+      value: w.probability,
+      color: barCols[idx % barCols.length],
+      text: `|${w.ml >= 0 ? '+' : ''}${w.ml},${fmtSignedHalf(w.ms)}⟩ ${(w.probability * 100).toFixed(1)}%`
+    })),
+    1
+  );
+}
+
+/* ---------- Wire Events ---------- */
+slField.addEventListener('input', () => {
+  state.B = Number(slField.value);
+  refreshAll();
+});
+selOrbital.addEventListener('change', () => {
+  state.l = Number(selOrbital.value);
+  populateBranchDropdown();
+  rebuildSpectrometerBars();
+  refreshAll();
+});
+selBranch.addEventListener('change', () => {
+  state.branchId = selBranch.value;
+  refreshAll();
+});
+slSpeed.addEventListener('input', () => {
+  state.speed = Number(slSpeed.value);
+  valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+});
+function setGsMode(val) {
+  state.gS = val;
+  btnGsReal.classList.toggle('is-primary', val === 2);
+  btnGsHypo.classList.toggle('is-primary', val === 1);
+  btnGsReal.setAttribute('aria-pressed', String(val === 2));
+  btnGsHypo.setAttribute('aria-pressed', String(val === 1));
+  refreshAll();
+}
+btnGsReal.addEventListener('click', () => setGsMode(2));
+btnGsHypo.addEventListener('click', () => setGsMode(1));
+btnWeak.addEventListener('click', () => { state.B = 0.25; refreshAll(); });
+btnInter.addEventListener('click', () => { state.B = 1.10; refreshAll(); });
+btnStrong.addEventListener('click', () => { state.B = 3.60; refreshAll(); });
+btnPause.addEventListener('click', () => {
+  state.paused = !state.paused;
+  btnPause.textContent = state.paused ? '继续' : '暂停';
+  btnPause.classList.toggle('is-active', state.paused);
+});
+btnReset.addEventListener('click', () => {
+  state.l = 1;
+  state.B = 0.30;
+  state.gS = 2;
+  state.branchId = 'mJ=+1/2:lower';
+  state.speed = 1.0;
+  state.paused = false;
+  selOrbital.value = '1';
+  slSpeed.value = '1.00';
+  valSpeed.textContent = '1.00×';
+  btnPause.textContent = '暂停';
+  btnPause.classList.remove('is-active');
+  setGsMode(2);
+  populateBranchDropdown();
+  rebuildSpectrometerBars();
+  refreshAll();
+});
+
+/* ---------- 3D Vector Precession Kinematics (Weak Zeeman <-> Strong Paschen-Back) ---------- */
+const ZERO = new THREE.Vector3(0, 0, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+const _vJ = new THREE.Vector3();
+const _vL = new THREE.Vector3();
+const _vS = new THREE.Vector3();
+const _vMu = new THREE.Vector3();
+const _vMuEff = new THREE.Vector3();
+const _negJUnit = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _lblW = new THREE.Vector3();
+
+function stepPrecession3D(dt) {
+  const spec = getCurrentSpectrum();
+  const activeLv = getActiveLevel(spec);
+  const geom = CH8.vectorCouplingGeometry(state.l, 0.5, activeLv.jWeak, activeLv.mJ);
+  const magGeom = CH8.magneticMomentGeometry(state.l, 0.5, activeLv.jWeak, 1, state.gS);
+
+  /* Decoupling factor lambda in [0, 1]: 0 at weak field (coupled J), -> 1 at strong field (decoupled L, S) */
+  const lam = (state.B * state.B) / (state.B * state.B + 1.35);
+
+  if (!state.paused) {
+    const bRate = 0.42 + 0.55 * Math.min(state.B, 4);
+    state.phiJ += dt * bRate * Math.max(0.35, magGeom.gJ) * state.speed;
+    state.psiFast += dt * 3.8 * state.speed;
+    state.phiLInd += dt * (0.75 + 0.45 * state.B) * state.speed;
+    /* Spin precesses at g_s / g_L = 2x orbital Larmor rate in strong B field! */
+    state.phiSInd += dt * (0.75 + 0.45 * state.B) * state.gS * state.speed;
+  }
+
+  /* Visual glow of Helmholtz coils & B-field lines scales with field strength */
+  const bGlow = Math.min(1, state.B / 3.2);
+  coilMat.emissiveIntensity = 0.08 + 0.55 * bGlow;
+  bFieldMat.opacity = 0.12 + 0.42 * bGlow;
+
+  /* 1. Weak-field coupled vectors L_c, S_c around J */
+  const thJ = geom.thetaJzRad;
+  const sinTJ = Math.sin(thJ), cosTJ = Math.cos(thJ);
+  const cP = Math.cos(state.phiJ), sP = Math.sin(state.phiJ);
+  const ejx = sinTJ * cP, ejy = sinTJ * sP, ejz = cosTJ;
+  let u1x, u1y, u1z, u2x, u2y, u2z;
+  if (sinTJ > 1e-5) {
+    u1x = cosTJ * cP; u1y = cosTJ * sP; u1z = -sinTJ;
+    u2x = -sP; u2y = cP; u2z = 0;
+  } else {
+    u1x = 1; u1y = 0; u1z = 0;
+    u2x = 0; u2y = cosTJ >= 0 ? 1 : -1; u2z = 0;
+  }
+  const cPsi = Math.cos(state.psiFast), sPsi = Math.sin(state.psiFast);
+  const rx = cPsi * u1x + sPsi * u2x;
+  const ry = cPsi * u1y + sPsi * u2y;
+  const rz = cPsi * u1z + sPsi * u2z;
+
+  const lPar = geom.Lmag * geom.cosThetaLJ;
+  const sPar = geom.Smag * geom.cosThetaSJ;
+  const rPerp = geom.precessionRadiusAroundJ;
+
+  const Lcx = lPar * ejx + rPerp * rx;
+  const Lcy = lPar * ejy + rPerp * ry;
+  const Lcz = lPar * ejz + rPerp * rz;
+
+  const Scx = sPar * ejx - rPerp * rx;
+  const Scy = sPar * ejy - rPerp * ry;
+  const Scz = sPar * ejz - rPerp * rz;
+
+  /* 2. Strong-field decoupled vectors L_d, S_d independently precessing around +z */
+  const ml = activeLv.mlStrong;
+  const ms = activeLv.msStrong;
+  const lPerpInd = Math.sqrt(Math.max(0, geom.Lmag * geom.Lmag - ml * ml));
+  const sPerpInd = Math.sqrt(Math.max(0, geom.Smag * geom.Smag - ms * ms));
+  const Ldx = lPerpInd * Math.cos(state.phiLInd);
+  const Ldy = lPerpInd * Math.sin(state.phiLInd);
+  const Ldz = ml;
+  const Sdx = sPerpInd * Math.cos(state.phiSInd);
+  const Sdy = sPerpInd * Math.sin(state.phiSInd);
+  const Sdz = ms;
+
+  /* Smooth blend preserving exact physical norms |L| and |S| */
+  let Lx = (1 - lam) * Lcx + lam * Ldx;
+  let Ly = (1 - lam) * Lcy + lam * Ldy;
+  let Lz = (1 - lam) * Lcz + lam * Ldz;
+  const ln = Math.hypot(Lx, Ly, Lz) || 1;
+  Lx *= geom.Lmag / ln; Ly *= geom.Lmag / ln; Lz *= geom.Lmag / ln;
+
+  let Sx = (1 - lam) * Scx + lam * Sdx;
+  let Sy = (1 - lam) * Scy + lam * Sdy;
+  let Sz = (1 - lam) * Scz + lam * Sdz;
+  const sn = Math.hypot(Sx, Sy, Sz) || 1;
+  Sx *= geom.Smag / sn; Sy *= geom.Smag / sn; Sz *= geom.Smag / sn;
+
+  const Jx = Lx + Sx, Jy = Ly + Sy, Jz = Lz + Sz;
+  const Jnorm = Math.hypot(Jx, Jy, Jz) || 1;
+
+  /* Total magnetic moment mu = -(g_L L + g_S S) */
+  const mux = -(Lx + state.gS * Sx);
+  const muy = -(Ly + state.gS * Sy);
+  const muz = -(Lz + state.gS * Sz);
+
+  /* Effective time-averaged projection along J in weak field: mu_eff = -g_J * J (or mu_z in strong field) */
+  const muEffScale = Math.abs(magGeom.muParallelJ);
+  const effx = -(Jx / Jnorm) * muEffScale;
+  const effy = -(Jy / Jnorm) * muEffScale;
+  const effz = -(Jz / Jnorm) * muEffScale;
+
+  physToThree(Jx, Jy, Jz, _vJ).multiplyScalar(VSCALE);
+  physToThree(Lx, Ly, Lz, _vL).multiplyScalar(VSCALE);
+  physToThree(Sx, Sy, Sz, _vS).multiplyScalar(VSCALE);
+  physToThree(mux, muy, muz, _vMu).multiplyScalar(MU_SCALE);
+  physToThree(effx, effy, effz, _vMuEff).multiplyScalar(MU_SCALE);
+
+  arrowJ.setVector(ZERO, _vJ);
+  arrowL.setVector(ZERO, _vL);
+  arrowS.setVector(ZERO, _vS);
+  arrowMu.setVector(ZERO, _vMu);
+  arrowMuEff.group.visible = lam < 0.72;
+  if (arrowMuEff.group.visible) arrowMuEff.setVector(ZERO, _vMuEff);
+
+  /* Coupled weak-field geometry overlays (fade gracefully in strong Paschen-Back field) */
+  const weakVis = Math.max(0, 1 - lam * 1.25);
+  jRimRing.visible = weakVis > 0.04 && geom.Jperp > 0.04;
+  jRimRing.position.set(0, activeLv.mJ * VSCALE, 0);
+  jRimRing.scale.set(geom.Jperp * VSCALE, 1, geom.Jperp * VSCALE);
+  jRimRing.material.opacity = 0.62 * weakVis;
+
+  /* Precession circle & cone of total μ around -J (collapses to zero when g_s = 1!) */
+  const muRVis = magGeom.muPerpJ * MU_SCALE;
+  const showMuCone = weakVis > 0.05 && muRVis > 0.02;
+  muRing.visible = showMuCone;
+  muConeMesh.visible = showMuCone;
+  segNegJ.line.visible = weakVis > 0.05;
+  segMuProj.line.visible = showMuCone;
+
+  if (weakVis > 0.05) {
+    _negJUnit.copy(_vJ).normalize().negate();
+    _quat.setFromUnitVectors(UP, _negJUnit);
+
+    const negLen = Math.max(1.85, _vMuEff.length() + 0.55);
+    segNegJ.pos[0] = 0; segNegJ.pos[1] = 0; segNegJ.pos[2] = 0;
+    segNegJ.pos[3] = _negJUnit.x * negLen;
+    segNegJ.pos[4] = _negJUnit.y * negLen;
+    segNegJ.pos[5] = _negJUnit.z * negLen;
+    segNegJ.geo.attributes.position.needsUpdate = true;
+
+    if (showMuCone) {
+      muRing.quaternion.copy(_quat);
+      muRing.position.copy(_vMuEff);
+      muRing.scale.set(muRVis, 1, muRVis);
+      muRing.material.opacity = 0.88 * weakVis;
+
+      muConeMesh.quaternion.copy(_quat);
+      muConeMesh.scale.set(muRVis, _vMuEff.length(), muRVis);
+      muConeMat.opacity = 0.16 * weakVis;
+
+      segMuProj.pos[0] = _vMu.x; segMuProj.pos[1] = _vMu.y; segMuProj.pos[2] = _vMu.z;
+      segMuProj.pos[3] = _vMuEff.x; segMuProj.pos[4] = _vMuEff.y; segMuProj.pos[5] = _vMuEff.z;
+      segMuProj.geo.attributes.position.needsUpdate = true;
+    }
+  }
+
+  /* Independent Paschen-Back L and S precession rings around +z (fade IN at strong B!) */
+  const strongVis = Math.max(0, (lam - 0.18) / 0.82);
+  indLRing.visible = strongVis > 0.04 && lPerpInd > 0.04;
+  indLRing.position.set(0, ml * VSCALE, 0);
+  indLRing.scale.set(lPerpInd * VSCALE, 1, lPerpInd * VSCALE);
+  indLRing.material.opacity = 0.78 * strongVis;
+
+  indSRing.visible = strongVis > 0.04 && sPerpInd > 0.04;
+  indSRing.position.set(0, ms * VSCALE, 0);
+  indSRing.scale.set(sPerpInd * VSCALE, 1, sPerpInd * VSCALE);
+  indSRing.material.opacity = 0.82 * strongVis;
+}
+
+function updateLabels(w, h) {
+  const spec = getCurrentSpectrum();
+  const activeLv = getActiveLevel(spec);
+
+  labels.update('bField', _lblW.set(ORIGIN.x, ORIGIN.y + 2.48, ORIGIN.z), camera, w, h, `B ∥ +z (μ_B B/ξ = ${state.B.toFixed(2)})`, 'is-cyan');
+  labels.update('vecJ', _lblW.copy(ORIGIN).add(_vJ).add(new THREE.Vector3(0, 0.16, 0)), camera, w, h, 'J = L + S', 'is-gold');
+  labels.update('vecL', _lblW.copy(ORIGIN).add(_vL), camera, w, h, 'L', 'is-cyan');
+  labels.update('vecS', _lblW.copy(ORIGIN).add(_vS), camera, w, h, 'S', 'is-coral');
+  labels.update('vecMu', _lblW.copy(ORIGIN).add(_vMu), camera, w, h, state.gS === 2 ? 'μ ∝ -(L+2S)' : 'μ ∝ -(L+S)', 'is-rose');
+
+  if (arrowMuEff.group.visible) {
+    labels.update('vecMuEff', _lblW.copy(ORIGIN).add(_vMuEff).add(new THREE.Vector3(0, -0.18, 0)), camera, w, h, `μ_eff (-g_J=${(-CH8.landeG(state.l, 0.5, activeLv.jWeak, 1, state.gS)).toFixed(2)})`, 'is-emerald');
+  } else {
+    labels.hide('vecMuEff');
+  }
+
+  labels.update('specHead', _lblW.set(3.95, 4.92, -0.4), camera, w, h, `${state.l === 1 ? 'p' : 'd'} 轨道 ${spec.dimension} 条磁分裂能级`, 'is-gold');
+  labels.update('specStrip', _lblW.set(3.95, 0.56, 0.72), camera, w, h, '塞曼发射谱线阵列', 'is-cyan');
+}
+
+/* ---------- Self-Test Suite (?selftest=1) ---------- */
+function runSelfTests() {
+  const checks = [];
+
+  /* 1. Exact Landé g_J factors across S1/2, P1/2, P3/2, D3/2, D5/2 */
+  const gCases = [
+    [0, 0.5, 0.5, 2],
+    [1, 0.5, 0.5, 2 / 3],
+    [1, 0.5, 1.5, 4 / 3],
+    [2, 0.5, 1.5, 4 / 5],
+    [2, 0.5, 2.5, 6 / 5]
+  ];
+  let gErr = 0;
+  for (const [l, s, j, exp] of gCases) {
+    gErr = Math.max(gErr, Math.abs(CH8.landeG(l, s, j) - exp));
+  }
+  checks.push({
+    name: '朗德因子 g_J 精确值 (S1/2=2, P1/2=2/3, P3/2=4/3, D=4/5,6/5)',
+    ok: gErr < 1e-12,
+    detail: `maxErr=${gErr.toExponential(2)}`
+  });
+
+  /* 2. g_s=2 non-collinear tilt vs g_s=1 collinear degeneration */
+  const mgReal = CH8.magneticMomentGeometry(1, 0.5, 0.5, 1, 2);
+  const mgHypo = CH8.magneticMomentGeometry(1, 0.5, 0.5, 1, 1);
+  const parErr = Math.abs(mgReal.muParallelJ + (2 / 3) * Math.sqrt(0.75));
+  const ok2 = parErr < 1e-12 && mgReal.tiltAngleDeg > 50 && !mgReal.isCollinear &&
+    Math.abs(mgHypo.gJ - 1) < 1e-12 && mgHypo.isCollinear;
+  checks.push({
+    name: 'g_s=2 磁矩显著偏离(-J) 与 g_s=1 共线退化',
+    ok: ok2,
+    detail: `P1/2 tilt=${mgReal.tiltAngleDeg.toFixed(2)}°, g_s=1 collinear=${mgHypo.isCollinear}`
+  });
+
+  /* 3. Exact trace conservation & B=0 fine-structure degeneracy */
+  let trErr = 0;
+  for (const bVal of [0, 0.5, 2.0, 4.0]) {
+    const sp = CH8.zeemanPaschenBackSpectrum(1, 1, bVal, 1);
+    trErr = Math.max(trErr, Math.abs(sp.traceSum));
+  }
+  const sp0 = CH8.zeemanPaschenBackSpectrum(1, 1, 0, 1);
+  const nPlus = sp0.levels.filter((lv) => Math.abs(lv.energy - 0.5) < 1e-12).length;
+  const nMinus = sp0.levels.filter((lv) => Math.abs(lv.energy + 1.0) < 1e-12).length;
+  checks.push({
+    name: '哈密顿量迹守恒 Tr(H)=0 与 B=0 退化 (4×+½, 2×-1)',
+    ok: trErr < 1e-12 && sp0.dimension === 6 && nPlus === 4 && nMinus === 2,
+    detail: `maxTraceErr=${trErr.toExponential(1)}, B=0: ${nPlus}×(+0.5) + ${nMinus}×(-1.0)`
+  });
+
+  /* 4. Weak-field anomalous Zeeman linear slopes m_J * g_J */
+  const bTiny = 1e-4;
+  const spWeak = CH8.zeemanPaschenBackSpectrum(1, 1, bTiny, 1);
+  let weakSlopeErr = 0;
+  for (const lv of spWeak.levels) {
+    const e0 = Math.abs(lv.jWeak - 1.5) < 1e-6 ? 0.5 : -1.0;
+    const slope = (lv.energy - e0) / bTiny;
+    weakSlopeErr = Math.max(weakSlopeErr, Math.abs(slope - lv.mJ * lv.gJWeak));
+  }
+  checks.push({
+    name: '弱场反常塞曼精确斜率 dE/dB = m_J g_J μ_B',
+    ok: weakSlopeErr < 1e-4,
+    detail: `maxSlopeErr=${weakSlopeErr.toExponential(2)}`
+  });
+
+  /* 5. Strong-field Paschen-Back asymptotics & uncoupled state purity */
+  const bHuge = 200;
+  const spStrong = CH8.zeemanPaschenBackSpectrum(1, 1, bHuge, 1);
+  let pbErr = 0;
+  let minPurity = 1;
+  for (const lv of spStrong.levels) {
+    pbErr = Math.max(pbErr, Math.abs(lv.energy - lv.strongFieldApprox));
+    const maxP = Math.max(...lv.uncoupledWeights.map((w) => w.probability));
+    minPurity = Math.min(minPurity, maxP);
+  }
+  checks.push({
+    name: '强场帕邢–巴克渐近律 (m_l+2m_s)B+ξm_lm_s 与退耦纯度',
+    ok: pbErr < 1e-2 && minPurity > 0.9999,
+    detail: `maxErr=${pbErr.toExponential(2)}, minPurity=${minPurity.toFixed(6)}`
+  });
+
+  renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+/* ---------- Boot & Main Loop ---------- */
+populateBranchDropdown();
+rebuildSpectrometerBars();
+refreshAll();
+
+if (new URLSearchParams(location.search).get('selftest') === '1') {
+  runSelfTests();
+}
+
+engine.startLoop((dt, w, h) => {
+  stepPrecession3D(dt);
+  updateLabels(w, h);
+});
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

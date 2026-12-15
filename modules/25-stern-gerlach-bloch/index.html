@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斯特恩–盖拉赫与 Bloch 球 · 量子力学 3D 实验室 (M25)</title>
+<meta name="description" content="3D 级联斯特恩–盖拉赫非均匀磁体分束台（单级测量、直连阻断 Z+→Z-、量子擦除级联 Z+→X+→Z-）联动可拖拽 3D Bloch 球与拉莫尔进动。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch8-spin-physics.js"></script>
+</head>
+<body data-qm-mx="M25" data-lab-theme="magnetic">
+<div class="stage">
+  <canvas id="gl" aria-label="斯特恩–盖拉赫非均匀磁体与 Bloch 球 3D 量子实验室"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未能启用 WebGL，请使用支持 WebGL 的现代浏览器打开本 3D 量子实验室。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>斯特恩–盖拉赫与 Bloch 球</h1>
+      <span class="brand-meta"><b>M25</b> · §8.1–§8.2 · 电子自旋与泡利矩阵</span>
+    </div>
+    <div class="insight" id="insightBox">
+      左侧为<strong>非均匀刀口–凹槽磁体</strong>与银原子分束屏，右侧为<strong>3D Bloch 球</strong>；任意自旋态沿 n̂ 测量仅得 ±ℏ/2 两束，概率遵循 P<sub>+</sub> = cos²(γ/2)。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div><strong>二分量旋量与 Bloch 矢量：</strong> $|\chi\rangle = \cos\frac{\theta}{2}|\uparrow\rangle + e^{i\varphi}\sin\frac{\theta}{2}|\downarrow\rangle$，$\mathbf{s}=\langle\boldsymbol\sigma\rangle=(\sin\theta\cos\varphi,\sin\theta\sin\varphi,\cos\theta)$</div>
+      <div><strong>斯特恩–盖拉赫分束概率：</strong> $P_{\pm}(\hat n)=\frac{1\pm\mathbf{s}\cdot\hat n}{2}$，$P_+=\cos^2(\gamma/2)$，$P_-=\sin^2(\gamma/2)$</div>
+      <div><strong>量子擦除级联对比：</strong> $T(Z^+\!\to Z^-)=0$，插入 $X^+$ 后 $T(Z^+\!\to X^+\!\to Z^-)=\frac12\times\frac12=25\%$</div>
+      <div><strong>泡利代数与拉莫尔进动：</strong> $\sigma_i\sigma_j=\delta_{ij}I+i\varepsilon_{ijk}\sigma_k$，$\varphi(t)=\varphi_0+\omega_L t$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="overview" aria-pressed="true">全景双台</button>
+      <button type="button" data-cam="sg" aria-pressed="false">SG 磁体</button>
+      <button type="button" data-cam="bloch" aria-pressed="false">Bloch 球</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="斯特恩–盖拉赫与 Bloch 球控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slTheta">初态极角 θ</label><span class="ctrl-val" id="valTheta">60°</span></div>
+          <input id="slTheta" type="range" min="0" max="180" step="1" value="60">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slPhi">初态方位角 φ</label><span class="ctrl-val" id="valPhi">35°</span></div>
+          <input id="slPhi" type="range" min="0" max="360" step="1" value="35">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slAxisTheta">测量轴倾角 θ_B</label><span class="ctrl-val" id="valAxisTheta">0°</span></div>
+          <input id="slAxisTheta" type="range" min="0" max="180" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slAxisPhi">测量轴方位 φ_B</label><span class="ctrl-val" id="valAxisPhi">0°</span></div>
+          <input id="slAxisPhi" type="range" min="0" max="360" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slOmega">拉莫尔频率 ω_L</label><span class="ctrl-val" id="valOmega">1.10 rad/s</span></div>
+          <input id="slOmega" type="range" min="0" max="3" step="0.05" value="1.10">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group" role="group" aria-label="实验模式">
+          <button type="button" class="lab-btn is-primary" id="btnModeSingle" aria-pressed="true">单级测量 n̂</button>
+          <button type="button" class="lab-btn" id="btnModeBlock" aria-pressed="false">直连阻断 Z+→Z-</button>
+          <button type="button" class="lab-btn" id="btnModeCascade" aria-pressed="false">擦除级联 Z+→X+→Z-</button>
+        </div>
+        <div class="btn-group">
+          <label class="lab-check"><input type="checkbox" id="chkLarmor"> 拉莫尔进动</label>
+          <button type="button" class="lab-btn" id="btnCollapse">单次测量坍缩</button>
+          <button type="button" class="lab-btn" id="btnReset">重置</button>
+          <a class="lab-doc-link" href="../../chapters/08-spin/manuscripts/book.html">第8章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hudBar">
+    <span>模式 <b id="hudMode" class="is-gold">单级测量</b></span>
+    <span>夹角 γ <b id="hudAngle">60.0°</b></span>
+    <span>P(+) <b id="hudPup" class="is-cyan">75.0%</b></span>
+    <span>P(-) <b id="hudPdown" class="is-coral">25.0%</b></span>
+    <span>⟨S_n⟩ <b id="hudExp" class="is-emerald">+0.250 ℏ</b></span>
+    <span>级联透过率 <b id="hudTrans" class="is-violet">75.0%</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  createContactShadowDisc,
+  createGlowSpriteTexture,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH8 = window.QM_CH8_PHYSICS;
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+
+/* Right-handed mapping: physics (x, y, z) -> Three.js (y, z, x), so physics +z is vertical +Y */
+function physToThree(px, py, pz, out = new THREE.Vector3()) {
+  return out.set(py, pz, px);
+}
+function threeToPhys(vx, vy, vz) {
+  return { x: vz, y: vx, z: vy };
+}
+
+/* ---------- Engine & Stage ---------- */
+const canvas = document.getElementById('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'magnetic',
+  cameraPos: [0.4, 5.4, 13.8],
+  cameraTarget: [0.0, 2.0, 0.0],
+  fov: 39,
+  minDistance: 4.0,
+  maxDistance: 28.0,
+  shadowExtent: 11
+});
+const { scene, camera, materials, isSoftwareGl } = engine;
+
+createQuantumStage(engine, 'magnetic', { width: 15.8, depth: 8.2, floorY: 0 });
+
+const labels = createLabelManager(document.getElementById('labelsLayer'));
+const scope = createMiniScope({
+  title: '分束概率 P±(γ)',
+  meta: 'γ = 60.0° · P+ = 75.0%',
+  width: 286,
+  height: 136,
+  onOpen: () => { if (latestPhys) drawScope(latestPhys); }
+});
+
+/* ---------- Camera Presets ---------- */
+const CAM_PRESETS = {
+  overview: { pos: [0.4, 5.4, 13.8], target: [0.0, 2.0, 0.0] },
+  sg: { pos: [-3.3, 4.1, 8.6], target: [-3.3, 2.0, 0.0] },
+  bloch: { pos: [5.9, 3.6, 5.8], target: [3.6, 2.15, 0.0] },
+  top: { pos: [0.2, 13.8, 3.2], target: [0.0, 2.0, 0.0] }
+};
+wireCameraButtons([...document.querySelectorAll('[data-cam]')], CAM_PRESETS, engine);
+
+const eqPopEl = document.getElementById('eqPop');
+const btnEqEl = document.getElementById('btnEq');
+wireDockCollapse(document.getElementById('dockShell'), document.getElementById('dockToggle'), btnEqEl, eqPopEl);
+btnEqEl.addEventListener('click', () => {
+  if (!eqPopEl.hidden && window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([eqPopEl]).catch(() => {});
+  }
+});
+
+/* ---------- State ---------- */
+const state = {
+  mode: 'single', // 'single' | 'block' | 'cascade'
+  thetaDeg: 60,
+  phiDeg: 35,
+  axisThetaDeg: 0,
+  axisPhiDeg: 0,
+  omegaL: 1.1,
+  larmorOn: false,
+  larmorTime: 0,
+  flashTimer: 0,
+  flashColor: 0x7fe0ff,
+  lastCollapseNote: ''
+};
+
+/* ---------- Helper: Build 3D Knife-Edge / Grooved Stern-Gerlach Magnet Unit ---------- */
+function buildSGMagnetUnit(scale = 1.0, badgeText = 'SG') {
+  const unit = new THREE.Group();
+  const len = 1.55 * scale;
+
+  /* Top Red North Pole: sharp downward knife-edge prism */
+  const nShape = new THREE.Shape();
+  nShape.moveTo(-0.52 * scale, 0.92 * scale);
+  nShape.lineTo(0.52 * scale, 0.92 * scale);
+  nShape.lineTo(0.52 * scale, 0.44 * scale);
+  nShape.lineTo(0.0, 0.17 * scale);
+  nShape.lineTo(-0.52 * scale, 0.44 * scale);
+  nShape.closePath();
+
+  const extrudeOpts = { depth: len, bevelEnabled: true, bevelThickness: 0.03 * scale, bevelSize: 0.025 * scale, bevelSegments: 2 };
+  const nGeo = new THREE.ExtrudeGeometry(nShape, extrudeOpts);
+  nGeo.rotateY(Math.PI / 2);
+  nGeo.translate(-len * 0.5, 0, 0);
+  const northMesh = new THREE.Mesh(nGeo, materials.magnetNorth);
+  northMesh.castShadow = !isSoftwareGl;
+  unit.add(northMesh);
+
+  /* Bottom Blue South Pole: concave U-groove channel */
+  const sShape = new THREE.Shape();
+  sShape.moveTo(-0.56 * scale, -0.92 * scale);
+  sShape.lineTo(0.56 * scale, -0.92 * scale);
+  sShape.lineTo(0.56 * scale, -0.18 * scale);
+  sShape.lineTo(0.32 * scale, -0.18 * scale);
+  sShape.quadraticCurveTo(0.0, -0.50 * scale, -0.32 * scale, -0.18 * scale);
+  sShape.lineTo(-0.56 * scale, -0.18 * scale);
+  sShape.closePath();
+
+  const sGeo = new THREE.ExtrudeGeometry(sShape, extrudeOpts);
+  sGeo.rotateY(Math.PI / 2);
+  sGeo.translate(-len * 0.5, 0, 0);
+  const southMesh = new THREE.Mesh(sGeo, materials.magnetSouth);
+  southMesh.castShadow = !isSoftwareGl;
+  unit.add(southMesh);
+
+  /* Side brass structural yoke C-frame */
+  const yokeBack = new THREE.Mesh(
+    new THREE.BoxGeometry(len * 0.46, 1.92 * scale, 0.14 * scale),
+    materials.brass
+  );
+  yokeBack.position.set(0, 0, -0.62 * scale);
+  unit.add(yokeBack);
+  for (const sy of [0.91 * scale, -0.91 * scale]) {
+    const cap = new THREE.Mesh(
+      new THREE.BoxGeometry(len * 0.50, 0.12 * scale, 0.68 * scale),
+      materials.brass
+    );
+    cap.position.set(0, sy, -0.28 * scale);
+    unit.add(cap);
+  }
+
+  /* Converging inhomogeneous B-field lines inside gap (knife-edge concentration) */
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xffe09c, transparent: true, opacity: 0.48 });
+  for (const xOff of [-0.42 * scale, 0, 0.42 * scale]) {
+    for (const zBase of [-0.28 * scale, -0.12 * scale, 0, 0.12 * scale, 0.28 * scale]) {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) {
+        const t = k / 8;
+        const y = (0.16 - t * 0.50) * scale;
+        const z = zBase * Math.pow(t, 0.72);
+        pts.push(new THREE.Vector3(xOff, y, z));
+      }
+      unit.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+    }
+  }
+
+  unit.userData.badgeText = badgeText;
+  return unit;
+}
+
+/* ---------- Left Core: 3D Stern-Gerlach Bench (x in [-6.8, -0.1], beam center y = 2.05) ---------- */
+const BEAM_Y = 2.05;
+const sgBench = new THREE.Group();
+scene.add(sgBench);
+
+/* Silver Atom Oven Source at x = -6.55 */
+const ovenGroup = new THREE.Group();
+ovenGroup.position.set(-6.55, BEAM_Y, 0);
+const ovenBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 1.15, 24), materials.darkSteel);
+ovenBody.rotation.z = Math.PI / 2;
+ovenBody.castShadow = !isSoftwareGl;
+ovenGroup.add(ovenBody);
+const ovenRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 12, 24), materials.brass);
+ovenRing.rotation.y = Math.PI / 2;
+ovenRing.position.x = 0.56;
+ovenGroup.add(ovenRing);
+const ovenCore = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffb35c })
+);
+ovenCore.rotation.z = Math.PI / 2;
+ovenCore.position.x = 0.58;
+ovenGroup.add(ovenCore);
+const ovenPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, BEAM_Y - 0.35, 16), materials.brushedAlum);
+ovenPillar.position.y = -(BEAM_Y + 0.35) * 0.5;
+ovenGroup.add(ovenPillar);
+const ovenBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.14, 24), materials.darkSteel);
+ovenBase.position.y = -BEAM_Y + 0.07;
+ovenGroup.add(ovenBase);
+sgBench.add(ovenGroup);
+
+/* Contact shadow under oven & SG region */
+const sgShadow = createContactShadowDisc(3.8, 1.6, 0.38);
+sgShadow.position.set(-3.4, 0.015, 0);
+sgBench.add(sgShadow);
+
+/* Optical guide rail beneath SG bench */
+const sgRail = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.12, 0.42), materials.darkSteel);
+sgRail.position.set(-3.4, 0.06, 0);
+sgBench.add(sgRail);
+
+/* Detector Screen at x = -0.35 */
+const screenGroup = new THREE.Group();
+screenGroup.position.set(-0.35, BEAM_Y, 0);
+const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.55, 2.35), materials.brass);
+screenGroup.add(screenFrame);
+const screenPlate = new THREE.Mesh(
+  new THREE.BoxGeometry(0.16, 2.32, 2.12),
+  new THREE.MeshStandardMaterial({ color: 0x0c1324, roughness: 0.38, metalness: 0.25 })
+);
+screenGroup.add(screenPlate);
+const screenStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, BEAM_Y - 1.15, 0.28), materials.darkSteel);
+screenStand.position.y = -(BEAM_Y + 1.15) * 0.5;
+screenGroup.add(screenStand);
+sgBench.add(screenGroup);
+
+/* Glowing impact spots on detector screen (lip-shaped Stern-Gerlach spots) */
+const spotUpTex = createGlowSpriteTexture('#9cf4ff', 'rgba(127,224,255,0)');
+const spotDnTex = createGlowSpriteTexture('#ffb5ab', 'rgba(255,133,122,0)');
+const spotUpMat = new THREE.SpriteMaterial({ map: spotUpTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+const spotDnMat = new THREE.SpriteMaterial({ map: spotDnTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+const spotUp = new THREE.Sprite(spotUpMat);
+const spotDn = new THREE.Sprite(spotDnMat);
+spotUp.position.set(-0.46, BEAM_Y + 0.62, 0);
+spotDn.position.set(-0.46, BEAM_Y - 0.62, 0);
+sgBench.add(spotUp, spotDn);
+
+/* --- Mode 1 Group: Single SG Magnet --- */
+const singleGroup = new THREE.Group();
+sgBench.add(singleGroup);
+
+const singleMagnetPivot = new THREE.Group();
+singleMagnetPivot.position.set(-3.45, BEAM_Y, 0);
+const singleMagnet = buildSGMagnetUnit(1.05, 'SG(n̂)');
+singleMagnetPivot.add(singleMagnet);
+singleGroup.add(singleMagnetPivot);
+
+const singleStand = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.20, BEAM_Y - 0.95, 16), materials.brushedAlum);
+singleStand.position.set(-3.45, (BEAM_Y - 0.95) * 0.5, 0);
+singleGroup.add(singleStand);
+
+/* Beam curves for single mode (incoming + upper split + lower split) */
+function makeBeamLine(color, opacity = 0.9) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(36 * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  return { line: new THREE.Line(geo, mat), pos, geo, mat };
+}
+const singleBeamIn = makeBeamLine(0xffd27a, 0.85);
+const singleBeamUp = makeBeamLine(0x7fe0ff, 0.95);
+const singleBeamDn = makeBeamLine(0xff857a, 0.95);
+singleGroup.add(singleBeamIn.line, singleBeamUp.line, singleBeamDn.line);
+
+/* Animated flowing silver atom particles for single mode */
+const SINGLE_N_ATOMS = 44;
+const singleAtomPos = new Float32Array(SINGLE_N_ATOMS * 3);
+const singleAtomCol = new Float32Array(SINGLE_N_ATOMS * 3);
+const singleAtomGeo = new THREE.BufferGeometry();
+singleAtomGeo.setAttribute('position', new THREE.BufferAttribute(singleAtomPos, 3));
+singleAtomGeo.setAttribute('color', new THREE.BufferAttribute(singleAtomCol, 3));
+const singleAtoms = new THREE.Points(
+  singleAtomGeo,
+  new THREE.PointsMaterial({
+    size: 0.24,
+    map: materials.glowTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+singleGroup.add(singleAtoms);
+
+const singleAtomMeta = Array.from({ length: SINGLE_N_ATOMS }, (_, i) => ({
+  u: i / SINGLE_N_ATOMS,
+  speed: 0.34 + 0.05 * ((i * 7) % 5) / 5,
+  branchRank: ((i * 17 + 3) % SINGLE_N_ATOMS) / SINGLE_N_ATOMS
+}));
+
+/* --- Mode 2 & 3 Group: Cascaded SG Chain (Z+ -> [optional X+] -> Z-) --- */
+const cascadeGroup = new THREE.Group();
+cascadeGroup.visible = false;
+sgBench.add(cascadeGroup);
+
+const sg1Unit = buildSGMagnetUnit(0.68, 'SG1: Z+');
+sg1Unit.position.set(-5.15, BEAM_Y, 0);
+cascadeGroup.add(sg1Unit);
+
+const sg2Unit = buildSGMagnetUnit(0.68, 'SG2: X+');
+sg2Unit.position.set(-3.35, BEAM_Y, 0);
+sg2Unit.rotation.x = Math.PI / 2; /* Rotated 90 deg so gradient is horizontal along x-axis! */
+cascadeGroup.add(sg2Unit);
+
+const sg3Unit = buildSGMagnetUnit(0.68, 'SG3: Z-');
+sg3Unit.position.set(-1.55, BEAM_Y, 0);
+cascadeGroup.add(sg3Unit);
+
+/* Stands for cascade magnets */
+for (const cx of [-5.15, -3.35, -1.55]) {
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, BEAM_Y - 0.65, 12), materials.brushedAlum);
+  st.position.set(cx, (BEAM_Y - 0.65) * 0.5, 0);
+  if (cx === -3.35) st.name = 'sg2Stand';
+  cascadeGroup.add(st);
+}
+const sg2Stand = cascadeGroup.getObjectByName('sg2Stand');
+
+/* Beam-stop baffles blocking the discarded spin branch after each SG filter */
+function createBaffle(x, y, z) {
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.42), materials.darkSteel);
+  const rim = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.44, 0.44),
+    new THREE.MeshBasicMaterial({ color: 0xff6e64, wireframe: true, transparent: true, opacity: 0.65 })
+  );
+  g.add(plate, rim);
+  g.position.set(x, y, z);
+  return g;
+}
+const baffle1 = createBaffle(-4.30, BEAM_Y - 0.36, 0); // blocks Z- after SG1
+const baffle2 = createBaffle(-2.48, BEAM_Y, -0.38);     // blocks X- after SG2
+const baffle3 = createBaffle(-0.78, BEAM_Y + 0.36, 0);  // blocks Z+ after SG3 (so only Z- reaches detector)
+cascadeGroup.add(baffle1, baffle2, baffle3);
+
+/* Static glowing beam segments for cascade / block modes */
+function addPolyline(parent, pts, color, opacity = 0.85) {
+  const geo = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const line = new THREE.Line(geo, mat);
+  parent.add(line);
+  return { line, mat };
+}
+
+/* Block mode paths (Z+ -> Z- directly, SG2 absent) */
+const blockPaths = new THREE.Group();
+cascadeGroup.add(blockPaths);
+addPolyline(blockPaths, [[-6.0, BEAM_Y, 0], [-5.2, BEAM_Y, 0]], 0xffd27a, 0.85);
+addPolyline(blockPaths, [[-5.2, BEAM_Y, 0], [-4.5, BEAM_Y - 0.34, 0], [-4.30, BEAM_Y - 0.36, 0]], 0xff857a, 0.55); // blocked Z-
+addPolyline(blockPaths, [[-5.2, BEAM_Y, 0], [-4.3, BEAM_Y + 0.20, 0], [-2.1, BEAM_Y + 0.04, 0], [-1.55, BEAM_Y, 0]], 0x7fe0ff, 0.92); // Z+ straight to SG3
+addPolyline(blockPaths, [[-1.55, BEAM_Y, 0], [-0.95, BEAM_Y + 0.34, 0], [-0.78, BEAM_Y + 0.36, 0]], 0x7fe0ff, 0.92); // all blocked at Z+ baffle!
+
+/* Eraser cascade paths (Z+ -> X+ -> Z-) */
+const eraserPaths = new THREE.Group();
+cascadeGroup.add(eraserPaths);
+addPolyline(eraserPaths, [[-6.0, BEAM_Y, 0], [-5.2, BEAM_Y, 0]], 0xffd27a, 0.85);
+addPolyline(eraserPaths, [[-5.2, BEAM_Y, 0], [-4.5, BEAM_Y - 0.34, 0], [-4.30, BEAM_Y - 0.36, 0]], 0xff857a, 0.50); // blocked Z-
+addPolyline(eraserPaths, [[-5.2, BEAM_Y, 0], [-4.3, BEAM_Y + 0.16, 0], [-3.35, BEAM_Y, 0]], 0x7fe0ff, 0.92); // Z+ into SG2
+addPolyline(eraserPaths, [[-3.35, BEAM_Y, 0], [-2.65, BEAM_Y, -0.34], [-2.48, BEAM_Y, -0.38]], 0xb9a7ff, 0.50); // blocked X-
+addPolyline(eraserPaths, [[-3.35, BEAM_Y, 0], [-2.55, BEAM_Y, +0.20], [-1.55, BEAM_Y, 0]], 0x6ef0c8, 0.92); // X+ into SG3
+addPolyline(eraserPaths, [[-1.55, BEAM_Y, 0], [-0.95, BEAM_Y + 0.34, 0], [-0.78, BEAM_Y + 0.36, 0]], 0x7fe0ff, 0.62); // blocked Z+
+addPolyline(eraserPaths, [[-1.55, BEAM_Y, 0], [-0.95, BEAM_Y - 0.36, 0], [-0.46, BEAM_Y - 0.48, 0]], 0xff857a, 0.98); // SURVIVING 25% Z-!
+
+/* Animated silver atoms streaming through the cascade */
+const CASC_N_ATOMS = 54;
+const cascAtomPos = new Float32Array(CASC_N_ATOMS * 3);
+const cascAtomCol = new Float32Array(CASC_N_ATOMS * 3);
+const cascAtomGeo = new THREE.BufferGeometry();
+cascAtomGeo.setAttribute('position', new THREE.BufferAttribute(cascAtomPos, 3));
+cascAtomGeo.setAttribute('color', new THREE.BufferAttribute(cascAtomCol, 3));
+const cascAtoms = new THREE.Points(
+  cascAtomGeo,
+  new THREE.PointsMaterial({
+    size: 0.22,
+    map: materials.glowTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.96,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+cascadeGroup.add(cascAtoms);
+
+const cascAtomMeta = Array.from({ length: CASC_N_ATOMS }, (_, i) => ({
+  u: i / CASC_N_ATOMS,
+  speed: 0.24 + 0.04 * ((i * 11) % 5) / 5,
+  route: i % 8 // deterministic exact proportions: 4 blocked at SG1 (oven 1/2), 2 blocked at SG2, 1 blocked at SG3, 1 reaches screen (1/8 oven = 1/4 of Z+!)
+}));
+
+/* ---------- Right Core: 3D Bloch Sphere (center at [3.65, 2.2, 0], R = 1.85) ---------- */
+const BLOCH_CENTER = new THREE.Vector3(3.65, 2.2, 0);
+const BLOCH_R = 1.82;
+const blochGroup = new THREE.Group();
+blochGroup.position.copy(BLOCH_CENTER);
+scene.add(blochGroup);
+
+/* Brass pedestal & magnetic Larmor coil rings beneath/around Bloch sphere */
+const blochPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.16, 36), materials.darkSteel);
+blochPedestal.position.y = -BLOCH_CENTER.y + 0.08;
+blochGroup.add(blochPedestal);
+const blochTrim = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.032, 12, 48), materials.brass);
+blochTrim.rotation.x = Math.PI / 2;
+blochTrim.position.y = -BLOCH_CENTER.y + 0.16;
+blochGroup.add(blochTrim);
+const blochShadow = createContactShadowDisc(1.75, 1.75, 0.36);
+blochShadow.position.set(BLOCH_CENTER.x, 0.016, BLOCH_CENTER.z);
+scene.add(blochShadow);
+
+/* Subtle Larmor B || +z coil rings (highlighted when Larmor precession is active) */
+const larmorCoilMat = new THREE.MeshStandardMaterial({
+  color: 0xd9a857, emissive: 0x3b82f6, emissiveIntensity: 0.12, roughness: 0.3, metalness: 0.75
+});
+const larmorTopCoil = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.035, 12, 48), larmorCoilMat);
+larmorTopCoil.rotation.x = Math.PI / 2;
+larmorTopCoil.position.y = BLOCH_R + 0.24;
+const larmorBotCoil = larmorTopCoil.clone();
+larmorBotCoil.position.y = -BLOCH_R - 0.18;
+blochGroup.add(larmorTopCoil, larmorBotCoil);
+
+/* Translucent Bloch sphere glass shell */
+const blochShellMat = isSoftwareGl
+  ? new THREE.MeshStandardMaterial({
+      color: 0x67b8ff, roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.16, side: THREE.FrontSide, depthWrite: false
+    })
+  : new THREE.MeshPhysicalMaterial({
+      color: 0x76c7ff, roughness: 0.12, metalness: 0.04, transmission: 0.35,
+      transparent: true, opacity: 0.17, ior: 1.35, thickness: 0.2, depthWrite: false
+    });
+const blochShell = new THREE.Mesh(new THREE.SphereGeometry(BLOCH_R, 44, 32), blochShellMat);
+blochGroup.add(blochShell);
+
+/* Equator & meridians */
+function makeCircleRing(radius, color, opacity) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+  }
+  return new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  );
+}
+const eqRing = makeCircleRing(BLOCH_R, 0x9ecaff, 0.36);
+const merXZ = makeCircleRing(BLOCH_R, 0x9ecaff, 0.22);
+merXZ.rotation.z = Math.PI / 2;
+const merYZ = makeCircleRing(BLOCH_R, 0x9ecaff, 0.22);
+merYZ.rotation.x = Math.PI / 2;
+blochGroup.add(eqRing, merXZ, merYZ);
+
+/* Latitude orbit ring showing Larmor precession circle at current theta */
+const latOrbit = makeCircleRing(1.0, 0xffd27a, 0.72);
+blochGroup.add(latOrbit);
+
+/* Coordinate axes rods inside Bloch sphere (+x -> +Z, +y -> +X, +z -> +Y) */
+function makeAxisRod(from, to, color, opacity = 0.42) {
+  const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+blochGroup.add(
+  makeAxisRod(new THREE.Vector3(0, -BLOCH_R * 1.12, 0), new THREE.Vector3(0, BLOCH_R * 1.15, 0), 0xffe0a0, 0.55),
+  makeAxisRod(new THREE.Vector3(0, 0, -BLOCH_R * 1.08), new THREE.Vector3(0, 0, BLOCH_R * 1.14), 0x8fd6ff, 0.42),
+  makeAxisRod(new THREE.Vector3(-BLOCH_R * 1.08, 0, 0), new THREE.Vector3(BLOCH_R * 1.14, 0, 0), 0x8fd6ff, 0.42)
+);
+
+/* Origin sphere */
+blochGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), materials.brass));
+
+/* State Vector Arrow (gold) & Draggable Tip Handle */
+const stateArrow = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.048, headRadius: 0.12, headLength: 0.30, emissiveIntensity: 0.55 });
+blochGroup.add(stateArrow.group);
+
+const stateHandle = new THREE.Mesh(
+  new THREE.SphereGeometry(0.14, 20, 20),
+  new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffb830, emissiveIntensity: 0.75, roughness: 0.2, metalness: 0.15 })
+);
+blochGroup.add(stateHandle);
+
+/* Measurement Axis Arrow (+n̂ cyan, -n̂ coral antipode) */
+const axisArrowUp = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.036, headRadius: 0.095, headLength: 0.25, emissiveIntensity: 0.52 });
+const axisArrowDn = createVectorArrow3D({ color: 0xff857a, shaftRadius: 0.028, headRadius: 0.075, headLength: 0.20, emissiveIntensity: 0.40 });
+blochGroup.add(axisArrowUp.group, axisArrowDn.group);
+
+/* Angle gamma arc connecting s and n̂ */
+const GAMMA_PTS = 32;
+const gammaArcPos = new Float32Array(GAMMA_PTS * 3);
+const gammaArcGeo = new THREE.BufferGeometry();
+gammaArcGeo.setAttribute('position', new THREE.BufferAttribute(gammaArcPos, 3));
+const gammaArc = new THREE.Line(
+  gammaArcGeo,
+  new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.92 })
+);
+blochGroup.add(gammaArc);
+
+/* Projection line from s tip onto n̂ axis */
+const projPos = new Float32Array(6);
+const projGeo = new THREE.BufferGeometry();
+projGeo.setAttribute('position', new THREE.BufferAttribute(projPos, 3));
+const projLine = new THREE.Line(
+  projGeo,
+  new THREE.LineBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.58 })
+);
+blochGroup.add(projLine);
+
+/* Collapse flash ripple ring */
+const flashRingMat = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0, side: THREE.DoubleSide });
+const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.20, 32), flashRingMat);
+blochGroup.add(flashRing);
+
+/* ---------- Direct 3D Dragging on Bloch Sphere State Tip ---------- */
+const _dragLocal = new THREE.Vector3();
+createDirectManipulator(engine, {
+  tipText: '拖拽右侧 Bloch 球金色态矢顶端可实时改变旋量 (θ, φ)',
+  getTargets: () => [{
+    mesh: stateHandle,
+    hint: '拖动调节自旋初态 (θ, φ)',
+    getPlane: (plane, _pt, cam) => {
+      const camDir = new THREE.Vector3();
+      cam.getWorldDirection(camDir);
+      plane.setFromNormalAndCoplanarPoint(camDir.negate(), stateHandle.getWorldPosition(new THREE.Vector3()));
+    },
+    onDrag: (hitPoint) => {
+      if (state.mode !== 'single') setMode('single');
+      _dragLocal.copy(hitPoint).sub(BLOCH_CENTER);
+      if (_dragLocal.lengthSq() < 1e-6) return;
+      _dragLocal.normalize();
+      const p = threeToPhys(_dragLocal.x, _dragLocal.y, _dragLocal.z);
+      const th = Math.acos(Math.max(-1, Math.min(1, p.z)));
+      let ph = Math.atan2(p.y, p.x);
+      if (ph < 0) ph += Math.PI * 2;
+      state.thetaDeg = Math.round(th * RAD);
+      state.phiDeg = Math.round(ph * RAD) % 360;
+      state.larmorTime = 0;
+      syncSlidersFromState();
+      refreshPhysics();
+    }
+  }]
+});
+
+/* ---------- DOM Controls ---------- */
+const slTheta = document.getElementById('slTheta');
+const slPhi = document.getElementById('slPhi');
+const slAxisTheta = document.getElementById('slAxisTheta');
+const slAxisPhi = document.getElementById('slAxisPhi');
+const slOmega = document.getElementById('slOmega');
+const valTheta = document.getElementById('valTheta');
+const valPhi = document.getElementById('valPhi');
+const valAxisTheta = document.getElementById('valAxisTheta');
+const valAxisPhi = document.getElementById('valAxisPhi');
+const valOmega = document.getElementById('valOmega');
+const chkLarmor = document.getElementById('chkLarmor');
+const btnModeSingle = document.getElementById('btnModeSingle');
+const btnModeBlock = document.getElementById('btnModeBlock');
+const btnModeCascade = document.getElementById('btnModeCascade');
+const btnCollapse = document.getElementById('btnCollapse');
+const btnReset = document.getElementById('btnReset');
+const insightBox = document.getElementById('insightBox');
+
+const hudMode = document.getElementById('hudMode');
+const hudAngle = document.getElementById('hudAngle');
+const hudPup = document.getElementById('hudPup');
+const hudPdown = document.getElementById('hudPdown');
+const hudExp = document.getElementById('hudExp');
+const hudTrans = document.getElementById('hudTrans');
+
+function syncSlidersFromState() {
+  slTheta.value = String(state.thetaDeg);
+  slPhi.value = String(state.phiDeg);
+  slAxisTheta.value = String(state.axisThetaDeg);
+  slAxisPhi.value = String(state.axisPhiDeg);
+  slOmega.value = state.omegaL.toFixed(2);
+  valTheta.textContent = `${state.thetaDeg}°`;
+  valPhi.textContent = `${state.phiDeg}°`;
+  valAxisTheta.textContent = `${state.axisThetaDeg}°`;
+  valAxisPhi.textContent = `${state.axisPhiDeg}°`;
+  valOmega.textContent = `${state.omegaL.toFixed(2)} rad/s`;
+  chkLarmor.checked = state.larmorOn;
+}
+
+function setMode(nextMode) {
+  state.mode = nextMode;
+  state.lastCollapseNote = '';
+  const map = { single: btnModeSingle, block: btnModeBlock, cascade: btnModeCascade };
+  for (const [k, btn] of Object.entries(map)) {
+    const on = k === nextMode;
+    btn.classList.toggle('is-primary', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  const singleMode = nextMode === 'single';
+  singleGroup.visible = singleMode;
+  cascadeGroup.visible = !singleMode;
+  if (!singleMode) {
+    const isEraser = nextMode === 'cascade';
+    sg2Unit.visible = isEraser;
+    if (sg2Stand) sg2Stand.visible = isEraser;
+    baffle2.visible = isEraser;
+    blockPaths.visible = !isEraser;
+    eraserPaths.visible = isEraser;
+  }
+  refreshPhysics();
+}
+
+slTheta.addEventListener('input', () => {
+  state.thetaDeg = Number(slTheta.value);
+  state.larmorTime = 0;
+  state.lastCollapseNote = '';
+  if (state.mode !== 'single') setMode('single');
+  syncSlidersFromState();
+  refreshPhysics();
+});
+slPhi.addEventListener('input', () => {
+  state.phiDeg = Number(slPhi.value);
+  state.larmorTime = 0;
+  state.lastCollapseNote = '';
+  if (state.mode !== 'single') setMode('single');
+  syncSlidersFromState();
+  refreshPhysics();
+});
+slAxisTheta.addEventListener('input', () => {
+  state.axisThetaDeg = Number(slAxisTheta.value);
+  state.lastCollapseNote = '';
+  if (state.mode !== 'single') setMode('single');
+  syncSlidersFromState();
+  refreshPhysics();
+});
+slAxisPhi.addEventListener('input', () => {
+  state.axisPhiDeg = Number(slAxisPhi.value);
+  state.lastCollapseNote = '';
+  if (state.mode !== 'single') setMode('single');
+  syncSlidersFromState();
+  refreshPhysics();
+});
+slOmega.addEventListener('input', () => {
+  state.omegaL = Number(slOmega.value);
+  syncSlidersFromState();
+});
+chkLarmor.addEventListener('change', () => {
+  state.larmorOn = chkLarmor.checked;
+  if (state.larmorOn && state.mode !== 'single') setMode('single');
+  refreshPhysics();
+});
+
+btnModeSingle.addEventListener('click', () => setMode('single'));
+btnModeBlock.addEventListener('click', () => setMode('block'));
+btnModeCascade.addEventListener('click', () => setMode('cascade'));
+
+btnCollapse.addEventListener('click', () => {
+  if (state.mode !== 'single') setMode('single');
+  const cur = computeCurrentPhysics();
+  const hitUp = Math.random() < cur.sg.pUp;
+  const col = hitUp ? cur.sg.collapsedUp : cur.sg.collapsedDown;
+  state.thetaDeg = Math.round(col.theta * RAD);
+  state.phiDeg = Math.round(col.phi * RAD) % 360;
+  state.larmorTime = 0;
+  state.flashTimer = 0.65;
+  state.flashColor = hitUp ? 0x7fe0ff : 0xff857a;
+  state.lastCollapseNote = hitUp
+    ? `测量结果坍缩至 <span class="c-cyan">|+n̂⟩ (+ℏ/2)</span>（原概率 ${(cur.sg.pUp * 100).toFixed(1)}%）！再次沿同轴测量将 100% 重现。`
+    : `测量结果坍缩至 <span class="c-coral">|-n̂⟩ (-ℏ/2)</span>（原概率 ${(cur.sg.pDown * 100).toFixed(1)}%）！再次沿同轴测量将 100% 重现。`;
+  syncSlidersFromState();
+  refreshPhysics();
+});
+
+btnReset.addEventListener('click', () => {
+  state.thetaDeg = 60;
+  state.phiDeg = 35;
+  state.axisThetaDeg = 0;
+  state.axisPhiDeg = 0;
+  state.omegaL = 1.1;
+  state.larmorOn = false;
+  state.larmorTime = 0;
+  state.lastCollapseNote = '';
+  syncSlidersFromState();
+  setMode('single');
+});
+
+/* ---------- Exact Physics Evaluation ---------- */
+let latestPhys = null;
+
+function computeCurrentPhysics() {
+  const th0 = state.thetaDeg * DEG;
+  const ph0 = state.phiDeg * DEG;
+  const axTh = state.axisThetaDeg * DEG;
+  const axPh = state.axisPhiDeg * DEG;
+
+  if (state.mode === 'block') {
+    const chain = CH8.cascadedSternGerlach(['Z+', 'Z-']);
+    const prep = CH8.spinorFromBloch(0, 0);
+    return {
+      mode: 'block',
+      bloch: prep.bloch,
+      theta: 0,
+      phi: 0,
+      spinor: { alpha: prep.alpha, beta: prep.beta },
+      axisTheta: Math.PI,
+      axisPhi: 0,
+      sg: CH8.sternGerlachProb(prep, Math.PI, 0),
+      chain
+    };
+  }
+  if (state.mode === 'cascade') {
+    const chain = CH8.cascadedSternGerlach(['Z+', 'X+', 'Z-']);
+    /* Show the crucial intermediate |+x> state entering the final Z- analyzer on Bloch sphere */
+    const mid = CH8.spinorFromBloch(Math.PI / 2, 0);
+    return {
+      mode: 'cascade',
+      bloch: mid.bloch,
+      theta: Math.PI / 2,
+      phi: 0,
+      spinor: { alpha: mid.alpha, beta: mid.beta },
+      axisTheta: Math.PI,
+      axisPhi: 0,
+      sg: CH8.sternGerlachProb(mid, Math.PI, 0),
+      chain
+    };
+  }
+
+  const evo = state.larmorOn
+    ? CH8.larmorPrecession(th0, ph0, state.omegaL, state.larmorTime)
+    : (() => {
+        const sp = CH8.spinorFromBloch(th0, ph0);
+        return { theta: th0, phi: ph0, phiWrapped: ph0, bloch: sp.bloch, spinor: { alpha: sp.alpha, beta: sp.beta } };
+      })();
+  const sg = CH8.sternGerlachProb(evo.bloch, axTh, axPh);
+  return {
+    mode: 'single',
+    bloch: evo.bloch,
+    theta: evo.theta,
+    phi: evo.phiWrapped,
+    spinor: evo.spinor,
+    axisTheta: axTh,
+    axisPhi: axPh,
+    sg,
+    chain: null
+  };
+}
+
+/* ---------- Update 3D Single-Mode SG Geometry & Bloch Sphere ---------- */
+const _tmpOrigin = new THREE.Vector3(0, 0, 0);
+const _vState = new THREE.Vector3();
+const _vAxis = new THREE.Vector3();
+const _vAxisNeg = new THREE.Vector3();
+const _vCross = new THREE.Vector3();
+const _vTmp = new THREE.Vector3();
+
+function updateSingleBeams(pUp, pDown, axTh, axPh) {
+  /* Rotate single magnet around beam axis x to visually reflect transverse axis tilt */
+  const roll = axTh * Math.cos(axPh);
+  singleMagnetPivot.rotation.set(roll, 0, 0);
+
+  /* Deflection direction on detector screen */
+  const dy = Math.cos(roll) * 0.72;
+  const dz = Math.sin(roll) * 0.72;
+
+  for (let i = 0; i < 36; i++) {
+    const t = i / 35;
+    /* Incoming segment x in [-6.0, -4.1] */
+    const xin = -6.0 + t * 1.9;
+    singleBeamIn.pos[i * 3] = xin;
+    singleBeamIn.pos[i * 3 + 1] = BEAM_Y;
+    singleBeamIn.pos[i * 3 + 2] = 0;
+
+    /* Splitting & diverging segments x in [-4.1, -0.46] */
+    const xsp = -4.1 + t * 3.64;
+    const bend = t < 0.36 ? Math.pow(t / 0.36, 2) * 0.28 : 0.28 + ((t - 0.36) / 0.64) * 0.72;
+
+    singleBeamUp.pos[i * 3] = xsp;
+    singleBeamUp.pos[i * 3 + 1] = BEAM_Y + dy * bend;
+    singleBeamUp.pos[i * 3 + 2] = dz * bend;
+
+    singleBeamDn.pos[i * 3] = xsp;
+    singleBeamDn.pos[i * 3 + 1] = BEAM_Y - dy * bend;
+    singleBeamDn.pos[i * 3 + 2] = -dz * bend;
+  }
+  singleBeamIn.geo.attributes.position.needsUpdate = true;
+  singleBeamUp.geo.attributes.position.needsUpdate = true;
+  singleBeamDn.geo.attributes.position.needsUpdate = true;
+
+  singleBeamUp.mat.opacity = 0.12 + 0.88 * pUp;
+  singleBeamDn.mat.opacity = 0.12 + 0.88 * pDown;
+
+  /* Detector spots */
+  spotUp.visible = pUp > 0.005;
+  spotDn.visible = pDown > 0.005;
+  spotUp.position.set(-0.46, BEAM_Y + dy, dz);
+  spotDn.position.set(-0.46, BEAM_Y - dy, -dz);
+  const sUp = 0.28 + 0.56 * Math.sqrt(pUp);
+  const sDn = 0.28 + 0.56 * Math.sqrt(pDown);
+  spotUp.scale.set(sUp, sUp * 0.55, 1);
+  spotDn.scale.set(sDn, sDn * 0.55, 1);
+  spotUpMat.opacity = Math.min(1, 0.2 + 0.95 * pUp);
+  spotDnMat.opacity = Math.min(1, 0.2 + 0.95 * pDown);
+}
+
+function updateBlochVisuals(phys) {
+  physToThree(phys.bloch.x, phys.bloch.y, phys.bloch.z, _vState).multiplyScalar(BLOCH_R);
+  stateArrow.setVector(_tmpOrigin, _vState);
+  stateHandle.position.copy(_vState);
+
+  physToThree(phys.sg.axis.x, phys.sg.axis.y, phys.sg.axis.z, _vAxis).multiplyScalar(BLOCH_R * 1.06);
+  _vAxisNeg.copy(_vAxis).negate();
+  axisArrowUp.setVector(_tmpOrigin, _vAxis);
+  axisArrowDn.setVector(_tmpOrigin, _vAxisNeg);
+
+  /* Latitude precession orbit ring at current theta */
+  const sinT = Math.sin(phys.theta);
+  const cosT = Math.cos(phys.theta);
+  latOrbit.visible = sinT > 0.04;
+  latOrbit.position.y = cosT * BLOCH_R;
+  latOrbit.scale.set(sinT * BLOCH_R, 1, sinT * BLOCH_R);
+  latOrbit.material.opacity = state.larmorOn ? 0.88 : 0.34;
+  larmorCoilMat.emissiveIntensity = state.larmorOn ? 0.72 : 0.10;
+
+  /* Angle gamma arc between s and +n̂ */
+  const sUnit = _vState.clone().normalize();
+  const nUnit = _vAxis.clone().normalize();
+  const gamma = phys.sg.angleRad;
+  if (gamma > 0.03 && gamma < Math.PI - 0.03) {
+    gammaArc.visible = true;
+    _vCross.crossVectors(nUnit, sUnit);
+    if (_vCross.lengthSq() < 1e-8) _vCross.set(0, 1, 0);
+    _vCross.normalize();
+    const arcR = BLOCH_R * 0.56;
+    for (let i = 0; i < GAMMA_PTS; i++) {
+      const a = (i / (GAMMA_PTS - 1)) * gamma;
+      _vTmp.copy(nUnit).applyAxisAngle(_vCross, a).multiplyScalar(arcR);
+      gammaArcPos[i * 3] = _vTmp.x;
+      gammaArcPos[i * 3 + 1] = _vTmp.y;
+      gammaArcPos[i * 3 + 2] = _vTmp.z;
+    }
+    gammaArcGeo.attributes.position.needsUpdate = true;
+  } else {
+    gammaArc.visible = false;
+  }
+
+  /* Projection drop line from state vector tip to measurement axis */
+  const projLen = phys.sg.dot * BLOCH_R;
+  projPos[0] = _vState.x; projPos[1] = _vState.y; projPos[2] = _vState.z;
+  projPos[3] = nUnit.x * projLen; projPos[4] = nUnit.y * projLen; projPos[5] = nUnit.z * projLen;
+  projGeo.attributes.position.needsUpdate = true;
+}
+
+/* ---------- 2D Mini Scope Rendering ---------- */
+function drawScope(phys) {
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  if (W <= 0 || H <= 0) return;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070b18';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 34, padR = 14, padT = 16, padB = 24;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  if (phys.mode === 'single') {
+    scope.setTitle('分束概率 P±(γ) = cos²/sin²(γ/2)');
+    scope.setMeta(`γ=${phys.sg.angleDeg.toFixed(1)}° · P+=${(phys.sg.pUp * 100).toFixed(1)}%`);
+
+    /* Grid */
+    ctx.strokeStyle = 'rgba(230,201,140,0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const x = padL + (pw * i) / 4;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+    }
+
+    /* Axis ticks */
+    ctx.fillStyle = '#9aa8c7';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('1.0', padL - 5, padT + 4);
+    ctx.fillText('0.5', padL - 5, padT + ph * 0.5 + 3);
+    ctx.fillText('0.0', padL - 5, H - padB + 3);
+    ctx.textAlign = 'center';
+    ctx.fillText('0°', padL, H - 7);
+    ctx.fillText('90°', padL + pw * 0.5, H - 7);
+    ctx.fillText('180°', W - padR, H - 7);
+
+    /* P+(gamma) = cos^2(gamma/2) cyan curve */
+    ctx.strokeStyle = '#7fe0ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const g = (i / 90) * Math.PI;
+      const p = Math.cos(g * 0.5) ** 2;
+      const x = padL + (i / 90) * pw;
+      const y = padT + (1 - p) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    /* P-(gamma) = sin^2(gamma/2) coral curve */
+    ctx.strokeStyle = '#ff857a';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const g = (i / 90) * Math.PI;
+      const p = Math.sin(g * 0.5) ** 2;
+      const x = padL + (i / 90) * pw;
+      const y = padT + (1 - p) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* Current gamma cursor & glowing dots */
+    const cx = padL + (phys.sg.angleRad / Math.PI) * pw;
+    const yUp = padT + (1 - phys.sg.pUp) * ph;
+    const yDn = padT + (1 - phys.sg.pDown) * ph;
+
+    ctx.strokeStyle = 'rgba(255,210,122,0.72)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
+
+    ctx.fillStyle = '#7fe0ff';
+    ctx.beginPath(); ctx.arc(cx, yUp, 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff857a';
+    ctx.beginPath(); ctx.arc(cx, yDn, 3.8, 0, Math.PI * 2); ctx.fill();
+
+    scope.setEnergyBars([
+      { label: 'P(+n̂)', value: phys.sg.pUp, color: '#7fe0ff', text: `P(+n̂) ${(phys.sg.pUp * 100).toFixed(1)}%` },
+      { label: 'P(-n̂)', value: phys.sg.pDown, color: '#ff857a', text: `P(-n̂) ${(phys.sg.pDown * 100).toFixed(1)}%` }
+    ], 1);
+  } else {
+    const isEraser = phys.mode === 'cascade';
+    const chain = phys.chain;
+    scope.setTitle(isEraser ? '量子擦除级联 Z+→X+→Z-' : '直连阻断 Z+→Z-');
+    scope.setMeta(`总透过率 T = ${(chain.totalTransmission * 100).toFixed(1)}%`);
+
+    const bars = chain.stages.map((st) => ({
+      label: st.label,
+      val: st.cumulativeTransmission,
+      color: st.index === 0 ? '#7fe0ff' : (st.label.startsWith('X') ? '#6ef0c8' : (st.cumulativeTransmission > 0 ? '#ffd27a' : '#ff857a'))
+    }));
+
+    ctx.strokeStyle = 'rgba(230,201,140,0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    }
+    ctx.fillStyle = '#9aa8c7';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('100%', padL - 4, padT + 4);
+    ctx.fillText('50%', padL - 4, padT + ph * 0.5 + 3);
+    ctx.fillText('0%', padL - 4, H - padB + 3);
+
+    const slot = pw / bars.length;
+    bars.forEach((b, idx) => {
+      const bw = Math.min(48, slot * 0.52);
+      const bx = padL + slot * idx + (slot - bw) * 0.5;
+      const bh = Math.max(2, b.val * ph);
+      const by = H - padB - bh;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(bx, by, bw, bh);
+
+      ctx.fillStyle = '#eef4ff';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${(b.val * 100).toFixed(0)}%`, bx + bw * 0.5, Math.max(padT + 9, by - 4));
+      ctx.fillStyle = '#cbd6f0';
+      ctx.fillText(b.label, bx + bw * 0.5, H - 7);
+    });
+
+    const T = chain.totalTransmission;
+    scope.setEnergyBars([
+      { label: '透射 T', value: T, color: '#6ef0c8', text: `出射 Z- ${(T * 100).toFixed(1)}%` },
+      { label: '阻挡', value: 1 - T, color: '#ff857a', text: `挡板截断 ${((1 - T) * 100).toFixed(1)}%` }
+    ], 1);
+  }
+}
+
+/* ---------- Refresh Physics & UI ---------- */
+function refreshPhysics() {
+  const phys = computeCurrentPhysics();
+  latestPhys = phys;
+
+  updateBlochVisuals(phys);
+
+  if (phys.mode === 'single') {
+    updateSingleBeams(phys.sg.pUp, phys.sg.pDown, phys.axisTheta, phys.axisPhi);
+    hudMode.textContent = state.larmorOn ? '拉莫尔进动' : '单级测量';
+    hudAngle.textContent = `${phys.sg.angleDeg.toFixed(1)}°`;
+    hudPup.textContent = `${(phys.sg.pUp * 100).toFixed(1)}%`;
+    hudPdown.textContent = `${(phys.sg.pDown * 100).toFixed(1)}%`;
+    const expStr = `${phys.sg.expectationSzAxis >= 0 ? '+' : ''}${phys.sg.expectationSzAxis.toFixed(3)} ℏ`;
+    hudExp.textContent = expStr;
+    hudTrans.textContent = `${(phys.sg.pUp * 100).toFixed(1)}%`;
+
+    if (state.lastCollapseNote) {
+      insightBox.innerHTML = state.lastCollapseNote;
+    } else if (state.larmorOn) {
+      const larmorHtml = `匀强场 <strong>B ∥ +z</strong> 驱动自旋态绕 z 轴作<strong>拉莫尔进动</strong>（ω<sub>L</sub> = ${state.omegaL.toFixed(2)} rad/s），方位角 φ(t) 线性旋转，倾斜测量轴上的分束概率随之周期振荡。`;
+      if (insightBox.innerHTML !== larmorHtml) insightBox.innerHTML = larmorHtml;
+    } else {
+      insightBox.innerHTML = `态矢与磁体轴夹角 <strong>γ = ${phys.sg.angleDeg.toFixed(1)}°</strong>：分束屏呈现 <span class="c-cyan">P(+n̂) = ${(phys.sg.pUp * 100).toFixed(1)}%</span> 与 <span class="c-coral">P(-n̂) = ${(phys.sg.pDown * 100).toFixed(1)}%</span>，期望值 ⟨S<sub>n̂</sub>⟩ = ${expStr}。`;
+    }
+  } else if (phys.mode === 'block') {
+    spotUp.visible = false;
+    spotDn.visible = false;
+    hudMode.textContent = '直连阻断';
+    hudAngle.textContent = '180.0°';
+    hudPup.textContent = '100.0%';
+    hudPdown.textContent = '0.0%';
+    hudExp.textContent = '+0.500 ℏ';
+    hudTrans.textContent = '0.0%';
+    insightBox.innerHTML = `<strong>Z+ → Z- 直连阻断</strong>：第一级制备出纯态 <span class="c-cyan">|+z⟩</span> 后直入 Z- 分析器，因 ⟨-z|+z⟩ = 0，末级屏光斑完全熄灭（<strong>总透过率 0%</strong>）。`;
+  } else {
+    spotUp.visible = false;
+    spotDn.visible = true;
+    spotDn.position.set(-0.46, BEAM_Y - 0.48, 0);
+    spotDn.scale.set(0.56, 0.34, 1);
+    spotDnMat.opacity = 0.92;
+    hudMode.textContent = '量子擦除级联';
+    hudAngle.textContent = '90.0°';
+    hudPup.textContent = '50.0%';
+    hudPdown.textContent = '50.0%';
+    hudExp.textContent = '0.000 ℏ';
+    hudTrans.textContent = '25.0%';
+    insightBox.innerHTML = `<strong>Z+ → X+ → Z- 量子擦除奇迹</strong>：在中间插入转角 90° 的 <span class="c-emerald">X+ 磁体</span> 后，态坍缩为 |+x⟩ = (|+z⟩ + |-z⟩)/√2，末级 Z- 屏重新亮起！总透过率由 0% 跃升至 <strong>25.0%</strong>（相对原炉束 12.5%）。`;
+  }
+
+  drawScope(phys);
+}
+
+/* ---------- Flowing Atom Particles & 3D Labels Update ---------- */
+const cGold = new THREE.Color(0xffd27a);
+const cCyan = new THREE.Color(0x7fe0ff);
+const cCoral = new THREE.Color(0xff857a);
+const cEmerald = new THREE.Color(0x6ef0c8);
+const cViolet = new THREE.Color(0xb9a7ff);
+
+function stepSingleAtoms(dt, phys) {
+  const roll = phys.axisTheta * Math.cos(phys.axisPhi);
+  const dy = Math.cos(roll) * 0.72;
+  const dz = Math.sin(roll) * 0.72;
+  const pUp = phys.sg.pUp;
+
+  for (let i = 0; i < SINGLE_N_ATOMS; i++) {
+    const m = singleAtomMeta[i];
+    m.u = (m.u + dt * m.speed) % 1.0;
+    const u = m.u;
+    let x, y, z, col;
+    if (u < 0.34) {
+      const s = u / 0.34;
+      x = -6.0 + s * 1.9;
+      y = BEAM_Y;
+      z = 0;
+      col = cGold;
+    } else {
+      const s = (u - 0.34) / 0.66;
+      const isUp = m.branchRank < pUp;
+      const sign = isUp ? 1 : -1;
+      const bend = s < 0.36 ? Math.pow(s / 0.36, 2) * 0.28 : 0.28 + ((s - 0.36) / 0.64) * 0.72;
+      x = -4.1 + s * 3.64;
+      y = BEAM_Y + sign * dy * bend;
+      z = sign * dz * bend;
+      col = isUp ? cCyan : cCoral;
+    }
+    singleAtomPos[i * 3] = x;
+    singleAtomPos[i * 3 + 1] = y;
+    singleAtomPos[i * 3 + 2] = z;
+    singleAtomCol[i * 3] = col.r;
+    singleAtomCol[i * 3 + 1] = col.g;
+    singleAtomCol[i * 3 + 2] = col.b;
+  }
+  singleAtomGeo.attributes.position.needsUpdate = true;
+  singleAtomGeo.attributes.color.needsUpdate = true;
+}
+
+function stepCascadeAtoms(dt, isEraser) {
+  for (let i = 0; i < CASC_N_ATOMS; i++) {
+    const m = cascAtomMeta[i];
+    m.u = (m.u + dt * m.speed) % 1.0;
+    const u = m.u;
+    const r = m.route; /* 0..3: blocked at SG1 Z-; 4..5: SG2 X-; 6: SG3 Z+; 7: survives to Z- screen */
+    let x = -6.0, y = BEAM_Y, z = 0, col = cGold;
+
+    if (u < 0.16) {
+      const s = u / 0.16;
+      x = -6.0 + s * 0.8;
+      col = cGold;
+    } else if (r < 4) {
+      /* Blocked at SG1 Z- baffle */
+      const s = Math.min(1, (u - 0.16) / 0.18);
+      x = -5.2 + s * 0.9;
+      y = BEAM_Y - 0.36 * s;
+      col = cCoral;
+    } else if (!isEraser) {
+      /* Block mode Z+ -> Z-: all 4 surviving Z+ routes go straight to SG3 and stop at Z+ baffle */
+      if (u < 0.72) {
+        const s = (u - 0.16) / 0.56;
+        x = -5.2 + s * 3.65;
+        y = BEAM_Y + Math.sin(s * Math.PI) * 0.16;
+        col = cCyan;
+      } else {
+        const s = Math.min(1, (u - 0.72) / 0.18);
+        x = -1.55 + s * 0.77;
+        y = BEAM_Y + 0.36 * s;
+        col = cCyan;
+      }
+    } else {
+      /* Eraser cascade Z+ -> X+ -> Z- */
+      if (u < 0.44) {
+        const s = (u - 0.16) / 0.28;
+        x = -5.2 + s * 1.85;
+        y = BEAM_Y + Math.sin(s * Math.PI) * 0.16;
+        col = cCyan;
+      } else if (r < 6) {
+        /* Blocked at SG2 X- baffle */
+        const s = Math.min(1, (u - 0.44) / 0.18);
+        x = -3.35 + s * 0.87;
+        z = -0.38 * s;
+        col = cViolet;
+      } else if (u < 0.74) {
+        /* X+ beam to SG3 */
+        const s = (u - 0.44) / 0.30;
+        x = -3.35 + s * 1.80;
+        z = Math.sin(s * Math.PI) * 0.22;
+        col = cEmerald;
+      } else if (r === 6) {
+        /* Blocked at SG3 Z+ baffle */
+        const s = Math.min(1, (u - 0.74) / 0.18);
+        x = -1.55 + s * 0.77;
+        y = BEAM_Y + 0.36 * s;
+        col = cCyan;
+      } else {
+        /* Reaches detector Z- spot! (1/4 of prepared Z+ = 25%) */
+        const s = (u - 0.74) / 0.26;
+        x = -1.55 + s * 1.09;
+        y = BEAM_Y - 0.48 * s;
+        col = cCoral;
+      }
+    }
+
+    cascAtomPos[i * 3] = x;
+    cascAtomPos[i * 3 + 1] = y;
+    cascAtomPos[i * 3 + 2] = z;
+    cascAtomCol[i * 3] = col.r;
+    cascAtomCol[i * 3 + 1] = col.g;
+    cascAtomCol[i * 3 + 2] = col.b;
+  }
+  cascAtomGeo.attributes.position.needsUpdate = true;
+  cascAtomGeo.attributes.color.needsUpdate = true;
+}
+
+const _lblPos = new THREE.Vector3();
+function updateLabels(w, h, phys) {
+  labels.update('oven', _lblPos.set(-6.55, BEAM_Y + 0.82, 0), camera, w, h, 'Ag 原子炉', 'is-gold');
+  if (phys.mode === 'single') {
+    labels.update('sgMain', _lblPos.set(-3.45, BEAM_Y + 1.32, 0), camera, w, h, `SG 磁体 n̂(${state.axisThetaDeg}°,${state.axisPhiDeg}°)`, 'is-cyan');
+    labels.update('screen', _lblPos.set(-0.35, BEAM_Y + 1.48, 0), camera, w, h, `分束屏 P+=${(phys.sg.pUp * 100).toFixed(0)}%`, 'is-emerald');
+    labels.hide('sg1'); labels.hide('sg2'); labels.hide('sg3');
+  } else {
+    labels.hide('sgMain');
+    labels.update('sg1', _lblPos.set(-5.15, BEAM_Y + 1.02, 0), camera, w, h, 'SG1: Z+ 制备', 'is-cyan');
+    if (phys.mode === 'cascade') {
+      labels.update('sg2', _lblPos.set(-3.35, BEAM_Y + 1.02, 0), camera, w, h, 'SG2: X+ (擦除)', 'is-emerald');
+      labels.update('screen', _lblPos.set(-0.35, BEAM_Y + 1.48, 0), camera, w, h, 'Z- 屏: T=25% ✓', 'is-hero');
+    } else {
+      labels.hide('sg2');
+      labels.update('screen', _lblPos.set(-0.35, BEAM_Y + 1.48, 0), camera, w, h, 'Z- 屏: T=0% (阻断)', 'is-coral');
+    }
+    labels.update('sg3', _lblPos.set(-1.55, BEAM_Y + 1.02, 0), camera, w, h, 'SG3: Z- 分析', 'is-coral');
+  }
+
+  /* Bloch Sphere labels */
+  labels.update('pz', _lblPos.set(BLOCH_CENTER.x, BLOCH_CENTER.y + BLOCH_R + 0.25, BLOCH_CENTER.z), camera, w, h, '|+z⟩ (↑)', 'is-gold');
+  labels.update('mz', _lblPos.set(BLOCH_CENTER.x, BLOCH_CENTER.y - BLOCH_R - 0.14, BLOCH_CENTER.z), camera, w, h, '|-z⟩ (↓)', '');
+  labels.update('px', _lblPos.set(BLOCH_CENTER.x, BLOCH_CENTER.y, BLOCH_CENTER.z + BLOCH_R + 0.22), camera, w, h, '|+x⟩', '');
+  labels.update('py', _lblPos.set(BLOCH_CENTER.x + BLOCH_R + 0.22, BLOCH_CENTER.y, BLOCH_CENTER.z), camera, w, h, '|+y⟩', '');
+
+  const tipWorld = stateHandle.getWorldPosition(_lblPos);
+  tipWorld.y += 0.16;
+  labels.update('stateTip', tipWorld, camera, w, h, phys.mode === 'cascade' ? '|+x⟩ 擦除态' : '|χ⟩ 态矢', 'is-gold');
+}
+
+/* ---------- Self-Test Suite (?selftest=1) ---------- */
+function runSelfTests() {
+  const checks = [];
+
+  /* 1. Pauli algebra */
+  const pxy = CH8.pauliProduct('x', 'y');
+  const pzz = CH8.pauliProduct('z', 'z');
+  const antiErr = Math.max(
+    Math.hypot(pxy.anticommutator[0][0].re, pxy.anticommutator[0][0].im),
+    Math.hypot(pxy.anticommutator[0][1].re, pxy.anticommutator[0][1].im),
+    Math.hypot(pxy.anticommutator[1][0].re, pxy.anticommutator[1][0].im),
+    Math.hypot(pxy.anticommutator[1][1].re, pxy.anticommutator[1][1].im)
+  );
+  const ok1 = pxy.resultKey === 'z' && pxy.coeff.re === 0 && pxy.coeff.im === 1 && pzz.resultKey === 'I' && pzz.coeff.re === 1 && antiErr < 1e-12;
+  checks.push({ name: '泡利代数 σxσy=iσz, σz²=I, {σx,σy}=0', ok: ok1, detail: `${pxy.label}, antiErr=${antiErr.toExponential(1)}` });
+
+  /* 2. Bloch spinor round-trip & purity */
+  const th = 1.13, ph = 2.47;
+  const sp = CH8.spinorFromBloch(th, ph);
+  const bl = CH8.blochFromSpinor(sp.alphaRe, sp.alphaIm, sp.betaRe, sp.betaIm);
+  const rtErr = Math.max(Math.abs(bl.theta - th), Math.abs(bl.phi - ph), Math.abs(bl.purity - 1));
+  checks.push({ name: 'Bloch 球旋量双射与纯态归一 |s|²=1', ok: rtErr < 1e-12, detail: `maxErr=${rtErr.toExponential(2)}` });
+
+  /* 3. Stern-Gerlach Born probability cos²(γ/2) */
+  let sgMaxErr = 0;
+  for (const deg of [0, 60, 90, 120, 180]) {
+    const res = CH8.sternGerlachProb({ theta: deg * DEG, phi: 0.4 }, 0, 0);
+    const expP = Math.cos(deg * DEG * 0.5) ** 2;
+    sgMaxErr = Math.max(sgMaxErr, Math.abs(res.pUp - expP), Math.abs(res.pUp + res.pDown - 1));
+  }
+  checks.push({ name: 'SG 分束概率 P+=cos²(γ/2) 与概率守恒', ok: sgMaxErr < 1e-12, detail: `maxErr=${sgMaxErr.toExponential(2)}` });
+
+  /* 4. Cascaded Z+->Z- block (0) vs Z+->X+->Z- eraser (0.25) */
+  const blk = CH8.cascadedSternGerlach(['Z+', 'Z-']);
+  const era = CH8.cascadedSternGerlach(['Z+', 'X+', 'Z-']);
+  const ok4 = Math.abs(blk.totalTransmission) < 1e-12 &&
+    Math.abs(era.totalTransmission - 0.25) < 1e-12 &&
+    Math.abs(era.ovenTransmission - 0.125) < 1e-12;
+  checks.push({
+    name: '级联滤束阻断(0%)与量子擦除(25%)',
+    ok: ok4,
+    detail: `T(Z+→Z-)=${blk.totalTransmission}, T(Z+→X+→Z-)=${era.totalTransmission}`
+  });
+
+  /* 5. Larmor precession conservation & half-period phase shift */
+  const wL = 2.0;
+  const halfT = Math.PI / wL;
+  const lp0 = CH8.larmorPrecession(1.05, 0.3, wL, 0);
+  const lpHalf = CH8.larmorPrecession(1.05, 0.3, wL, halfT);
+  const normErr = Math.abs(Math.hypot(lpHalf.bloch.x, lpHalf.bloch.y, lpHalf.bloch.z) - 1);
+  const szErr = Math.abs(lpHalf.bloch.z - lp0.bloch.z);
+  const phaseErr = Math.abs((lpHalf.phi - lp0.phi) - Math.PI);
+  const ok5 = normErr < 1e-12 && szErr < 1e-12 && phaseErr < 1e-12;
+  checks.push({
+    name: '拉莫尔进动模长/s_z守恒与半周期Δφ=π',
+    ok: ok5,
+    detail: `normErr=${normErr.toExponential(1)}, Δφ=${(lpHalf.phi - lp0.phi).toFixed(6)}`
+  });
+
+  renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+/* ---------- Boot & Main Loop ---------- */
+syncSlidersFromState();
+refreshPhysics();
+
+if (new URLSearchParams(location.search).get('selftest') === '1') {
+  runSelfTests();
+}
+
+engine.startLoop((dt, w, h) => {
+  if (state.larmorOn && state.mode === 'single') {
+    state.larmorTime += dt;
+    refreshPhysics();
+  }
+  const phys = latestPhys || computeCurrentPhysics();
+  if (phys.mode === 'single') {
+    stepSingleAtoms(dt, phys);
+  } else {
+    stepCascadeAtoms(dt, phys.mode === 'cascade');
+  }
+
+  /* Collapse flash animation */
+  if (state.flashTimer > 0) {
+    state.flashTimer = Math.max(0, state.flashTimer - dt);
+    const p = 1 - state.flashTimer / 0.65;
+    flashRing.visible = true;
+    flashRing.position.copy(stateHandle.position);
+    flashRing.lookAt(camera.position);
+    const sc = 0.7 + p * 2.8;
+    flashRing.scale.set(sc, sc, 1);
+    flashRingMat.color.setHex(state.flashColor);
+    flashRingMat.opacity = (1 - p) * 0.85;
+  } else {
+    flashRing.visible = false;
+  }
+
+  updateLabels(w, h, phys);
+});
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>线性谐振子与相干态 · M11 · 量子力学 3D 实验室</title>
+<meta name="description" content="3D 半透明发光抛物势能谷与等间距能级台阶：切换本征定态 n=0..8 与 Glauber 相干态波包，直观对比经典概率密度、禁区隧穿概率与最小不确定度 ΔxΔp=ℏ/2。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="icon" sizes="any" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch3-1d-physics.js"></script>
+</head>
+<body data-qm-mx="M11" data-lab-theme="well">
+<main class="stage">
+  <canvas id="gl" aria-label="线性谐振子与相干态 3D 交互场景"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器暂不支持 WebGL 3D 渲染，请启用硬件加速后重试。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>线性谐振子与相干态</h1>
+      <span class="brand-meta">M11 · §3.7 线性谐振子 · <b>ℏ = m = 1</b></span>
+    </div>
+    <div class="insight" id="insightBox">
+      正在初始化线性谐振子与相干态 3D 实验室…
+    </div>
+    <section class="eq-pop" id="eqPop" hidden aria-label="核心物理公式">
+      <div><strong>势能与等间距能级</strong>（零点能 $E_0 = \frac12\hbar\omega$）：</div>
+      <div>$$V(x) = \frac{1}{2}m\omega^2 x^2,\qquad E_n = \left(n + \frac{1}{2}\right)\hbar\omega\quad (n=0,1,2,\dots)$$</div>
+      <div><strong>本征波函数与经典转折点</strong>（$\xi = \sqrt{m\omega/\hbar}\,x$）：</div>
+      <div>$$\psi_n(x)=\left(\frac{m\omega}{\pi\hbar}\right)^{1/4}\frac{1}{\sqrt{2^n n!}}H_n(\xi)e^{-\xi^2/2},\quad x_c = \sqrt{\frac{(2n+1)\hbar}{m\omega}},\quad P_{\text{cl}}(x)=\frac{1}{\pi\sqrt{x_c^2-x^2}}$$</div>
+      <div><strong>Glauber 相干态</strong>（$\hat a|\alpha\rangle = \alpha|\alpha\rangle$，无形变振荡）：</div>
+      <div>$$\langle x\rangle(t) = \sqrt{\frac{2\hbar}{m\omega}}\operatorname{Re}(\alpha_0 e^{-i\omega t}),\qquad \Delta x\cdot\Delta p \equiv \frac{\hbar}{2}$$</div>
+    </section>
+  </header>
+
+  <div class="stage-tools" role="toolbar" aria-label="视角与视图控制">
+    <div class="seg" role="group" aria-label="相机视角">
+      <button type="button" data-cam="iso" aria-pressed="true">立体全景</button>
+      <button type="button" data-cam="front" aria-pressed="false">正视抛物谷</button>
+      <button type="button" data-cam="side" aria-pressed="false">复螺旋端视</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视振荡</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制面板">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl" id="ctrlN">
+          <div class="ctrl-head">
+            <label for="sliderN">量子数 n (0..8)</label>
+            <span class="ctrl-val" id="valN">n = 0 (基态)</span>
+          </div>
+          <input id="sliderN" type="range" min="0" max="8" step="1" value="0">
+        </div>
+        <div class="ctrl" id="ctrlAlpha">
+          <div class="ctrl-head">
+            <label for="sliderAlpha">相干态振幅 |α|</label>
+            <span class="ctrl-val" id="valAlpha">1.80</span>
+          </div>
+          <input id="sliderAlpha" type="range" min="0.00" max="2.50" step="0.05" value="1.80">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderOmega">角频率 ω</label>
+            <span class="ctrl-val" id="valOmega">1.00</span>
+          </div>
+          <input id="sliderOmega" type="range" min="0.55" max="1.35" step="0.05" value="1.00">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="sliderSpeed">演化速度</label>
+            <span class="ctrl-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="2.4" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-active" id="btnModeEigen">本征定态 |n⟩</button>
+          <button type="button" class="lab-btn" id="btnModeCoherent">Glauber 相干态 |α⟩</button>
+          <button type="button" class="lab-btn" id="btnHighN">高激发对应 (n=8)</button>
+          <button type="button" class="lab-btn" id="btnViewMode">显示：3D 复螺旋</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停 (Space)</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 (R)</button>
+          <a class="lab-doc-link" href="../../chapters/03-1d/manuscripts/book.html">第3章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>态模式 <b class="is-violet" id="hudMode">本征态 n=0</b></span>
+    <span>能量 E <b class="is-gold" id="hudE">0.500 ℏω</b></span>
+    <span>转折点 ±x_c <b class="is-cyan" id="hudXc">±1.000</b></span>
+    <span>禁区隧穿 <b class="is-coral" id="hudTunnel">15.73%</b></span>
+    <span>不确定度 ΔxΔp <b class="is-emerald" id="hudUncert">0.500 ℏ</b></span>
+    <span>⟨x⟩ 位置 <b id="hudExpX">0.000</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createContactShadowDisc,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH3_PHYSICS;
+const M = 1;
+const HBAR = 1;
+
+function showRuntimeError(err) {
+  let box = document.getElementById('errbox');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'errbox';
+    document.body.appendChild(box);
+  }
+  box.textContent = String(err && err.stack ? err.stack : err);
+}
+window.addEventListener('error', (e) => showRuntimeError(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showRuntimeError(e.reason));
+
+/* =========================================================================
+ * Self-Test Suite (?selftest=1) — 5 strict mathematical checks
+ * ========================================================================= */
+function runSelfTest() {
+  const checks = [];
+  const linspace = (a, b, n) => {
+    const arr = new Array(n);
+    const step = (b - a) / (n - 1);
+    for (let i = 0; i < n; i++) arr[i] = a + i * step;
+    return arr;
+  };
+  const trapz = (y, x) => {
+    let s = 0;
+    for (let i = 0; i < x.length - 1; i++) s += 0.5 * (y[i] + y[i + 1]) * (x[i + 1] - x[i]);
+    return s;
+  };
+
+  // 1. Equidistant harmonic energy levels E_n = (n + 1/2) hbar omega
+  {
+    const omega = 1.25;
+    let maxErr = 0;
+    for (let n = 0; n <= 8; n++) {
+      const En = P.harmonicEnergy(n, omega, HBAR);
+      maxErr = Math.max(maxErr, Math.abs(En - (n + 0.5) * HBAR * omega));
+    }
+    const zpeOk = Math.abs(P.harmonicEnergy(0, omega, HBAR) - 0.5 * HBAR * omega) < 1e-14;
+    checks.push({
+      name: '等间距能级 E_n = (n + 1/2)ℏω 与零点能 E₀ = ½ℏω (n=0..8)',
+      ok: maxErr < 1e-14 && zpeOk,
+      detail: `maxErr=${maxErr.toExponential(2)}, E₀=${P.harmonicEnergy(0, omega, HBAR).toFixed(4)}`
+    });
+  }
+
+  // 2. Orthonormality ∫ ψ_m(x) ψ_n(x) dx = δ_mn for m,n in {0,1,2,3}
+  {
+    const xs = linspace(-10, 10, 4001);
+    const states = [0, 1, 2, 3].map((n) => P.harmonicPsi(n, xs, M, 1.0, HBAR).psi);
+    let maxErr = 0;
+    for (let m = 0; m < 4; m++) {
+      for (let n = 0; n < 4; n++) {
+        const prod = xs.map((_, i) => states[m][i] * states[n][i]);
+        const overlap = trapz(prod, xs);
+        maxErr = Math.max(maxErr, Math.abs(overlap - (m === n ? 1 : 0)));
+      }
+    }
+    checks.push({
+      name: '谐振子本征态正交归一化 ∫ψ_m ψ_n dx = δ_mn (m,n≤3)',
+      ok: maxErr < 1e-6,
+      detail: `max|⟨m|n⟩ - δ_mn| = ${maxErr.toExponential(2)}`
+    });
+  }
+
+  // 3. Ground state forbidden-region tunneling probability erfc(1) ≈ 0.157299207
+  {
+    const st0 = P.harmonicPsi(0, [0], M, 1.0, HBAR);
+    const erfc1 = 0.15729920705028513;
+    const err = Math.abs(st0.tunnelProb - erfc1);
+    checks.push({
+      name: '基态经典禁区隧穿概率 P(|x| > x_c) = erfc(1) ≈ 15.73%',
+      ok: err < 1e-6,
+      detail: `P_tunnel=${(st0.tunnelProb * 100).toFixed(5)}%, exact=${(erfc1 * 100).toFixed(5)}%`
+    });
+  }
+
+  // 4. Coherent state minimal uncertainty Δx·Δp === ℏ/2 and classical trajectory
+  {
+    const omega = 1.1, alpha0 = 1.8;
+    const times = [0, 0.45, 1.2, 2.5, 4.1];
+    let maxUncErr = 0, maxTrajErr = 0;
+    for (const t of times) {
+      const cs = P.coherentState([0], t, alpha0, M, omega, HBAR);
+      maxUncErr = Math.max(maxUncErr, Math.abs(cs.product - 0.5 * HBAR));
+      const xClassic = Math.sqrt((2 * HBAR) / (M * omega)) * alpha0 * Math.cos(omega * t);
+      maxTrajErr = Math.max(maxTrajErr, Math.abs(cs.expX - xClassic));
+    }
+    checks.push({
+      name: 'Glauber 相干态全程最小不确定度 Δx·Δp = ℏ/2 与经典简谐轨迹',
+      ok: maxUncErr < 1e-14 && maxTrajErr < 1e-14,
+      detail: `max|ΔxΔp-ℏ/2|=${maxUncErr.toExponential(2)}, max|⟨x⟩-x_cl|=${maxTrajErr.toExponential(2)}`
+    });
+  }
+
+  // 5. Coherent state non-spreading norm === 1 and total energy conservation
+  {
+    const omega = 1.0, alpha0 = 2.0;
+    const xs = linspace(-10, 10, 4001);
+    const cs = P.coherentState(xs, 1.37, alpha0, M, omega, HBAR);
+    const norm = trapz(cs.prob, xs);
+    const eKin = (cs.expP * cs.expP + cs.deltaP * cs.deltaP) / (2 * M);
+    const ePot = 0.5 * M * omega * omega * (cs.expX * cs.expX + cs.deltaX * cs.deltaX);
+    const eExact = HBAR * omega * (alpha0 * alpha0 + 0.5);
+    const eErr = Math.abs((eKin + ePot) - eExact);
+    checks.push({
+      name: '相干态无形变归一化 ∫|Ψ|²dx = 1 且 ⟨T⟩+⟨V⟩ = (|α|²+½)ℏω',
+      ok: Math.abs(norm - 1) < 1e-6 && eErr < 1e-13,
+      detail: `norm=${norm.toFixed(6)}, ⟨T⟩+⟨V⟩=${(eKin + ePot).toFixed(6)}, exact=${eExact.toFixed(6)}`
+    });
+  }
+
+  return renderSelfTestPanel(document.getElementById('selftestPanel'), checks);
+}
+
+if (new URLSearchParams(location.search).get('selftest') === '1') runSelfTest();
+
+/* =========================================================================
+ * Simulation State & DOM References
+ * ========================================================================= */
+const state = {
+  mode: 'eigen', // 'eigen' | 'coherent'
+  n: 0,
+  alpha0: 1.80,
+  omega: 1.00,
+  speed: 1.0,
+  viewMode: 'helix', // 'helix' | 'prob' | 'real'
+  playing: true,
+  time: 0
+};
+
+const el = {
+  canvas: document.getElementById('gl'),
+  labels: document.getElementById('labelsLayer'),
+  insight: document.getElementById('insightBox'),
+  eqPop: document.getElementById('eqPop'),
+  btnEq: document.getElementById('btnEq'),
+  dockShell: document.getElementById('dockShell'),
+  dockToggle: document.getElementById('dockToggle'),
+  ctrlN: document.getElementById('ctrlN'),
+  ctrlAlpha: document.getElementById('ctrlAlpha'),
+  sliderN: document.getElementById('sliderN'),
+  sliderAlpha: document.getElementById('sliderAlpha'),
+  sliderOmega: document.getElementById('sliderOmega'),
+  sliderSpeed: document.getElementById('sliderSpeed'),
+  valN: document.getElementById('valN'),
+  valAlpha: document.getElementById('valAlpha'),
+  valOmega: document.getElementById('valOmega'),
+  valSpeed: document.getElementById('valSpeed'),
+  btnModeEigen: document.getElementById('btnModeEigen'),
+  btnModeCoherent: document.getElementById('btnModeCoherent'),
+  btnHighN: document.getElementById('btnHighN'),
+  btnViewMode: document.getElementById('btnViewMode'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReset: document.getElementById('btnReset'),
+  hudMode: document.getElementById('hudMode'),
+  hudE: document.getElementById('hudE'),
+  hudXc: document.getElementById('hudXc'),
+  hudTunnel: document.getElementById('hudTunnel'),
+  hudUncert: document.getElementById('hudUncert'),
+  hudExpX: document.getElementById('hudExpX')
+};
+
+/* =========================================================================
+ * 3D Engine & Stage Setup
+ * ========================================================================= */
+const CAM_PRESETS = {
+  iso:   { pos: [0.0, 5.2, 14.0], target: [0, 2.2, 0] },
+  front: { pos: [0.0, 2.6, 15.0], target: [0, 2.3, 0] },
+  side:  { pos: [12.8, 3.3, 2.4], target: [0, 2.1, 0] },
+  top:   { pos: [0.0, 14.6, 2.8], target: [0, 1.4, 0] }
+};
+
+const engine = createLabEngine(el.canvas, {
+  theme: 'well',
+  cameraPos: CAM_PRESETS.iso.pos,
+  cameraTarget: CAM_PRESETS.iso.target,
+  minDistance: 4.5,
+  maxDistance: 32
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'well', { width: 14.6, depth: 7.6, floorY: 0 });
+
+const labels = createLabelManager(el.labels);
+const scope = createMiniScope({
+  title: '量子 |ψₙ|² vs 经典概率密度',
+  meta: '禁区隧穿 · 对应原理',
+  width: 286,
+  height: 148,
+  onOpen: () => drawScope()
+});
+
+wireDockCollapse(el.dockShell, el.dockToggle, el.btnEq, el.eqPop);
+el.btnEq.addEventListener('click', () => {
+  if (!el.eqPop.hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([el.eqPop]).catch(() => {});
+  }
+});
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* =========================================================================
+ * Coordinate System & 3D Parabolic Potential Valley V(x) = 1/2 m ω² x²
+ * ========================================================================= */
+const X_PHYS_MAX = 6.0;
+const X_SCALE = 1.04; // [-6.24, +6.24]
+const Y_FLOOR = 0.22;
+const Y_PER_E = 0.40;
+const Y_TOP = 5.10;
+const E_TOP = (Y_TOP - Y_FLOOR) / Y_PER_E;
+const TROUGH_DEPTH = 3.5;
+
+function worldX(xp) { return xp * X_SCALE; }
+function yOfE(E) { return Y_FLOOR + E * Y_PER_E; }
+function potentialV(x) { return 0.5 * M * state.omega * state.omega * x * x; }
+
+// Custom translucent 3D parabolic glass trough
+const N_TROUGH = 120;
+const troughPos = new Float32Array(N_TROUGH * 2 * 3);
+const troughIdx = [];
+for (let i = 0; i < N_TROUGH - 1; i++) {
+  const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+  troughIdx.push(a, b, c, b, d, c);
+}
+const troughGeo = new THREE.BufferGeometry();
+troughGeo.setAttribute('position', new THREE.BufferAttribute(troughPos, 3));
+troughGeo.setIndex(troughIdx);
+const troughMat = materials.glassViolet.clone();
+troughMat.opacity = 0.24;
+const troughMesh = new THREE.Mesh(troughGeo, troughMat);
+scene.add(troughMesh);
+
+const frontRimPos = new Float32Array(N_TROUGH * 3);
+const backRimPos = new Float32Array(N_TROUGH * 3);
+const frontRimGeo = new THREE.BufferGeometry();
+frontRimGeo.setAttribute('position', new THREE.BufferAttribute(frontRimPos, 3));
+const backRimGeo = new THREE.BufferGeometry();
+backRimGeo.setAttribute('position', new THREE.BufferAttribute(backRimPos, 3));
+const rimMat = new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.88 });
+scene.add(new THREE.Line(frontRimGeo, rimMat), new THREE.Line(backRimGeo, rimMat));
+
+// Transverse parabolic ribs for 3D depth perception
+const N_RIBS = 9;
+const ribLines = [];
+for (let i = 0; i < N_RIBS; i++) {
+  const g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0, -TROUGH_DEPTH * 0.5),
+    new THREE.Vector3(0, 0, +TROUGH_DEPTH * 0.5)
+  ]);
+  const line = new THREE.Line(
+    g,
+    new THREE.LineBasicMaterial({ color: 0x94a8e8, transparent: true, opacity: 0.24 })
+  );
+  scene.add(line);
+  ribLines.push(line);
+}
+
+/* =========================================================================
+ * Equidistant Energy Level Steps E_n = (n + 1/2)ℏω (n = 0..8)
+ * ========================================================================= */
+const N_LEVELS = 9;
+const GHOST_PTS = 110;
+const xGhostPhys = new Array(GHOST_PTS);
+for (let i = 0; i < GHOST_PTS; i++) {
+  xGhostPhys[i] = -X_PHYS_MAX + (2 * X_PHYS_MAX * i) / (GHOST_PTS - 1);
+}
+
+const levelSteps = [];
+for (let n = 0; n < N_LEVELS; n++) {
+  const rungGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-1, 0, 0),
+    new THREE.Vector3(1, 0, 0)
+  ]);
+  const rungMat = new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.34 });
+  const rung = new THREE.Line(rungGeo, rungMat);
+
+  const gPos = new Float32Array(GHOST_PTS * 3);
+  const gGeo = new THREE.BufferGeometry();
+  gGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+  const gMat = new THREE.LineBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.20 });
+  const ghost = new THREE.Line(gGeo, gMat);
+
+  scene.add(rung, ghost);
+  levelSteps.push({ rung, rungMat, ghost, gGeo, gPos, gMat });
+}
+
+// Classical Turning Point Glowing Pillars (±x_c)
+const turnPillarGeo = new THREE.CylinderGeometry(0.036, 0.036, 1, 12);
+const turnSphereGeo = new THREE.SphereGeometry(0.11, 16, 16);
+const turnLeftPillar = new THREE.Mesh(turnPillarGeo, materials.glowCoral);
+const turnRightPillar = new THREE.Mesh(turnPillarGeo, materials.glowCoral);
+const turnLeftCap = new THREE.Mesh(turnSphereGeo, materials.glowCoral);
+const turnRightCap = new THREE.Mesh(turnSphereGeo, materials.glowCoral);
+scene.add(turnLeftPillar, turnRightPillar, turnLeftCap, turnRightCap);
+
+// Synchronized Classical Harmonic Oscillator Sphere (visible in Coherent State mode)
+const classicalGroup = new THREE.Group();
+const classicalBall = new THREE.Mesh(new THREE.SphereGeometry(0.20, 24, 24), materials.glowGold);
+const classicalHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(0.28, 0.028, 10, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.8 })
+);
+classicalHalo.rotation.x = Math.PI / 2;
+classicalBall.add(classicalHalo);
+const classicalShadow = createContactShadowDisc(0.32, 0.32, 0.48);
+classicalShadow.position.y = 0.02;
+
+// Luminous vertical tether connecting classical ball -> coherent wavepacket peak
+const tetherPos = new Float32Array(6);
+const tetherGeo = new THREE.BufferGeometry();
+tetherGeo.setAttribute('position', new THREE.BufferAttribute(tetherPos, 3));
+const tetherLine = new THREE.Line(
+  tetherGeo,
+  new THREE.LineDashedMaterial({ color: 0xffd27a, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.75 })
+);
+classicalGroup.add(classicalBall, classicalShadow, tetherLine);
+scene.add(classicalGroup);
+
+/* =========================================================================
+ * 3D Complex Wave Ribbons + Forbidden Tunneling Tails + Floor |ψ|²
+ * ========================================================================= */
+const N_PTS = 320;
+const N_TAIL = 80;
+const xPhysGrid = new Array(N_PTS);
+const xWorldGrid = new Float32Array(N_PTS);
+for (let i = 0; i < N_PTS; i++) {
+  const xp = -X_PHYS_MAX + (2 * X_PHYS_MAX * i) / (N_PTS - 1);
+  xPhysGrid[i] = xp;
+  xWorldGrid[i] = worldX(xp);
+}
+
+const mainRibbon = createWaveRibbon3D(N_PTS, { lineOpacity: 0.98, curtainOpacity: 0.36 });
+const floorProbRibbon = createWaveRibbon3D(N_PTS, { lineOpacity: 0.85, curtainOpacity: 0.24 });
+const leftTailRibbon = createWaveRibbon3D(N_TAIL, { lineOpacity: 0.95, curtainOpacity: 0.56 });
+const rightTailRibbon = createWaveRibbon3D(N_TAIL, { lineOpacity: 0.95, curtainOpacity: 0.56 });
+scene.add(mainRibbon.group, floorProbRibbon.group, leftTailRibbon.group, rightTailRibbon.group);
+
+// Preallocated buffers
+const eigenPsiBuf = new Float32Array(N_PTS);
+const reBuf = new Float32Array(N_PTS);
+const imBuf = new Float32Array(N_PTS);
+
+const xTailLPhys = new Array(N_TAIL), xTailLWorld = new Float32Array(N_TAIL);
+const xTailRPhys = new Array(N_TAIL), xTailRWorld = new Float32Array(N_TAIL);
+const psiTailL = new Float32Array(N_TAIL), psiTailR = new Float32Array(N_TAIL);
+const reTailL = new Float32Array(N_TAIL), imTailL = new Float32Array(N_TAIL);
+const reTailR = new Float32Array(N_TAIL), imTailR = new Float32Array(N_TAIL);
+
+let eigenCache = null;
+let lastCoherent = null;
+
+function rebuildTroughAndSpectrum() {
+  const xTop = Math.min(X_PHYS_MAX, Math.sqrt((2 * E_TOP) / (M * state.omega * state.omega)));
+
+  // Update 3D parabolic trough mesh & rims
+  for (let i = 0; i < N_TROUGH; i++) {
+    const xp = -xTop + (2 * xTop * i) / (N_TROUGH - 1);
+    const xw = worldX(xp);
+    const yw = yOfE(potentialV(xp));
+
+    const bi = i * 6;
+    troughPos[bi] = xw; troughPos[bi + 1] = yw; troughPos[bi + 2] = -TROUGH_DEPTH * 0.5;
+    troughPos[bi + 3] = xw; troughPos[bi + 4] = yw; troughPos[bi + 5] = +TROUGH_DEPTH * 0.5;
+
+    frontRimPos[i * 3] = xw; frontRimPos[i * 3 + 1] = yw; frontRimPos[i * 3 + 2] = +TROUGH_DEPTH * 0.5;
+    backRimPos[i * 3] = xw; backRimPos[i * 3 + 1] = yw; backRimPos[i * 3 + 2] = -TROUGH_DEPTH * 0.5;
+  }
+  troughGeo.attributes.position.needsUpdate = true;
+  troughGeo.computeVertexNormals();
+  frontRimGeo.attributes.position.needsUpdate = true;
+  backRimGeo.attributes.position.needsUpdate = true;
+
+  for (let i = 0; i < N_RIBS; i++) {
+    const frac = -0.88 + (1.76 * i) / (N_RIBS - 1);
+    const xp = xTop * frac;
+    const xw = worldX(xp);
+    const yw = yOfE(potentialV(xp));
+    const p = ribLines[i].geometry.attributes.position;
+    p.setXYZ(0, xw, yw, -TROUGH_DEPTH * 0.5);
+    p.setXYZ(1, xw, yw, +TROUGH_DEPTH * 0.5);
+    p.needsUpdate = true;
+  }
+
+  // Update all 9 equidistant energy rungs E_n = (n + 1/2) hbar omega
+  for (let n = 0; n < N_LEVELS; n++) {
+    const st = P.harmonicPsi(n, xGhostPhys, M, state.omega, HBAR);
+    const yL = yOfE(st.energy);
+    const xcW = worldX(Math.min(X_PHYS_MAX, st.classicalTurningX));
+    const entry = levelSteps[n];
+    const isVisible = yL <= Y_TOP + 0.15;
+    entry.rung.visible = isVisible;
+    entry.ghost.visible = isVisible;
+    if (!isVisible) continue;
+
+    const rp = entry.rung.geometry.attributes.position;
+    rp.setXYZ(0, -xcW, yL, 0);
+    rp.setXYZ(1, +xcW, yL, 0);
+    rp.needsUpdate = true;
+
+    const isActive = state.mode === 'eigen' && n === state.n;
+    entry.rungMat.color.setHex(isActive ? 0xffd27a : 0x7fe0ff);
+    entry.rungMat.opacity = isActive ? 0.96 : 0.34;
+
+    for (let j = 0; j < GHOST_PTS; j++) {
+      entry.gPos[j * 3] = worldX(xGhostPhys[j]);
+      entry.gPos[j * 3 + 1] = yL + st.psi[j] * 0.24;
+      entry.gPos[j * 3 + 2] = -1.08;
+    }
+    entry.gGeo.attributes.position.needsUpdate = true;
+    entry.gMat.color.setHex(isActive ? 0xffd27a : 0xb9a7ff);
+    entry.gMat.opacity = isActive ? 0.58 : 0.18;
+  }
+
+  // Evaluate eigenstate & forbidden tail grids
+  eigenCache = P.harmonicPsi(state.n, xPhysGrid, M, state.omega, HBAR);
+  for (let i = 0; i < N_PTS; i++) eigenPsiBuf[i] = eigenCache.psi[i];
+
+  const xc = state.mode === 'eigen'
+    ? eigenCache.classicalTurningX
+    : Math.sqrt((2 * HBAR) / (M * state.omega)) * state.alpha0;
+  const activeE = state.mode === 'eigen'
+    ? eigenCache.energy
+    : HBAR * state.omega * (state.alpha0 * state.alpha0 + 0.5);
+  const yActive = Math.min(Y_TOP, yOfE(activeE));
+
+  // Position classical turning point glowing pillars (±x_c)
+  const showTurn = xc > 0.05 && xc < X_PHYS_MAX;
+  turnLeftPillar.visible = showTurn;
+  turnRightPillar.visible = showTurn;
+  turnLeftCap.visible = showTurn;
+  turnRightCap.visible = showTurn;
+  if (showTurn) {
+    const xcW = worldX(xc);
+    const yV = Math.min(Y_TOP, yOfE(potentialV(xc)));
+    const pH = Math.max(0.1, yV - Y_FLOOR);
+    turnLeftPillar.scale.set(1, pH, 1);
+    turnRightPillar.scale.set(1, pH, 1);
+    turnLeftPillar.position.set(-xcW, Y_FLOOR + pH * 0.5, 0);
+    turnRightPillar.position.set(+xcW, Y_FLOOR + pH * 0.5, 0);
+    turnLeftCap.position.set(-xcW, yV, 0);
+    turnRightCap.position.set(+xcW, yV, 0);
+  }
+
+  // Precompute eigenstate forbidden tail grids (|x| >= x_c)
+  const xcClip = Math.min(X_PHYS_MAX - 0.1, eigenCache.classicalTurningX);
+  for (let i = 0; i < N_TAIL; i++) {
+    const f = i / (N_TAIL - 1);
+    xTailLPhys[i] = -X_PHYS_MAX + f * (X_PHYS_MAX - xcClip);
+    xTailLWorld[i] = worldX(xTailLPhys[i]);
+    xTailRPhys[i] = xcClip + f * (X_PHYS_MAX - xcClip);
+    xTailRWorld[i] = worldX(xTailRPhys[i]);
+  }
+  const tL = P.harmonicPsi(state.n, xTailLPhys, M, state.omega, HBAR);
+  const tR = P.harmonicPsi(state.n, xTailRPhys, M, state.omega, HBAR);
+  for (let i = 0; i < N_TAIL; i++) {
+    psiTailL[i] = tL.psi[i];
+    psiTailR[i] = tR.psi[i];
+  }
+
+  classicalGroup.visible = state.mode === 'coherent';
+  leftTailRibbon.group.visible = state.mode === 'eigen';
+  rightTailRibbon.group.visible = state.mode === 'eigen';
+
+  updateUIReadouts();
+  updateWaveAndBall(state.time);
+  drawScope();
+}
+
+function updateUIReadouts() {
+  const isEigen = state.mode === 'eigen';
+  el.ctrlN.style.opacity = isEigen ? '1' : '0.42';
+  el.sliderN.disabled = !isEigen;
+  el.ctrlAlpha.style.opacity = isEigen ? '0.42' : '1';
+  el.sliderAlpha.disabled = isEigen;
+
+  el.valN.textContent = state.n === 0 ? 'n = 0 (基态零点能)' : `n = ${state.n} (${state.n % 2 === 0 ? '偶' : '奇'}宇称)`;
+  el.valAlpha.textContent = state.alpha0.toFixed(2);
+  el.valOmega.textContent = state.omega.toFixed(2);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+
+  el.btnModeEigen.classList.toggle('is-active', isEigen);
+  el.btnModeCoherent.classList.toggle('is-active', !isEigen);
+  el.btnHighN.classList.toggle('is-active', isEigen && state.n === 8);
+  const modeMap = { helix: '3D 复螺旋', prob: '概率密度 |ψ|²', real: '实部 Re ψ' };
+  el.btnViewMode.textContent = `显示：${modeMap[state.viewMode]}`;
+  el.btnPlay.textContent = state.playing ? '暂停 (Space)' : '继续 (Space)';
+
+  if (isEigen) {
+    const E = eigenCache.energy;
+    const xc = eigenCache.classicalTurningX;
+    const tp = eigenCache.tunnelProb;
+    const uncert = (state.n + 0.5) * HBAR;
+
+    el.hudMode.textContent = `本征态 |${state.n}⟩`;
+    el.hudE.textContent = `${E.toFixed(3)} (${(state.n + 0.5).toFixed(1)}ℏω)`;
+    el.hudXc.textContent = `±${xc.toFixed(3)}`;
+    el.hudTunnel.textContent = `${(tp * 100).toFixed(2)}%`;
+    el.hudUncert.textContent = `${uncert.toFixed(3)} ℏ`;
+    el.hudExpX.textContent = '0.000 (定态)';
+
+    if (state.n === 0) {
+      el.insight.innerHTML =
+        `<strong>谐振子基态 n = 0（零点能 E₀ = ½ℏω = ${E.toFixed(2)}）</strong>：受不确定度原理制约能量无法归零（<span class="c-emerald">Δx·Δp = 0.500 ℏ 达海森堡下界</span>）；` +
+        `经典转折点 ±x<sub>c</sub> = ±${xc.toFixed(2)} 外的禁区隧穿概率高达 <span class="c-coral">${(tp * 100).toFixed(2)}%</span>！`;
+    } else {
+      el.insight.innerHTML =
+        `<strong>谐振子激发态 n = ${state.n}</strong>（能级 E<sub>${state.n}</sub> = ${(state.n + 0.5).toFixed(1)}ℏω = ${E.toFixed(2)}，${state.n} 个节点）：` +
+        `禁区隧穿概率降至 <span class="c-coral">${(tp * 100).toFixed(2)}%</span>；观察右上示波器，|ψ<sub>${state.n}</sub>|² 的峰包络正逐步逼近金色虚线 <span class="c-gold">经典 U 形概率分布</span>！`;
+    }
+
+    scope.setEnergyBars([
+      { label: '经典允许区', value: 1 - tp, color: '#7fe0ff', text: `允许区 ${((1 - tp) * 100).toFixed(1)}%` },
+      { label: '禁区隧穿', value: tp, color: '#ff857a', text: `禁区隧穿 ${(tp * 100).toFixed(2)}%` }
+    ], 1.0);
+  } else {
+    const E = HBAR * state.omega * (state.alpha0 * state.alpha0 + 0.5);
+    const ampX = Math.sqrt((2 * HBAR) / (M * state.omega)) * state.alpha0;
+    el.hudMode.textContent = `相干态 |α=${state.alpha0.toFixed(1)}⟩`;
+    el.hudE.textContent = `${E.toFixed(3)} (⟨n⟩=${(state.alpha0 * state.alpha0).toFixed(2)})`;
+    el.hudXc.textContent = `±${ampX.toFixed(3)}`;
+    el.hudTunnel.textContent = '无形变波包';
+    el.hudUncert.textContent = '0.500 ℏ (最小)';
+
+    el.insight.innerHTML =
+      `<strong>Glauber 相干态 |α⟩（|α| = ${state.alpha0.toFixed(2)}，平均声子数 ⟨n⟩ = ${(state.alpha0 * state.alpha0).toFixed(2)}）</strong>：` +
+      `复螺旋高斯波包沿抛物势谷做<strong>不展宽、无形变</strong>简谐往复振荡，底部金色经典小球与波包峰严格同步，` +
+      `全程保持 <span class="c-emerald">海森堡最小不确定度 Δx·Δp ≡ ℏ/2</span>！`;
+  }
+}
+
+/* =========================================================================
+ * Real-Time Wavefunction & Classical Ball Evolution
+ * ========================================================================= */
+function updateWaveAndBall(t) {
+  const amp = state.viewMode === 'prob' ? 1.10 : 0.92;
+
+  if (state.mode === 'eigen') {
+    const yBase = Math.min(Y_TOP, yOfE(eigenCache.energy));
+    const ph = -(eigenCache.energy * t) / HBAR;
+    const ct = Math.cos(ph), st = Math.sin(ph);
+
+    for (let i = 0; i < N_PTS; i++) {
+      reBuf[i] = eigenPsiBuf[i] * ct;
+      imBuf[i] = eigenPsiBuf[i] * st;
+    }
+
+    mainRibbon.update(xWorldGrid, reBuf, imBuf, {
+      mode: state.viewMode, yBase, zBase: 0, ampScale: amp
+    });
+    floorProbRibbon.update(xWorldGrid, reBuf, imBuf, {
+      mode: 'prob', yBase: Y_FLOOR + 0.03, zBase: -1.88, ampScale: 1.0, color: 0x6ef0c8
+    });
+
+    // Coral-highlighted classically forbidden tunneling tails (|x| > x_c)
+    for (let i = 0; i < N_TAIL; i++) {
+      reTailL[i] = psiTailL[i] * ct; imTailL[i] = psiTailL[i] * st;
+      reTailR[i] = psiTailR[i] * ct; imTailR[i] = psiTailR[i] * st;
+    }
+    const tailCfg = {
+      mode: state.viewMode === 'prob' ? 'prob' : 'helix',
+      yBase, zBase: 0.02, ampScale: amp * 1.03, color: 0xff857a
+    };
+    leftTailRibbon.update(xTailLWorld, reTailL, imTailL, tailCfg);
+    rightTailRibbon.update(xTailRWorld, reTailR, imTailR, tailCfg);
+  } else {
+    const cs = P.coherentState(xPhysGrid, t, state.alpha0, M, state.omega, HBAR);
+    lastCoherent = cs;
+    const yBase = Math.min(Y_TOP - 0.15, yOfE(cs.energy));
+
+    for (let i = 0; i < N_PTS; i++) {
+      reBuf[i] = cs.re[i];
+      imBuf[i] = cs.im[i];
+    }
+
+    mainRibbon.update(xWorldGrid, reBuf, imBuf, {
+      mode: state.viewMode, yBase, zBase: 0, ampScale: amp
+    });
+    floorProbRibbon.update(xWorldGrid, reBuf, imBuf, {
+      mode: 'prob', yBase: Y_FLOOR + 0.03, zBase: -1.88, ampScale: 1.0, color: 0xffd27a
+    });
+
+    // Update synchronized classical harmonic oscillator sphere along parabolic bottom
+    const ballXw = worldX(cs.expX);
+    const ballYw = Math.min(Y_TOP, yOfE(potentialV(cs.expX))) + 0.21;
+    classicalBall.position.set(ballXw, ballYw, 0);
+    classicalShadow.position.set(ballXw, Y_FLOOR + 0.02, 0);
+
+    // Tether line from classical sphere up to wavepacket center
+    tetherPos[0] = ballXw; tetherPos[1] = ballYw; tetherPos[2] = 0;
+    tetherPos[3] = ballXw; tetherPos[4] = yBase; tetherPos[5] = 0;
+    tetherGeo.attributes.position.needsUpdate = true;
+    tetherLine.computeLineDistances();
+
+    // Update live HUD ⟨x⟩ & kinetic/potential energy conservation bar
+    el.hudExpX.textContent = cs.expX.toFixed(3);
+    el.hudUncert.textContent = `${cs.product.toFixed(3)} ℏ (最小)`;
+
+    const eKin = (cs.expP * cs.expP + cs.deltaP * cs.deltaP) / (2 * M);
+    const ePot = 0.5 * M * state.omega * state.omega * (cs.expX * cs.expX + cs.deltaX * cs.deltaX);
+    scope.setEnergyBars([
+      { label: '平均动能 ⟨T⟩', value: eKin, color: '#7fe0ff', text: `⟨T⟩ ${eKin.toFixed(2)}` },
+      { label: '平均势能 ⟨V⟩', value: ePot, color: '#ffd27a', text: `⟨V⟩ ${ePot.toFixed(2)}` }
+    ], cs.energy);
+  }
+}
+
+/* =========================================================================
+ * 2D Mini Scope: Quantum |ψ_n|² vs Classical P_cl(x) OR Coherent Packet + Phase
+ * ========================================================================= */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const ctx = scope.ctx;
+  const W = scope.width;
+  const H = scope.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 26, padR = 10, padT = 16, padB = 20;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  if (state.mode === 'eigen') {
+    scope.setTitle(`|ψ_${state.n}(x)|² vs 经典概率密度`);
+    scope.setMeta(`禁区 ${(eigenCache.tunnelProb * 100).toFixed(2)}%`);
+
+    const xc = eigenCache.classicalTurningX;
+    const xMax = Math.max(xc * 1.55, 2.8);
+    const maxP = Math.max(0.65, ...eigenCache.prob) * 1.16;
+    const sx = (x) => padL + ((x + xMax) / (2 * xMax)) * plotW;
+    const sy = (p) => padT + plotH - Math.min(1, p / maxP) * plotH;
+
+    // Axes & turning-point markers
+    ctx.strokeStyle = 'rgba(146, 182, 255, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.moveTo(sx(0), padT); ctx.lineTo(sx(0), padT + plotH);
+    ctx.stroke();
+
+    // Forbidden zone tint
+    ctx.fillStyle = 'rgba(255, 133, 122, 0.08)';
+    ctx.fillRect(padL, padT, Math.max(0, sx(-xc) - padL), plotH);
+    ctx.fillRect(sx(xc), padT, Math.max(0, padL + plotW - sx(xc)), plotH);
+
+    // Fill quantum |ψ_n(x)|² (cyan inside, coral outside turning points)
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < N_PTS; i++) {
+      const xp = xPhysGrid[i];
+      if (xp < -xMax || xp > xMax) continue;
+      const px = sx(xp), py = sy(eigenCache.prob[i]);
+      if (!started) { ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.lineTo(sx(xMax), padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(127, 224, 255, 0.18)';
+    ctx.fill();
+
+    // Coral fill strictly on forbidden tails |x| > x_c
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      let s0 = false;
+      for (let i = 0; i < N_PTS; i++) {
+        const xp = xPhysGrid[i];
+        if (side < 0 ? (xp < -xMax || xp > -xc) : (xp < xc || xp > xMax)) continue;
+        const px = sx(xp), py = sy(eigenCache.prob[i]);
+        if (!s0) { ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py); s0 = true; }
+        else ctx.lineTo(px, py);
+      }
+      if (s0) {
+        ctx.lineTo(sx(side < 0 ? -xc : xMax), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 133, 122, 0.48)';
+        ctx.fill();
+      }
+    }
+
+    // Quantum |ψ_n|² outline
+    ctx.strokeStyle = '#7fe0ff';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    started = false;
+    for (let i = 0; i < N_PTS; i++) {
+      const xp = xPhysGrid[i];
+      if (xp < -xMax || xp > xMax) continue;
+      const px = sx(xp), py = sy(eigenCache.prob[i]);
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Classical harmonic oscillator probability density P_cl(x) = 1 / (pi * sqrt(x_c^2 - x^2))
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, plotW, plotH);
+    ctx.clip();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const NC = 120;
+    for (let i = 0; i <= NC; i++) {
+      const xp = -xc * 0.992 + (2 * xc * 0.992 * i) / NC;
+      const pcl = 1 / (Math.PI * Math.sqrt(Math.max(1e-6, xc * xc - xp * xp)));
+      const px = sx(xp), py = sy(pcl);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Turning point vertical dashed lines
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = 'rgba(255, 133, 122, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(sx(-xc), padT); ctx.lineTo(sx(-xc), padT + plotH);
+    ctx.moveTo(sx(+xc), padT); ctx.lineTo(sx(+xc), padT + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#7fe0ff';
+    ctx.font = '9.5px "JetBrains Mono", monospace';
+    ctx.fillText(`量子 |ψ_${state.n}|²`, padL + 4, padT + 10);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText('经典 P_cl(x)', padL + 84, padT + 10);
+    ctx.fillStyle = '#ff9c92';
+    ctx.fillText('-x_c', sx(-xc) - 14, H - 5);
+    ctx.fillText('+x_c', sx(+xc) - 10, H - 5);
+  } else if (lastCoherent) {
+    scope.setTitle('相干态 |Ψ(x,t)|² & 相空间轨');
+    scope.setMeta(`ΔxΔp = ${lastCoherent.product.toFixed(3)} ℏ`);
+
+    const xMax = Math.max(4.6, Math.sqrt((2 * HBAR) / (M * state.omega)) * state.alpha0 + 2.2);
+    const peakP = Math.sqrt((M * state.omega) / (Math.PI * HBAR));
+    const maxP = peakP * 1.22;
+    const sx = (x) => padL + ((x + xMax) / (2 * xMax)) * plotW;
+    const sy = (p) => padT + plotH - Math.min(1, p / maxP) * plotH;
+
+    ctx.strokeStyle = 'rgba(146, 182, 255, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.moveTo(sx(0), padT); ctx.lineTo(sx(0), padT + plotH);
+    ctx.stroke();
+
+    // Gaussian wavepacket |Ψ(x,t)|²
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < N_PTS; i++) {
+      const xp = xPhysGrid[i];
+      if (xp < -xMax || xp > xMax) continue;
+      const px = sx(xp), py = sy(lastCoherent.prob[i]);
+      if (!started) { ctx.moveTo(px, padT + plotH); ctx.lineTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.lineTo(sx(xMax), padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(127, 224, 255, 0.22)';
+    ctx.fill();
+
+    ctx.strokeStyle = '#7fe0ff';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    started = false;
+    for (let i = 0; i < N_PTS; i++) {
+      const xp = xPhysGrid[i];
+      if (xp < -xMax || xp > xMax) continue;
+      const px = sx(xp), py = sy(lastCoherent.prob[i]);
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Classical center marker ⟨x⟩(t) & ±Δx bracket
+    const cx = sx(lastCoherent.expX);
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, padT + 14); ctx.lineTo(cx, padT + plotH);
+    ctx.stroke();
+
+    const yBr = sy(peakP * Math.exp(-0.5));
+    ctx.strokeStyle = '#6ef0c8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sx(lastCoherent.expX - lastCoherent.deltaX), yBr);
+    ctx.lineTo(sx(lastCoherent.expX + lastCoherent.deltaX), yBr);
+    ctx.stroke();
+
+    // Mini phase-space inset showing circular α(t) rotation in upper-right corner
+    const pCx = padL + plotW - 24, pCy = padT + 24, pR = 18;
+    ctx.strokeStyle = 'rgba(185, 167, 255, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(pCx, pCy, pR, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pCx - pR, pCy); ctx.lineTo(pCx + pR, pCy);
+    ctx.moveTo(pCx, pCy - pR); ctx.lineTo(pCx, pCy + pR);
+    ctx.stroke();
+    const rFrac = Math.min(1, state.alpha0 / 2.6);
+    const pxA = pCx + (state.alpha0 > 1e-4 ? (lastCoherent.alphaRe / state.alpha0) : 0) * pR * rFrac;
+    const pyA = pCy - (state.alpha0 > 1e-4 ? (lastCoherent.alphaIm / state.alpha0) : 0) * pR * rFrac;
+    ctx.beginPath(); ctx.arc(pxA, pyA, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffd27a'; ctx.fill();
+
+    ctx.fillStyle = '#6ef0c8';
+    ctx.font = '9.5px "JetBrains Mono", monospace';
+    ctx.fillText(`Δx=${lastCoherent.deltaX.toFixed(2)} 恒定`, padL + 4, padT + 10);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText(`⟨x⟩=${lastCoherent.expX.toFixed(2)}`, padL + 4, H - 5);
+  }
+}
+
+/* =========================================================================
+ * 3D Projected Labels
+ * ========================================================================= */
+const vLbl = new THREE.Vector3();
+function updateLabels(w, h) {
+  const xTop = Math.min(X_PHYS_MAX, Math.sqrt((2 * E_TOP) / (M * state.omega * state.omega)));
+  labels.update(
+    'pot',
+    vLbl.set(worldX(xTop * 0.85), Y_TOP + 0.12, 0),
+    camera, w, h,
+    `抛物势 V(x) = ½mω²x² (ω=${state.omega.toFixed(2)})`,
+    'is-violet', true
+  );
+
+  labels.update(
+    'zpe',
+    vLbl.set(-worldX(xTop * 0.72), yOfE(0.5 * HBAR * state.omega) + 0.08, 0),
+    camera, w, h,
+    `零点能 E₀ = ${(0.5 * HBAR * state.omega).toFixed(2)}`,
+    'is-cyan', true
+  );
+
+  if (state.mode === 'eigen') {
+    const xc = eigenCache.classicalTurningX;
+    const yL = Math.min(Y_TOP, yOfE(eigenCache.energy));
+    labels.update('turnL', vLbl.set(-worldX(xc), yL + 0.25, 0), camera, w, h, `-x_c = -${xc.toFixed(2)}`, 'is-coral', true);
+    labels.update('turnR', vLbl.set(+worldX(xc), yL + 0.25, 0), camera, w, h, `+x_c = +${xc.toFixed(2)}`, 'is-coral', true);
+    labels.update(
+      'hero',
+      vLbl.set(0, yL + 1.05, 0),
+      camera, w, h,
+      `本征态 n=${state.n} · E=${eigenCache.energy.toFixed(2)} · 禁区 ${(eigenCache.tunnelProb * 100).toFixed(1)}%`,
+      'is-hero', true
+    );
+    labels.hide('ball');
+  } else if (lastCoherent) {
+    const ampX = Math.sqrt((2 * HBAR) / (M * state.omega)) * state.alpha0;
+    const yL = Math.min(Y_TOP - 0.15, yOfE(lastCoherent.energy));
+    labels.update('turnL', vLbl.set(-worldX(ampX), yL + 0.2, 0), camera, w, h, `经典振幅 -A`, 'is-coral', ampX > 0.15);
+    labels.update('turnR', vLbl.set(+worldX(ampX), yL + 0.2, 0), camera, w, h, `经典振幅 +A`, 'is-coral', ampX > 0.15);
+    labels.update(
+      'hero',
+      vLbl.set(worldX(lastCoherent.expX), yL + 1.05, 0),
+      camera, w, h,
+      `相干态 |α=${state.alpha0.toFixed(1)}⟩ · ΔxΔp = ½ℏ`,
+      'is-hero', true
+    );
+    labels.update(
+      'ball',
+      vLbl.set(classicalBall.position.x, classicalBall.position.y - 0.42, 0.35),
+      camera, w, h,
+      `同步经典小球 x=${lastCoherent.expX.toFixed(2)}`,
+      'is-gold', true
+    );
+  }
+}
+
+/* =========================================================================
+ * UI Controls & Keyboard Wiring
+ * ========================================================================= */
+el.sliderN.addEventListener('input', () => {
+  state.n = parseInt(el.sliderN.value, 10);
+  rebuildTroughAndSpectrum();
+});
+el.sliderAlpha.addEventListener('input', () => {
+  state.alpha0 = parseFloat(el.sliderAlpha.value);
+  rebuildTroughAndSpectrum();
+});
+el.sliderOmega.addEventListener('input', () => {
+  state.omega = parseFloat(el.sliderOmega.value);
+  rebuildTroughAndSpectrum();
+});
+el.sliderSpeed.addEventListener('input', () => {
+  state.speed = parseFloat(el.sliderSpeed.value);
+  el.valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+});
+
+el.btnModeEigen.addEventListener('click', () => {
+  state.mode = 'eigen';
+  rebuildTroughAndSpectrum();
+});
+el.btnModeCoherent.addEventListener('click', () => {
+  state.mode = 'coherent';
+  rebuildTroughAndSpectrum();
+});
+el.btnHighN.addEventListener('click', () => {
+  state.mode = 'eigen';
+  state.n = 8;
+  el.sliderN.value = '8';
+  rebuildTroughAndSpectrum();
+});
+
+const VIEW_CYCLE = ['helix', 'prob', 'real'];
+el.btnViewMode.addEventListener('click', () => {
+  state.viewMode = VIEW_CYCLE[(VIEW_CYCLE.indexOf(state.viewMode) + 1) % VIEW_CYCLE.length];
+  updateUIReadouts();
+});
+
+el.btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  updateUIReadouts();
+});
+
+function resetAll() {
+  state.mode = 'eigen';
+  state.n = 0;
+  state.alpha0 = 1.80;
+  state.omega = 1.00;
+  state.speed = 1.0;
+  state.viewMode = 'helix';
+  state.playing = true;
+  state.time = 0;
+  el.sliderN.value = '0';
+  el.sliderAlpha.value = '1.80';
+  el.sliderOmega.value = '1.00';
+  el.sliderSpeed.value = '1.0';
+  engine.setCameraPreset(CAM_PRESETS.iso.pos, CAM_PRESETS.iso.target);
+  rebuildTroughAndSpectrum();
+}
+el.btnReset.addEventListener('click', resetAll);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.playing = !state.playing;
+    updateUIReadouts();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetAll();
+  }
+});
+
+/* =========================================================================
+ * Initial Build & Animation Loop
+ * ========================================================================= */
+rebuildTroughAndSpectrum();
+
+let scopeTimer = 0;
+engine.startLoop((dt, w, h) => {
+  if (state.playing) state.time += dt * 1.15 * state.speed;
+  updateWaveAndBall(state.time);
+  updateLabels(w, h);
+  if (state.mode === 'coherent') {
+    scopeTimer += dt;
+    if (scopeTimer > 0.045) {
+      scopeTimer = 0;
+      drawScope();
+    }
+  }
+});
+</script>
+<script src="../../assets/qm-seq.js"></script>
+<script src="../../assets/qm-ai-panel.js"></script>
+</body>
+</html>

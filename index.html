@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>量子力学 · 从粒子到原子核 — 交互讲义</title>
-<meta name="description" content="山东大学 2026 秋季学期量子力学交互讲义：从光子、电子到质子、中子与夸克，8 章、24 讲、435 页课件，配电子云、隧穿、谐振子与自旋实验。">
+<meta name="description" content="山东大学 2026 秋季学期量子力学交互讲义：8 章 · 27 个 3D 物理实验室 · 24 讲课件 · 知识星云，从黑体辐射、氢原子三维电子云到自旋与反常塞曼效应。">
 <meta property="og:title" content="量子力学 · 从粒子到原子核">
-<meta property="og:description" content="8 章、24 讲、435 页课件的量子力学交互讲义：三维量子场导航、统一重构书稿、可操作物理实验。">
+<meta property="og:description" content="8 章 · 27 个 3D 物理实验室 · 24 讲课件 · 知识星云：三维量子场导航、统一重构书稿、可操作 Three.js 3D 物理实验室。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="assets/qm.css?v=20261223">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/qm.css?v=20261215">
 </head>
 <body class="home-page">
 <canvas id="qmBg" aria-hidden="true"></canvas>
@@ -43,6 +45,7 @@
       <button type="button" class="tm-tool-btn" id="pathBtn" aria-expanded="false" aria-controls="pathDrawer">学习路径</button>
       <button type="button" class="tm-tool-btn" id="glossBtn" aria-expanded="false" aria-controls="glossPopover">术语</button>
       <button type="button" class="tm-tool-btn" id="aboutBtn" aria-expanded="false" aria-controls="aboutPopover">关于</button>
+      <a class="tm-tool-btn" href="neural/index.html">知识星云</a>
       <a class="tm-tool-btn" href="lectures/book.html">全书连读</a>
       <a class="tm-tool-btn tm-tool-book" href="manuscript/index.html">书稿</a>
     </nav>
@@ -54,7 +57,7 @@
     <div class="eyebrow">DEEP-SPACE LECTURE NOTES · 山东大学</div>
     <h1>量子力学</h1>
     <div class="hero-subtitle">从粒子到原子核</div>
-    <p class="hero-hint">点击轨道节点进入章节 · 拖拽旋转三维量子场</p>
+    <p class="hero-hint">8 章 · 27 个 3D 物理实验室 · 24 讲课件 · 知识星云</p>
   </section>
 
   <div class="starmap">
@@ -92,6 +95,8 @@
           <button type="button" class="cmd-btn" data-scale-btn="qcd" aria-pressed="false">夸克</button>
           <button type="button" class="cmd-btn" id="stageResetBtn" aria-label="复位视角与全部筛选">复位</button>
         </div>
+        <span class="cmd-sep" aria-hidden="true"></span>
+        <button type="button" class="cmd-btn cmd-perf" id="perfModeBtn" data-perf-mode="auto" data-perf-tier="balanced" title="切换首页 3D 渲染画质与流畅度（自动 / 省电 / 高画质）" aria-label="画质与性能模式：自动·均衡">自动·均衡</button>
         <span class="cmd-status" id="cmdCount" role="status" aria-live="polite">显示 8 / 8 章</span>
       </div>
     </div>
@@ -143,7 +148,7 @@
         <p class="gloss-desc">iħ ∂ψ/∂t = Ĥψ 决定量子态幺正演化；势场不含时时分离变量得本征方程 Ĥψₙ = Eₙψₙ。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">量子势垒隧穿效应</span><a class="gloss-ch" href="modules/tunneling/index.html">C3 · 实验</a></div>
+        <div class="gloss-top"><span class="gloss-term">量子势垒隧穿效应</span><a class="gloss-ch" href="modules/09-barrier-tunneling/index.html">M9 · 3D 实验</a></div>
         <p class="gloss-desc">当粒子能量 E &lt; V₀ 时波函数在势垒内指数衰减而非骤降为零，以有限透射率 T 贯穿经典禁区。</p>
       </div>
       <div class="gloss-item">
@@ -151,23 +156,23 @@
         <p class="gloss-desc">可观测量对应厄米算符 Â† = Â（实本征值、正交完备本征态）；[Â,B̂] = 0 是存在共同本征态系综的充要条件。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">海森堡不确定度关系</span><a class="gloss-ch" href="chapters/04-operators/index.html">C4 · 门户</a></div>
+        <div class="gloss-top"><span class="gloss-term">海森堡不确定度关系</span><a class="gloss-ch" href="modules/13-uncertainty-relation/index.html">M13 · 3D 实验</a></div>
         <p class="gloss-desc">ΔA · ΔB ≥ ½|⟨[Â,B̂]⟩|，特别地 Δx · Δpₓ ≥ ħ/2，源于不对易算符在希尔伯特空间中的内禀几何约束。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">球谐函数 Yₗᵐ(θ,φ) 与氢原子</span><a class="gloss-ch" href="orbitals.html">C5 · 3D 云</a></div>
+        <div class="gloss-top"><span class="gloss-term">球谐函数 Yₗᵐ(θ,φ) 与氢原子</span><a class="gloss-ch" href="modules/16-hydrogen-orbitals-3d/index.html">M16 · 3D 云</a></div>
         <p class="gloss-desc">角动量算符 L̂² 与 L̂_z 的共同本征函数，与径向波函数 Rₙₗ(r) 共同决定三维电子云节面拓扑。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">狄拉克符号与表象变换</span><a class="gloss-ch" href="chapters/06-representation/manuscripts/book.html">C6 · §6.2</a></div>
+        <div class="gloss-top"><span class="gloss-term">狄拉克符号与表象变换</span><a class="gloss-ch" href="modules/19-dirac-matrix-basis/index.html">M19 · 3D 实验</a></div>
         <p class="gloss-desc">用抽象右矢 |ψ⟩ 与完备性关系 Σ|k⟩⟨k| = Î 统一坐标、动量与能量表象，表象变换即幺正变换。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">定态微扰论与简并分裂</span><a class="gloss-ch" href="modules/perturbation/index.html">C7 · 实验</a></div>
+        <div class="gloss-top"><span class="gloss-term">定态微扰论与简并分裂</span><a class="gloss-ch" href="modules/22-two-level-avoided/index.html">M22 · 3D 实验</a></div>
         <p class="gloss-desc">按小微扰 H' 展开本征能级修正；简并子空间内需先对角化微扰矩阵 H'_{αβ} 以解除对称简并。</p>
       </div>
       <div class="gloss-item">
-        <div class="gloss-top"><span class="gloss-term">泡利自旋矩阵与角动量耦合</span><a class="gloss-ch" href="modules/spin/index.html">C8 · 实验</a></div>
+        <div class="gloss-top"><span class="gloss-term">泡利自旋矩阵与角动量耦合</span><a class="gloss-ch" href="modules/25-stern-gerlach-bloch/index.html">M25 · 3D 实验</a></div>
         <p class="gloss-desc">电子内禀自旋 Ŝ = (ħ/2)σ 满足半整数角动量代数，与轨道角动量通过 Clebsch–Gordan 系数耦合为总角动量 Ĵ。</p>
       </div>
     </div>
@@ -180,16 +185,18 @@
     <button type="button" class="qm-pop-close" data-close-pop="aboutPopover" aria-label="关闭关于浮层">关闭</button>
   </div>
   <div class="qm-pop-body">
-    <p class="gloss-desc">山东大学物理学院 2026 秋季学期《量子力学》交互讲义（王健老师授课）。系统将课堂原始课件凝练为结构统一的精装数字教材，并配齐从氢原子三维概率云到核子自旋、夸克禁闭的可交互物理实验。</p>
+    <p class="gloss-desc">山东大学物理学院 2026 秋季学期《量子力学》交互讲义（王健老师授课）。系统将课堂原始课件凝练为结构统一的精装数字教材，并配齐覆盖全 8 章的 27 个 Three.js 3D 物理实验室与交互式知识星云。</p>
     <div class="about-stats">
       <span>8 章 68 节重构书稿</span>
+      <span>27 个 3D 物理实验室</span>
       <span>24 讲 · 435 页课堂讲义</span>
-      <span>16 项实时物理实验</span>
+      <span>知识星云 · 关系图谱</span>
     </div>
     <div class="about-links">
       <a class="btn" href="manuscript/index.html">统一书稿门户 →</a>
+      <a class="btn ghost" href="neural/index.html">知识星云</a>
       <a class="btn ghost" href="lectures/index.html">按讲课件库</a>
-      <a class="btn ghost" href="orbitals.html">三维电子云</a>
+      <a class="btn ghost" href="modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a class="btn ghost" href="theory.html">公式速查表</a>
     </div>
   </div>
@@ -210,17 +217,17 @@
         <p>黑体辐射紫外灾难、光电效应、康普顿散射、玻尔氢原子定态与德布罗意物质波。</p>
       </a>
       <a class="path-step" href="chapters/02-wavefunction/index.html" style="--cacc:#7fe0ff">
-        <div class="path-step-k">STAGE 02 · 统计解释与动力学公设 (P78–P132)</div>
+        <div class="path-step-k">STAGE 02 · 统计解释与动力学公设 (P78–P152)</div>
         <h3>C2 · 波函数与薛定谔方程</h3>
         <p>单电子双缝干涉、玻恩概率密度解释、态叠加原理、概率流守恒与薛定谔方程建立。</p>
       </a>
       <a class="path-step" href="chapters/03-1d/index.html" style="--cacc:#b79bff">
-        <div class="path-step-k">STAGE 03 · 束缚态量子化与隧穿 (P133–P190)</div>
+        <div class="path-step-k">STAGE 03 · 束缚态量子化与隧穿 (P153–P193)</div>
         <h3>C3 · 一维定态问题</h3>
         <p>无限深与有限深方势阱、势垒贯穿隧道效应、δ 势束缚态与线性谐振子代数/解析解。</p>
       </a>
       <a class="path-step" href="chapters/04-operators/index.html" style="--cacc:#ff9fc4">
-        <div class="path-step-k">STAGE 04 · 可观测量代数框架 (P191–P219)</div>
+        <div class="path-step-k">STAGE 04 · 可观测量代数框架 (P194–P219)</div>
         <h3>C4 · 力学量与算符</h3>
         <p>厄米算符实本征值定理、对易关系、共同本征态完备系、不确定度关系与守恒律。</p>
       </a>
@@ -230,17 +237,17 @@
         <p>角动量算符与球谐函数 Yₗᵐ、库仑场径向方程、氢原子能级简并与三维电子云结构。</p>
       </a>
       <a class="path-step" href="chapters/06-representation/index.html" style="--cacc:#9fd8ff">
-        <div class="path-step-k">STAGE 06 · 希尔伯特空间几何 (P191–P202)</div>
+        <div class="path-step-k">STAGE 06 · 希尔伯特空间几何 (P191–P202 · 按授课序)</div>
         <h3>C6 · 表象理论</h3>
         <p>力学量完全集 CSCO、狄拉克左右矢符号、算符矩阵表示与不同表象间的幺正变换。</p>
       </a>
       <a class="path-step" href="chapters/07-perturbation/index.html" style="--cacc:#ffb56b">
-        <div class="path-step-k">STAGE 07 · 真实体系近似求解 (P364–P435)</div>
+        <div class="path-step-k">STAGE 07 · 真实体系近似求解 (P364–P435 · 第8章后)</div>
         <h3>C7 · 定态问题的常用近似方法</h3>
         <p>非简并微扰一级/二级修正、简并微扰久期方程、能级排斥与对称性破缺解除简并。</p>
       </a>
       <a class="path-step" href="chapters/08-spin/index.html" style="--cacc:#e6c98c">
-        <div class="path-step-k">STAGE 08 · 内禀自由度与耦合 (P304–P363)</div>
+        <div class="path-step-k">STAGE 08 · 内禀自由度与耦合 (P304–P389 · 第7章前)</div>
         <h3>C8 · 电子自旋与角动量耦合</h3>
         <p>斯特恩–盖拉赫实验、泡利自旋矩阵、自旋–轨道耦合精细结构与 Clebsch–Gordan 系数。</p>
       </a>
@@ -251,41 +258,78 @@
 <script>
 window.QM_CHAPTERS = [
   {num:"01", glyph:"γ", short:"诞生", title:"量子力学的诞生", href:"chapters/01-birth/index.html", color:"#ffd27a", lectures:4, pages:"P1–P77",
-   summary:"从经典物理的三大危机到普朗克能量子、光电效应、康普顿散射、玻尔模型与德布罗意物质波，旧量子论如何一步步逼出新的力学。",
+   summary:"从经典物理学的三大危机出发，沿普朗克能量子、光电效应、康普顿散射、玻尔定态跃迁到德布罗意物质波，亲手复现旧量子论的四大关键实验。",
    tags:["黑体辐射","光电效应","康普顿散射","玻尔模型","物质波"],
-   modules:[{title:"黑体辐射",href:"chapters/01-birth/index.html#lab-blackbody"},{title:"光电效应",href:"chapters/01-birth/index.html#lab-photoelectric"},{title:"康普顿散射",href:"chapters/01-birth/index.html#lab-compton"}]},
-  {num:"02", glyph:"ψ", short:"波函数", title:"波函数与薛定谔方程", href:"chapters/02-wavefunction/index.html", color:"#7fe0ff", lectures:3, pages:"P78–P132",
-   summary:"单电子双缝与玻恩统计解释、海森堡路径探测、波函数公设与归一化、Hilbert 空间、态叠加原理，以及薛定谔方程如何被建立起来。",
-   tags:["双缝干涉","玻恩解释","态叠加","薛定谔方程","归一化"],
-   modules:[{title:"双缝与路径探测",href:"chapters/02-wavefunction/index.html#lab-doubleslit"},{title:"态叠加",href:"chapters/02-wavefunction/index.html#lab-superposition"},{title:"波包扩散",href:"modules/wavepacket/index.html"}]},
-  {num:"03", glyph:"E₁", short:"一维定态", title:"一维定态问题", href:"chapters/03-1d/index.html", color:"#b79bff", lectures:3, pages:"P133–P190",
-   summary:"无限深与有限深方势阱、势垒贯穿、δ 势与线性谐振子。束缚态能级、边界条件与隧道效应构成量子力学的第一组可解模型。",
-   tags:["无限深势阱","势垒贯穿","δ 势","谐振子","隧道效应"],
-   modules:[{title:"无限深势阱",href:"modules/well/index.html"},{title:"势垒隧穿",href:"modules/tunneling/index.html"},{title:"谐振子",href:"modules/harmonic/index.html"}]},
-  {num:"04", glyph:"[Â,B̂]", short:"力学量", title:"力学量与算符", href:"chapters/04-operators/index.html", color:"#ff9fc4", lectures:2, pages:"P191–P219",
-   summary:"厄米算符与本征值、算符的函数、对易关系、共同本征函数、不确定度关系与守恒量：量子力学如何把可观测物理量写成算符。",
-   tags:["厄米算符","对易关系","不确定度","共同本征态","守恒量"],
-   modules:[{title:"不确定度",href:"chapters/04-operators/index.html#uncertainty"},{title:"公式速查",href:"theory.html"}]},
-  {num:"05", glyph:"Yₗᵐ", short:"中心力场", title:"三维定态问题与中心力场", href:"chapters/05-central/index.html", color:"#7ff0cf", lectures:5, pages:"P220–P303",
-   summary:"角动量算符与球谐函数、径向波函数方程、氢原子精确解、径向位置概率、电流分布与磁矩，以及电磁场中带电粒子的薛定谔方程。",
-   tags:["角动量","球谐函数","氢原子","径向概率","磁矩"],
-   modules:[{title:"3D 电子云",href:"orbitals.html"},{title:"径向波函数",href:"radial.html"},{title:"能级与光谱",href:"levels.html"}]},
-  {num:"06", glyph:"|k⟩", short:"表象", title:"表象理论", href:"chapters/06-representation/index.html", color:"#9fd8ff", lectures:1, pages:"P191–P202",
-   summary:"力学量完全集、狄拉克符号、基矢展开、矩阵表示与表象变换：同一个态在坐标表象、动量表象与能量表象中的等价描述。",
-   tags:["狄拉克符号","力学量完全集","矩阵表示","表象变换"],
-   modules:[{title:"符号速查",href:"theory.html#dirac"},{title:"公式表",href:"theory.html"}]},
-  {num:"07", glyph:"ΔE", short:"近似", title:"定态问题的常用近似方法", href:"chapters/07-perturbation/index.html", color:"#ffb56b", lectures:2, pages:"P364–P435",
-   summary:"非简并微扰论、简并微扰论、一级与二级能量修正、波函数修正，以及对称性破缺如何解除简并。",
-   tags:["微扰论","简并","能级分裂","能级排斥"],
-   modules:[{title:"能级排斥",href:"modules/perturbation/index.html"},{title:"公式表",href:"theory.html"}]},
-  {num:"08", glyph:"↑↓", short:"自旋", title:"电子自旋与角动量耦合", href:"chapters/08-spin/index.html", color:"#e6c98c", lectures:4, pages:"P304–P363",
-   summary:"斯特恩–盖拉赫实验、自旋算符与泡利矩阵、内禀磁矩、自旋–轨道角动量耦合，以及 Clebsch–Gordan 系数。",
-   tags:["自旋","泡利矩阵","自旋磁矩","角动量耦合","CG 系数"],
-   modules:[{title:"自旋测量",href:"modules/spin/index.html"},{title:"能级光谱",href:"levels.html"}]}
+   modules:[
+     {mx:"M1", title:"黑体辐射与紫外灾难", href:"modules/01-blackbody-radiation/index.html", theme:"optics"},
+     {mx:"M2", title:"光电效应与密立根遏止电势", href:"modules/02-photoelectric-effect/index.html", theme:"optics"},
+     {mx:"M3", title:"康普顿散射与光子动量", href:"modules/03-compton-scattering/index.html", theme:"optics"},
+     {mx:"M4", title:"玻尔定态与德布罗意驻波", href:"modules/04-bohr-debroglie/index.html", theme:"atomic"}
+   ]},
+  {num:"02", glyph:"ψ", short:"波函数", title:"波函数与薛定谔方程", href:"chapters/02-wavefunction/index.html", color:"#7fe0ff", lectures:3, pages:"P78–P152",
+   summary:"单电子双缝与玻恩统计解释、海森堡路径探测、希尔伯特空间与态叠加原理、薛定谔波动方程及自由高斯波包色散扩散。",
+   tags:["双缝干涉","玻恩解释","态叠加","薛定谔方程","波包扩散"],
+   modules:[
+     {mx:"M5", title:"单电子双缝与路径探测", href:"modules/05-double-slit-whichway/index.html", theme:"optics"},
+     {mx:"M6", title:"希尔伯特空间与态叠加", href:"modules/06-hilbert-superposition/index.html", theme:"hilbert"},
+     {mx:"M7", title:"自由高斯波包与色散扩散", href:"modules/07-wavepacket-spreading/index.html", theme:"well"}
+   ]},
+  {num:"03", glyph:"E₁", short:"一维定态", title:"一维定态问题", href:"chapters/03-1d/index.html", color:"#b79bff", lectures:3, pages:"P153–P193",
+   summary:"无限深与有限深对称方势阱、方势垒贯穿与共振透射、一维 δ 势导数跃变与线性谐振子相干态，构筑量子力学第一组严格可解模型。",
+   tags:["无限深势阱","有限深势阱","势垒贯穿","δ 势","谐振子"],
+   modules:[
+     {mx:"M8", title:"无限深与有限深对称方势阱", href:"modules/08-infinite-finite-well/index.html", theme:"well"},
+     {mx:"M9", title:"方势垒贯穿与共振透射", href:"modules/09-barrier-tunneling/index.html", theme:"well"},
+     {mx:"M10", title:"一维 δ 势与导数跃变", href:"modules/10-delta-potential/index.html", theme:"well"},
+     {mx:"M11", title:"线性谐振子与相干态", href:"modules/11-harmonic-oscillator/index.html", theme:"well"}
+   ]},
+  {num:"04", glyph:"[Â,B̂]", short:"力学量", title:"力学量与算符", href:"chapters/04-operators/index.html", color:"#ff9fc4", lectures:2, pages:"P194–P219",
+   summary:"厄米算符与实本征值、对易关系与共同本征态、一般不确定度关系与压缩态，以及埃伦费斯特定理与量子守恒量。",
+   tags:["厄米算符","对易关系","不确定度","埃伦费斯特","守恒量"],
+   modules:[
+     {mx:"M12", title:"厄米算符与对易关系", href:"modules/12-hermitian-commutator/index.html", theme:"hilbert"},
+     {mx:"M13", title:"一般不确定度关系与压缩态", href:"modules/13-uncertainty-relation/index.html", theme:"hilbert"},
+     {mx:"M14", title:"埃伦费斯特定理与守恒量", href:"modules/14-ehrenfest-conservation/index.html", theme:"well"}
+   ]},
+  {num:"05", glyph:"Yₗᵐ", short:"中心力场", title:"三维定态与中心力场", href:"chapters/05-central/index.html", color:"#7ff0cf", lectures:5, pages:"P220–P303",
+   summary:"角动量量子化与球谐函数、三维球方势阱与氢原子精确解、3D 电子云节点切片、径向概率与正常塞曼光谱分裂。",
+   tags:["角动量","球谐函数","氢原子","电子云","塞曼效应"],
+   modules:[
+     {mx:"M15", title:"角动量量子化与球谐函数", href:"modules/15-spherical-harmonics/index.html", theme:"atomic"},
+     {mx:"M16", title:"氢原子 3D 电子云与轨道切片", href:"modules/16-hydrogen-orbitals-3d/index.html", theme:"atomic"},
+     {mx:"M17", title:"有效离心势、径向概率与球方势阱", href:"modules/17-hydrogen-radial-well/index.html", theme:"atomic"},
+     {mx:"M18", title:"氢原子光谱与正常塞曼效应", href:"modules/18-hydrogen-spectrum-zeeman/index.html", theme:"spectrum"}
+   ]},
+  {num:"06", glyph:"|k⟩", short:"表象", title:"表象理论", href:"chapters/06-representation/index.html", color:"#9fd8ff", lectures:1, pages:"P191–P202（按授课序紧随第4章）",
+   summary:"力学量完全集、狄拉克左右矢符号与幺正表象变换、坐标–动量傅里叶对偶表象，以及薛定谔绘景与海森堡绘景的等价演化。",
+   tags:["狄拉克符号","幺正变换","动量表象","薛定谔绘景","海森堡绘景"],
+   modules:[
+     {mx:"M19", title:"狄拉克符号与幺正表象变换", href:"modules/19-dirac-matrix-basis/index.html", theme:"hilbert"},
+     {mx:"M20", title:"坐标表象与动量表象对偶", href:"modules/20-position-momentum-rep/index.html", theme:"hilbert"},
+     {mx:"M21", title:"薛定谔绘景与海森堡绘景", href:"modules/21-schrodinger-heisenberg/index.html", theme:"hilbert"}
+   ]},
+  {num:"07", glyph:"ΔE", short:"近似", title:"定态问题的常用近似方法", href:"chapters/07-perturbation/index.html", color:"#ffb56b", lectures:2, pages:"P364–P435（第8章之后讲授）",
+   summary:"两能级避免交叉、非简并微扰各级修正与基态二级恒负性、外电场谐振子极化率，以及简并微扰久期方程与氢原子 n=2 线性斯塔克效应。",
+   tags:["微扰论","避免交叉","极化率","简并微扰","斯塔克效应"],
+   modules:[
+     {mx:"M22", title:"两能级微扰与避免交叉", href:"modules/22-two-level-avoided/index.html", theme:"spectrum"},
+     {mx:"M23", title:"外电场谐振子与基态二级修正", href:"modules/23-nondegenerate-stark-osc/index.html", theme:"well"},
+     {mx:"M24", title:"简并微扰与氢原子斯塔克效应", href:"modules/24-hydrogen-stark-degenerate/index.html", theme:"atomic"}
+   ]},
+  {num:"08", glyph:"↑↓", short:"自旋", title:"电子自旋与角动量耦合", href:"chapters/08-spin/index.html", color:"#e6c98c", lectures:4, pages:"P304–P389（第7章之前讲授）",
+   summary:"斯特恩–盖拉赫级联测量与 Bloch 球、泡利矩阵代数、角动量耦合与 Clebsch–Gordan 系数、自旋–轨道精细结构与反常塞曼效应。",
+   tags:["自旋","斯特恩-盖拉赫","泡利矩阵","CG 系数","反常塞曼"],
+   modules:[
+     {mx:"M25", title:"斯特恩–盖拉赫与 Bloch 球", href:"modules/25-stern-gerlach-bloch/index.html", theme:"magnetic"},
+     {mx:"M26", title:"角动量耦合与 Clebsch–Gordan 系数", href:"modules/26-spin-orbit-cg/index.html", theme:"magnetic"},
+     {mx:"M27", title:"电子自旋磁矩与反常塞曼效应", href:"modules/27-anomalous-zeeman/index.html", theme:"magnetic"}
+   ]}
 ];
 </script>
-<script src="assets/qm-physics3d.js?v=20261223" defer></script>
-<script src="assets/qm-bg.js?v=20261223" defer></script>
-<script src="assets/qm.js?v=20261223" defer></script>
+<script src="assets/home-perf.js?v=20261215"></script>
+<script src="assets/qm-physics3d.js?v=20261215" defer></script>
+<script src="assets/qm-bg.js?v=20261215" defer></script>
+<script src="assets/qm.js?v=20261215" defer></script>
+<script defer src="assets/qm-ai-panel.js?v=20261215"></script>
 </body>
 </html>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>希尔伯特空间与态叠加 · 3D 量子实验室</title>
+<meta name="description" content="3D 复波函数螺旋带、概率密度幕布与复平面相位旋量时钟，实时拆分经典概率和与量子交叉干涉项，直观理解希尔伯特空间态叠加原理。">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<style>
+  .eq-pop p { margin: 4px 0; }
+  .eq-pop .eq-title { font-weight: 650; color: var(--lab-accent); margin-bottom: 5px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'none' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch2-wavefunction-physics.js"></script>
+</head>
+<body data-qm-mx="M6" data-lab-theme="hilbert" data-qm-chap="02-wavefunction">
+<main class="stage">
+  <canvas id="gl" aria-label="希尔伯特空间与态叠加三维量子实验室"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器未能初始化 WebGL 三维渲染环境，请开启硬件加速或使用支持 WebGL2 的现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>希尔伯特空间与态叠加</h1>
+      <span class="brand-meta"><b>M6</b> · §2.4 态叠加原理 · 课件 P104–P116</span>
+    </div>
+    <p class="insight" id="insightBox">叠加态不是经典概率混合：两支本征态以不同频率旋转产生的<strong>相对相位 Δφ(t)</strong> 驱动量子交叉项 <span class="c-emerald">2Re(c₁*c₂ψ₁*ψ₂)</span> 周期振荡，使概率密度与期望位置 ⟨x⟩(t) 产生量子拍频。</p>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div class="eq-title">希尔伯特空间态叠加与量子干涉项</div>
+      <p>$$\Psi(x,t) = c_1\psi_{n_1}(x)e^{-\mathrm{i}E_{n_1}t/\hbar} + c_2 e^{\mathrm{i}\phi}\psi_{n_2}(x)e^{-\mathrm{i}E_{n_2}t/\hbar}$$</p>
+      <p>$$|\Psi(x,t)|^2 = \underbrace{|c_1|^2|\psi_{n_1}|^2 + |c_2|^2|\psi_{n_2}|^2}_{p_{\mathrm{cl}}(x)\ \text{经典概率和}} + \underbrace{2|c_1||c_2|\psi_{n_1}\psi_{n_2}\cos\Delta\phi(t)}_{\text{量子交叉干涉项}}$$</p>
+      <p>$$\Delta\phi(t) = \phi - (E_{n_2}-E_{n_1})t/\hbar,\qquad E_n = n^2\hbar\omega_0,\qquad \int_0^L \psi_{n_1}\psi_{n_2}\,\mathrm{d}x = \delta_{n_1 n_2}$$</p>
+    </div>
+  </header>
+
+  <div class="stage-tools">
+    <div class="seg" role="group" aria-label="视角切换">
+      <button type="button" data-cam="iso" aria-pressed="true">立体总览</button>
+      <button type="button" data-cam="helix" aria-pressed="false">复螺旋侧视</button>
+      <button type="button" data-cam="clock" aria-pressed="false">相位旋量时钟</button>
+      <button type="button" data-cam="top" aria-pressed="false">俯视虚部</button>
+    </div>
+    <div class="seg seg-cyan">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="实验控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slN1">本征态 n₁</label>
+            <span class="ctrl-val" id="valN1">n₁ = 1</span>
+          </div>
+          <input id="slN1" type="range" min="1" max="5" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slN2">本征态 n₂</label>
+            <span class="ctrl-val" id="valN2">n₂ = 2</span>
+          </div>
+          <input id="slN2" type="range" min="1" max="5" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slTheta">混合角 θ</label>
+            <span class="ctrl-val" id="valTheta">45° (50%/50%)</span>
+          </div>
+          <input id="slTheta" type="range" min="0" max="90" step="1" value="45">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slPhi">初相对相位 φ</label>
+            <span class="ctrl-val" id="valPhi">0° (0.00π)</span>
+          </div>
+          <input id="slPhi" type="range" min="0" max="360" step="1" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="slSpeed">播放速度</label>
+            <span class="ctrl-val" id="valSpeed">1.00×</span>
+          </div>
+          <input id="slSpeed" type="range" min="0" max="2.5" step="0.05" value="1.00">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnPlay">暂停演化</button>
+          <button type="button" class="lab-btn" id="btnReset">重置 t=0</button>
+          <button type="button" class="lab-btn" id="btnPreset12">1+2 拍频</button>
+          <button type="button" class="lab-btn" id="btnPreset13">1+3 同宇称</button>
+          <button type="button" class="lab-btn" id="btnPresetPure">纯本征态</button>
+          <label class="lab-check"><input type="checkbox" id="chkComp" checked> 本征分量线</label>
+        </div>
+        <div class="btn-group">
+          <a class="lab-doc-link" href="../../chapters/02-wavefunction/manuscripts/book.html">第2章书稿 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" aria-live="polite">
+    <span>时间 t <b id="hudT">0.00</b></span>
+    <span>⟨x⟩/L <b id="hudX" class="is-emerald">0.500</b></span>
+    <span>相对相位 Δφ <b id="hudPhi" class="is-rose">0.00π</b></span>
+    <span>拍频 Δω <b id="hudBeat" class="is-gold">2.40</b></span>
+    <span>归一化 ∫|Ψ|²dx <b id="hudNorm">1.0000</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createVectorArrow3D,
+  createLabelManager,
+  createMiniScope,
+  createDirectManipulator,
+  createContactShadowDisc,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const P = window.QM_CH2_PHYSICS;
+if (!P) throw new Error('QM_CH2_PHYSICS 未加载');
+
+/* ==================== DOM Elements ==================== */
+const canvas = document.getElementById('gl');
+const labelsLayer = document.getElementById('labelsLayer');
+const insightBox = document.getElementById('insightBox');
+const eqPop = document.getElementById('eqPop');
+const btnEq = document.getElementById('btnEq');
+const dockShell = document.getElementById('dockShell');
+const dockToggle = document.getElementById('dockToggle');
+const selftestPanel = document.getElementById('selftestPanel');
+
+const slN1 = document.getElementById('slN1');
+const slN2 = document.getElementById('slN2');
+const slTheta = document.getElementById('slTheta');
+const slPhi = document.getElementById('slPhi');
+const slSpeed = document.getElementById('slSpeed');
+const valN1 = document.getElementById('valN1');
+const valN2 = document.getElementById('valN2');
+const valTheta = document.getElementById('valTheta');
+const valPhi = document.getElementById('valPhi');
+const valSpeed = document.getElementById('valSpeed');
+
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
+const btnPreset12 = document.getElementById('btnPreset12');
+const btnPreset13 = document.getElementById('btnPreset13');
+const btnPresetPure = document.getElementById('btnPresetPure');
+const chkComp = document.getElementById('chkComp');
+
+const hudT = document.getElementById('hudT');
+const hudX = document.getElementById('hudX');
+const hudPhi = document.getElementById('hudPhi');
+const hudBeat = document.getElementById('hudBeat');
+const hudNorm = document.getElementById('hudNorm');
+
+/* ==================== Engine & Stage ==================== */
+const engine = createLabEngine(canvas, {
+  theme: 'hilbert',
+  cameraPos: [0.8, 5.5, 13.8],
+  cameraTarget: [0.1, 1.8, 0],
+  fov: 40,
+  minDistance: 3.4,
+  maxDistance: 34
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'hilbert', { radius: 7.4, floorY: 0 });
+
+const labels = createLabelManager(labelsLayer);
+wireDockCollapse(dockShell, dockToggle, btnEq, eqPop);
+
+const CAM_PRESETS = {
+  iso: { pos: [0.8, 5.5, 13.8], target: [0.1, 1.8, 0] },
+  helix: { pos: [1.5, 3.0, 10.6], target: [1.5, 2.0, 0] },
+  clock: { pos: [-4.55, 2.35, 5.4], target: [-4.55, 2.15, 0.2] },
+  top: { pos: [1.2, 13.4, 0.01], target: [1.2, 1.8, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), CAM_PRESETS, engine);
+
+/* ==================== Physics State & Spatial Mapping ==================== */
+const N_PTS = 201;
+const WELL_L = 1.0;
+const OMEGA0 = 0.8;
+
+const WORLD_X_MIN = -2.0;
+const WORLD_X_MAX = 5.4;
+const HELIX_Y_BASE = 2.85;
+const HELIX_AMP_SCALE = 0.62;
+const PROB_Y_BASE = 0.08;
+const PROB_AMP_SCALE = 0.34;
+
+const xPhys = new Array(N_PTS);
+const xWorld = new Array(N_PTS);
+for (let i = 0; i < N_PTS; i++) {
+  const u = i / (N_PTS - 1);
+  xPhys[i] = u * WELL_L;
+  xWorld[i] = WORLD_X_MIN + u * (WORLD_X_MAX - WORLD_X_MIN);
+}
+
+const state = {
+  n1: 1,
+  n2: 2,
+  thetaDeg: 45,
+  phiDeg: 0,
+  speed: 1.0,
+  playing: true,
+  showComponents: true,
+  t: 0
+};
+
+function physToWorldX(x) {
+  return WORLD_X_MIN + (x / WELL_L) * (WORLD_X_MAX - WORLD_X_MIN);
+}
+
+function getSuperParams() {
+  const th = (state.thetaDeg * Math.PI) / 180;
+  return {
+    n1: state.n1,
+    n2: state.n2,
+    c1: Math.cos(th),
+    c2: Math.sin(th),
+    relPhase: (state.phiDeg * Math.PI) / 180,
+    L: WELL_L,
+    omega0: OMEGA0
+  };
+}
+
+let supData = P.superpositionState(xPhys, 0, getSuperParams());
+
+/* ==================== 3D Well Containment Frame & Complex Axis ==================== */
+const wellGroup = new THREE.Group();
+scene.add(wellGroup);
+
+// Infinite-well translucent walls at x=0 and x=L
+const wallGeo = new THREE.BoxGeometry(0.10, 4.15, 3.0);
+const wallLeft = new THREE.Mesh(wallGeo, materials.glassViolet);
+wallLeft.position.set(WORLD_X_MIN - 0.05, 2.08, 0);
+const wallRight = new THREE.Mesh(wallGeo, materials.glassViolet);
+wallRight.position.set(WORLD_X_MAX + 0.05, 2.08, 0);
+wellGroup.add(wallLeft, wallRight);
+
+for (const wx of [WORLD_X_MIN - 0.05, WORLD_X_MAX + 0.05]) {
+  const rim = new THREE.LineSegments(
+    new THREE.EdgesGeometry(wallGeo),
+    new THREE.LineBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.45 })
+  );
+  rim.position.set(wx, 2.08, 0);
+  wellGroup.add(rim);
+
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 3.16), materials.darkSteel);
+  foot.position.set(wx, 0.07, 0);
+  wellGroup.add(foot);
+}
+
+// Floor track bar under probability curtain
+const floorTrack = new THREE.Mesh(
+  new THREE.BoxGeometry(WORLD_X_MAX - WORLD_X_MIN, 0.08, 0.24),
+  materials.darkSteel
+);
+floorTrack.position.set((WORLD_X_MIN + WORLD_X_MAX) * 0.5, 0.04, 0);
+wellGroup.add(floorTrack);
+
+// Central complex-helix axis rod and subtle Re/Im reference rings
+const axisLen = WORLD_X_MAX - WORLD_X_MIN;
+const helixAxis = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.016, 0.016, axisLen, 10),
+  new THREE.MeshBasicMaterial({ color: 0xc2b8ff, transparent: true, opacity: 0.42 })
+);
+helixAxis.rotation.z = Math.PI / 2;
+helixAxis.position.set((WORLD_X_MIN + WORLD_X_MAX) * 0.5, HELIX_Y_BASE, 0);
+wellGroup.add(helixAxis);
+
+for (const frac of [0.25, 0.5, 0.75]) {
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(HELIX_AMP_SCALE * Math.sqrt(2), 0.010, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0x9fa8e8, transparent: true, opacity: 0.18 })
+  );
+  ring.rotation.y = Math.PI / 2;
+  ring.position.set(WORLD_X_MIN + frac * axisLen, HELIX_Y_BASE, 0);
+  wellGroup.add(ring);
+}
+
+/* ==================== 3D Total Wavefunction Helix, Probability Curtain & Components ==================== */
+const helixRibbon = createWaveRibbon3D(N_PTS, { lineOpacity: 0.98, curtainOpacity: 0.30 });
+scene.add(helixRibbon.group);
+
+const probCurtain = createWaveRibbon3D(N_PTS, { lineOpacity: 0.96, curtainOpacity: 0.44 });
+scene.add(probCurtain.group);
+
+// Two faint eigenstate component 3D helix reference curves
+const comp1Pos = new Float32Array(N_PTS * 3);
+const comp1Geo = new THREE.BufferGeometry();
+comp1Geo.setAttribute('position', new THREE.BufferAttribute(comp1Pos, 3));
+const comp1Line = new THREE.Line(
+  comp1Geo,
+  new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.42 })
+);
+
+const comp2Pos = new Float32Array(N_PTS * 3);
+const comp2Geo = new THREE.BufferGeometry();
+comp2Geo.setAttribute('position', new THREE.BufferAttribute(comp2Pos, 3));
+const comp2Line = new THREE.Line(
+  comp2Geo,
+  new THREE.LineBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.42 })
+);
+scene.add(comp1Line, comp2Line);
+
+// Faint classical probability sum curve on the probability curtain plane
+const clProbPos = new Float32Array(N_PTS * 3);
+const clProbGeo = new THREE.BufferGeometry();
+clProbGeo.setAttribute('position', new THREE.BufferAttribute(clProbPos, 3));
+const clProbLine = new THREE.Line(
+  clProbGeo,
+  new THREE.LineBasicMaterial({ color: 0xff857a, transparent: true, opacity: 0.72 })
+);
+scene.add(clProbLine);
+
+// Glowing emerald expectation-value <x>(t) slider bead & vertical guide laser
+const expMarkerGroup = new THREE.Group();
+scene.add(expMarkerGroup);
+
+const expBead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 18), materials.glowEmerald);
+expBead.position.set(0, 0.14, 0.18);
+expMarkerGroup.add(expBead);
+
+const expBeam = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.015, 0.015, HELIX_Y_BASE + 0.85, 8),
+  new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.34, depthWrite: false })
+);
+expBeam.position.set(0, (HELIX_Y_BASE + 0.85) * 0.5, 0);
+expMarkerGroup.add(expBeam);
+
+/* ==================== Left-Stage 3D Complex-Plane Phase Spinor Clock ==================== */
+const CLOCK_CENTER = new THREE.Vector3(-4.55, 2.15, 0.20);
+const CLOCK_R = 1.42;
+
+const clockGroup = new THREE.Group();
+clockGroup.position.copy(CLOCK_CENTER);
+scene.add(clockGroup);
+
+// Brushed metal pedestal under clock
+const clockStand = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.16, CLOCK_CENTER.y - CLOCK_R - 0.08, 16),
+  materials.darkSteel
+);
+clockStand.position.set(0, -(CLOCK_CENTER.y + CLOCK_R) * 0.5 + 0.04, 0);
+clockGroup.add(clockStand);
+
+const clockBase = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.86, 0.16, 28), materials.darkSteel);
+clockBase.position.set(0, -CLOCK_CENTER.y + 0.08, 0);
+clockGroup.add(clockBase);
+
+const clockShadow = createContactShadowDisc(1.1, 1.1, 0.45);
+clockShadow.position.set(CLOCK_CENTER.x, 0.015, CLOCK_CENTER.z);
+scene.add(clockShadow);
+
+// Translucent complex plane dial
+const dialDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(CLOCK_R, 64),
+  new THREE.MeshBasicMaterial({ color: 0x160e32, transparent: true, opacity: 0.62, side: THREE.DoubleSide })
+);
+clockGroup.add(dialDisc);
+
+const dialRim = new THREE.Mesh(
+  new THREE.TorusGeometry(CLOCK_R, 0.045, 14, 72),
+  materials.brushedAlum
+);
+clockGroup.add(dialRim);
+
+const innerCircle = new THREE.Mesh(
+  new THREE.TorusGeometry(CLOCK_R * 0.68, 0.012, 8, 64),
+  new THREE.MeshBasicMaterial({ color: 0xff9fc4, transparent: true, opacity: 0.32 })
+);
+clockGroup.add(innerCircle);
+
+// Re and Im axes on dial
+const axisReMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(CLOCK_R * 2.02, 0.022, 0.015),
+  new THREE.MeshBasicMaterial({ color: 0x99b8ff, transparent: true, opacity: 0.55 })
+);
+const axisImMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(0.022, CLOCK_R * 2.02, 0.015),
+  new THREE.MeshBasicMaterial({ color: 0x99b8ff, transparent: true, opacity: 0.55 })
+);
+axisReMesh.position.z = axisImMesh.position.z = 0.012;
+clockGroup.add(axisReMesh, axisImMesh);
+
+// 12 radial tick marks around complex unit circle
+for (let k = 0; k < 12; k++) {
+  const a = (k * Math.PI * 2) / 12;
+  const isCard = k % 3 === 0;
+  const tick = new THREE.Mesh(
+    new THREE.BoxGeometry(isCard ? 0.14 : 0.07, 0.024, 0.02),
+    new THREE.MeshBasicMaterial({ color: isCard ? 0xffd27a : 0x8ea2d4 })
+  );
+  tick.position.set(Math.cos(a) * (CLOCK_R - 0.09), Math.sin(a) * (CLOCK_R - 0.09), 0.02);
+  tick.rotation.z = a;
+  clockGroup.add(tick);
+}
+
+// Dynamic relative-phase sector wedge (triangle fan of 36 segments)
+const WEDGE_SEGS = 36;
+const wedgePos = new Float32Array((WEDGE_SEGS + 2) * 3);
+const wedgeIndices = [];
+for (let i = 0; i < WEDGE_SEGS; i++) {
+  wedgeIndices.push(0, i + 1, i + 2);
+}
+const wedgeGeo = new THREE.BufferGeometry();
+wedgeGeo.setAttribute('position', new THREE.BufferAttribute(wedgePos, 3));
+wedgeGeo.setIndex(wedgeIndices);
+const wedgeMesh = new THREE.Mesh(
+  wedgeGeo,
+  new THREE.MeshBasicMaterial({
+    color: 0xff85c0, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+  })
+);
+wedgeMesh.position.z = 0.022;
+clockGroup.add(wedgeMesh);
+
+// 3D Vector Arrows on Complex Clock
+const arrowC1 = createVectorArrow3D({ color: 0xffd27a, shaftRadius: 0.036, headRadius: 0.092, headLength: 0.22 });
+const arrowC2 = createVectorArrow3D({ color: 0x7fe0ff, shaftRadius: 0.036, headRadius: 0.092, headLength: 0.22 });
+const arrowRel = createVectorArrow3D({ color: 0xff85c0, shaftRadius: 0.028, headRadius: 0.080, headLength: 0.20 });
+clockGroup.add(arrowC1.group, arrowC2.group, arrowRel.group);
+
+// Center hub pin
+const hubPin = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), materials.brass);
+hubPin.position.z = 0.06;
+clockGroup.add(hubPin);
+
+// Direct-draggable initial-phase knob on outer rim of the clock
+const phaseKnob = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 18), materials.glowRose);
+phaseKnob.position.set(CLOCK_R, 0, 0.08);
+clockGroup.add(phaseKnob);
+
+const _origin1 = new THREE.Vector3(0, 0, 0.045);
+const _origin2 = new THREE.Vector3(0, 0, 0.075);
+const _originRel = new THREE.Vector3(0, 0, 0.028);
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _vRel = new THREE.Vector3();
+
+function wrapAngleRad(a) {
+  let r = a % (Math.PI * 2);
+  if (r < 0) r += Math.PI * 2;
+  return r;
+}
+
+function updatePhaseClock(p, st) {
+  const omega1 = p.n1 * p.n1 * p.omega0;
+  const omega2 = p.n2 * p.n2 * p.omega0;
+  const ph1 = -omega1 * state.t;
+  const ph2 = p.relPhase - omega2 * state.t;
+  const dPhi = st.deltaPhase;
+
+  const r1 = Math.max(0.001, Math.abs(st.c1Norm)) * CLOCK_R * 0.90;
+  const r2 = Math.max(0.001, Math.abs(st.c2Norm)) * CLOCK_R * 0.90;
+
+  _v1.set(Math.cos(ph1) * r1, Math.sin(ph1) * r1, 0);
+  _v2.set(Math.cos(ph2) * r2, Math.sin(ph2) * r2, 0);
+  _vRel.set(Math.cos(dPhi) * CLOCK_R * 0.96, Math.sin(dPhi) * CLOCK_R * 0.96, 0);
+
+  arrowC1.setVector(_origin1, _v1);
+  arrowC2.setVector(_origin2, _v2);
+  arrowRel.setVector(_originRel, _vRel);
+
+  // Position draggable knob at the current relative phase angle on the rim
+  phaseKnob.position.set(Math.cos(dPhi) * CLOCK_R, Math.sin(dPhi) * CLOCK_R, 0.08);
+
+  // Update translucent wedge spanning from 0 to wrapped dPhi (0..2pi)
+  const sweep = wrapAngleRad(dPhi);
+  const wR = CLOCK_R * 0.68;
+  wedgePos[0] = 0; wedgePos[1] = 0; wedgePos[2] = 0;
+  for (let i = 0; i <= WEDGE_SEGS; i++) {
+    const a = (i / WEDGE_SEGS) * sweep;
+    const idx = (i + 1) * 3;
+    wedgePos[idx] = Math.cos(a) * wR;
+    wedgePos[idx + 1] = Math.sin(a) * wR;
+    wedgePos[idx + 2] = 0;
+  }
+  wedgeGeo.attributes.position.needsUpdate = true;
+}
+
+/* ==================== Direct 3D Manipulator on Phase Clock ==================== */
+createDirectManipulator(engine, {
+  tipText: '拖拽左侧旋量时钟的粉红相位球可直接拨动相对相位 φ',
+  targets: [
+    {
+      mesh: phaseKnob,
+      hint: '绕圆盘拖动调节相对相位 φ',
+      planeNormal: new THREE.Vector3(0, 0, 1),
+      planeOrigin: CLOCK_CENTER,
+      onDrag(pt) {
+        const dx = pt.x - CLOCK_CENTER.x;
+        const dy = pt.y - CLOCK_CENTER.y;
+        const targetDelta = Math.atan2(dy, dx);
+        const omegaDiff = (state.n2 * state.n2 - state.n1 * state.n1) * OMEGA0;
+        const newPhiRad = wrapAngleRad(targetDelta + omegaDiff * state.t);
+        state.phiDeg = Math.round((newPhiRad * 180) / Math.PI) % 360;
+        slPhi.value = String(state.phiDeg);
+        updateAllVisuals();
+      }
+    }
+  ]
+});
+
+/* ==================== 2D Mini Scope (p_cl vs Quantum Cross-Interference Term) ==================== */
+const scope = createMiniScope({
+  title: '概率拆解：经典和 vs 量子交叉项',
+  meta: 'Δφ = 0.00π',
+  width: 290,
+  height: 152
+});
+
+function drawScope(st, p) {
+  const dPhiPi = wrapAngleRad(st.deltaPhase) / Math.PI;
+  scope.setMeta(`Δφ=${dPhiPi.toFixed(2)}π · cos=${Math.cos(st.deltaPhase).toFixed(2)}`);
+
+  if (p.n1 === p.n2) {
+    scope.setEnergyBars([
+      { label: `|ψ_${p.n1}⟩`, value: 1, color: '#ffd27a', text: `单态 |n=${p.n1}⟩ 100%` }
+    ], 1.0);
+  } else {
+    const w1 = st.c1Norm * st.c1Norm;
+    const w2 = st.c2Norm * st.c2Norm;
+    scope.setEnergyBars([
+      { label: `|c₁|²`, value: w1, color: '#ffd27a', text: `|c₁|²(n=${p.n1})=${w1.toFixed(2)}` },
+      { label: `|c₂|²`, value: w2, color: '#7fe0ff', text: `|c₂|²(n=${p.n2})=${w2.toFixed(2)}` }
+    ], 1.0);
+  }
+
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 22, padR = 10, padT = 18, padB = 20;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  // y-range: [-2.2, +4.2] so positive |Ψ|² and bipolar cross-term both fit comfortably
+  const yMin = -2.2;
+  const yMax = 4.2;
+  const toX = (u) => padL + u * pw;
+  const toY = (v) => padT + ((yMax - v) / (yMax - yMin)) * ph;
+  const yZero = toY(0);
+
+  // Zero line & <x> vertical indicator
+  ctx.strokeStyle = 'rgba(160, 190, 255, 0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero);
+  ctx.stroke();
+
+  const xExpPx = toX(st.expX / WELL_L);
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(110, 240, 200, 0.55)';
+  ctx.beginPath();
+  ctx.moveTo(xExpPx, padT); ctx.lineTo(xExpPx, padT + ph);
+  ctx.stroke();
+  ctx.restore();
+
+  // 1. Bipolar fill for quantum cross-interference term 2 Re(c1* c2 psi1* psi2)
+  for (let i = 0; i < N_PTS - 1; i++) {
+    const x0 = toX(xPhys[i] / WELL_L);
+    const x1 = toX(xPhys[i + 1] / WELL_L);
+    const v0 = st.interference[i];
+    const v1 = st.interference[i + 1];
+    const vm = 0.5 * (v0 + v1);
+    ctx.fillStyle = vm >= 0 ? 'rgba(110, 240, 200, 0.28)' : 'rgba(255, 133, 122, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(x0, yZero);
+    ctx.lineTo(x0, toY(v0));
+    ctx.lineTo(x1, toY(v1));
+    ctx.lineTo(x1, yZero);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Interference curve stroke
+  ctx.strokeStyle = '#6ef0c8';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < N_PTS; i++) {
+    const px = toX(xPhys[i] / WELL_L);
+    const py = toY(st.interference[i]);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // 2. Classical probability sum p_cl(x) (dashed gold)
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = '#ffd27a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < N_PTS; i++) {
+    const px = toX(xPhys[i] / WELL_L);
+    const py = toY(st.probClassical[i]);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Total quantum probability density |Ψ(x,t)|² (solid rose-white)
+  ctx.strokeStyle = '#ff9fc4';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  for (let i = 0; i < N_PTS; i++) {
+    const px = toX(xPhys[i] / WELL_L);
+    const py = toY(st.prob[i]);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Legend & axis ticks
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#9db4db';
+  ctx.fillText('0', padL - 10, yZero + 3);
+  ctx.fillText('x=0', padL, H - 5);
+  ctx.fillText('x=L/2', padL + pw * 0.5 - 14, H - 5);
+  ctx.fillText('x=L', padL + pw - 18, H - 5);
+
+  ctx.fillStyle = '#ff9fc4';
+  ctx.fillText('— |Ψ|²', padL + 2, 11);
+  ctx.fillStyle = '#ffd27a';
+  ctx.fillText('-- p_cl', padL + 56, 11);
+  ctx.fillStyle = '#6ef0c8';
+  ctx.fillText('▮ 交叉项', padL + 114, 11);
+}
+
+/* ==================== Update 3D Wavefunctions, Clock & HUD ==================== */
+function updateAllVisuals() {
+  const p = getSuperParams();
+  supData = P.superpositionState(xPhys, state.t, p);
+
+  // 1. Main 3D Complex Helix Ribbon
+  helixRibbon.update(xWorld, supData.re, supData.im, {
+    mode: 'helix',
+    yBase: HELIX_Y_BASE,
+    zBase: 0,
+    ampScale: HELIX_AMP_SCALE
+  });
+
+  // 2. Floor Probability Density Curtain |Ψ(x,t)|²
+  probCurtain.update(xWorld, supData.re, supData.im, {
+    mode: 'prob',
+    yBase: PROB_Y_BASE,
+    zBase: 0,
+    ampScale: PROB_AMP_SCALE
+  });
+
+  // 3. Individual eigenstate component reference lines (faint gold & cyan 3D helices)
+  comp1Line.visible = state.showComponents && Math.abs(supData.c1Norm) > 1e-4;
+  comp2Line.visible = state.showComponents && Math.abs(supData.c2Norm) > 1e-4;
+  const ph1 = -p.n1 * p.n1 * p.omega0 * state.t;
+  const ph2 = p.relPhase - p.n2 * p.n2 * p.omega0 * state.t;
+  const a1Re = supData.c1Norm * Math.cos(ph1);
+  const a1Im = supData.c1Norm * Math.sin(ph1);
+  const a2Re = supData.c2Norm * Math.cos(ph2);
+  const a2Im = supData.c2Norm * Math.sin(ph2);
+
+  for (let i = 0; i < N_PTS; i++) {
+    const xw = xWorld[i];
+    const psi1 = P.wellEigenstate(p.n1, xPhys[i], WELL_L);
+    const psi2 = P.wellEigenstate(p.n2, xPhys[i], WELL_L);
+
+    comp1Pos[i * 3] = xw;
+    comp1Pos[i * 3 + 1] = HELIX_Y_BASE + a1Re * psi1 * HELIX_AMP_SCALE;
+    comp1Pos[i * 3 + 2] = a1Im * psi1 * HELIX_AMP_SCALE;
+
+    comp2Pos[i * 3] = xw;
+    comp2Pos[i * 3 + 1] = HELIX_Y_BASE + a2Re * psi2 * HELIX_AMP_SCALE;
+    comp2Pos[i * 3 + 2] = a2Im * psi2 * HELIX_AMP_SCALE;
+
+    clProbPos[i * 3] = xw;
+    clProbPos[i * 3 + 1] = PROB_Y_BASE + supData.probClassical[i] * PROB_AMP_SCALE;
+    clProbPos[i * 3 + 2] = 0.04;
+  }
+  comp1Geo.attributes.position.needsUpdate = true;
+  comp2Geo.attributes.position.needsUpdate = true;
+  clProbGeo.attributes.position.needsUpdate = true;
+
+  // 4. Expectation-value <x>(t) cursor
+  expMarkerGroup.position.x = physToWorldX(supData.expX);
+
+  // 5. Phase Spinor Clock
+  updatePhaseClock(p, supData);
+
+  // 6. UI labels & HUD
+  const w1Pct = Math.round(supData.c1Norm * supData.c1Norm * 100);
+  const w2Pct = p.n1 === p.n2 ? 0 : (100 - w1Pct);
+  valN1.textContent = `n₁ = ${state.n1}`;
+  valN2.textContent = `n₂ = ${state.n2}`;
+  valTheta.textContent = p.n1 === p.n2 ? `${state.thetaDeg}° (同态)` : `${state.thetaDeg}° (${w1Pct}%/${w2Pct}%)`;
+  valPhi.textContent = `${state.phiDeg}° (${(state.phiDeg / 180).toFixed(2)}π)`;
+  valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+
+  hudT.textContent = state.t.toFixed(2);
+  hudX.textContent = (supData.expX / WELL_L).toFixed(3);
+  hudPhi.textContent = `${(wrapAngleRad(supData.deltaPhase) / Math.PI).toFixed(2)}π`;
+  hudBeat.textContent = supData.beatFreq.toFixed(2);
+  hudNorm.textContent = supData.norm.toFixed(4);
+
+  if (state.thetaDeg === 0 || state.thetaDeg === 90 || state.n1 === state.n2) {
+    insightBox.innerHTML = '当前为<strong>定态（单一本征态）</strong>：波函数整体以单一频率旋转，但全局相位不改变模方 <span class="c-rose">|Ψ(x,t)|²</span>，概率分布与 ⟨x⟩ 恒定静止！';
+  } else if ((state.n1 + state.n2) % 2 === 0) {
+    insightBox.innerHTML = `同宇称叠加（n₁=${state.n1}, n₂=${state.n2}）：交叉干涉项呈<strong>偶对称呼吸振荡</strong>，质心期望 ⟨x⟩ 严格锚定在势阱中心 <span class="c-emerald">L/2</span>，但概率峰谷仍在中心与两侧间周期涌动。`;
+  } else {
+    insightBox.innerHTML = `异宇称叠加（n₁=${state.n1}, n₂=${state.n2}）：相对相位 Δφ(t) 以拍频 <span class="c-cyan">Δω=${supData.beatFreq.toFixed(2)}</span> 旋转，驱动量子交叉项左右反号，使期望位置 <span class="c-emerald">⟨x⟩(t)</span> 在势阱内往复摆动！`;
+  }
+
+  drawScope(supData, p);
+}
+
+/* ==================== Event Listeners ==================== */
+function syncFromSliders() {
+  state.n1 = parseInt(slN1.value, 10);
+  state.n2 = parseInt(slN2.value, 10);
+  state.thetaDeg = parseInt(slTheta.value, 10);
+  state.phiDeg = parseInt(slPhi.value, 10);
+  state.speed = parseFloat(slSpeed.value);
+  updateAllVisuals();
+}
+
+slN1.addEventListener('input', syncFromSliders);
+slN2.addEventListener('input', syncFromSliders);
+slTheta.addEventListener('input', syncFromSliders);
+slPhi.addEventListener('input', syncFromSliders);
+slSpeed.addEventListener('input', syncFromSliders);
+
+btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  btnPlay.textContent = state.playing ? '暂停演化' : '继续演化';
+  btnPlay.classList.toggle('is-primary', state.playing);
+});
+
+btnReset.addEventListener('click', () => {
+  state.t = 0;
+  updateAllVisuals();
+});
+
+btnPreset12.addEventListener('click', () => {
+  state.n1 = 1; state.n2 = 2; state.thetaDeg = 45; state.phiDeg = 0; state.t = 0;
+  slN1.value = '1'; slN2.value = '2'; slTheta.value = '45'; slPhi.value = '0';
+  updateAllVisuals();
+});
+
+btnPreset13.addEventListener('click', () => {
+  state.n1 = 1; state.n2 = 3; state.thetaDeg = 45; state.phiDeg = 0; state.t = 0;
+  slN1.value = '1'; slN2.value = '3'; slTheta.value = '45'; slPhi.value = '0';
+  updateAllVisuals();
+});
+
+btnPresetPure.addEventListener('click', () => {
+  state.thetaDeg = 0; state.t = 0;
+  slTheta.value = '0';
+  updateAllVisuals();
+});
+
+chkComp.addEventListener('change', () => {
+  state.showComponents = chkComp.checked;
+  updateAllVisuals();
+});
+
+updateAllVisuals();
+
+/* ==================== 3D Labels & Animation Loop ==================== */
+const posClockLbl = new THREE.Vector3(CLOCK_CENTER.x, CLOCK_CENTER.y + CLOCK_R + 0.42, CLOCK_CENTER.z);
+const posHelixLbl = new THREE.Vector3((WORLD_X_MIN + WORLD_X_MAX) * 0.5, HELIX_Y_BASE + 1.38, 0);
+const posProbLbl = new THREE.Vector3(WORLD_X_MAX - 0.85, 1.48, 0.25);
+const posExpLbl = new THREE.Vector3(0, 0.55, 0.45);
+const posWallL = new THREE.Vector3(WORLD_X_MIN, 4.35, 0);
+const posWallR = new THREE.Vector3(WORLD_X_MAX, 4.35, 0);
+
+engine.startLoop((dt, w, h) => {
+  if (state.playing && state.speed > 0) {
+    state.t += dt * state.speed;
+    updateAllVisuals();
+  }
+
+  posExpLbl.x = physToWorldX(supData.expX);
+  labels.update('clock', posClockLbl, camera, w, h, `相位旋量时钟 Δφ=${(wrapAngleRad(supData.deltaPhase) / Math.PI).toFixed(2)}π`, 'is-rose');
+  labels.update('helix', posHelixLbl, camera, w, h, `3D 复波函数 Ψ(x,t) = c₁ψ_${state.n1} + c₂e^{iφ}ψ_${state.n2}`, 'is-violet');
+  labels.update('prob', posProbLbl, camera, w, h, '概率幕布 |Ψ|² 与经典和 p_cl', 'is-cyan');
+  labels.update('exp', posExpLbl, camera, w, h, `⟨x⟩/L = ${(supData.expX / WELL_L).toFixed(3)}`, 'is-emerald');
+  labels.update('wallL', posWallL, camera, w, h, 'x = 0', 'is-gold');
+  labels.update('wallR', posWallR, camera, w, h, 'x = L', 'is-gold');
+});
+
+/* ==================== 5 Strict Mathematical Self-Tests (?selftest=1) ==================== */
+function runSelfTests() {
+  const checks = [];
+  const trapz = (xs, ys) => {
+    let s = 0;
+    for (let i = 0; i < xs.length - 1; i++) s += 0.5 * (ys[i] + ys[i + 1]) * (xs[i + 1] - xs[i]);
+    return s;
+  };
+  const xs = Array.from({ length: 1001 }, (_, i) => (i / 1000) * 2.0);
+  const L = 2.0;
+
+  // 1. Orthonormality <ψ_n|ψ_m> = δ_nm for n, m <= 4
+  let maxOrthoErr = 0;
+  for (let n = 1; n <= 4; n++) {
+    for (let m = 1; m <= 4; m++) {
+      const prod = xs.map((x) => P.wellEigenstate(n, x, L) * P.wellEigenstate(m, x, L));
+      const inner = trapz(xs, prod);
+      maxOrthoErr = Math.max(maxOrthoErr, Math.abs(inner - (n === m ? 1 : 0)));
+    }
+  }
+  checks.push({
+    name: '希尔伯特本征基正交归一性 ⟨ψ_n|ψ_m⟩ = δ_nm',
+    ok: maxOrthoErr < 1e-11,
+    detail: `maxErr=${maxOrthoErr.toExponential(2)}`
+  });
+
+  // 2. Superposition strict normalization ∫|Ψ(x,t)|² dx = 1 across times & phases
+  let maxNormErr = 0;
+  for (const t of [0, 0.45, 1.3, 2.7]) {
+    const st = P.superpositionState(xs, t, { n1: 1, n2: 2, c1: 3, c2: 4, relPhase: 0.7, L, omega0: 1.5 });
+    maxNormErr = Math.max(maxNormErr, Math.abs(st.norm - 1));
+  }
+  checks.push({
+    name: '叠加态任意时刻严格归一化 ∫|Ψ(x,t)|²dx = 1',
+    ok: maxNormErr < 1e-11,
+    detail: `maxErr=${maxNormErr.toExponential(2)}`
+  });
+
+  // 3. Exact pointwise decomposition |Ψ|² === p_cl + interference
+  const stCheck = P.superpositionState(xs, 1.15, { n1: 1, n2: 2, c1: 0.6, c2: 0.8, relPhase: 0.7, L, omega0: 1.5 });
+  let maxDecompErr = 0;
+  for (let i = 0; i < xs.length; i++) {
+    maxDecompErr = Math.max(maxDecompErr, Math.abs(stCheck.prob[i] - (stCheck.probClassical[i] + stCheck.interference[i])));
+  }
+  checks.push({
+    name: '逐点分解恒等式 |Ψ|² ≡ p_cl + 2Re(c₁*c₂ψ₁*ψ₂)',
+    ok: maxDecompErr < 1e-14,
+    detail: `maxErr=${maxDecompErr.toExponential(2)}`
+  });
+
+  // 4. Integral of orthogonal cross-interference term vanishes identically
+  const intCross = trapz(xs, stCheck.interference);
+  checks.push({
+    name: '正交态交叉干涉项全空间积分为零 ∫I_int dx = 0',
+    ok: Math.abs(intCross) < 1e-11,
+    detail: `∫I_int=${intCross.toExponential(2)}`
+  });
+
+  // 5. Analytical expectation value <x>(t) beat formula for n1=1, n2=2
+  const tTest = 1.15;
+  const expectedExpX = 0.5 * L - ((32 * L) / (9 * Math.PI * Math.PI)) * stCheck.c1Norm * stCheck.c2Norm * Math.cos(0.7 - 3 * 1.5 * tTest);
+  const expXErr = Math.abs(stCheck.expX - expectedExpX);
+  checks.push({
+    name: '期望值 ⟨x⟩(t) 解析拍频公式检验 (n₁=1, n₂=2)',
+    ok: expXErr < 1e-4,
+    detail: `num=${stCheck.expX.toFixed(6)}, exact=${expectedExpX.toFixed(6)}, err=${expXErr.toExponential(2)}`
+  });
+
+  renderSelfTestPanel(selftestPanel, checks);
+}
+
+if (new URLSearchParams(location.search).get('selftest') === '1') {
+  runSelfTests();
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

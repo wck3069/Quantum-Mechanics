@@ -935,6 +935,130 @@ sub, sup { font-size: 0.72em; line-height: 0; }
 }
 .doc-think strong { color: var(--q-boson); }
 
+/* ---------- 节末 3D 交互实验联动卡片（.ms-demo） ---------- */
+.ms-demo {
+  position: relative;
+  max-width: 76ch;
+  margin: 24px 0 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(220px 120px at 8% -15%, color-mix(in srgb, var(--cacc, var(--q-wave)) 18%, transparent), transparent 68%) padding-box,
+    radial-gradient(240px 140px at 96% 115%, rgba(111, 227, 255, 0.12), transparent 70%) padding-box,
+    linear-gradient(155deg, rgba(13, 22, 46, 0.86), rgba(5, 10, 24, 0.94)) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cacc, var(--q-wave)) 52%, rgba(111, 227, 255, 0.32)) 0%,
+      rgba(148, 184, 245, 0.16) 48%,
+      color-mix(in srgb, var(--cacc, var(--q-photon)) 36%, rgba(183, 155, 255, 0.24)) 100%
+    ) border-box;
+  box-shadow:
+    0 10px 30px rgba(2, 6, 18, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 18px;
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out), filter 0.18s var(--ease-out);
+}
+.ms-demo:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 18, 0.56),
+    0 0 28px color-mix(in srgb, var(--cacc, var(--q-wave)) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.ms-demo-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 9px 11px 8px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cacc, var(--q-wave)) 44%, transparent);
+  background: color-mix(in srgb, var(--cacc, var(--q-wave)) 11%, rgba(4, 9, 22, 0.85));
+  font-family: var(--font-mono);
+  text-align: center;
+  line-height: 1.15;
+  flex: none;
+}
+.ms-demo-badge .k {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ms-muted);
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+.ms-demo-badge .m {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cacc, var(--q-wave));
+  font-variant-numeric: tabular-nums;
+}
+.ms-demo-main {
+  min-width: 0;
+}
+.ms-demo-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--cacc, var(--q-wave)) 82%, #dce8ff);
+  margin-bottom: 4px;
+}
+.ms-demo-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #f6f9ff;
+  margin: 0 0 5px;
+}
+.ms-demo-desc {
+  margin: 0 !important;
+  max-width: none !important;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--ms-text-2);
+}
+.ms-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--cacc, var(--q-wave)) 56%, rgba(255, 255, 255, 0.16));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cacc, var(--q-wave)) 26%, rgba(16, 28, 56, 0.85)),
+    color-mix(in srgb, var(--cacc, var(--q-wave)) 14%, rgba(8, 16, 36, 0.92))
+  );
+  color: #f6f9ff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+.ms-demo-btn:hover {
+  text-decoration: none;
+  color: #06101c;
+  background: var(--cacc, var(--q-wave));
+  border-color: var(--cacc, var(--q-wave));
+  transform: translateX(2px);
+}
+.ms-demo-btn .arr {
+  transition: transform 0.16s var(--ease-out);
+}
+.ms-demo-btn:hover .arr {
+  transform: translateX(2px);
+}
+.ms-body.font-lg .ms-demo-title { font-size: 17.5px; }
+.ms-body.font-lg .ms-demo-desc { font-size: 14.5px; line-height: 1.74; }
+
 /* 章节跨章翻页导航 */
 .ms-pager {
   max-width: 76ch;
@@ -1035,6 +1159,20 @@ sub, sup { font-size: 0.72em; line-height: 0; }
   .ms-glyph-crest { display: none; }
   .ms-pager { grid-template-columns: 1fr; }
   .ms-pager a.mid, .ms-pager a.next { text-align: left; align-items: flex-start; }
+  .ms-demo {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 15px 16px;
+    gap: 12px 14px;
+  }
+  .ms-demo-badge {
+    min-width: 60px;
+    padding: 7px 8px;
+  }
+  .ms-demo-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 10px 14px;
+  }
 }
 @media (max-width: 620px) {
   .hub-grid,
@@ -1056,6 +1194,16 @@ sub, sup { font-size: 0.72em; line-height: 0; }
     box-shadow: none;
     break-inside: avoid;
   }
+  .ms-demo-btn { display: none !important; }
+  .ms-demo {
+    grid-template-columns: auto minmax(0, 1fr);
+    background: #f6f8fb;
+    border-color: #cccccc;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .ms-demo-title, .ms-demo-badge .m { color: #000000; }
+  .ms-demo-desc { color: #222222; }
 }
 
 /* ---------- 全站跨页光子进度指示线与全局快捷速跳面板 (/) ---------- */

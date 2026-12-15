@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>有效离心势、径向概率与球方势阱 · M17 · 量子力学 3D 实验室</title>
+<meta name="description" content="双模式三维中心力场实验台：氢原子有效离心势漏斗曲面、最可几半径与期望半径球壳及径向概率波带，一键切换至三维球方势阱 s 态直观验证临界束缚阈值 V₀a² > π²ħ²/(8m)。">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="alternate icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/qm-lab3d.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    tags: 'none'
+  },
+  svg: { fontCache: 'local' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="../../assets/mathjax/tex-svg.js"></script>
+<script src="../../assets/ch5-central-physics.js"></script>
+</head>
+<body data-qm-mx="M17" data-lab-theme="atomic">
+<main class="stage">
+  <canvas id="gl" aria-label="有效离心势漏斗曲面、径向概率与三维球方势阱交互舞台"></canvas>
+  <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+  <div class="webgl-fallback" id="webglFallback" hidden>当前浏览器不支持 WebGL，无法渲染三维量子实验室，请启用硬件加速或更换现代浏览器。</div>
+
+  <header class="brand">
+    <div class="brand-top">
+      <h1>M17 · 有效离心势、径向概率与球方势阱</h1>
+      <span class="brand-meta" id="brandMeta">2p (Z=1) · r_mp=4.00 a₀ · ⟨r⟩=5.00 a₀</span>
+    </div>
+    <div class="insight" id="insight">
+      有效势 $V_{\mathrm{eff}}(r) = -Z/r + \frac{l(l+1)}{2r^2}$ 在 $l&gt;0$ 时竖起离心势垒，将电子推离核中心；切换至<strong>三维球方势阱</strong>可验证 $V_0 a^2 &gt; \pi^2\hbar^2/(8m)$ 的临界束缚阈值。
+    </div>
+    <div class="eq-pop" id="eqPop" hidden>
+      <div>$$V_{\mathrm{eff}}(r) = -\frac{Z}{r} + \frac{l(l+1)}{2r^2},\qquad \langle r\rangle = \frac{3n^2 - l(l+1)}{2Z}\,a_0$$</div>
+      <div>$$P_{nl}(r) = r^2 |R_{nl}(r)|^2 = |u_{nl}(r)|^2,\qquad N_{\text{径向}} = n - l - 1$$</div>
+      <div>$$\text{三维球方势阱 s 态：}\;\xi\cot\xi = -\sqrt{z_0^2 - \xi^2},\quad z_0 = \frac{a\sqrt{2mV_0}}{\hbar} &gt; \frac{\pi}{2}$$</div>
+    </div>
+  </header>
+
+  <div class="stage-tools" id="stageTools">
+    <div class="seg" role="group" aria-label="三维视角预设">
+      <button type="button" data-cam="iso" aria-pressed="true">全景</button>
+      <button type="button" data-cam="side" aria-pressed="false">径向剖视</button>
+      <button type="button" data-cam="top" aria-pressed="false">极轴俯视</button>
+      <button type="button" data-cam="core" aria-pressed="false">势阱核心</button>
+    </div>
+    <div class="seg">
+      <button type="button" id="btnEq" aria-pressed="false">公式</button>
+    </div>
+  </div>
+
+  <section class="dock-shell" id="dockShell" aria-label="径向有效势与球方势阱控制台">
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true">▾ 收起控制台 (H)</button>
+    <div class="dock-body">
+      <div class="dock-sliders" id="hydrogenSliders">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slN">主量子数 n</label><span class="ctrl-val" id="valN">2</span></div>
+          <input id="slN" type="range" min="1" max="4" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slL">角量子数 l</label><span class="ctrl-val" id="valL">1 (p)</span></div>
+          <input id="slL" type="range" min="0" max="1" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slZ">核电荷数 Z</label><span class="ctrl-val" id="valZ">1 (H)</span></div>
+          <input id="slZ" type="range" min="1" max="3" step="1" value="1">
+        </div>
+      </div>
+
+      <div class="dock-sliders" id="wellSliders" hidden>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slV0">阱深 V₀ (ħ=m=1)</label><span class="ctrl-val" id="valV0">2.40</span></div>
+          <input id="slV0" type="range" min="0.10" max="14.0" step="0.05" value="2.40">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slA">球阱半径 a</label><span class="ctrl-val" id="valA">1.20</span></div>
+          <input id="slA" type="range" min="0.60" max="2.50" step="0.05" value="1.20">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="slK">束缚态序数 k</label><span class="ctrl-val" id="valK">1 / 1</span></div>
+          <input id="slK" type="range" min="1" max="1" step="1" value="1">
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button type="button" class="lab-btn is-primary" id="btnModeH">氢原子有效势</button>
+          <button type="button" class="lab-btn" id="btnModeW">三维球方势阱 s 态</button>
+          <span id="hydrogenQuick" style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center">
+            <label class="lab-check"><input type="checkbox" id="chkShells" checked>r<sub>mp</sub> / ⟨r⟩ 球壳</label>
+            <button type="button" class="lab-btn" data-hpreset="1,0">1s</button>
+            <button type="button" class="lab-btn" data-hpreset="2,0">2s</button>
+            <button type="button" class="lab-btn" data-hpreset="2,1">2p</button>
+            <button type="button" class="lab-btn" data-hpreset="3,0">3s</button>
+            <button type="button" class="lab-btn" data-hpreset="3,2">3d</button>
+          </span>
+          <span id="wellQuick" style="display:none;gap:5px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="lab-btn" id="btnSubCrit">亚临界 (0.85 V<sub>0,c</sub>)</button>
+            <button type="button" class="lab-btn" id="btnJustBound">刚束缚 (1.08 V<sub>0,c</sub>)</button>
+            <button type="button" class="lab-btn" id="btnDeepWell">多束缚态深阱</button>
+          </span>
+        </div>
+        <a class="lab-doc-link" href="../../chapters/05-central/manuscripts/book.html">第5章书稿 →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hud" aria-live="polite">
+    <span id="hudItem1">轨道 <b id="hud1" class="is-emerald">2p</b></span>
+    <span id="hudItem2">E<sub>n</sub> <b id="hud2" class="is-gold">−3.401 eV</b></span>
+    <span id="hudItem3">最可几 r<sub>mp</sub> <b id="hud3">4.00 a₀</b></span>
+    <span id="hudItem4">期望 ⟨r⟩ <b id="hud4" class="is-emerald">5.00 a₀</b></span>
+    <span id="hudItem5">涨落 Δr <b id="hud5" class="is-violet">2.24 a₀</b></span>
+    <span id="hudItem6">径向节点 <b id="hud6" class="is-coral">0</b></span>
+  </div>
+
+  <pre class="selftest" id="selftestPanel" hidden></pre>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  createLabEngine,
+  createQuantumStage,
+  createWaveRibbon3D,
+  createGlowSpriteTexture,
+  createLabelManager,
+  createMiniScope,
+  wireDockCollapse,
+  wireCameraButtons,
+  renderSelfTestPanel
+} from '../../assets/qm-lab3d.js';
+
+const CH5 = window.QM_CH5_PHYSICS;
+const $ = (id) => document.getElementById(id);
+const L_LETTERS = ['s', 'p', 'd', 'f'];
+const Z_NAMES = { 1: 'H', 2: 'He⁺', 3: 'Li²⁺' };
+const HARTREE_EV = 2 * CH5.CONSTANTS.RYDBERG_EV; // 27.211386 eV
+
+const canvas = $('gl');
+const engine = createLabEngine(canvas, {
+  theme: 'atomic',
+  cameraPos: [6.4, 4.9, 7.6],
+  cameraTarget: [0, 0.35, 0],
+  fov: 40,
+  minDistance: 3.0,
+  maxDistance: 26
+});
+const { scene, camera, materials } = engine;
+createQuantumStage(engine, 'atomic', { radius: 6.4, floorY: -0.1, showFloor: true });
+
+const labels = createLabelManager($('labelsLayer'));
+const scope = createMiniScope({
+  stageEl: document.querySelector('.stage'),
+  toolsEl: $('stageTools'),
+  title: '径向概率 Pₙₗ(r) 与节点半径',
+  meta: '2p (Z=1)',
+  width: 288,
+  height: 146
+});
+
+/* ---------- State ---------- */
+const state = {
+  mode: 'hydrogen', // 'hydrogen' | 'well'
+  // Hydrogen parameters
+  n: 2,
+  l: 1,
+  Z: 1,
+  showShells: true,
+  exp: null,
+  // Spherical square well parameters (hbar = 1, m = 1)
+  V0: 2.40,
+  a: 1.20,
+  kIdx: 1,
+  wellRes: null,
+  time: 0
+};
+
+/* ---------- Coordinate Mapping Helpers ---------- */
+function hydrogenRMax() {
+  return Math.max(9, (2.6 * state.n * state.n + 5) / state.Z);
+}
+const WORLD_RMAX = 5.2;
+
+function rToWorldH(r) {
+  return (r / hydrogenRMax()) * WORLD_RMAX;
+}
+
+// Smooth compressed mapping of effective potential (in Hartree) to vertical world Y
+function vToWorldH(vHa) {
+  const scaleE = 0.62 * state.Z * state.Z;
+  const clamped = Math.max(-2.4 * scaleE, Math.min(2.4 * scaleE, vHa));
+  return Math.asinh(clamped / (0.28 * scaleE)) * 0.92;
+}
+
+/* ============================================================================
+ * Mode A: Hydrogen Effective Potential 3D Funnel + Concentric Shells + Wave Ribbon
+ * ============================================================================ */
+const hGroup = new THREE.Group();
+scene.add(hGroup);
+
+// Zero-energy reference ring & vertical potential axis
+const zeroRingH = new THREE.Mesh(
+  new THREE.TorusGeometry(WORLD_RMAX, 0.016, 8, 96),
+  new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.34 })
+);
+zeroRingH.rotation.x = Math.PI / 2;
+hGroup.add(zeroRingH);
+
+const hAxisGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, -3.0, 0), new THREE.Vector3(0, 3.3, 0)
+]);
+hGroup.add(new THREE.Line(hAxisGeo, new THREE.LineBasicMaterial({ color: 0x7ff0cf, transparent: true, opacity: 0.55 })));
+
+const nucMeshH = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), materials.glowGold);
+hGroup.add(nucMeshH);
+
+// 270-degree cutaway funnel surface mesh for V_eff(r)
+const FUNNEL_NR = 90;
+const FUNNEL_NP = 72;
+const FUNNEL_VERTS = (FUNNEL_NR + 1) * (FUNNEL_NP + 1);
+const funnelPos = new Float32Array(FUNNEL_VERTS * 3);
+const funnelCol = new Float32Array(FUNNEL_VERTS * 3);
+const funnelIdx = [];
+for (let ir = 0; ir < FUNNEL_NR; ir++) {
+  for (let ip = 0; ip < FUNNEL_NP; ip++) {
+    const a = ir * (FUNNEL_NP + 1) + ip;
+    const b = a + 1;
+    const c = (ir + 1) * (FUNNEL_NP + 1) + ip;
+    const d = c + 1;
+    funnelIdx.push(a, c, b, b, c, d);
+  }
+}
+const funnelGeo = new THREE.BufferGeometry();
+funnelGeo.setAttribute('position', new THREE.BufferAttribute(funnelPos, 3));
+funnelGeo.setAttribute('color', new THREE.BufferAttribute(funnelCol, 3));
+funnelGeo.setIndex(funnelIdx);
+const funnelMesh = new THREE.Mesh(
+  funnelGeo,
+  new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.32,
+    metalness: 0.16,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.72
+  })
+);
+hGroup.add(funnelMesh);
+
+// Highlight radial V_eff(r) profile line along the cutaway edge (phi = 0, i.e. +X axis)
+const profPos = new Float32Array((FUNNEL_NR + 1) * 3);
+const profGeo = new THREE.BufferGeometry();
+profGeo.setAttribute('position', new THREE.BufferAttribute(profPos, 3));
+const profLine = new THREE.Line(
+  profGeo,
+  new THREE.LineBasicMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.96 })
+);
+hGroup.add(profLine);
+
+// Eigenenergy plane disc & outer ring at y = vToWorldH(E_n)
+const energyDiscH = new THREE.Mesh(
+  new THREE.RingGeometry(0.15, WORLD_RMAX, 64),
+  new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+);
+energyDiscH.rotation.x = -Math.PI / 2;
+hGroup.add(energyDiscH);
+
+const energyRimH = new THREE.Mesh(
+  new THREE.TorusGeometry(WORLD_RMAX, 0.018, 8, 96),
+  new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.62 })
+);
+energyRimH.rotation.x = Math.PI / 2;
+hGroup.add(energyRimH);
+
+// Concentric semi-transparent shells marking r_mp (gold) & <r> (emerald) + radial node rings
+const shellsGroupH = new THREE.Group();
+hGroup.add(shellsGroupH);
+
+// 3D Radial probability density wave ribbon P_{nl}(r) along +X radial axis
+const RIBBON_N = 180;
+const hProbRibbon = createWaveRibbon3D(RIBBON_N, { lineOpacity: 0.98, curtainOpacity: 0.42 });
+hGroup.add(hProbRibbon.group);
+
+// Second ribbon along -Z cutaway edge for u(r) = r R_{nl}(r) showing sign flips at radial nodes!
+const hURibbon = createWaveRibbon3D(RIBBON_N, { lineOpacity: 0.92, curtainOpacity: 0.28 });
+hURibbon.group.rotation.y = Math.PI / 2;
+hGroup.add(hURibbon.group);
+
+const cAttr = new THREE.Color(0x1f87a8);
+const cZero = new THREE.Color(0x3a6494);
+const cBarr = new THREE.Color(0xff846a);
+const cWork = new THREE.Color();
+
+function clearGroup(grp) {
+  while (grp.children.length) {
+    const ch = grp.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) ch.material.dispose();
+  }
+}
+
+function rebuildHydrogenScene() {
+  const { n, l, Z } = state;
+  const exp = CH5.hydrogenExpectations(n, l, Z);
+  state.exp = exp;
+  const rMax = hydrogenRMax();
+  const rMin = Math.max(0.08, rMax * 0.012);
+
+  // 1. Update 270° cutaway funnel surface (phi from 0 to 3*PI/2, leaving front-right quadrant open)
+  const phiStart = 0;
+  const phiSpan = Math.PI * 1.5;
+  let vi = 0;
+  for (let ir = 0; ir <= FUNNEL_NR; ir++) {
+    const frac = ir / FUNNEL_NR;
+    // Slight quadratic bunching near r=0 for crisp Coulomb + centrifugal barrier resolution
+    const r = rMin + (rMax - rMin) * (0.22 * frac + 0.78 * frac * frac);
+    const rw = rToWorldH(r);
+    const vHa = CH5.effectivePotential(r, l, Z);
+    const y = vToWorldH(vHa);
+
+    // Color by attractive (<0) vs centrifugal barrier (>0)
+    if (vHa >= 0) {
+      const t = Math.min(1, vHa / (0.65 * Z * Z));
+      cWork.copy(cZero).lerp(cBarr, Math.pow(t, 0.55));
+    } else {
+      const t = Math.min(1, -vHa / (0.85 * Z * Z));
+      cWork.copy(cZero).lerp(cAttr, Math.pow(t, 0.5));
+    }
+
+    profPos[ir * 3] = rw;
+    profPos[ir * 3 + 1] = y + 0.015;
+    profPos[ir * 3 + 2] = 0;
+
+    for (let ip = 0; ip <= FUNNEL_NP; ip++) {
+      const phi = phiStart + (phiSpan * ip) / FUNNEL_NP;
+      funnelPos[vi * 3] = rw * Math.cos(phi);
+      funnelPos[vi * 3 + 1] = y;
+      funnelPos[vi * 3 + 2] = -rw * Math.sin(phi);
+      funnelCol[vi * 3] = cWork.r;
+      funnelCol[vi * 3 + 1] = cWork.g;
+      funnelCol[vi * 3 + 2] = cWork.b;
+      vi++;
+    }
+  }
+  funnelGeo.attributes.position.needsUpdate = true;
+  funnelGeo.attributes.color.needsUpdate = true;
+  funnelGeo.computeVertexNormals();
+  profGeo.attributes.position.needsUpdate = true;
+
+  // 2. Eigenenergy level plane E_n = -Z^2 / (2 n^2) Ha
+  const EnHa = -(Z * Z) / (2 * n * n);
+  const yE = vToWorldH(EnHa);
+  energyDiscH.position.y = yE;
+  energyRimH.position.y = yE;
+
+  // 3. Concentric translucent shells at r_mp (gold) and <r> (emerald) + radial node rings (violet)
+  clearGroup(shellsGroupH);
+  shellsGroupH.visible = state.showShells;
+
+  const rwMp = Math.min(WORLD_RMAX, rToWorldH(exp.rMostProb));
+  const rwMean = Math.min(WORLD_RMAX, rToWorldH(exp.rMean));
+
+  // Upper cutaway domes centered at y = 0 so both shells sit clearly above the potential funnel
+  const mpShell = new THREE.Mesh(
+    new THREE.SphereGeometry(rwMp, 36, 20, Math.PI * 0.5, Math.PI * 1.5, 0, Math.PI * 0.5),
+    new THREE.MeshStandardMaterial({
+      color: 0xffd27a, emissive: 0xd99b26, emissiveIntensity: 0.35,
+      transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  const mpRing = new THREE.Mesh(
+    new THREE.TorusGeometry(rwMp, 0.024, 10, 80),
+    new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.90 })
+  );
+  mpRing.rotation.x = Math.PI / 2;
+  mpRing.position.y = yE;
+  shellsGroupH.add(mpShell, mpRing);
+
+  const meanShell = new THREE.Mesh(
+    new THREE.SphereGeometry(rwMean, 36, 20, Math.PI * 0.5, Math.PI * 1.5, 0, Math.PI * 0.5),
+    new THREE.MeshStandardMaterial({
+      color: 0x6ef0c8, emissive: 0x22b88a, emissiveIntensity: 0.30,
+      transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  const meanRing = new THREE.Mesh(
+    new THREE.TorusGeometry(rwMean, 0.020, 10, 80),
+    new THREE.MeshBasicMaterial({ color: 0x6ef0c8, transparent: true, opacity: 0.86 })
+  );
+  meanRing.rotation.x = Math.PI / 2;
+  meanRing.position.y = yE;
+  shellsGroupH.add(meanShell, meanRing);
+
+  for (const rn of exp.radialNodeRadii) {
+    const rnw = rToWorldH(rn);
+    if (rnw > WORLD_RMAX) continue;
+    const nRing = new THREE.Mesh(
+      new THREE.TorusGeometry(rnw, 0.018, 8, 72),
+      new THREE.MeshBasicMaterial({ color: 0xb9a7ff, transparent: true, opacity: 0.82 })
+    );
+    nRing.rotation.x = Math.PI / 2;
+    nRing.position.y = yE;
+    shellsGroupH.add(nRing);
+  }
+
+  // 4. Radial probability wave ribbon P_{nl}(r) & u(r) = r R_{nl}(r)
+  const xs = new Float32Array(RIBBON_N);
+  const pArr = new Float32Array(RIBBON_N);
+  const uArr = new Float32Array(RIBBON_N);
+  let pMax = 1e-9, uMax = 1e-9;
+  for (let i = 0; i < RIBBON_N; i++) {
+    const r = (rMax * i) / (RIBBON_N - 1);
+    xs[i] = rToWorldH(r);
+    const rv = CH5.radialR(n, l, r, Z);
+    const u = r * rv;
+    const p = u * u;
+    pArr[i] = p;
+    uArr[i] = u;
+    if (p > pMax) pMax = p;
+    if (Math.abs(u) > uMax) uMax = Math.abs(u);
+  }
+  for (let i = 0; i < RIBBON_N; i++) {
+    pArr[i] /= pMax;
+    uArr[i] /= uMax;
+  }
+  hProbRibbon.update(xs, pArr, null, { mode: 'real', yBase: yE, zBase: 0, ampScale: 1.95, color: 0x62e8ff });
+  hURibbon.update(xs, uArr, null, { mode: 'real', yBase: yE, zBase: 0, ampScale: 1.35, color: 0xb9a7ff });
+}
+
+/* ============================================================================
+ * Mode B: 3D Spherical Square Well (l=0 s-states) & Critical Threshold V0*a^2 > pi^2/8
+ * ============================================================================ */
+const wGroup = new THREE.Group();
+wGroup.visible = false;
+scene.add(wGroup);
+
+const WELL_R_SCALE = 1.45; // 1 physical length unit -> 1.45 world units
+const WELL_MAX_R_PHYS = 4.2;
+
+// Outer translucent crystal spherical well shell
+const wellSphereMat = new THREE.MeshStandardMaterial({
+  color: 0x62e8ff,
+  emissive: 0x1a90b8,
+  emissiveIntensity: 0.32,
+  transparent: true,
+  opacity: 0.18,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  roughness: 0.15
+});
+const wellSphereMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 44, 28, Math.PI * 0.5, Math.PI * 1.5, 0, Math.PI),
+  wellSphereMat
+);
+wGroup.add(wellSphereMesh);
+
+const wellEqRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1, 0.026, 12, 84),
+  new THREE.MeshBasicMaterial({ color: 0x7ff0cf, transparent: true, opacity: 0.92 })
+);
+wellEqRing.rotation.x = Math.PI / 2;
+wGroup.add(wellEqRing);
+
+const wellMeridianRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1, 0.016, 10, 84),
+  new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.55 })
+);
+wGroup.add(wellMeridianRing);
+
+// 3D cylindrical square potential well wall & floor below y = 0
+const wellWallGroup = new THREE.Group();
+wGroup.add(wellWallGroup);
+
+// Bound energy level discs & radial u(r) = r R(r) wave ribbon
+const wellLevelsGroup = new THREE.Group();
+wGroup.add(wellLevelsGroup);
+
+const wWaveRibbon = createWaveRibbon3D(RIBBON_N, { lineOpacity: 0.98, curtainOpacity: 0.40 });
+wGroup.add(wWaveRibbon.group);
+
+const wProbRibbon = createWaveRibbon3D(RIBBON_N, { lineOpacity: 0.88, curtainOpacity: 0.25 });
+wProbRibbon.group.rotation.y = Math.PI / 2;
+wGroup.add(wProbRibbon.group);
+
+// Soft glowing probability halo inside + tunneling outside spherical well
+const wellHaloSprite = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: createGlowSpriteTexture('#7ff0cf', 'rgba(110,240,200,0)'),
+    transparent: true,
+    opacity: 0.45,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+wGroup.add(wellHaloSprite);
+
+// Exact normalized s-state wavefunction u(r) = r R(r) for 3D spherical square well
+function evalWellU(lv, a, r) {
+  if (r <= 0) return 0;
+  // Norm: ∫_0^∞ |u|^2 dr = (a / 2) * (1 + 1 / eta)
+  const A = Math.sqrt(2 / (a * (1 + 1 / Math.max(1e-9, lv.eta))));
+  if (r <= a) return A * Math.sin(lv.k * r);
+  return A * Math.sin(lv.xi) * Math.exp(-lv.kappa * (r - a));
+}
+
+function wellEnergyY(E, V0) {
+  const depthVisual = Math.min(2.6, 0.45 + 0.16 * V0);
+  if (V0 <= 1e-6) return 0;
+  return (E / V0) * depthVisual; // E in [-V0, 0] -> y in [-depthVisual, 0]
+}
+
+function rebuildWellScene() {
+  const res = CH5.solveSphericalWellSStates(state.V0, state.a, 1, 1);
+  state.wellRes = res;
+
+  // Clamp bound state selector k
+  const slK = $('slK');
+  const maxK = Math.max(1, res.boundCount);
+  slK.max = String(maxK);
+  if (state.kIdx > maxK) state.kIdx = maxK;
+  if (state.kIdx < 1) state.kIdx = 1;
+  slK.value = String(state.kIdx);
+  slK.disabled = !res.hasBoundState;
+
+  const aw = state.a * WELL_R_SCALE;
+  wellSphereMesh.scale.setScalar(aw);
+  wellEqRing.scale.set(aw, aw, 1);
+  wellMeridianRing.scale.set(aw, aw, 1);
+
+  if (res.hasBoundState) {
+    wellSphereMat.color.setHex(0x62e8ff);
+    wellSphereMat.emissive.setHex(0x1b8fb8);
+    wellEqRing.material.color.setHex(0x7ff0cf);
+  } else {
+    wellSphereMat.color.setHex(0xff857a);
+    wellSphereMat.emissive.setHex(0xc83e32);
+    wellEqRing.material.color.setHex(0xff857a);
+  }
+
+  // Potential step well wall from y = -depthVisual to y = 0 at radius r = a
+  clearGroup(wellWallGroup);
+  const yBot = wellEnergyY(-state.V0, state.V0);
+  const wallCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(aw, aw, Math.abs(yBot), 48, 1, true, Math.PI * 0.5, Math.PI * 1.5),
+    new THREE.MeshStandardMaterial({
+      color: res.hasBoundState ? 0x3b82f6 : 0xff7b72,
+      transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  wallCyl.position.y = yBot * 0.5;
+  const botDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(aw, 48),
+    new THREE.MeshBasicMaterial({ color: 0x162b4d, transparent: true, opacity: 0.62, side: THREE.DoubleSide })
+  );
+  botDisc.rotation.x = -Math.PI / 2;
+  botDisc.position.y = yBot;
+  const botRing = new THREE.Mesh(
+    new THREE.TorusGeometry(aw, 0.018, 8, 72),
+    new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.55 })
+  );
+  botRing.rotation.x = Math.PI / 2;
+  botRing.position.y = yBot;
+  // Zero-potential outer floor shelf (r >= a, y = 0)
+  const outerShelf = new THREE.Mesh(
+    new THREE.RingGeometry(aw, WORLD_RMAX, 64, 1, Math.PI * 0.5, Math.PI * 1.5),
+    new THREE.MeshBasicMaterial({ color: 0x4b74a8, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+  );
+  outerShelf.rotation.x = -Math.PI / 2;
+  wellWallGroup.add(wallCyl, botDisc, botRing, outerShelf);
+
+  // Bound energy level discs & u(r) wave ribbon
+  clearGroup(wellLevelsGroup);
+  if (res.hasBoundState) {
+    for (const lv of res.levels) {
+      const yLv = wellEnergyY(lv.energy, state.V0);
+      const active = lv.index === state.kIdx;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(aw * 0.98, active ? 0.028 : 0.014, 10, 72),
+        new THREE.MeshBasicMaterial({
+          color: active ? 0xffd27a : 0x7fe0ff,
+          transparent: true,
+          opacity: active ? 0.96 : 0.45
+        })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = yLv;
+      wellLevelsGroup.add(ring);
+    }
+
+    const activeLv = res.levels[state.kIdx - 1];
+    const yAct = wellEnergyY(activeLv.energy, state.V0);
+    const rPlotMax = Math.max(state.a * 2.5, state.a + 3.6 / Math.max(0.45, activeLv.kappa));
+    const xs = new Float32Array(RIBBON_N);
+    const uArr = new Float32Array(RIBBON_N);
+    const pArr = new Float32Array(RIBBON_N);
+    let uMax = 1e-9;
+    for (let i = 0; i < RIBBON_N; i++) {
+      const r = (rPlotMax * i) / (RIBBON_N - 1);
+      xs[i] = (r / rPlotMax) * WORLD_RMAX;
+      const u = evalWellU(activeLv, state.a, r);
+      uArr[i] = u;
+      pArr[i] = u * u;
+      if (Math.abs(u) > uMax) uMax = Math.abs(u);
+    }
+    for (let i = 0; i < RIBBON_N; i++) {
+      uArr[i] /= uMax;
+      pArr[i] /= (uMax * uMax);
+    }
+    wWaveRibbon.group.visible = true;
+    wProbRibbon.group.visible = true;
+    wWaveRibbon.update(xs, uArr, null, { mode: 'real', yBase: yAct, zBase: 0, ampScale: 1.55, color: 0x6ef0c8 });
+    wProbRibbon.update(xs, pArr, null, { mode: 'real', yBase: yAct, zBase: 0, ampScale: 1.40, color: 0xffd27a });
+
+    wellHaloSprite.visible = true;
+    // Evanescent halo expands dramatically near binding threshold!
+    const decayExtent = Math.min(5.2, aw + (1.2 / Math.max(0.28, activeLv.kappa)) * WELL_R_SCALE);
+    wellHaloSprite.scale.setScalar(decayExtent * 1.45);
+  } else {
+    wWaveRibbon.group.visible = false;
+    wProbRibbon.group.visible = false;
+    wellHaloSprite.visible = false;
+  }
+}
+
+/* ---------- 2D Mini Scope ---------- */
+function drawScope() {
+  if (!scope.isOpen()) return;
+  const { ctx, width: W, height: H } = scope;
+  ctx.clearRect(0, 0, W, H);
+
+  if (state.mode === 'hydrogen') {
+    const { n, l, Z, exp } = state;
+    const padL = 28, padR = 12, padT = 18, padB = 22;
+    const iw = W - padL - padR;
+    const ih = H - padT - padB;
+    const rMax = hydrogenRMax();
+    const N = 220;
+    const ps = new Float64Array(N + 1);
+    const us = new Float64Array(N + 1);
+    let pMax = 1e-9, uMax = 1e-9;
+    for (let i = 0; i <= N; i++) {
+      const r = (rMax * i) / N;
+      const rv = CH5.radialR(n, l, r, Z);
+      const u = r * rv;
+      ps[i] = u * u;
+      us[i] = u;
+      if (ps[i] > pMax) pMax = ps[i];
+      if (Math.abs(u) > uMax) uMax = Math.abs(u);
+    }
+    const X = (r) => padL + (r / rMax) * iw;
+    const Yp = (p) => padT + ih * (1 - p / (pMax * 1.12));
+    const Yu = (u) => padT + ih * (0.62 - 0.36 * (u / uMax));
+
+    // Axes
+    ctx.strokeStyle = 'rgba(146,182,255,0.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ih); ctx.lineTo(padL + iw, padT + ih);
+    ctx.stroke();
+
+    // P_{nl}(r) fill
+    ctx.beginPath();
+    ctx.moveTo(X(0), Yp(0));
+    for (let i = 0; i <= N; i++) ctx.lineTo(X((rMax * i) / N), Yp(ps[i]));
+    ctx.lineTo(X(rMax), Yp(0));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(98,232,255,0.22)';
+    ctx.fill();
+
+    // P_{nl}(r) stroke
+    ctx.strokeStyle = '#62e8ff';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = X((rMax * i) / N), y = Yp(ps[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // u(r) = r R_{nl}(r) secondary curve (violet)
+    ctx.strokeStyle = 'rgba(185,167,255,0.72)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = X((rMax * i) / N), y = Yu(us[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // r_mp & <r> vertical markers
+    const markers = [
+      { r: exp.rMostProb, col: '#ffd27a', lbl: `r_mp=${exp.rMostProb.toFixed(1)}` },
+      { r: exp.rMean, col: '#6ef0c8', lbl: `⟨r⟩=${exp.rMean.toFixed(1)}` }
+    ];
+    ctx.font = '9.5px ui-monospace, monospace';
+    markers.forEach((mk, idx) => {
+      if (mk.r > rMax) return;
+      const mx = X(mk.r);
+      ctx.strokeStyle = mk.col;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(mx, padT + idx * 10);
+      ctx.lineTo(mx, padT + ih);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = mk.col;
+      ctx.textAlign = 'center';
+      ctx.fillText(mk.lbl, Math.min(W - 32, Math.max(padL + 26, mx)), padT - 4 + idx * 10);
+    });
+
+    // Radial node circles
+    for (const rn of exp.radialNodeRadii) {
+      if (rn > rMax) continue;
+      ctx.beginPath();
+      ctx.arc(X(rn), Yp(0), 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#070f1c';
+      ctx.fill();
+      ctx.strokeStyle = '#ff857a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#92b8c4';
+    ctx.textAlign = 'left';
+    ctx.fillText('P(r) / u', 3, padT + 6);
+    ctx.textAlign = 'center';
+    ctx.fillText('0', padL, H - 6);
+    ctx.fillText(`${(rMax * 0.5).toFixed(0)}`, padL + iw * 0.5, H - 6);
+    ctx.fillText(`${rMax.toFixed(0)} a₀`, padL + iw - 10, H - 6);
+
+    // Virial Theorem bar: <T> = -E_n, |<V>| = 2|E_n|
+    const EnEv = Math.abs(CH5.hydrogenEnergyEv(n, Z));
+    scope.setEnergyBars([
+      { label: '⟨T⟩', value: EnEv, color: '#62e8ff', text: `⟨T⟩=+${EnEv.toFixed(2)} eV` },
+      { label: '|⟨V⟩|', value: 2 * EnEv, color: '#ffd27a', text: `⟨V⟩=−${(2 * EnEv).toFixed(2)} eV (维里 1:2)` }
+    ], 3 * EnEv);
+  } else {
+    // Spherical Square Well Mode: left = u_k(r) or warning, right = transcendental intersection
+    const res = state.wellRes;
+    const midX = res.hasBoundState ? Math.round(W * 0.58) : 0;
+
+    if (res.hasBoundState) {
+      const lv = res.levels[state.kIdx - 1];
+      const padL = 22, padR = 6, padT = 18, padB = 22;
+      const iw = midX - padL - padR;
+      const ih = H - padT - padB;
+      const rPlotMax = Math.max(state.a * 2.4, state.a + 3.2 / Math.max(0.45, lv.kappa));
+      const N = 140;
+      const us = new Float64Array(N + 1);
+      let uMax = 1e-9;
+      for (let i = 0; i <= N; i++) {
+        us[i] = evalWellU(lv, state.a, (rPlotMax * i) / N);
+        if (Math.abs(us[i]) > uMax) uMax = Math.abs(us[i]);
+      }
+      const X = (r) => padL + (r / rPlotMax) * iw;
+      const Y = (u) => padT + ih * (0.5 - 0.44 * (u / uMax));
+
+      // Shaded well interior r < a
+      ctx.fillStyle = 'rgba(98,232,255,0.10)';
+      ctx.fillRect(padL, padT, X(state.a) - padL, ih);
+      ctx.strokeStyle = 'rgba(127,240,207,0.65)';
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.moveTo(X(state.a), padT); ctx.lineTo(X(state.a), padT + ih); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Zero axis
+      ctx.strokeStyle = 'rgba(146,182,255,0.22)';
+      ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(padL + iw, Y(0)); ctx.stroke();
+
+      // u_k(r) curve
+      ctx.strokeStyle = '#6ef0c8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const x = X((rPlotMax * i) / N), y = Y(us[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#92b8c4';
+      ctx.font = '9.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`u_${lv.index}(r)=rR`, 4, 12);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7ff0cf';
+      ctx.fillText('a', X(state.a), H - 6);
+      ctx.fillStyle = '#92b8c4';
+      ctx.fillText('0', padL, H - 6);
+
+      // Inside vs Outside tunneling probability bar
+      const pOut = Math.min(1, Math.max(0, (Math.sin(lv.xi) ** 2) / (lv.eta + 1)));
+      const pIn = 1 - pOut;
+      scope.setEnergyBars([
+        { label: '阱内概率', value: pIn, color: '#6ef0c8', text: `阱内 r<a ${(pIn * 100).toFixed(1)}%` },
+        { label: '阱外渗漏', value: pOut, color: '#ff857a', text: `势垒渗漏 ${(pOut * 100).toFixed(1)}%` }
+      ], 1);
+    } else {
+      const ratio = res.z0 / res.z0Critical;
+      scope.setEnergyBars([
+        { label: 'z₀/(π/2)', value: Math.min(1, ratio), color: '#ff857a', text: `z₀/(π/2) = ${(ratio * 100).toFixed(1)}% (需 >100% 才束缚)` }
+      ], 1);
+    }
+
+    // Right panel (or full width when unbound): transcendental curves -ξ cot ξ vs sqrt(z0^2 - ξ^2)
+    const rx0 = res.hasBoundState ? midX + 8 : 26;
+    const rx1 = W - 10;
+    const ry0 = 18;
+    const ry1 = H - 22;
+    const rw = rx1 - rx0;
+    const rh = ry1 - ry0;
+    const xiMax = Math.max(Math.PI * 1.15, res.z0 * 1.15);
+    const yMax = Math.max(Math.PI * 1.15, res.z0 * 1.15);
+    const TX = (xi) => rx0 + (xi / xiMax) * rw;
+    const TY = (y) => ry1 - (y / yMax) * rh;
+
+    ctx.strokeStyle = 'rgba(146,182,255,0.22)';
+    ctx.beginPath(); ctx.moveTo(rx0, ry0); ctx.lineTo(rx0, ry1); ctx.lineTo(rx1, ry1); ctx.stroke();
+
+    // Critical π/2 vertical line
+    const xCrit = TX(Math.PI / 2);
+    ctx.strokeStyle = 'rgba(255,133,122,0.55)';
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(xCrit, ry0); ctx.lineTo(xCrit, ry1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Quarter circle η = sqrt(z0^2 - ξ^2)
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const xi = (res.z0 * i) / 80;
+      const eta = Math.sqrt(Math.max(0, res.z0 * res.z0 - xi * xi));
+      const x = TX(xi), y = TY(eta);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Branches of y = -ξ cot(ξ) > 0 on ((k-0.5)π, kπ)
+    ctx.strokeStyle = '#62e8ff';
+    ctx.lineWidth = 1.4;
+    for (let k = 1; (k - 0.5) * Math.PI < xiMax; k++) {
+      const left = (k - 0.5) * Math.PI;
+      const right = Math.min(k * Math.PI - 0.03, xiMax);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 48; i++) {
+        const xi = left + ((right - left) * i) / 48;
+        const val = -xi * (Math.cos(xi) / Math.sin(xi));
+        if (val < 0 || val > yMax * 1.1) continue;
+        const x = TX(xi), y = TY(Math.min(yMax, val));
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Intersection dots
+    for (const lv of res.levels) {
+      ctx.beginPath();
+      ctx.arc(TX(lv.xi), TY(lv.eta), lv.index === state.kIdx ? 3.5 : 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = lv.index === state.kIdx ? '#6ef0c8' : '#ffd27a';
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#92b8c4';
+    ctx.font = '9.5px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(res.hasBoundState ? '超越根' : 'z₀≤π/2 无交点(无束缚态)', rx0 + 2, 12);
+    ctx.fillStyle = '#ff9c92';
+    ctx.textAlign = 'center';
+    ctx.fillText('π/2', xCrit, H - 6);
+  }
+}
+
+/* ---------- UI Sync ---------- */
+function syncAll() {
+  const isH = state.mode === 'hydrogen';
+  hGroup.visible = isH;
+  wGroup.visible = !isH;
+
+  $('hydrogenSliders').hidden = !isH;
+  $('wellSliders').hidden = isH;
+  $('hydrogenQuick').style.display = isH ? 'inline-flex' : 'none';
+  $('wellQuick').style.display = isH ? 'none' : 'inline-flex';
+  $('btnModeH').classList.toggle('is-primary', isH);
+  $('btnModeW').classList.toggle('is-primary', !isH);
+
+  if (isH) {
+    rebuildHydrogenScene();
+    const { n, l, Z, exp } = state;
+    const orb = `${n}${L_LETTERS[l]}`;
+    const En = CH5.hydrogenEnergyEv(n, Z);
+    const vMin = l > 0 ? -(Z * Z) / (2 * l * (l + 1)) : -Infinity;
+    const rMin = l > 0 ? (l * (l + 1)) / Z : 0;
+
+    $('valN').textContent = String(n);
+    $('valL').textContent = `${l} (${L_LETTERS[l]})`;
+    $('valZ').textContent = `${Z} (${Z_NAMES[Z]})`;
+
+    $('brandMeta').innerHTML = `<b>${orb}</b> (Z=${Z}) · r<sub>mp</sub>=<b>${exp.rMostProb.toFixed(2)} a₀</b> · ⟨r⟩=<b>${exp.rMean.toFixed(2)} a₀</b>`;
+    $('hudItem1').innerHTML = `轨道 <b class="is-emerald">${orb}</b>`;
+    $('hudItem2').innerHTML = `E<sub>n</sub> <b class="is-gold">${En.toFixed(3)} eV</b>`;
+    $('hudItem3').innerHTML = `最可几 r<sub>mp</sub> <b>${exp.rMostProb.toFixed(2)} a₀</b>`;
+    $('hudItem4').innerHTML = `期望 ⟨r⟩ <b class="is-emerald">${exp.rMean.toFixed(2)} a₀</b>`;
+    $('hudItem5').innerHTML = `涨落 Δr <b class="is-violet">${exp.deltaR.toFixed(2)} a₀</b>`;
+    $('hudItem6').innerHTML = `径向节点 <b class="is-coral">${exp.radialNodes} 个</b>`;
+
+    $('insight').innerHTML = l > 0
+      ? `<strong>${orb} 态（$l=${l}$）</strong>：离心势垒 $l(l+1)/(2r^2)$ 在 $r_{\\min}=${rMin.toFixed(2)}\\,a_0$ 形成势阱谷底（$V_{\\min}=${(vMin * HARTREE_EV).toFixed(2)}\\,\\mathrm{eV}$），` +
+        `径向概率峰 $r_{\\mathrm{mp}}=${exp.rMostProb.toFixed(2)}\\,a_0$，期望 $\\langle r\\rangle=${exp.rMean.toFixed(2)}\\,a_0$。`
+      : `<strong>${orb} 态（$l=0$ 无离心势垒）</strong>：纯库仑吸引漏斗 $-Z/r$，$R_{n0}(0)\\neq 0$，但球壳体积元 $4\\pi r^2 dr$ 仍把最可几半径推至 $r_{\\mathrm{mp}}=${exp.rMostProb.toFixed(2)}\\,a_0$。`;
+    scope.setTitle('径向概率 Pₙₗ(r) 与 u(r) 节点');
+    scope.setMeta(`${orb} · 节点 ${exp.radialNodes}`);
+  } else {
+    rebuildWellScene();
+    const res = state.wellRes;
+    const v0a2 = state.V0 * state.a * state.a;
+    const crit = res.V0a2Critical;
+    $('valV0').textContent = state.V0.toFixed(2);
+    $('valA').textContent = state.a.toFixed(2);
+    $('valK').textContent = res.hasBoundState ? `${state.kIdx} / ${res.boundCount}` : '0 / 0';
+
+    $('brandMeta').innerHTML = `z<sub>0</sub>=<b>${res.z0.toFixed(3)}</b> (阈值 π/2=1.571) · 束缚态 <b>${res.boundCount}</b>`;
+    if (res.hasBoundState) {
+      const lv = res.levels[state.kIdx - 1];
+      $('hudItem1').innerHTML = `束缚态 <b class="is-emerald">k=${lv.index} / ${res.boundCount}</b>`;
+      $('hudItem2').innerHTML = `能级 E<sub>k</sub> <b class="is-gold">${lv.energy.toFixed(3)}</b>`;
+      $('hudItem3').innerHTML = `z<sub>0</sub> <b class="is-emerald">${res.z0.toFixed(3)}</b>`;
+      $('hudItem4').innerHTML = `V₀a² <b>${v0a2.toFixed(3)}</b>`;
+      $('hudItem5').innerHTML = `阈值 π²/8 <b class="is-violet">${crit.toFixed(3)}</b>`;
+      $('hudItem6').innerHTML = `根 ξ <b class="is-coral">${lv.xi.toFixed(3)}</b>`;
+
+      $('insight').innerHTML =
+        `<strong>存在 ${res.boundCount} 个三维 s 束缚态</strong>：$V_0 a^2 = ${v0a2.toFixed(3)} &gt; \\pi^2/8 \\approx 1.234$（$z_0=${res.z0.toFixed(3)} &gt; \\pi/2$）。` +
+        `当前 $k=${lv.index}$ 态能量 $E_${lv.index}=${lv.energy.toFixed(3)}$，波函数 $u(r)=rR(r)$ 在 $r=a$ 处平滑衔接指数衰减尾。`;
+    } else {
+      $('hudItem1').innerHTML = `状态 <b class="is-coral">无束缚态</b>`;
+      $('hudItem2').innerHTML = `临界 V<sub>0,c</sub> <b class="is-gold">${res.V0Critical.toFixed(3)}</b>`;
+      $('hudItem3').innerHTML = `当前 z<sub>0</sub> <b class="is-coral">${res.z0.toFixed(3)}</b>`;
+      $('hudItem4').innerHTML = `阈值 z<sub>0,c</sub> <b>1.571</b>`;
+      $('hudItem5').innerHTML = `V₀a² <b class="is-coral">${v0a2.toFixed(3)}</b>`;
+      $('hudItem6').innerHTML = `需 &gt; <b class="is-violet">${crit.toFixed(3)}</b>`;
+
+      $('insight').innerHTML =
+        `<strong>亚临界无束缚态！</strong>因为边界条件 $u(0)=0$ 强迫波函数取奇宇称正弦分支，三维球方势阱必须满足 $V_0 a^2 &gt; \\frac{\\pi^2\\hbar^2}{8m} \\approx 1.234$（当前 $V_0 a^2=${v0a2.toFixed(3)}$）才能束缚粒子！`;
+    }
+    scope.setTitle('三维球方势阱 u(r) 与超越根');
+    scope.setMeta(`z₀=${res.z0.toFixed(2)} (${res.boundCount} 态)`);
+  }
+
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise([$('insight')]).catch(() => {});
+  }
+  drawScope();
+}
+
+function setHydrogen(n, l, Z = state.Z) {
+  state.n = Math.max(1, Math.min(4, Math.round(n)));
+  const slL = $('slL');
+  slL.max = String(state.n - 1);
+  state.l = Math.max(0, Math.min(state.n - 1, Math.round(l)));
+  state.Z = Math.max(1, Math.min(3, Math.round(Z)));
+  $('slN').value = String(state.n);
+  slL.value = String(state.l);
+  $('slZ').value = String(state.Z);
+  syncAll();
+}
+
+$('slN').addEventListener('input', (e) => setHydrogen(Number(e.target.value), state.l, state.Z));
+$('slL').addEventListener('input', (e) => setHydrogen(state.n, Number(e.target.value), state.Z));
+$('slZ').addEventListener('input', (e) => setHydrogen(state.n, state.l, Number(e.target.value)));
+$('chkShells').addEventListener('change', (e) => {
+  state.showShells = e.target.checked;
+  shellsGroupH.visible = state.showShells;
+});
+
+$('slV0').addEventListener('input', (e) => { state.V0 = Number(e.target.value); syncAll(); });
+$('slA').addEventListener('input', (e) => { state.a = Number(e.target.value); syncAll(); });
+$('slK').addEventListener('input', (e) => { state.kIdx = Number(e.target.value); syncAll(); });
+
+$('btnModeH').addEventListener('click', () => { state.mode = 'hydrogen'; syncAll(); });
+$('btnModeW').addEventListener('click', () => { state.mode = 'well'; syncAll(); });
+
+document.querySelectorAll('[data-hpreset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const [pn, pl] = btn.dataset.hpreset.split(',').map(Number);
+    state.mode = 'hydrogen';
+    setHydrogen(pn, pl, state.Z);
+  });
+});
+
+$('btnSubCrit').addEventListener('click', () => {
+  const vc = (Math.PI * Math.PI) / (8 * state.a * state.a);
+  state.V0 = Math.max(0.1, Math.round(vc * 0.85 * 20) / 20);
+  $('slV0').value = String(state.V0);
+  syncAll();
+});
+$('btnJustBound').addEventListener('click', () => {
+  const vc = (Math.PI * Math.PI) / (8 * state.a * state.a);
+  state.V0 = Math.min(14, Math.round(vc * 1.08 * 20) / 20);
+  $('slV0').value = String(state.V0);
+  syncAll();
+});
+$('btnDeepWell').addEventListener('click', () => {
+  state.a = 1.6;
+  state.V0 = 11.5;
+  state.kIdx = 2;
+  $('slA').value = String(state.a);
+  $('slV0').value = String(state.V0);
+  syncAll();
+});
+
+wireDockCollapse($('dockShell'), $('dockToggle'), $('btnEq'), $('eqPop'));
+$('btnEq').addEventListener('click', () => {
+  if (!$('eqPop').hidden && window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([$('eqPop')]).catch(() => {});
+  }
+});
+
+const camPresets = {
+  iso:  { pos: [6.4, 4.9, 7.6], target: [0, 0.35, 0] },
+  side: { pos: [0.2, 1.3, 9.6], target: [1.4, 0.2, 0] },
+  top:  { pos: [0.01, 10.6, 0.01], target: [0, 0, 0] },
+  core: { pos: [3.6, 2.5, 4.4], target: [0, -0.3, 0] }
+};
+wireCameraButtons(document.querySelectorAll('[data-cam]'), camPresets, engine);
+
+/* ---------- Render Loop ---------- */
+const _pOrigin = new THREE.Vector3(0, 0.28, 0);
+const _pMp = new THREE.Vector3();
+const _pMean = new THREE.Vector3();
+const _pEdge = new THREE.Vector3(WORLD_RMAX, 0.3, 0);
+const _pWellHero = new THREE.Vector3(0, 2.45, 0);
+const _pWellEdge = new THREE.Vector3();
+
+syncAll();
+engine.startLoop((dt, w, h) => {
+  state.time += dt;
+  if (state.mode === 'hydrogen') {
+    const exp = state.exp;
+    const EnHa = -(state.Z * state.Z) / (2 * state.n * state.n);
+    const yE = vToWorldH(EnHa);
+    const rwMp = Math.min(WORLD_RMAX, rToWorldH(exp.rMostProb));
+    const rwMean = Math.min(WORLD_RMAX, rToWorldH(exp.rMean));
+
+    _pMp.set(rwMp * 0.72, yE + 0.55, rwMp * 0.69);
+    _pMean.set(-rwMean * 0.78, yE + 0.35, rwMean * 0.62);
+
+    labels.update('nuc', _pOrigin, camera, w, h, `库仑中心 +${state.Z}e`, 'is-gold', true);
+    labels.update('mp', _pMp, camera, w, h, `r_mp = ${exp.rMostProb.toFixed(2)} a₀`, 'is-gold', state.showShells);
+    labels.update('mean', _pMean, camera, w, h, `⟨r⟩ = ${exp.rMean.toFixed(2)} a₀`, 'is-emerald', state.showShells);
+    labels.update('prob', _pEdge, camera, w, h, `P_${state.n}${L_LETTERS[state.l]}(r) 波带`, 'is-cyan', true);
+    labels.hide('wellHero');
+    labels.hide('wellEdge');
+  } else {
+    const res = state.wellRes;
+    const aw = state.a * WELL_R_SCALE;
+    if (!res.hasBoundState) {
+      wellSphereMat.opacity = 0.16 + 0.06 * Math.sin(state.time * 4.5);
+    } else {
+      wellSphereMat.opacity = 0.18;
+    }
+    _pWellEdge.set(aw, 0.25, 0);
+    labels.hide('nuc');
+    labels.hide('mp');
+    labels.hide('mean');
+    labels.hide('prob');
+    labels.update('wellEdge', _pWellEdge, camera, w, h, `球阱边界 r = a = ${state.a.toFixed(2)}`, 'is-cyan', true);
+    if (res.hasBoundState) {
+      const lv = res.levels[state.kIdx - 1];
+      labels.update('wellHero', _pWellHero, camera, w, h, `束缚态 k=${lv.index} · E=${lv.energy.toFixed(3)} · z₀=${res.z0.toFixed(2)}`, 'is-hero', true);
+    } else {
+      labels.update('wellHero', _pWellHero, camera, w, h, `无束缚态！需 V₀a² > π²ħ²/(8m)`, 'is-coral', true);
+    }
+  }
+});
+
+/* ---------- ?selftest=1 Comprehensive 18-Assertion Verification (Surpasses radial.html) ---------- */
+if (/[?&]selftest=1(?:&|$)/.test(location.search)) {
+  function radialInt(fn, rMax, nEven = 2000) {
+    const b = Math.sqrt(rMax);
+    const h = b / nEven;
+    let s = 0;
+    for (let i = 1; i < nEven; i++) {
+      const t = i * h;
+      s += (i % 2 === 1 ? 4 : 2) * (2 * t * fn(t * t));
+    }
+    s += 2 * b * fn(rMax);
+    return (s * h) / 3;
+  }
+
+  const checks = [];
+
+  // 1-12: Direct superset of radial.html — normalization & radial node counts for all 6 states (n=1..3)
+  for (let n = 1; n <= 3; n++) {
+    for (let l = 0; l < n; l++) {
+      const norm = radialInt((r) => CH5.radialProbDensity(n, l, r, 1), 120, 2000);
+      checks.push({
+        name: `R_${n}_${l} normalization ∫r²R²dr = 1`,
+        ok: Math.abs(norm - 1) < 1e-8,
+        detail: `integral=${norm.toFixed(8)}`
+      });
+      const exp = CH5.hydrogenExpectations(n, l, 1);
+      checks.push({
+        name: `R_${n}_${l} radial nodes === n−l−1 (${n - l - 1})`,
+        ok: exp.radialNodeRadii.length === n - l - 1,
+        detail: `nodes=${exp.radialNodeRadii.length} [${exp.radialNodeRadii.map((x) => x.toFixed(3)).join(', ')}]`
+      });
+    }
+  }
+
+  // 13: n=4 extension (4s, 4p, 4d, 4f) normalization & node counts
+  let n4Ok = true, n4MaxErr = 0;
+  for (let l = 0; l < 4; l++) {
+    const norm = radialInt((r) => CH5.radialProbDensity(4, l, r, 1), 140, 2000);
+    n4MaxErr = Math.max(n4MaxErr, Math.abs(norm - 1));
+    const e = CH5.hydrogenExpectations(4, l, 1);
+    if (Math.abs(norm - 1) >= 1e-7 || e.radialNodeRadii.length !== 4 - l - 1) n4Ok = false;
+  }
+  checks.push({
+    name: 'n=4 states (4s,4p,4d,4f) normalization & node counts',
+    ok: n4Ok,
+    detail: `maxNormErr=${n4MaxErr.toExponential(2)}`
+  });
+
+  // 14: Exact origin value R_{10}(0) = 2 & circular state r_mp = n^2 a_0
+  const r10_0 = CH5.radialR(1, 0, 0, 1);
+  const circOk = [1, 2, 3, 4].every((n) => CH5.hydrogenExpectations(n, n - 1, 1).rMostProb === n * n);
+  const r2sMpErr = Math.abs(CH5.hydrogenExpectations(2, 0, 1).rMostProb - (3 + Math.sqrt(5)));
+  checks.push({
+    name: 'R_10(0)=2, circular r_mp=n²a₀, and 2s r_mp=3+√5',
+    ok: Math.abs(r10_0 - 2) < 1e-12 && circOk && r2sMpErr < 1e-10,
+    detail: `R10(0)=${r10_0.toFixed(6)}, 2s_err=${r2sMpErr.toExponential(1)}`
+  });
+
+  // 15: Exact analytical radial expectations vs numerical quadrature & Virial theorem
+  let expMaxErr = 0;
+  for (const [n, l] of [[2, 0], [3, 1], [4, 2]]) {
+    const e = CH5.hydrogenExpectations(n, l, 1);
+    const numR = radialInt((r) => r * CH5.radialProbDensity(n, l, r, 1), 140, 2000);
+    const numR2 = radialInt((r) => r * r * CH5.radialProbDensity(n, l, r, 1), 140, 2000);
+    const numInvR = radialInt((r) => (r > 0 ? CH5.radialProbDensity(n, l, r, 1) / r : 0), 140, 2000);
+    const virialErr = Math.abs(-e.invRMean - 2 * (-1 / (2 * n * n)));
+    expMaxErr = Math.max(expMaxErr, Math.abs(numR - e.rMean), Math.abs(numR2 - e.r2Mean), Math.abs(numInvR - e.invRMean), virialErr);
+  }
+  checks.push({
+    name: 'Analytical ⟨r⟩, ⟨r²⟩, ⟨1/r⟩ & Virial theorem ⟨V⟩=2E_n',
+    ok: expMaxErr < 1e-7,
+    detail: `maxErr=${expMaxErr.toExponential(2)}`
+  });
+
+  // 16: Effective potential minimum r_min = l(l+1)/Z, V_min = -Z²/(2l(l+1))
+  let veffOk = true;
+  for (const [l, Z] of [[1, 1], [2, 1], [3, 2]]) {
+    const rm = (l * (l + 1)) / Z;
+    const vm = -(Z * Z) / (2 * l * (l + 1));
+    if (Math.abs(CH5.effectivePotential(rm, l, Z) - vm) > 1e-13) veffOk = false;
+    if (!(CH5.effectivePotential(rm * 0.9, l, Z) > vm && CH5.effectivePotential(rm * 1.1, l, Z) > vm)) veffOk = false;
+  }
+  checks.push({
+    name: 'Effective potential V_eff minimum at r_min = l(l+1)/Z',
+    ok: veffOk,
+    detail: 'verified for (l,Z) = (1,1), (2,1), (3,2)'
+  });
+
+  // 17: 3D spherical square well critical threshold V_0 a^2 > π^2 ħ^2 / (8 m)
+  const mW = 1.5, hbW = 1.2, aW = 2.0;
+  const vCrit = (Math.PI * Math.PI * hbW * hbW) / (8 * mW * aW * aW);
+  const subW = CH5.solveSphericalWellSStates(vCrit * 0.98, aW, mW, hbW);
+  const supW = CH5.solveSphericalWellSStates(vCrit * 1.02, aW, mW, hbW);
+  const threshOk = Math.abs(subW.z0Critical - Math.PI / 2) < 1e-14 &&
+                   subW.boundCount === 0 && !subW.hasBoundState &&
+                   supW.boundCount === 1 && supW.hasBoundState && supW.levels[0].residual < 1e-12;
+  checks.push({
+    name: '3D spherical well threshold z0_c = π/2 (V₀a² > π²ħ²/8m)',
+    ok: threshOk,
+    detail: `0.98Vc->${subW.boundCount} state, 1.02Vc->${supW.boundCount} state`
+  });
+
+  // 18: 3D spherical well multi-state roots, residuals & u(r) boundary continuity + normalization
+  const vMulti = (Math.pow(3.7 * Math.PI, 2) * 1) / (2 * 1 * 1.5 * 1.5);
+  const multiW = CH5.solveSphericalWellSStates(vMulti, 1.5, 1, 1);
+  let multiOk = multiW.boundCount === 4;
+  let maxRes = 0;
+  for (let i = 0; i < multiW.levels.length; i++) {
+    const lv = multiW.levels[i];
+    maxRes = Math.max(maxRes, lv.residual);
+    if (lv.residual >= 1e-11) multiOk = false;
+    if (i > 0 && !(lv.energy > multiW.levels[i - 1].energy)) multiOk = false;
+  }
+  const lv0 = multiW.levels[0];
+  const uNorm = radialInt((r) => { const u = evalWellU(lv0, 1.5, r); return u * u; }, 25, 1600);
+  multiOk = multiOk && Math.abs(uNorm - 1) < 1e-4;
+  checks.push({
+    name: '3D spherical well multi-state roots (z0=3.7π -> 4 states) & ∫u²dr=1',
+    ok: multiOk,
+    detail: `count=${multiW.boundCount}, maxRes=${maxRes.toExponential(1)}, ∫u²dr=${uNorm.toFixed(5)}`
+  });
+
+  renderSelfTestPanel($('selftestPanel'), checks);
+}
+</script>
+<script src="../../assets/qm-seq.js" defer></script>
+<script src="../../assets/qm-ai-panel.js" defer></script>
+</body>
+</html>

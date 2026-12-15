@@ -16,7 +16,7 @@ sys.path.insert(0, SCRIPT_DIR)
 
 from web_lectures_data_1 import LECTURES_PART_1
 from web_lectures_data_2 import LECTURES_PART_2, EXERCISE_SCHRODINGER, STAGE_TESTS
-from manuscript_enrich import CHAPTER_META, SECTION_CHAPTER_REASSIGN, SECTION_BLOCKS
+from manuscript_enrich import CHAPTER_META, SECTION_CHAPTER_REASSIGN, SECTION_BLOCKS, SECTION_DEMOS
 
 
 BRAND_SVG = """<svg viewBox="0 0 34 34" aria-hidden="true">
@@ -135,6 +135,32 @@ def collect_chapter_sections():
     return chapters
 
 
+def render_demo_cards(ch: int, idx: int) -> str:
+    demos = SECTION_DEMOS.get((ch, idx), [])
+    if isinstance(demos, dict):
+        demos = [demos]
+    cards = []
+    for demo in demos:
+        mx = html.escape(demo["mx"])
+        slug = demo["slug"]
+        title = html.escape(demo["title"])
+        desc = html.escape(demo["desc"], quote=False)
+        href = f"../../../modules/{slug}/index.html"
+        cards.append(f"""<aside class="ms-demo" data-qm-demo="{mx}" aria-label="配套 3D 交互实验 {mx}：{title}">
+    <div class="ms-demo-badge" aria-hidden="true">
+      <span class="k">3D LAB</span>
+      <span class="m">{mx}</span>
+    </div>
+    <div class="ms-demo-main">
+      <div class="ms-demo-kicker">3D LAB · {mx} · 读完推导立即进入 3D 实验室</div>
+      <div class="ms-demo-title">{title}</div>
+      <p class="ms-demo-desc">{desc}</p>
+    </div>
+    <a class="ms-demo-btn" href="{href}"><span>启动 3D 实验</span><span class="arr" aria-hidden="true">→</span></a>
+  </aside>""")
+    return "\n  ".join(cards)
+
+
 def render_chapter_book(ch: int, sections: list) -> str:
     meta = CHAPTER_META[ch]
     slug = meta["slug"]
@@ -191,12 +217,14 @@ def render_chapter_book(ch: int, sections: list) -> str:
             f'<li><a href="#{anchor}"><span class="no">{secno}</span><span>{sec_title}</span></a></li>'
         )
         enrich_block = f"\n  {sec['enrich']}" if sec["enrich"] else ""
+        demo_html = render_demo_cards(ch, idx)
+        demo_block = f"\n  {demo_html}" if demo_html else ""
         body_sections.append(f"""<section class="ms-sec" id="{anchor}">
   <div class="ms-sec-head">
     <h2><span class="ms-secno">{secno}</span>{sec_title}</h2>
     <span class="ms-pg-ref">对应课件 {sec_page}</span>
   </div>
-  {sec['body']}{enrich_block}
+  {sec['body']}{enrich_block}{demo_block}
 </section>""")
 
     # 本章思考题节
@@ -263,9 +291,11 @@ def render_chapter_book(ch: int, sections: list) -> str:
 <meta name="description" content="{meta_desc}">
 <meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{meta_desc}">
-<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="alternate icon" href="../../../favicon.ico">
+<link rel="stylesheet" href="../../../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-reader" style="--cacc:{color}">
+<body class="ms-reader" data-qm-chap="{slug}" style="--cacc:{color}">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -277,6 +307,8 @@ def render_chapter_book(ch: int, sections: list) -> str:
     <nav class="ms-nav" aria-label="书稿导航">
       <a href="../index.html">章节门户</a>
       <a class="active" href="../../../manuscript/index.html">书稿门户</a>
+      <a href="../../../neural/index.html">知识星云</a>
+      <a href="../../../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../../../lectures/book.html">全书连读</a>
       <a href="../../../index.html">粒子图</a>
       <a href="../../../theory.html">公式表</a>
@@ -350,6 +382,7 @@ def render_chapter_book(ch: int, sections: list) -> str:
     <span>量子力学统一书稿 · {html.escape(cn)} {esc_title} · 山东大学 2026 秋季</span>
     <span>
       <a href="../../../manuscript/index.html">书稿门户</a> ·
+      <a href="../../../neural/index.html">知识星云</a> ·
       <a href="../index.html">第 {ch} 章交互门户</a> ·
       <a href="../../../lectures/book.html">全书连读版</a> ·
       <a href="../../../lectures/index.html">按讲课件库</a>
@@ -360,6 +393,7 @@ def render_chapter_book(ch: int, sections: list) -> str:
 {MATHJAX_BLOCK}
 <script src="../../../assets/qm-quark-bg.js?v=20261212"></script>
 <script src="../../../assets/manuscript-nav.js?v=20261213"></script>
+<script defer src="../../../assets/qm-ai-panel.js"></script>
 </body>
 </html>
 """
@@ -371,6 +405,7 @@ def render_hub_page(chapters: dict) -> str:
     for ch in range(1, 9):
         meta = CHAPTER_META[ch]
         n_secs = len(chapters[ch])
+        n_labs = sum(1 for _, h in meta["labs"] if "/modules/" in h)
         slug = meta["slug"]
         color = meta["color"]
         ch_cards.append(f"""    <article class="hub-ch" style="--cacc:{color}">
@@ -379,7 +414,7 @@ def render_hub_page(chapters: dict) -> str:
         <span class="hub-ch-glyph" aria-hidden="true">{html.escape(meta['glyph'])}</span>
       </div>
       <h3>{html.escape(meta['title'])}</h3>
-      <p class="hub-ch-meta">共 {n_secs} 节 · 对应课件 {html.escape(meta['pages'])} · 含导读、定理与例题</p>
+      <p class="hub-ch-meta">共 {n_secs} 节 · {n_labs} 个 3D 实验 · 对应课件 {html.escape(meta['pages'])}</p>
       <p class="hub-ch-desc">{html.escape(meta['summary'])}</p>
       <div class="hub-ch-acts">
         <a class="hub-read-btn" href="../chapters/{slug}/manuscripts/book.html">阅读本章书稿 →</a>
@@ -426,9 +461,11 @@ def render_hub_page(chapters: dict) -> str:
 <meta name="description" content="山东大学 2026 秋季量子力学课程统一书稿：将 24 讲课件重构为 8 章 {total_secs} 节连贯教材体系，含本章导读、定义定理框、物理图像与例题推导。">
 <meta property="og:title" content="量子力学统一书稿 · 书稿门户">
 <meta property="og:description" content="8 章 {total_secs} 节量子力学完整统一书稿，复刻理论力学站教材门户与双栏精装阅读体验。">
-<link rel="stylesheet" href="../assets/manuscript.css?v=20261213">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="alternate icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/manuscript.css?v=20261215">
 </head>
-<body class="ms-hub">
+<body class="ms-hub" data-qm-chap="manuscript">
 <canvas id="qmQuarkBg" aria-hidden="true"></canvas>
 
 <header class="ms-header">
@@ -439,10 +476,11 @@ def render_hub_page(chapters: dict) -> str:
     </a>
     <nav class="ms-nav" aria-label="主导航">
       <a href="../index.html">粒子图</a>
+      <a href="../neural/index.html">知识星云</a>
       <a class="active" href="index.html">书稿门户</a>
       <a href="../lectures/book.html">全书连读</a>
       <a href="../lectures/index.html">按讲目录</a>
-      <a href="../orbitals.html">电子云</a>
+      <a href="../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a>
       <a href="../theory.html">公式表</a>
     </nav>
     <a class="ms-cta" href="../chapters/01-birth/manuscripts/book.html">从第一章阅读 →</a>
@@ -457,7 +495,7 @@ def render_hub_page(chapters: dict) -> str:
         <span>·</span>
         <span>8 章 {total_secs} 节</span>
         <span>·</span>
-        <span>435 页课件完整重构</span>
+        <span>27 个 3D 实验室双向联动</span>
         <span>·</span>
         <span>100% 离线数学排版</span>
       </div>
@@ -497,6 +535,8 @@ def render_hub_page(chapters: dict) -> str:
     <span>量子力学统一书稿 · 山东大学 2026 秋季 · 离线矢量公式版</span>
     <span>
       <a href="../index.html">首页粒子图</a> ·
+      <a href="../neural/index.html">知识星云</a> ·
+      <a href="../modules/16-hydrogen-orbitals-3d/index.html">3D 电子云</a> ·
       <a href="../lectures/book.html">单页全书连读</a> ·
       <a href="../lectures/index.html">原始按讲目录</a> ·
       <a href="../theory.html">核心公式速查</a>
@@ -505,6 +545,7 @@ def render_hub_page(chapters: dict) -> str:
 </footer>
 
 <script src="../assets/qm-quark-bg.js?v=20261212"></script>
+<script defer src="../assets/qm-ai-panel.js"></script>
 </body>
 </html>
 """
