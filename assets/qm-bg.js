@@ -15,6 +15,8 @@
   var isHome = body.classList.contains("home-page");
   var isSim = body.classList.contains("sim-page");
   var isReader = !!(document.querySelector(".book-shell") || document.querySelector(".doc-shell"));
+  var hasPrimaryStage = !!(isHome && document.getElementById && document.getElementById("orbitCanvas"));
+  var staticBackdrop = !!(reduceMotion || hasPrimaryStage);
   var intensity = isHome ? 0.48 : (isSim ? 0.36 : (isReader ? 0.24 : 0.41));
 
   var W = 0, H = 0, DPR = 1;
@@ -97,10 +99,36 @@
   var bgPerf = resolveBgPerf();
 
   function rand(a, b) { return a + Math.random() * (b - a); }
+  var RGB_CACHE = Object.create(null);
   function hexA(hex, a) {
     var alpha = Number.isFinite(a) ? Math.max(0, Math.min(1, a)) : 0;
-    var n = parseInt(hex.slice(1), 16);
-    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha.toFixed(3) + ")";
+    var prefix = RGB_CACHE[hex];
+    if (prefix === undefined) {
+      var n = parseInt(hex.slice(1), 16);
+      prefix = "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + ",";
+      RGB_CACHE[hex] = prefix;
+    }
+    return prefix + alpha.toFixed(3) + ")";
+  }
+
+  var canUseSprites = typeof document.createElement === "function" && typeof ctx.drawImage === "function";
+  var vertexFlashSprite = null;
+  if (canUseSprites) {
+    var vOff = document.createElement("canvas");
+    vOff.width = 48;
+    vOff.height = 48;
+    var vg = vOff.getContext("2d");
+    if (vg) {
+      var vGrd = vg.createRadialGradient(24, 24, 0, 24, 24, 24);
+      vGrd.addColorStop(0, "rgba(255,210,122,0.30)");
+      vGrd.addColorStop(0.5, "rgba(111,227,255,0.10)");
+      vGrd.addColorStop(1, "rgba(0,0,0,0)");
+      vg.fillStyle = vGrd;
+      vg.beginPath();
+      vg.arc(24, 24, 24, 0, TAU);
+      vg.fill();
+      vertexFlashSprite = vOff;
+    }
   }
 
   function makeSpiral(init) {
@@ -218,8 +246,11 @@
   }
 
   /* Mid plane: Lorentz bubble-chamber pair-production double spirals */
+  var DASH_GAMMA = [2, 4];
+  var DASH_NONE = [];
   function drawBubbleSpirals() {
     var spanH = Math.max(1, H * 0.6);
+    var active = [];
     for (var idx = 0; idx < spirals.length; idx++) {
       var sp = spirals[idx];
       if (!reduceMotion) {
@@ -228,39 +259,51 @@
       }
       var py = sp.y - (scrollY * 0.12 * sp.depth) % spanH;
       if (!Number.isFinite(sp.x) || !Number.isFinite(py)) continue;
-      var fade = Math.sin(sp.life * Math.PI) * intensity;
-      var progress = Math.min(1, sp.life * 1.45);
-      var steps = 38;
+      active.push({ sp: sp, py: py, fade: Math.sin(sp.life * Math.PI) * intensity });
+    }
+    if (!active.length) return;
 
-      /* Incoming virtual gamma photon dashed track */
-      var gx = sp.x - Math.cos(sp.ang) * 28;
-      var gy = py - Math.sin(sp.ang) * 28;
-      ctx.save();
-      ctx.setLineDash([2, 4]);
+    /* Batch all incoming virtual gamma photon dashed tracks in one setLineDash cycle */
+    ctx.setLineDash(DASH_GAMMA);
+    ctx.lineWidth = 0.9;
+    for (var gIdx = 0; gIdx < active.length; gIdx++) {
+      var ag = active[gIdx];
+      var spg = ag.sp;
+      var gx = spg.x - Math.cos(spg.ang) * 28;
+      var gy = ag.py - Math.sin(spg.ang) * 28;
       ctx.beginPath();
       ctx.moveTo(gx, gy);
-      ctx.lineTo(sp.x, py);
-      ctx.strokeStyle = hexA("#ffd27a", 0.16 * fade);
-      ctx.lineWidth = 0.9;
+      ctx.lineTo(spg.x, ag.py);
+      ctx.strokeStyle = hexA("#ffd27a", 0.16 * ag.fade);
       ctx.stroke();
-      ctx.restore();
+    }
+    ctx.setLineDash(DASH_NONE);
+
+    var steps = 32;
+    for (var aIdx = 0; aIdx < active.length; aIdx++) {
+      var item = active[aIdx];
+      var sp2 = item.sp;
+      var py2 = item.py;
+      var fade = item.fade;
+      var progress = Math.min(1, sp2.life * 1.45);
+      var cosAng = Math.cos(sp2.ang), sinAng = Math.sin(sp2.ang);
 
       /* Opposite-charge e- and e+ inward Lorentz spirals */
       for (var charge = -1; charge <= 1; charge += 2) {
-        var col = charge < 0 ? sp.c1 : sp.c2;
-        var perp = sp.ang + charge * (Math.PI * 0.5);
-        var cx = sp.x + Math.cos(perp) * sp.r0 * 0.52;
-        var cy = py + Math.sin(perp) * sp.r0 * 0.52;
+        var col = charge < 0 ? sp2.c1 : sp2.c2;
+        var perp = sp2.ang + charge * (Math.PI * 0.5);
+        var cx = sp2.x + Math.cos(perp) * sp2.r0 * 0.52;
+        var cy = py2 + Math.sin(perp) * sp2.r0 * 0.52;
         ctx.beginPath();
         var startAng = perp + Math.PI;
         var maxStep = Math.max(4, Math.floor(steps * progress));
-        var tipX = sp.x, tipY = py;
+        var tipX = sp2.x, tipY = py2;
         for (var s = 0; s <= maxStep; s++) {
           var u = s / steps;
-          var r = sp.r0 * 0.52 * (1 - 0.82 * u);
-          var th = startAng + charge * u * sp.turns * TAU;
-          var x = cx + Math.cos(th) * r + Math.cos(sp.ang) * u * 16;
-          var y = cy + Math.sin(th) * r + Math.sin(sp.ang) * u * 16;
+          var r = sp2.r0 * 0.52 * (1 - 0.82 * u);
+          var th = startAng + charge * u * sp2.turns * TAU;
+          var x = cx + Math.cos(th) * r + cosAng * u * 16;
+          var y = cy + Math.sin(th) * r + sinAng * u * 16;
           if (s === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
           tipX = x;
@@ -292,15 +335,21 @@
       var fade = Math.sin(vt.life * Math.PI) * intensity;
       var reach = Math.min(1, vt.life * 1.6);
 
-      /* Vertex flash halo */
-      var g = ctx.createRadialGradient(vt.x, vy, 0, vt.x, vy, 16);
-      g.addColorStop(0, hexA("#ffd27a", 0.30 * fade));
-      g.addColorStop(0.5, hexA("#6fe3ff", 0.10 * fade));
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(vt.x, vy, 16, 0, TAU);
-      ctx.fill();
+      /* Vertex flash halo (pre-baked sprite in browser; radial gradient fallback in mock tests) */
+      if (vertexFlashSprite) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, fade));
+        ctx.drawImage(vertexFlashSprite, vt.x - 16, vy - 16, 32, 32);
+        ctx.globalAlpha = 1;
+      } else {
+        var g = ctx.createRadialGradient(vt.x, vy, 0, vt.x, vy, 16);
+        g.addColorStop(0, hexA("#ffd27a", 0.30 * fade));
+        g.addColorStop(0.5, hexA("#6fe3ff", 0.10 * fade));
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(vt.x, vy, 16, 0, TAU);
+        ctx.fill();
+      }
 
       for (var j = 0; j < vt.jets.length; j++) {
         var jet = vt.jets[j];
@@ -314,13 +363,14 @@
         if (jet.gluon) {
           /* Helical gluon radiation coil */
           ctx.beginPath();
-          var segs = 26;
+          var segs = 20;
+          var nx = -Math.sin(jet.ang);
+          var ny = Math.cos(jet.ang);
           for (var s = 0; s <= segs; s++) {
             var u = s / segs;
-            var bx = (1 - u) * (1 - u) * vt.x + 2 * (1 - u) * u * qx + u * u * ex;
-            var by = (1 - u) * (1 - u) * vy + 2 * (1 - u) * u * qy + u * u * ey;
-            var nx = -Math.sin(jet.ang);
-            var ny = Math.cos(jet.ang);
+            var um = 1 - u;
+            var bx = um * um * vt.x + 2 * um * u * qx + u * u * ex;
+            var by = um * um * vy + 2 * um * u * qy + u * u * ey;
             var osc = Math.sin(u * 24 - time * 3.0) * 3.2 * Math.sin(u * Math.PI);
             var px = bx + nx * osc;
             var py2 = by + ny * osc;
@@ -353,17 +403,23 @@
     var preset = bgPerf.preset || {};
     var base = Math.max(Number(preset.minFrameMs) || 16, Number(preset.bgIntervalMs) || 42);
     if (isHeadless) return Math.max(420, base);
-    return isHome ? Math.max(base, 42) : Math.max(base, 48);
+    /* Align ambient background to clean vsync multiples (30fps balanced/high, ~15-20fps eco/reader) */
+    if (bgPerf.tier === "eco" || isReader) return 60;
+    return isHome ? 30 : 44;
   }
 
   function scheduleNext() {
-    if (reduceMotion || document.hidden || rafId || timerId) return;
-    var waitMs = getBgFrameIntervalMs();
-    timerId = setTimeout(function () {
-      timerId = 0;
-      if (document.hidden || reduceMotion) return;
-      rafId = requestAnimationFrame(draw);
-    }, waitMs);
+    if (staticBackdrop || document.hidden || rafId || timerId) return;
+    if (isHeadless) {
+      var waitMs = getBgFrameIntervalMs();
+      timerId = setTimeout(function () {
+        timerId = 0;
+        if (document.hidden || staticBackdrop) return;
+        rafId = requestAnimationFrame(draw);
+      }, waitMs);
+      return;
+    }
+    rafId = requestAnimationFrame(draw);
   }
 
   function draw(now) {
@@ -373,13 +429,13 @@
       scheduleNext();
       return;
     }
-    var minGap = Number((bgPerf.preset || {}).minFrameMs) || 16;
-    if (!reduceMotion && lastDrawTs > 0 && Number.isFinite(now) && (now - lastDrawTs) < (minGap - 0.5)) {
+    var minGap = isHeadless ? 16 : getBgFrameIntervalMs();
+    if (!staticBackdrop && lastDrawTs > 0 && Number.isFinite(now) && (now - lastDrawTs) < (minGap - 2.0)) {
       scheduleNext();
       return;
     }
     if (Number.isFinite(now)) lastDrawTs = now;
-    var time = reduceMotion ? 0 : (now - t0) / 1000;
+    var time = staticBackdrop ? 0 : (now - t0) / 1000;
     ctx.clearRect(0, 0, W, H);
 
     drawWaveField(time);
@@ -387,7 +443,7 @@
     /* Cherenkov detector wavefront rings */
     for (var k = 0; k < rings.length; k++) {
       var rg = rings[k];
-      if (!reduceMotion) rg.r += rg.sp * 1.8;
+      if (!reduceMotion) rg.r += rg.sp * 1.4;
       if (rg.r > rg.maxR) {
         rg.r = 0;
         rg.x = rand(W * 0.1, W * 0.9);
@@ -404,26 +460,45 @@
     drawBubbleSpirals();
     drawColliderVertices(time);
 
-    /* Drifting subatomic quanta */
+    /* Drifting subatomic quanta — batch dots by palette color (6 fills instead of ~75) */
+    var byCol = [];
+    for (var c0 = 0; c0 < palette.length; c0++) byCol.push([]);
+    var glyphList = null;
     for (var i = 0; i < dust.length; i++) {
       var p = dust[i];
       if (!reduceMotion) {
-        p.x += p.vx * 1.8;
-        p.y += p.vy * 1.8;
+        p.x += p.vx * 1.4;
+        p.y += p.vy * 1.4;
         if (p.x < -12) p.x = W + 12;
         if (p.x > W + 12) p.x = -12;
         if (p.y < -12) p.y = H + 12;
         if (p.y > H + 12) p.y = -12;
       }
-      var tw = reduceMotion ? 1 : (0.68 + 0.32 * Math.sin(time * 0.9 + p.ph));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, TAU);
-      ctx.fillStyle = hexA(p.c, p.a * tw);
-      ctx.fill();
+      byCol[i % palette.length].push(p);
       if (p.g) {
-        ctx.font = "500 9px 'JetBrains Mono', monospace";
-        ctx.fillStyle = hexA(p.c, p.a * 0.85);
-        ctx.fillText(p.g, p.x + 5, p.y - 4);
+        if (!glyphList) glyphList = [];
+        glyphList.push(p);
+      }
+    }
+    var twGlobal = reduceMotion ? 1 : (0.76 + 0.24 * Math.sin(time * 0.9));
+    for (var ci = 0; ci < palette.length; ci++) {
+      var grp = byCol[ci];
+      if (!grp.length) continue;
+      ctx.beginPath();
+      for (var gi = 0; gi < grp.length; gi++) {
+        var dp = grp[gi];
+        ctx.moveTo(dp.x + dp.r, dp.y);
+        ctx.arc(dp.x, dp.y, dp.r, 0, TAU);
+      }
+      ctx.fillStyle = hexA(palette[ci], 0.24 * intensity * twGlobal);
+      ctx.fill();
+    }
+    if (glyphList) {
+      ctx.font = "500 9px 'JetBrains Mono', monospace";
+      for (var ti = 0; ti < glyphList.length; ti++) {
+        var gp = glyphList[ti];
+        ctx.fillStyle = hexA(gp.c, gp.a * 0.85);
+        ctx.fillText(gp.g, gp.x + 5, gp.y - 4);
       }
     }
 
@@ -448,7 +523,26 @@
     canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     seed();
-    if (reduceMotion) draw(performance.now());
+    if (staticBackdrop) {
+      draw(performance.now());
+      if (hasPrimaryStage && typeof canvas.toDataURL === "function" && document.querySelector) {
+        var homeShell = document.querySelector(".home-shell");
+        if (homeShell && homeShell.style) {
+          try {
+            var baked = canvas.toDataURL("image/png");
+            if (baked) {
+              homeShell.style.backgroundImage = 'url("' + baked + '")';
+              homeShell.style.backgroundSize = "cover";
+              homeShell.style.backgroundPosition = "center";
+              homeShell.style.backgroundRepeat = "no-repeat";
+              canvas.style.display = "none";
+              canvas.width = 1;
+              canvas.height = 1;
+            }
+          } catch (_e) {}
+        }
+      }
+    }
   }
 
   window.addEventListener("scroll", function () {
@@ -469,7 +563,7 @@
           if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
           rafId = 0;
         }
-      } else if (!reduceMotion && !rafId && !timerId) {
+      } else if (!staticBackdrop && !rafId && !timerId) {
         lastDrawTs = 0;
         rafId = requestAnimationFrame(draw);
       }
@@ -479,13 +573,13 @@
   window.addEventListener("qm:perf-change", function () {
     bgPerf = resolveBgPerf();
     if (W >= 2 && H >= 2) resize();
-    if (!document.hidden && !reduceMotion && !rafId && !timerId) {
+    if (!document.hidden && !staticBackdrop && !rafId && !timerId) {
       rafId = requestAnimationFrame(draw);
     }
   });
 
   resize();
-  if (!reduceMotion && !document.hidden && !rafId) rafId = requestAnimationFrame(draw);
+  if (!staticBackdrop && !document.hidden && !rafId) rafId = requestAnimationFrame(draw);
 
   /* ---------- 全站统一跨页过渡、章节上下文记忆与全局快捷速跳 (/) ---------- */
   (function initGlobalNavigation() {

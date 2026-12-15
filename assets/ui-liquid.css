@@ -333,7 +333,6 @@ html body.home-page .home-hero h1 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 6px 26px rgba(111, 227, 255, 0.24));
 }
 html body.home-page .home-hero .hero-subtitle {
   margin: 4px 0 0;

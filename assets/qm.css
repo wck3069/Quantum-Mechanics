@@ -2794,12 +2794,18 @@ html body .cmd-btn.cmd-perf[data-perf-tier="high"]::before {
 }
 
 /* ---------- v2.1 视觉升级：量子冷光品牌分化 · 艾里斑光环扉页 · 无框左色条章表 ---------- */
+body.home-page .home-hero {
+  contain: layout style;
+}
 body.home-page .home-hero h1 {
   background: linear-gradient(108deg, #e6fbff 0%, #7fe6ff 48%, #b9a7ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 6px 26px rgba(111, 227, 255, 0.24));
+}
+body.home-page .catalog,
+body.home-page .stage-hud-dock {
+  contain: layout style;
 }
 body.home-page .home-hero .eyebrow {
   color: #7fe0ff;
